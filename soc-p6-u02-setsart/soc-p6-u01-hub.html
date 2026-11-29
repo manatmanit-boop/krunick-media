@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หน้าปกศูนย์รวมบทเรียน: การใช้ทรัพยากรอย่างยั่งยืน | สังคมศึกษาฯ ป.6</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#16A34A',
+              secondary: '#CA8A04',
+              accent: '#0D9488',
+              bg: '#F0FDF4',
+              surface: '#FFFFFF',
+              text: '#14532D'
+            }
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #16A34A;
+      --secondary: #CA8A04;
+      --accent: #0D9488;
+      --bg: #F0FDF4;
+      --surface: #FFFFFF;
+      --text: #14532D;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Sarabun', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #DCFCE7; }
+    ::-webkit-scrollbar-thumb { background: #16A34A; border-radius: 999px; }
+
+    /* Surface Card */
+    .edu-card {
+      background: var(--surface);
+      border: 1.5px solid #DCFCE7;
+      box-shadow: 0 6px 20px rgba(20, 83, 45, 0.06);
+    }
+
+    /* 3D Interactive Menu Cards */
+    .card-3d {
+      position: relative;
+      background: #FFFFFF;
+      border: 2px solid #DCFCE7;
+      border-bottom-width: 6px;
+      border-bottom-color: #86EFAC;
+      box-shadow: 0 8px 20px rgba(20, 83, 45, 0.08);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-6px);
+      border-color: #16A34A;
+      border-bottom-color: #15803D;
+      box-shadow: 0 16px 30px rgba(22, 163, 74, 0.16);
+    }
+    .card-3d:active {
+      transform: translateY(-1px);
+      border-bottom-width: 3px;
+    }
+    .card-3d.is-completed {
+      border-color: #16A34A;
+      border-bottom-color: #15803D;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+    }
+
+    /* Floating SVG animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .float-slow {
+      animation: floatSlow 4.2s ease-in-out infinite;
+    }
+
+    /* Toast animation */
+    @keyframes slideInUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideInUp 0.25s ease forwards; }
+
+    /* Subtle shine on progress bar */
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .progress-shimmer {
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-green-200 selection:text-green-900">
+
+  <!-- ==================== STICKY TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-green-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- School Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#16A34A] to-[#0D9488] text-white flex items-center justify-center shadow-sm text-lg">
+          🌿
+        </div>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm sm:text-base text-[#14532D]">
+            ศูนย์รวมบทเรียนออนไลน์ ป.6
+          </div>
+          <div class="text-[11px] sm:text-xs text-green-700 font-medium">
+            โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button type="button" onclick="openGuideModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-circle-question text-[#CA8A04]"></i>
+          <span class="hidden sm:inline">วิธีใช้งานสำหรับนักเรียน</span>
+          <span class="sm:hidden">วิธีใช้</span>
+        </button>
+
+        <button type="button" onclick="toggleSound()"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-50 hover:bg-green-100 border border-green-200 text-[#16A34A] transition"
+                title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <a href="#lessonsSection"
+           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          <span>เริ่มเรียนเลย</span>
+          <i class="fa-solid fa-arrow-down"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="relative overflow-hidden border-b border-green-200">
+    <!-- Optional Custom Banner Image (Google Drive Auto-Convert) -->
+    <div id="heroBannerImageWrap" class="hidden absolute inset-0 z-0">
+      <img id="heroBannerImg" alt="แบนเนอร์ชุดบทเรียนการใช้ทรัพยากรอย่างยั่งยืน" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#14532D]/90 via-[#16A34A]/80 to-[#0D9488]/80"></div>
+    </div>
+
+    <!-- Fallback Gradient Banner -->
+    <div id="heroBannerFallback" class="absolute inset-0 z-0 bg-gradient-to-br from-[#14532D] via-[#16A34A] to-[#0D9488]">
+      <svg class="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="portalLeafPattern" width="64" height="64" patternUnits="userSpaceOnUse">
+            <path d="M32 10 C44 10 52 20 52 32 C40 32 32 24 32 10 Z" fill="#FFFFFF" />
+            <circle cx="14" cy="48" r="4" fill="#FDE047" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#portalLeafPattern)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-9 sm:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs sm:text-sm font-heading font-semibold">
+              <i class="fa-solid fa-book-open"></i> วิชา สังคมศึกษาฯ (สาระเศรษฐศาสตร์)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#CA8A04] text-white text-xs sm:text-sm font-heading font-bold shadow-sm">
+              ระดับชั้น ป.6 • ตัวชี้วัด ส 3.1 ป.6/3
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-300/95 text-[#14532D] text-xs font-heading font-bold">
+              ชุดบทเรียนครบวงจร 8 เว็บ
+            </span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold leading-tight drop-shadow-sm">
+            หน่วยการเรียนรู้ที่ 2<br />
+            <span class="text-amber-200">การใช้ทรัพยากรอย่างยั่งยืน</span>
+          </h1>
+
+          <p class="mt-3 text-green-50 text-base sm:text-lg max-w-2xl leading-relaxed">
+            เรียนรู้แบบโต้ตอบครบวงจร ตั้งแต่ใบความรู้ แบบฝึกหัดและใบงาน PDF A4 เกมการเรียนรู้สุดสนุก 5 รูปแบบ ไปจนถึงแบบทดสอบหลังเรียนและรับเกียรติบัตรออนไลน์!
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-green-100">
+            <span class="inline-flex items-center gap-2">
+              <i class="fa-solid fa-school text-amber-300"></i>
+              <span>สถานศึกษา: <strong class="text-white">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</strong></span>
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <i class="fa-solid fa-chalkboard-user text-amber-300"></i>
+              <span>ครูผู้สอน: <strong id="heroTeacherName" class="text-white">ครูมูนีร เสาะเล๊าะ</strong></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Inline SVG Hero Illustration -->
+        <div class="lg:col-span-4 flex justify-center">
+          <div class="w-60 sm:w-72 lg:w-full max-w-[300px] float-slow">
+            <svg viewBox="0 0 320 240" class="w-full h-auto drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพประกอบศูนย์รวมบทเรียนการใช้ทรัพยากรอย่างยั่งยืน">
+              <circle cx="160" cy="122" r="98" fill="rgba(255,255,255,0.16)" />
+              <circle cx="160" cy="122" r="78" fill="rgba(255,255,255,0.12)" />
+              <!-- Earth -->
+              <circle cx="160" cy="128" r="64" fill="#0D9488" stroke="#FFFFFF" stroke-width="4" />
+              <path d="M122 104 C135 94, 152 100, 158 112 C164 124, 148 138, 134 142 C118 145, 112 120, 122 104 Z" fill="#4ADE80" />
+              <path d="M174 96 C192 98, 206 112, 205 130 C203 148, 186 154, 175 142 C168 132, 166 108, 174 96 Z" fill="#22C55E" />
+              <path d="M144 156 C158 152, 172 160, 174 174 C160 182, 142 178, 138 166 Z" fill="#86EFAC" />
+              <!-- Sprout -->
+              <path d="M160 64 L160 36" stroke="#FEF08A" stroke-width="5" stroke-linecap="round" />
+              <path d="M160 44 C142 42, 132 28, 136 16 C150 16, 160 28, 160 44 Z" fill="#86EFAC" stroke="#FFFFFF" stroke-width="2" />
+              <path d="M160 40 C178 38, 190 24, 186 10 C172 10, 160 24, 160 40 Z" fill="#FDE047" stroke="#FFFFFF" stroke-width="2" />
+              <!-- Wind Turbine -->
+              <line x1="62" y1="194" x2="62" y2="124" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              <circle cx="62" cy="124" r="5" fill="#FDE047" />
+              <path d="M62 124 L62 96 M62 124 L86 138 M62 124 L38 138" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Solar Panel -->
+              <polygon points="222,172 276,160 288,190 234,202" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2.5" />
+              <line x1="249" y1="166" x2="261" y2="196" stroke="#93C5FD" stroke-width="1.5" />
+              <line x1="228" y1="187" x2="282" y2="175" stroke="#93C5FD" stroke-width="1.5" />
+              <line x1="255" y1="196" x2="255" y2="210" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              <!-- Portal Badge -->
+              <rect x="94" y="198" width="132" height="30" rx="15" fill="#FFFFFF" />
+              <text x="160" y="218" text-anchor="middle" fill="#14532D" font-family="Mali, sans-serif" font-size="13" font-weight="700">🌿 8 ภารกิจรักษ์โลก</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-7 space-y-7">
+
+    <!-- ROW 1: LEARNING OBJECTIVES + STUDENT PROFILE CARD -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Learning Objectives Box (4 points) -->
+      <section class="lg:col-span-7 edu-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-green-100">
+            <h2 class="text-lg sm:text-xl font-heading font-bold text-[#14532D] flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-green-100 text-[#16A34A] flex items-center justify-center">
+                <i class="fa-solid fa-bullseye"></i>
+              </span>
+              <span>จุดประสงค์การเรียนรู้ (ส 3.1 ป.6/3)</span>
+            </h2>
+            <span class="text-xs font-heading font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#0D9488] border border-teal-200">
+              4 เป้าหมายหลัก
+            </span>
+          </div>
+
+          <ul class="space-y-3 text-sm sm:text-base text-[#14532D]">
+            <li class="flex items-start gap-3 p-2.5 rounded-2xl bg-[#F0FDF4] border border-green-100">
+              <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>อธิบายความหมาย ความจำเป็น และจำแนก <strong>ทรัพยากรทางเศรษฐศาสตร์ (ปัจจัยการผลิต 4 ประเภท)</strong> ได้อย่างถูกต้อง</span>
+            </li>
+            <li class="flex items-start gap-3 p-2.5 rounded-2xl bg-[#F0FDF4] border border-green-100">
+              <span class="w-6 h-6 rounded-full bg-[#0D9488] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>วิเคราะห์และนำ <strong>หลักการและวิธีการใช้ทรัพยากรให้เกิดประโยชน์สูงสุด (หลัก 7R)</strong> ไปประยุกต์ใช้ในชีวิตประจำวันได้</span>
+            </li>
+            <li class="flex items-start gap-3 p-2.5 rounded-2xl bg-[#F0FDF4] border border-green-100">
+              <span class="w-6 h-6 rounded-full bg-[#CA8A04] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>บอก <strong>ประโยชน์ของการใช้ทรัพยากรอย่างยั่งยืน</strong> ต่อตนเอง ชุมชน และประเทศชาติ พร้อมมีส่วนร่วมสร้างจิตสำนึกอนุรักษ์</span>
+            </li>
+            <li class="flex items-start gap-3 p-2.5 rounded-2xl bg-[#F0FDF4] border border-green-100">
+              <span class="w-6 h-6 rounded-full bg-[#14532D] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span>ยกตัวอย่าง <strong>การวางแผนและประยุกต์ใช้เทคโนโลยีสมัยใหม่</strong> เพื่อลดของเสียและใช้ทรัพยากรอย่างคุ้มค่า</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Student Profile Box (Shared via SERIES_STORAGE_KEY) -->
+      <section class="lg:col-span-5 edu-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between border-2 border-amber-200/80 bg-gradient-to-b from-white to-amber-50/40">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-amber-100">
+            <h2 class="text-lg sm:text-xl font-heading font-bold text-[#14532D] flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-[#CA8A04] flex items-center justify-center">
+                <i class="fa-solid fa-user-graduate"></i>
+              </span>
+              <span>ข้อมูลผู้เรียน</span>
+            </h2>
+            <span class="text-[11px] font-heading font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              ซิงก์ชื่อทุกเว็บอัตโนมัติ
+            </span>
+          </div>
+
+          <!-- Saved Display Mode -->
+          <div id="studentDisplayBox" class="hidden space-y-4">
+            <div class="rounded-2xl bg-white border-2 border-[#16A34A] p-4 shadow-sm">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16A34A] to-[#0D9488] text-white flex items-center justify-center text-2xl shrink-0 shadow">
+                  🧑‍🎓
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-heading font-bold text-[#16A34A]">ยินดีต้อนรับสู่ชุดบทเรียน!</div>
+                  <div id="dispStudentName" class="font-heading font-bold text-lg text-[#14532D] truncate"></div>
+                  <div class="text-sm text-green-800 mt-0.5 flex flex-wrap gap-3">
+                    <span><i class="fa-solid fa-chalkboard text-[#0D9488] mr-1"></i>ชั้น: <strong id="dispStudentClass"></strong></span>
+                    <span><i class="fa-solid fa-hashtag text-[#CA8A04] mr-1"></i>เลขที่: <strong id="dispStudentNo"></strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-900">
+              <i class="fa-solid fa-circle-check text-[#16A34A] mr-1"></i>
+              ชื่อของคุณถูกบันทึกไว้แล้ว และจะถูกส่งไปแสดงบน <strong>ใบความรู้ ใบงาน PDF A4 เกม และเกียรติบัตร</strong> โดยอัตโนมัติ
+            </div>
+
+            <button type="button" onclick="enterEditStudentMode()"
+                    class="w-full py-2.5 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-heading font-bold text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลผู้เรียน
+            </button>
+          </div>
+
+          <!-- Input Form Mode -->
+          <form id="studentFormBox" onsubmit="saveStudentProfile(event)" class="space-y-3.5">
+            <p class="text-xs sm:text-sm text-green-800">
+              กรอกชื่อ-นามสกุล ชั้น และเลขที่ เพื่อบันทึกความก้าวหน้าและออกเกียรติบัตรเมื่อเรียนจบ
+            </p>
+            <div>
+              <label for="inputStudentName" class="block text-sm font-heading font-bold text-[#14532D] mb-1">
+                ชื่อ - นามสกุล <span class="text-rose-500">*</span>
+              </label>
+              <input id="inputStudentName" type="text" required placeholder="เช่น ด.ช.รักโลก ยั่งยืน"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-green-200 focus:outline-none focus:border-[#16A34A] text-sm sm:text-base font-medium text-[#14532D]" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputStudentClass" class="block text-sm font-heading font-bold text-[#14532D] mb-1">ชั้นเรียน</label>
+                <input id="inputStudentClass" type="text" value="ป.6" placeholder="เช่น ป.6/1"
+                       class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-green-200 focus:outline-none focus:border-[#16A34A] text-sm sm:text-base font-medium text-[#14532D]" />
+              </div>
+              <div>
+                <label for="inputStudentNo" class="block text-sm font-heading font-bold text-[#14532D] mb-1">เลขที่</label>
+                <input id="inputStudentNo" type="number" min="1" max="60" placeholder="เช่น 12"
+                       class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-green-200 focus:outline-none focus:border-[#16A34A] text-sm sm:text-base font-medium text-[#14532D]" />
+              </div>
+            </div>
+            <div class="pt-1 flex items-center gap-2">
+              <button type="submit"
+                      class="flex-1 py-2.5 px-4 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลผู้เรียน
+              </button>
+              <button id="btnCancelEditStudent" type="button" onclick="cancelEditStudentMode()"
+                      class="hidden py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-heading font-bold text-sm transition">
+                ยกเลิก
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- ROW 2: OVERALL PROGRESS BAR (8 WEBS) -->
+    <section class="edu-card rounded-3xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#16A34A] to-[#0D9488] text-white flex items-center justify-center text-xl shadow-sm">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-heading font-bold text-[#14532D]">
+              ความคืบหน้าภาพรวมชุดบทเรียน (Overall Progress)
+            </h2>
+            <p class="text-xs sm:text-sm text-green-800">
+              เรียนจบแล้ว <strong id="completedCountText" class="text-[#16A34A] text-base">0</strong> จากทั้งหมด <strong>8</strong> เว็บ (<strong id="completedPctText" class="text-[#0D9488]">0%</strong>)
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="openResetConfirmModal()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-heading font-bold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-rotate-left"></i> รีเซ็ตความคืบหน้า
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-5 bg-green-100 rounded-full overflow-hidden border border-green-200 p-0.5">
+        <div id="overallProgressBar"
+             class="h-full rounded-full bg-gradient-to-r from-[#16A34A] via-[#0D9488] to-[#CA8A04] progress-shimmer transition-all duration-700 flex items-center justify-end pr-2 text-[11px] font-heading font-bold text-white"
+             style="width: 0%;">
+        </div>
+      </div>
+
+      <!-- Milestone Pills -->
+      <div id="milestoneRibbon" class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-green-800">
+        <span>🌱 เริ่มต้น: ใบความรู้</span>
+        <span>✍️ ฝึกฝน: แบบฝึกหัด A4</span>
+        <span>🎮 ตะลุยเกม 5 ด่าน</span>
+        <span>🏆 เป้าหมาย: เกียรติบัตร!</span>
+      </div>
+    </section>
+
+    <!-- ROW 3: 8 LEARNING MODULES (3D CARDS) -->
+    <section id="lessonsSection" class="scroll-mt-24">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <span class="text-xs font-heading font-bold uppercase tracking-wider text-[#0D9488]">Learning Path • เรียงตามลำดับการเรียนรู้</span>
+          <h2 class="text-2xl sm:text-3xl font-heading font-bold text-[#14532D]">
+            เส้นทางการเรียนรู้ครบทั้ง 8 เว็บ
+          </h2>
+        </div>
+        <div class="text-xs sm:text-sm text-green-800 bg-white px-3.5 py-1.5 rounded-full border border-green-200 font-medium">
+          <i class="fa-solid fa-hand-pointer text-[#16A34A] mr-1"></i> คลิกที่การ์ดเพื่อเข้าสู่บทเรียนแต่ละด่านได้เลย
+        </div>
+      </div>
+
+      <div id="lessonCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- 8 3D Cards Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-green-200 py-6 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+      <div class="space-y-1">
+        <div class="font-heading font-bold text-base text-[#14532D]">
+          🏫 โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223
+        </div>
+        <div class="text-xs sm:text-sm text-green-800">
+          ครูผู้สอน: <strong id="footerTeacherName">ครูมูนีร เสาะเล๊าะ</strong> • วิชาสังคมศึกษาฯ ป.6 เรื่อง การใช้ทรัพยากรอย่างยั่งยืน (รหัสชุด: <code class="px-1.5 py-0.5 rounded bg-green-50 text-[#16A34A] font-bold">edu_soc_mz1cq</code>)
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button type="button" onclick="openGuideModal()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-heading font-bold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-book-open-reader text-[#CA8A04]"></i> แนะนำวิธีใช้งานสำหรับนักเรียน
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== CUSTOM MODAL: STUDENT USAGE GUIDE ==================== -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#16A34A] max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-green-100">
+        <h3 class="font-heading font-bold text-xl text-[#14532D] flex items-center gap-2">
+          <i class="fa-solid fa-compass text-[#16A34A]"></i> วิธีใช้งานชุดบทเรียนสำหรับนักเรียน
+        </h3>
+        <button type="button" onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-green-50 hover:bg-green-100 text-[#14532D] flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <ol class="space-y-3 text-sm sm:text-base text-[#14532D]">
+        <li class="flex items-start gap-3 p-3 rounded-2xl bg-[#F0FDF4] border border-green-100">
+          <span class="w-7 h-7 rounded-full bg-[#CA8A04] text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">1</span>
+          <div><strong>ลงชื่อผู้เรียนก่อนเริ่ม:</strong> กรอกชื่อ-นามสกุล ชั้น และเลขที่ ในกล่อง “ข้อมูลผู้เรียน” เพื่อบันทึกความก้าวหน้าและใช้พิมพ์ชื่อบนใบงานและเกียรติบัตร</div>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-2xl bg-[#F0FDF4] border border-green-100">
+          <span class="w-7 h-7 rounded-full bg-[#16A34A] text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">2</span>
+          <div><strong>เรียนตามลำดับ 1 → 4:</strong> เริ่มจาก <em>เว็บ 1 ใบความรู้</em> → ทำ <em>เว็บ 2 แบบฝึกหัด &amp; ใบงาน A4</em> → สนุกกับ <em>เกมทบทวน 5 ด่าน (เว็บ 3.1–3.5)</em> → ปิดท้ายด้วย <em>เว็บ 4 แบบทดสอบหลังเรียนและเกียรติบัตร</em></div>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-2xl bg-[#F0FDF4] border border-green-100">
+          <span class="w-7 h-7 rounded-full bg-[#0D9488] text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">3</span>
+          <div><strong>ตรวจสอบสถานะสีเขียว ✅:</strong> เมื่อทำกิจกรรมในแต่ละเว็บสำเร็จ สถานะบนหน้าปกจะเปลี่ยนเป็น <strong>“เรียนแล้ว ✅”</strong> และแถบความคืบหน้าจะเพิ่มขึ้นอัตโนมัติ</div>
+        </li>
+      </ol>
+
+      <div class="mt-5 flex justify-end">
+        <button type="button" onclick="closeGuideModal()"
+                class="px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm shadow">
+          เข้าใจแล้ว พร้อมเรียน!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL: RESET PROGRESS CONFIRM ==================== -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-rose-300 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="font-heading font-bold text-lg text-[#14532D]">ยืนยันการรีเซ็ตความคืบหน้า?</h3>
+      <p class="text-sm text-green-800 mt-1.5">
+        สถานะการเรียนจบและคะแนนของทั้ง 8 เว็บจะถูกล้างกลับเป็นเริ่มต้น (ชื่อผู้เรียนจะยังคงเก็บไว้ให้ครับ)
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-2.5">
+        <button type="button" onclick="closeResetConfirmModal()"
+                class="flex-1 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm">
+          ยกเลิก
+        </button>
+        <button type="button" onclick="confirmResetProgress()"
+                class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading font-bold text-sm shadow">
+          ยืนยันรีเซ็ต
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== MAIN JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. SERIES CONFIGURATION (วางไว้บนสุด แก้ไขลิงก์และแบนเนอร์ได้ทันที)
+    // =========================================================================
+    const BANNER_IMAGE_URL = ""; // วางลิงก์รูปภาพ หรือลิงก์แชร์ Google Drive ที่นี่ (ถ้าว่างจะใช้ Hero Banner ธีมธรรมชาติอัตโนมัติ)
+    const TEACHER_NAME = "ครูมูนีร  เสาะเล๊าะ";
+    const SERIES_STORAGE_KEY = "edu_series_edu_soc_mz1cq";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_bingo: "03-game-bingo.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 2. 8 LESSON CARDS METADATA
+    // =========================================================================
+    const LESSON_MODULES = [
+      {
+        key: "knowledge",
+        stepBadge: "เว็บ 1",
+        title: "ใบความรู้: นำเสนอเว็บไซต์",
+        desc: "ศึกษาเนื้อหาโต้ตอบ ปัจจัยการผลิต หลัก 7R ประโยชน์ จิตสำนึก และเทคโนโลยี พร้อมเช็กความเข้าใจ",
+        icon: "📚",
+        accentBg: "bg-emerald-100",
+        accentText: "text-emerald-800",
+        btnColor: "bg-[#16A34A] hover:bg-green-700",
+        scoreKey: "knowledge_miniquiz",
+        scoreLabel: "เช็กความเข้าใจ"
+      },
+      {
+        key: "worksheet",
+        stepBadge: "เว็บ 2",
+        title: "แบบฝึกหัด & ใบงาน PDF A4",
+        desc: "แบบฝึกหัดโต้ตอบ 5 รูปแบบ 25 ข้อ พร้อม Print Studio พิมพ์ใบงานกระดาษ A4 ได้ทั้งฉบับนักเรียนและเฉลยครู",
+        icon: "✍️",
+        accentBg: "bg-teal-100",
+        accentText: "text-teal-800",
+        btnColor: "bg-[#0D9488] hover:bg-teal-700",
+        scoreKey: "worksheet",
+        scoreLabel: "คะแนนแบบฝึกหัด"
+      },
+      {
+        key: "game_boardgame",
+        stepBadge: "เว็บ 3.1",
+        title: "บอร์ดเกมเดินกระดาน 28 ช่อง",
+        desc: "แข่งขันเป็นทีม 2–6 ทีม ทอยลูกเต๋าตะลุย 4 หมวดคำถาม สะสมเหรียญตราและเกราะป้องกันอุปสรรค",
+        icon: "🎲",
+        accentBg: "bg-amber-100",
+        accentText: "text-amber-900",
+        btnColor: "bg-[#CA8A04] hover:bg-yellow-600",
+        scoreKey: "game_boardgame",
+        scoreLabel: "คะแนนสูงสุด"
+      },
+      {
+        key: "game_matching",
+        stepBadge: "เว็บ 3.2",
+        title: "เกมเปิดป้ายจับคู่ (Memory Card Match)",
+        desc: "ฝึกความจำเปิดป้ายจับคู่คำศัพท์ ความหมาย และหลัก 7R ทำสถิติเวลาและจำนวนครั้งให้น้อยที่สุด",
+        icon: "🃏",
+        accentBg: "bg-sky-100",
+        accentText: "text-sky-900",
+        btnColor: "bg-[#0D9488] hover:bg-teal-700",
+        scoreKey: "game_matching",
+        scoreLabel: "คะแนนจับคู่"
+      },
+      {
+        key: "game_bingo",
+        stepBadge: "เว็บ 3.3",
+        title: "เกม Bingo เปิดป้ายคำถาม 30 คำ",
+        desc: "สนุกกับกระดานบิงโกความรู้การใช้ทรัพยากรอย่างยั่งยืน ตอบคำถามเปิดป้ายเรียงแถวพิชิต BINGO!",
+        icon: "🎯",
+        accentBg: "bg-lime-100",
+        accentText: "text-lime-900",
+        btnColor: "bg-[#16A34A] hover:bg-green-700",
+        scoreKey: "game_bingo",
+        scoreLabel: "คะแนนบิงโก"
+      },
+      {
+        key: "game_jigsaw",
+        stepBadge: "เว็บ 3.4",
+        title: "เกมจิ๊กซอว์คำศัพท์/เนื้อหา",
+        desc: "ต่อชิ้นส่วนจิ๊กซอว์จับคู่ขอบคำศัพท์และความสัมพันธ์ของหลักการใช้ทรัพยากรอย่างยั่งยืน",
+        icon: "🧩",
+        accentBg: "bg-emerald-100",
+        accentText: "text-emerald-900",
+        btnColor: "bg-[#0D9488] hover:bg-teal-700",
+        scoreKey: "game_jigsaw",
+        scoreLabel: "คะแนนจิ๊กซอว์"
+      },
+      {
+        key: "game_snakes",
+        stepBadge: "เว็บ 3.5",
+        title: "เกมบันไดงูถาม-ตอบ",
+        desc: "ทอยเต๋าปีนบันไดหลบงู ตอบคำถามเศรษฐศาสตร์และสิ่งแวดล้อมเพื่อไต่สู่เส้นชัยอย่างสนุกสนาน",
+        icon: "🪜",
+        accentBg: "bg-amber-100",
+        accentText: "text-amber-900",
+        btnColor: "bg-[#CA8A04] hover:bg-yellow-600",
+        scoreKey: "game_snakes",
+        scoreLabel: "คะแนนบันไดงู"
+      },
+      {
+        key: "posttest",
+        stepBadge: "เว็บ 4",
+        title: "แบบทดสอบหลังเรียน & เกียรติบัตร",
+        desc: "วัดผลความเข้าใจหลังเรียนครบทุกตัวชี้วัด พร้อมรับและดาวน์โหลดเกียรติบัตรออนไลน์ระบุชื่อผู้เรียน",
+        icon: "🏆",
+        accentBg: "bg-yellow-100",
+        accentText: "text-amber-950",
+        btnColor: "bg-gradient-to-r from-[#16A34A] to-[#CA8A04] hover:from-green-700 hover:to-yellow-600",
+        scoreKey: "posttest",
+        scoreLabel: "คะแนนหลังเรียน"
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE HELPERS (try...catch)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "ป.6",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_boardgame: false,
+          game_matching: false,
+          game_bingo: false,
+          game_jigsaw: false,
+          game_snakes: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          ...def,
+          ...parsed,
+          completed: { ...def.completed, ...(parsed.completed || {}) },
+          scores: { ...(parsed.scores || {}) }
+        };
+      } catch (err) {
+        console.warn("localStorage read error:", err);
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        console.warn("localStorage write error:", err);
+        showToast("ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้", "warning");
+      }
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API SFX
+    // =========================================================================
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, dur = 0.12, type = "sine", vol = 0.1, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(fx) {
+      if (!soundEnabled) return;
+      try {
+        if (fx === "click") playTone(560, 0.06, "triangle", 0.07);
+        else if (fx === "save") {
+          playTone(523.25, 0.11, "triangle", 0.11, 0);
+          playTone(659.25, 0.11, "triangle", 0.11, 0.08);
+          playTone(783.99, 0.18, "triangle", 0.12, 0.16);
+        } else if (fx === "reset") {
+          playTone(392, 0.1, "sine", 0.09, 0);
+          playTone(329.63, 0.14, "sine", 0.09, 0.09);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById("soundIcon");
+      if (icon) icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-gray-400";
+      if (soundEnabled) {
+        playSound("click");
+        showToast("เปิดเสียงเอฟเฟกต์แล้ว 🔊", "success");
+      } else {
+        showToast("ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      }
+    }
+
+    // =========================================================================
+    // 5. GOOGLE DRIVE BANNER CONVERTER + FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+        /[?&]id=([a-zA-Z0-9_-]{10,})/,
+        /\/d\/([a-zA-Z0-9_-]{10,})/
+      ];
+      for (const r of patterns) {
+        const m = url.match(r);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function initHeroBanner() {
+      const wrap = document.getElementById("heroBannerImageWrap");
+      const img = document.getElementById("heroBannerImg");
+      const fb = document.getElementById("heroBannerFallback");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrap.classList.add("hidden");
+        fb.classList.remove("hidden");
+        return;
+      }
+      const raw = BANNER_IMAGE_URL.trim();
+      const id = extractGoogleDriveId(raw);
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : raw;
+      const backup = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+
+      let triedBackup = false;
+      img.onload = () => {
+        wrap.classList.remove("hidden");
+        fb.classList.add("hidden");
+      };
+      img.onerror = () => {
+        if (!triedBackup && backup) {
+          triedBackup = true;
+          img.src = backup;
+        } else {
+          wrap.classList.add("hidden");
+          fb.classList.remove("hidden");
+        }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 6. TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const styles = {
+        success: "bg-[#14532D] text-white border-[#16A34A]",
+        info: "bg-[#0D9488] text-white border-teal-300",
+        warning: "bg-[#CA8A04] text-white border-amber-300"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        info: "fa-circle-info",
+        warning: "fa-triangle-exclamation"
+      };
+      const el = document.createElement("div");
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-heading font-semibold ${styles[type] || styles.success}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(10px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2700);
+    }
+
+    // =========================================================================
+    // 7. STUDENT PROFILE BOX
+    // =========================================================================
+    function renderStudentProfile() {
+      const data = loadSeriesData();
+      const dispBox = document.getElementById("studentDisplayBox");
+      const formBox = document.getElementById("studentFormBox");
+      const cancelBtn = document.getElementById("btnCancelEditStudent");
+
+      if (data.studentName && data.studentName.trim() !== "") {
+        document.getElementById("dispStudentName").textContent = data.studentName;
+        document.getElementById("dispStudentClass").textContent = data.studentClass || "ป.6";
+        document.getElementById("dispStudentNo").textContent = data.studentNo || "-";
+        dispBox.classList.remove("hidden");
+        formBox.classList.add("hidden");
+        if (cancelBtn) cancelBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("inputStudentName").value = "";
+        document.getElementById("inputStudentClass").value = data.studentClass || "ป.6";
+        document.getElementById("inputStudentNo").value = data.studentNo || "";
+        dispBox.classList.add("hidden");
+        formBox.classList.remove("hidden");
+        if (cancelBtn) cancelBtn.classList.add("hidden");
+      }
+    }
+
+    function enterEditStudentMode() {
+      const data = loadSeriesData();
+      document.getElementById("inputStudentName").value = data.studentName || "";
+      document.getElementById("inputStudentClass").value = data.studentClass || "ป.6";
+      document.getElementById("inputStudentNo").value = data.studentNo || "";
+      document.getElementById("studentDisplayBox").classList.add("hidden");
+      document.getElementById("studentFormBox").classList.remove("hidden");
+      document.getElementById("btnCancelEditStudent").classList.remove("hidden");
+      playSound("click");
+    }
+
+    function cancelEditStudentMode() {
+      playSound("click");
+      renderStudentProfile();
+    }
+
+    function saveStudentProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById("inputStudentName").value.trim();
+      const cls = document.getElementById("inputStudentClass").value.trim() || "ป.6";
+      const no = document.getElementById("inputStudentNo").value.trim();
+
+      if (!name) {
+        showToast("กรุณากรอกชื่อ-นามสกุลก่อนบันทึกนะครับ", "warning");
+        return;
+      }
+
+      const data = loadSeriesData();
+      data.studentName = name;
+      data.studentClass = cls;
+      data.studentNo = no;
+      saveSeriesData(data);
+
+      playSound("save");
+      renderStudentProfile();
+      showToast(`บันทึกชื่อ "${name}" เรียบร้อยแล้ว! พร้อมใช้งานข้ามทุกเว็บ`, "success");
+    }
+
+    // =========================================================================
+    // 8. OVERALL PROGRESS & 8 3D LESSON CARDS
+    // =========================================================================
+    function renderPortalProgressAndCards() {
+      const data = loadSeriesData();
+      const totalModules = LESSON_MODULES.length;
+      let completedCount = 0;
+
+      LESSON_MODULES.forEach(m => {
+        if (data.completed && data.completed[m.key]) completedCount++;
+      });
+
+      const pct = Math.round((completedCount / totalModules) * 100);
+      document.getElementById("completedCountText").textContent = completedCount;
+      document.getElementById("completedPctText").textContent = `${pct}%`;
+
+      const bar = document.getElementById("overallProgressBar");
+      bar.style.width = `${pct}%`;
+      bar.textContent = pct >= 12 ? `${pct}%` : "";
+
+      const grid = document.getElementById("lessonCardsGrid");
+      grid.innerHTML = LESSON_MODULES.map((m, idx) => {
+        const isDone = !!(data.completed && data.completed[m.key]);
+        const href = NAV_LINKS[m.key] || "#";
+        const scoreVal = data.scores && data.scores[m.scoreKey] !== undefined ? data.scores[m.scoreKey] : null;
+
+        return `
+          <a href="${href}" onclick="playSound('click')"
+             class="card-3d rounded-3xl p-5 flex flex-col justify-between group ${isDone ? 'is-completed' : ''}">
+            <div>
+              <!-- Top Row: Step Badge + Status Pill -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-xl ${m.accentBg} ${m.accentText} font-heading font-bold text-xs">
+                  ${m.stepBadge}
+                </span>
+                ${isDone
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-heading font-bold text-[11px]">เรียนแล้ว ✅</span>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-200 font-heading font-bold text-[11px]">ยังไม่เริ่ม</span>`
+                }
+              </div>
+
+              <!-- Icon & Title -->
+              <div class="w-14 h-14 rounded-2xl ${m.accentBg} flex items-center justify-center text-3xl mb-3 shadow-inner group-hover:scale-110 transition-transform">
+                ${m.icon}
+              </div>
+              <h3 class="font-heading font-bold text-base sm:text-lg text-[#14532D] leading-snug group-hover:text-[#16A34A] transition">
+                ${m.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-green-900/80 mt-1.5 leading-relaxed">
+                ${m.desc}
+              </p>
+            </div>
+
+            <!-- Footer CTA + Optional Score -->
+            <div class="mt-4 pt-3 border-t border-green-100 space-y-2">
+              ${scoreVal !== null ? `
+                <div class="text-xs font-heading font-bold text-[#0D9488] flex items-center justify-between bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-100">
+                  <span>${m.scoreLabel}:</span>
+                  <span>${scoreVal} คะแนน</span>
+                </div>
+              ` : ''}
+              <div class="w-full py-2 px-3 rounded-xl ${m.btnColor} text-white font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+                <span>${isDone ? 'เข้าทบทวนอีกครั้ง' : 'เข้าสู่บทเรียนนี้'}</span>
+                <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 9. MODALS: GUIDE & RESET CONFIRMATION
+    // =========================================================================
+    function openGuideModal() {
+      const m = document.getElementById("guideModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      playSound("click");
+    }
+
+    function closeGuideModal() {
+      const m = document.getElementById("guideModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openResetConfirmModal() {
+      const m = document.getElementById("resetConfirmModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      playSound("click");
+    }
+
+    function closeResetConfirmModal() {
+      const m = document.getElementById("resetConfirmModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function confirmResetProgress() {
+      const current = loadSeriesData();
+      const fresh = getDefaultSeriesData();
+      fresh.studentName = current.studentName;
+      fresh.studentClass = current.studentClass;
+      fresh.studentNo = current.studentNo;
+      saveSeriesData(fresh);
+
+      // Also clear auxiliary read-sections key if present
+      try {
+        localStorage.removeItem(`${SERIES_STORAGE_KEY}_read_sections`);
+      } catch (e) {}
+
+      closeResetConfirmModal();
+      renderPortalProgressAndCards();
+      playSound("reset");
+      showToast("รีเซ็ตความคืบหน้าทั้ง 8 เว็บเรียบร้อยแล้ว", "info");
+    }
+
+    // =========================================================================
+    // 10. INIT & CROSS-TAB SYNC
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("heroTeacherName").textContent = TEACHER_NAME;
+      document.getElementById("footerTeacherName").textContent = TEACHER_NAME;
+
+      initHeroBanner();
+      renderStudentProfile();
+      renderPortalProgressAndCards();
+
+      // Auto-refresh progress when returning from another tab/page
+      window.addEventListener("focus", () => {
+        renderStudentProfile();
+        renderPortalProgressAndCards();
+      });
+      window.addEventListener("storage", (e) => {
+        if (e.key === SERIES_STORAGE_KEY) {
+          renderStudentProfile();
+          renderPortalProgressAndCards();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
