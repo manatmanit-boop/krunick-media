@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมต่อจิ๊กซอว์ความรู้ (Educational Jigsaw Puzzle): การใช้ทรัพยากรอย่างยั่งยืน | ป.6</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#16A34A',
+              secondary: '#CA8A04',
+              accent: '#0D9488',
+              bg: '#F0FDF4',
+              surface: '#FFFFFF',
+              text: '#14532D'
+            }
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #16A34A;
+      --secondary: #CA8A04;
+      --accent: #0D9488;
+      --bg: #F0FDF4;
+      --surface: #FFFFFF;
+      --text: #14532D;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Sarabun', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #DCFCE7; }
+    ::-webkit-scrollbar-thumb { background: #16A34A; border-radius: 999px; }
+
+    .edu-card {
+      background: var(--surface);
+      border: 1.5px solid #DCFCE7;
+      box-shadow: 0 5px 20px rgba(20, 83, 45, 0.06);
+    }
+
+    /* Jigsaw Tile Styling */
+    .jigsaw-tile {
+      position: relative;
+      background: #FFFFFF;
+      border: 2.5px solid #BBF7D0;
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      justify-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.07);
+    }
+    .jigsaw-tile:hover {
+      transform: translateY(-2px);
+      border-color: #16A34A;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.16);
+    }
+    .jigsaw-tile.is-selected {
+      border-color: #CA8A04 !important;
+      background: #FEFCE8 !important;
+      box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.32), 0 10px 22px rgba(202, 138, 4, 0.22);
+      transform: scale(1.03);
+      z-index: 15;
+    }
+    .jigsaw-tile.drag-over {
+      border-color: #0D9488 !important;
+      background: #CCFBF1 !important;
+      transform: scale(1.03);
+    }
+    .jigsaw-tile.is-hinted {
+      border-color: #0D9488 !important;
+      background: #F0FDFA !important;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.32);
+    }
+    .jigsaw-tile.check-correct {
+      border-color: #16A34A !important;
+      background: #DCFCE7 !important;
+    }
+    .jigsaw-tile.check-wrong {
+      border-color: #DC2626 !important;
+      background: #FEF2F2 !important;
+    }
+
+    /* Edge Label Pills */
+    .edge-pill {
+      font-size: 10px;
+      line-height: 1.25;
+      padding: 3px 6px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    @media (min-width: 640px) {
+      .edge-pill {
+        font-size: 11px;
+        padding: 4px 7px;
+      }
+    }
+    .edge-term {
+      background: #DCFCE7;
+      color: #14532D;
+      border: 1px solid #86EFAC;
+      font-family: 'Mali', cursive, sans-serif;
+    }
+    .edge-def {
+      background: #FEF9C3;
+      color: #713F12;
+      border: 1px solid #FDE047;
+    }
+    .edge-border {
+      background: #F1F5F9;
+      color: #64748B;
+      border: 1px dashed #CBD5E1;
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* Matched edge glow */
+    .edge-matched {
+      background: #16A34A !important;
+      color: #FFFFFF !important;
+      border-color: #15803D !important;
+    }
+
+    /* Toast */
+    @keyframes slideInUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideInUp 0.25s ease forwards; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-green-200 selection:text-green-900">
+
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+
+  <!-- ==================== STICKY HEADER NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-green-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left Nav -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <a id="navPortalTop" href="index.html"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 text-xs sm:text-sm font-bold transition">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+        <a id="navMatchingTop" href="03-game-matching.html"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs sm:text-sm font-bold transition">
+          <span>⬅️ เกมเปิดป้ายจับคู่</span>
+        </a>
+        <a id="navSnakesTop" href="03-game-snakes.html"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          <span>เกมบันไดงูตอบคำถาม ➡️</span>
+        </a>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="toggleSound()"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-50 hover:bg-green-100 border border-green-200 text-[#16A34A] transition"
+                title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="relative overflow-hidden border-b border-green-200">
+    <div id="heroBannerImageWrap" class="hidden absolute inset-0 z-0">
+      <img id="heroBannerImg" alt="แบนเนอร์เกมต่อจิ๊กซอว์ความรู้ การใช้ทรัพยากรอย่างยั่งยืน" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#14532D]/90 via-[#16A34A]/80 to-[#0D9488]/80"></div>
+    </div>
+    <div id="heroBannerFallback" class="absolute inset-0 z-0 bg-gradient-to-br from-[#14532D] via-[#16A34A] to-[#0D9488]">
+      <svg class="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="jigsawEcoPattern" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path d="M12 12 H28 A4 4 0 0 1 36 12 H48 V28 A4 4 0 0 1 48 36 V48 H12 Z" fill="#FFFFFF" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#jigsawEcoPattern)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs sm:text-sm font-heading font-semibold">
+              <i class="fa-solid fa-puzzle-piece"></i> เว็บ 3.4 • เกมต่อจิ๊กซอว์ความรู้ (Educational Jigsaw Puzzle)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CA8A04] text-white text-xs sm:text-sm font-heading font-bold">
+              สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6 (ส 3.1 ป.6/3)
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-heading font-bold leading-tight drop-shadow-sm">
+            จิ๊กซอว์จับคู่ขอบความรู้:<br class="sm:hidden" />
+            <span class="text-amber-200">การใช้ทรัพยากรอย่างยั่งยืน</span>
+          </h1>
+          <p class="mt-2 text-green-50 text-sm sm:text-base max-w-2xl">
+            เรียงต่อชิ้นส่วนจิ๊กซอว์ให้ขอบด้านที่สัมผัสกันจับคู่ได้ถูกต้องระหว่าง “คำสำคัญ/หลักการ” (สีเขียว) กับ “ความหมาย/ตัวอย่างจริง” (สีทอง) เลือกได้ทั้งขนาด 3×3 (9 ชิ้น) และ 4×4 (16 ชิ้น)
+          </p>
+          <div class="mt-3 text-xs sm:text-sm text-green-100 flex flex-wrap gap-x-4 gap-y-1">
+            <span><i class="fa-solid fa-school text-amber-300 mr-1"></i>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</span>
+            <span><i class="fa-solid fa-chalkboard-user text-amber-300 mr-1"></i>ครูผู้สอน: <strong id="heroTeacherName" class="text-white">ครูมูนีร  เสาะเล๊าะ</strong></span>
+          </div>
+        </div>
+
+        <!-- Inline SVG Jigsaw Puzzle Illustration -->
+        <div class="lg:col-span-4 hidden lg:flex justify-center">
+          <svg viewBox="0 0 280 190" class="w-60 h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพประกอบจิ๊กซอว์ความรู้การใช้ทรัพยากรอย่างยั่งยืน">
+            <!-- Top-Left Piece -->
+            <path d="M52 24 H114 V44 A10 10 0 1 1 114 64 V84 H94 A10 10 0 1 0 74 84 H52 Z" fill="#FFFFFF" stroke="#16A34A" stroke-width="3" />
+            <text x="82" y="58" text-anchor="middle" fill="#14532D" font-family="Mali, sans-serif" font-size="11" font-weight="700">หลัก 7R</text>
+            <!-- Top-Right Piece -->
+            <path d="M126 24 H188 V84 H168 A10 10 0 1 1 148 84 H126 V64 A10 10 0 1 0 126 44 Z" fill="#FEF9C3" stroke="#CA8A04" stroke-width="3" />
+            <text x="158" y="58" text-anchor="middle" fill="#854D0E" font-family="Mali, sans-serif" font-size="11" font-weight="700">ใช้คุ้มค่า</text>
+            <!-- Bottom-Left Piece -->
+            <path d="M52 96 H74 A10 10 0 1 1 94 96 H114 V116 A10 10 0 1 0 114 136 V156 H52 Z" fill="#CCFBF1" stroke="#0D9488" stroke-width="3" />
+            <text x="82" y="132" text-anchor="middle" fill="#115E59" font-family="Mali, sans-serif" font-size="11" font-weight="700">ปัจจัยผลิต</text>
+            <!-- Bottom-Right Piece (Floating slightly) -->
+            <g transform="translate(10, 8) rotate(5 162 128)">
+              <path d="M126 96 H148 A10 10 0 1 0 168 96 H188 V156 H126 V136 A10 10 0 1 1 126 116 Z" fill="#86EFAC" stroke="#FFFFFF" stroke-width="3" />
+              <text x="158" y="132" text-anchor="middle" fill="#14532D" font-family="Mali, sans-serif" font-size="11" font-weight="700">🧩 ต่อสำเร็จ</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN PUZZLE WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
+
+    <!-- CONTROL BAR & HUD -->
+    <section class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Grid Size Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-heading font-bold text-xs sm:text-sm text-[#14532D]">ขนาดกระดานจิ๊กซอว์:</span>
+          <div class="inline-flex bg-green-50 border border-green-200 p-1 rounded-xl">
+            <button type="button" id="sizeBtn-3" onclick="setGridSize(3)"
+                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold bg-[#16A34A] text-white shadow-sm transition">
+              🧩 ขนาด 3×3 (9 ชิ้น)
+            </button>
+            <button type="button" id="sizeBtn-4" onclick="setGridSize(4)"
+                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold text-[#14532D] hover:bg-white transition">
+              🔥 ขนาด 4×4 (16 ชิ้น)
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Hint, Check, Restart -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnHintPair" onclick="useHintPair()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 font-heading font-bold text-xs sm:text-sm transition">
+            <i class="fa-regular fa-lightbulb text-[#0D9488]"></i>
+            <span>ขอคำใบ้ 1 คู่ (<span id="hintLeftSpan">2</span>)</span>
+          </button>
+          <button type="button" onclick="checkPuzzleBoard()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-xs sm:text-sm shadow transition">
+            <i class="fa-solid fa-check-double"></i>
+            <span>ตรวจคำตอบ</span>
+          </button>
+          <button type="button" onclick="initJigsawGame()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-heading font-bold text-xs sm:text-sm transition">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>เริ่มใหม่</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live HUD -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-green-100 text-center">
+        <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-2.5">
+          <div class="text-[11px] font-heading font-bold text-green-700">รอยต่อขอบที่ถูกต้อง</div>
+          <div id="hudEdgesText" class="font-heading font-bold text-lg sm:text-xl text-[#16A34A]">0 / 12</div>
+        </div>
+        <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-2.5">
+          <div class="text-[11px] font-heading font-bold text-green-700">ตำแหน่งชิ้นส่วนถูกต้อง</div>
+          <div id="hudPiecesText" class="font-heading font-bold text-lg sm:text-xl text-[#14532D]">0 / 9</div>
+        </div>
+        <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-2.5">
+          <div class="text-[11px] font-heading font-bold text-green-700">จำนวนครั้งที่ย้าย (Moves)</div>
+          <div id="hudMovesText" class="font-heading font-bold text-lg sm:text-xl text-[#CA8A04]">0</div>
+        </div>
+        <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-2.5">
+          <div class="text-[11px] font-heading font-bold text-green-700">เวลาที่ใช้</div>
+          <div id="hudTimerText" class="font-heading font-bold text-lg sm:text-xl text-[#0D9488]">00:00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JIGSAW PUZZLE BOARD -->
+    <section class="edu-card rounded-3xl p-4 sm:p-6 overflow-x-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-green-800">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-[#DCFCE7] border border-[#86EFAC] font-heading font-bold text-[#14532D]">คำสำคัญ</span> คู่กับ <span class="px-2 py-0.5 rounded bg-[#FEF9C3] border border-[#FDE047] font-semibold text-[#713F12]">ความหมาย</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-[#F1F5F9] border border-dashed border-[#CBD5E1] text-[#64748B]">🌿 ขอบนอก</span> อยู่รอบนอกกระดาน</span>
+        </div>
+        <div class="font-heading font-bold text-[#0D9488]">
+          💡 แตะชิ้นที่ 1 แล้วแตะชิ้นที่ 2 เพื่อสลับตำแหน่ง (หรือลากวาง)
+        </div>
+      </div>
+
+      <!-- Puzzle Grid Container -->
+      <div id="jigsawGrid" class="grid gap-2.5 sm:gap-3 min-w-[660px]">
+        <!-- 9 or 16 Jigsaw Tiles injected by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-green-200 py-5 px-4 text-center text-xs sm:text-sm text-green-800 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <a id="navPortalBottom" href="index.html" class="font-heading font-bold text-[#14532D] hover:text-[#16A34A]">🏠 หน้าหลักบทเรียน</a>
+        <span>|</span>
+        <a id="navMatchingBottom" href="03-game-matching.html" class="font-heading font-bold text-[#0D9488] hover:underline">⬅️ เกมเปิดป้ายจับคู่</a>
+        <span>|</span>
+        <a id="navSnakesBottom" href="03-game-snakes.html" class="font-heading font-bold text-[#16A34A] hover:underline">เกมบันไดงูตอบคำถาม ➡️</a>
+      </div>
+      <div>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | รหัสชุดบทเรียน: <code class="px-1.5 py-0.5 rounded bg-green-50 text-[#16A34A] font-bold">edu_soc_tvdlr</code></div>
+    </div>
+  </footer>
+
+  <!-- ==================== VICTORY SUMMARY MODAL ==================== -->
+  <div id="victoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-2 border-[#16A34A] text-center">
+      <div id="victoryStarsBox" class="text-4xl sm:text-5xl mb-2 tracking-widest">⭐⭐⭐</div>
+      <h2 class="font-heading font-bold text-2xl sm:text-3xl text-[#14532D]">ต่อจิ๊กซอว์ความรู้สำเร็จ 100%!</h2>
+      <p id="victorySummaryText" class="text-sm sm:text-base text-green-800 mt-2"></p>
+
+      <div class="mt-4 rounded-2xl bg-[#F0FDF4] border border-green-200 p-3.5 text-xs sm:text-sm text-[#14532D]">
+        <i class="fa-solid fa-circle-check text-[#16A34A] mr-1"></i>
+        ระบบได้บันทึกสถานะ <strong>ผ่านเกมต่อจิ๊กซอว์ความรู้</strong> และคะแนนสูงสุดลงในชุดบทเรียนเรียบร้อยแล้ว!
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button type="button" onclick="closeVictoryAndRestart()"
+                class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#CA8A04] hover:bg-yellow-600 text-white font-heading font-bold text-sm shadow transition">
+          <i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง
+        </button>
+        <a id="navSnakesModal" href="03-game-snakes.html"
+           class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm shadow transition">
+          <span>เกมบันไดงูตอบคำถาม ➡️</span>
+        </a>
+        <a id="navPortalModal" href="index.html"
+           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== MAIN JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. SERIES CONFIGURATION (วางไว้บนสุด แก้ไขลิงก์และแบนเนอร์ได้ทันที)
+    // =========================================================================
+    const BANNER_IMAGE_URL = ""; // วางลิงก์รูปภาพ หรือลิงก์แชร์ Google Drive ที่นี่
+    const TEACHER_NAME = "ครูมูนีร  เสาะเล๊าะ";
+    const SERIES_STORAGE_KEY = "edu_series_edu_soc_tvdlr";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 2. EDGE-MATCHING KNOWLEDGE PAIRS (24 PAIRS — SUSTAINABLE RESOURCE USE P.6)
+    // =========================================================================
+    const EDGE_PAIRS_POOL = [
+      { id: "e1",  term: "ที่ดิน (Land)",           def: "ดิน หิน แร่ แหล่งน้ำ พื้นที่ผลิต" },
+      { id: "e2",  term: "แรงงาน (Labor)",        def: "กำลังกายและสติปัญญาของมนุษย์" },
+      { id: "e3",  term: "ทุน (Capital)",         def: "เครื่องมือ เครื่องจักร โรงงาน" },
+      { id: "e4",  term: "ผู้ประกอบการ",          def: "ผู้รวมปัจจัยผลิตเป็นสินค้า" },
+      { id: "e5",  term: "Refuse (ปฏิเสธ)",       def: "ไม่รับหลอดพลาสติกครั้งเดียวทิ้ง" },
+      { id: "e6",  term: "Reduce (ลดใช้)",         def: "ลดใช้ถุงพลาสติกและกล่องโฟม" },
+      { id: "e7",  term: "Reuse (ใช้ซ้ำ)",         def: "นำเสื้อผ้าเก่ามาทำผ้าขี้ริ้ว" },
+      { id: "e8",  term: "Refill (เติมได้)",       def: "ซื้อน้ำยาล้างจานชนิดถุงเติม" },
+      { id: "e9",  term: "Repair (ซ่อมแซม)",      def: "ซ่อมของชำรุดเพื่อยืดอายุใช้งาน" },
+      { id: "e10", term: "Recycle (แปรสภาพ)",     def: "หลอมขวดพลาสติกผลิตขวดใหม่" },
+      { id: "e11", term: "Return (ส่งคืน)",       def: "คืนขวดบรรจุภัณฑ์หมุนเวียนให้ร้าน" },
+      { id: "e12", term: "บำบัดน้ำเสีย",          def: "ปรับคุณภาพน้ำเพื่อนำกลับมาใช้ใหม่" },
+      { id: "e13", term: "รถยนต์พลังงานไฟฟ้า",    def: "ใช้พลังงานสะอาดไม่สร้างมลพิษ" },
+      { id: "e14", term: "โครงการต้นกล้าเพื่อโลก", def: "ปลูกต้นไม้เพิ่มพื้นที่ป่าสีเขียว" },
+      { id: "e15", term: "โครงการรวมพลังหาร 2",   def: "รณรงค์ใช้ไฟฟ้าและน้ำมันประหยัด" },
+      { id: "e16", term: "โครงการใบไม้สีเขียว",   def: "ดูแลรักษาทรัพยากรและสิ่งแวดล้อม" },
+      { id: "e17", term: "น้ำมันเชื้อเพลิงปาล์ม",  def: "พลังงานทางเลือกแทนฟอสซิล" },
+      { id: "e18", term: "บรรจุภัณฑ์ชานอ้อย",     def: "ย่อยสลายได้เอง ลดขยะพลาสติก" },
+      { id: "e19", term: "เกษตรอัจฉริยะ",         def: "ใช้โดรนสำรวจแปลงและใส่ปุ๋ย" },
+      { id: "e20", term: "สมดุลระบบนิเวศ",        def: "เกื้อหนุนเกษตร ประมง ท่องเที่ยว" },
+      { id: "e21", term: "ความมั่นคงทางทรัพยากร", def: "มีทรัพยากรใช้ได้ยาวนานในอนาคต" },
+      { id: "e22", term: "ท่องเที่ยวเชิงอนุรักษ์", def: "ชุมชนดูแลธรรมชาติสร้างรายได้" },
+      { id: "e23", term: "การใช้สิ่งอื่นทดแทน",    def: "ใช้พลังงานแสงอาทิตย์และพลังงานลม" },
+      { id: "e24", term: "จิตสาธารณะ",            def: "ไม่ทิ้งขยะลงแหล่งน้ำของชุมชน" }
+    ];
+
+    // =========================================================================
+    // 3. PUZZLE STATE
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    let gridSize = 3; // 3 = 3x3 (9 pieces), 4 = 4x4 (16 pieces)
+    let solvedPieces = []; // Original solved grid pieces [0 .. N*N-1]
+    let currentBoard = []; // Array of piece objects in current slot positions
+    let selectedSlotIdx = null;
+    let hintedSlots = new Set();
+    let checkStates = {}; // { slotIdx: 'correct' | 'wrong' }
+
+    let hintsRemaining = 2;
+    let movesCount = 0;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let timerStarted = false;
+    let isSolved = false;
+
+    // =========================================================================
+    // 4. STORAGE HELPERS (try...catch)
+    // =========================================================================
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "ป.6",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_bingo: false,
+          game_boardgame: false,
+          game_matching: false,
+          game_jigsaw: false,
+          game_snakes: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          ...def,
+          ...parsed,
+          completed: { ...def.completed, ...(parsed.completed || {}) },
+          scores: { ...(parsed.scores || {}) }
+        };
+      } catch (e) {
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast("ไม่สามารถบันทึกข้อมูลลง localStorage ได้", "warning");
+      }
+    }
+
+    // =========================================================================
+    // 5. WEB AUDIO API SFX
+    // =========================================================================
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, dur = 0.12, type = "sine", vol = 0.11, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(fx) {
+      if (!soundEnabled) return;
+      try {
+        if (fx === "select") playTone(520, 0.06, "triangle", 0.08);
+        else if (fx === "swap") {
+          playTone(440, 0.08, "sine", 0.1, 0);
+          playTone(587.33, 0.1, "sine", 0.1, 0.06);
+        } else if (fx === "hint") {
+          playTone(659.25, 0.1, "triangle", 0.11, 0);
+          playTone(880, 0.16, "triangle", 0.11, 0.08);
+        } else if (fx === "check") {
+          playTone(523.25, 0.1, "sine", 0.1, 0);
+          playTone(659.25, 0.14, "sine", 0.1, 0.08);
+        } else if (fx === "win") {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playTone(f, i === 4 ? 0.5 : 0.13, "triangle", 0.14, i * 0.1);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById("soundIcon");
+      if (icon) icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-gray-400";
+      if (soundEnabled) { playSound("select"); showToast("เปิดเสียงเอฟเฟกต์แล้ว 🔊", "success"); }
+      else showToast("ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+    }
+
+    // =========================================================================
+    // 6. TOAST & BANNER
+    // =========================================================================
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const styles = {
+        success: "bg-[#14532D] text-white border-[#16A34A]",
+        info: "bg-[#0D9488] text-white border-teal-300",
+        warning: "bg-[#CA8A04] text-white border-amber-300"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        info: "fa-circle-info",
+        warning: "fa-triangle-exclamation"
+      };
+      const el = document.createElement("div");
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-heading font-semibold ${styles[type] || styles.success}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(10px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [/\/file\/d\/([a-zA-Z0-9_-]{10,})/, /[?&]id=([a-zA-Z0-9_-]{10,})/, /\/d\/([a-zA-Z0-9_-]{10,})/];
+      for (const r of patterns) {
+        const m = url.match(r);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function initHeroBanner() {
+      const wrap = document.getElementById("heroBannerImageWrap");
+      const img = document.getElementById("heroBannerImg");
+      const fb = document.getElementById("heroBannerFallback");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrap.classList.add("hidden");
+        fb.classList.remove("hidden");
+        return;
+      }
+      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
+      const backup = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+      let tried = false;
+      img.onload = () => { wrap.classList.remove("hidden"); fb.classList.add("hidden"); };
+      img.onerror = () => {
+        if (!tried && backup) { tried = true; img.src = backup; }
+        else { wrap.classList.add("hidden"); fb.classList.remove("hidden"); }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 7. EDGE-MATCHING JIGSAW GENERATION
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setGridSize(sz) {
+      gridSize = sz;
+      const b3 = document.getElementById("sizeBtn-3");
+      const b4 = document.getElementById("sizeBtn-4");
+      if (sz === 3) {
+        b3.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold bg-[#16A34A] text-white shadow-sm transition";
+        b4.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold text-[#14532D] hover:bg-white transition";
+      } else {
+        b4.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold bg-[#CA8A04] text-white shadow-sm transition";
+        b3.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold text-[#14532D] hover:bg-white transition";
+      }
+      initJigsawGame();
+    }
+
+    function buildEdgeMatchingPuzzle(N) {
+      // Total internal edges = 2 * N * (N - 1)
+      // For N=3: 12 internal edges; for N=4: 24 internal edges
+      const neededPairs = 2 * N * (N - 1);
+      const selectedPairs = shuffleArray(EDGE_PAIRS_POOL).slice(0, neededPairs);
+      let pairCursor = 0;
+
+      // Horizontal shared edges between (r, c) right and (r, c+1) left
+      const hEdges = Array.from({ length: N }, () => Array(N - 1).fill(null));
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N - 1; c++) {
+          const p = selectedPairs[pairCursor++];
+          const flip = Math.random() > 0.5;
+          hEdges[r][c] = {
+            pairId: p.id,
+            leftSide:  flip ? { text: p.def,  kind: "def" }  : { text: p.term, kind: "term" },
+            rightSide: flip ? { text: p.term, kind: "term" } : { text: p.def,  kind: "def" }
+          };
+        }
+      }
+
+      // Vertical shared edges between (r, c) bottom and (r+1, c) top
+      const vEdges = Array.from({ length: N - 1 }, () => Array(N).fill(null));
+      for (let r = 0; r < N - 1; r++) {
+        for (let c = 0; c < N; c++) {
+          const p = selectedPairs[pairCursor++];
+          const flip = Math.random() > 0.5;
+          vEdges[r][c] = {
+            pairId: p.id,
+            topSide:    flip ? { text: p.def,  kind: "def" }  : { text: p.term, kind: "term" },
+            bottomSide: flip ? { text: p.term, kind: "term" } : { text: p.def,  kind: "def" }
+          };
+        }
+      }
+
+      const pieces = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const correctIndex = r * N + c;
+          const top = r === 0
+            ? { pairId: null, text: "🌿 ขอบบน", kind: "border" }
+            : { pairId: vEdges[r - 1][c].pairId, ...vEdges[r - 1][c].bottomSide };
+          const bottom = r === N - 1
+            ? { pairId: null, text: "🌿 ขอบล่าง", kind: "border" }
+            : { pairId: vEdges[r][c].pairId, ...vEdges[r][c].topSide };
+          const left = c === 0
+            ? { pairId: null, text: "🌿 ซ้าย", kind: "border" }
+            : { pairId: hEdges[r][c - 1].pairId, ...hEdges[r][c - 1].rightSide };
+          const right = c === N - 1
+            ? { pairId: null, text: "🌿 ขวา", kind: "border" }
+            : { pairId: hEdges[r][c].pairId, ...hEdges[r][c].leftSide };
+
+          pieces.push({
+            id: correctIndex,
+            labelNum: correctIndex + 1,
+            top,
+            right,
+            bottom,
+            left
+          });
+        }
+      }
+
+      return pieces;
+    }
+
+    function initJigsawGame() {
+      clearInterval(timerInterval);
+      stopConfetti();
+
+      solvedPieces = buildEdgeMatchingPuzzle(gridSize);
+      // Shuffle until not already solved
+      do {
+        currentBoard = shuffleArray(solvedPieces);
+      } while (countMatchedEdges() === 2 * gridSize * (gridSize - 1));
+
+      selectedSlotIdx = null;
+      hintedSlots = new Set();
+      checkStates = {};
+      hintsRemaining = 2;
+      movesCount = 0;
+      elapsedSeconds = 0;
+      timerStarted = false;
+      isSolved = false;
+
+      const hintBtn = document.getElementById("btnHintPair");
+      hintBtn.disabled = false;
+      document.getElementById("hintLeftSpan").textContent = hintsRemaining;
+
+      renderJigsawBoard();
+      updateHud();
+    }
+
+    // =========================================================================
+    // 8. BOARD RENDERING, TAP-TO-SWAP & DRAG-AND-DROP
+    // =========================================================================
+    function isEdgeMatchedAt(slotIdx) {
+      const N = gridSize;
+      const r = Math.floor(slotIdx / N);
+      const c = slotIdx % N;
+      const piece = currentBoard[slotIdx];
+
+      const topOk = r === 0
+        ? piece.top.kind === "border"
+        : (piece.top.pairId !== null &&
+           piece.top.pairId === currentBoard[(r - 1) * N + c].bottom.pairId &&
+           piece.top.kind !== currentBoard[(r - 1) * N + c].bottom.kind);
+
+      const bottomOk = r === N - 1
+        ? piece.bottom.kind === "border"
+        : (piece.bottom.pairId !== null &&
+           piece.bottom.pairId === currentBoard[(r + 1) * N + c].top.pairId &&
+           piece.bottom.kind !== currentBoard[(r + 1) * N + c].top.kind);
+
+      const leftOk = c === 0
+        ? piece.left.kind === "border"
+        : (piece.left.pairId !== null &&
+           piece.left.pairId === currentBoard[r * N + (c - 1)].right.pairId &&
+           piece.left.kind !== currentBoard[r * N + (c - 1)].right.kind);
+
+      const rightOk = c === N - 1
+        ? piece.right.kind === "border"
+        : (piece.right.pairId !== null &&
+           piece.right.pairId === currentBoard[r * N + (c + 1)].left.pairId &&
+           piece.right.kind !== currentBoard[r * N + (c + 1)].left.kind);
+
+      return { topOk, rightOk, bottomOk, leftOk };
+    }
+
+    function countMatchedEdges() {
+      const N = gridSize;
+      let matched = 0;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const idx = r * N + c;
+          const p = currentBoard[idx];
+          if (c < N - 1) {
+            const rightP = currentBoard[r * N + (c + 1)];
+            if (p.right.pairId && p.right.pairId === rightP.left.pairId && p.right.kind !== rightP.left.kind) {
+              matched++;
+            }
+          }
+          if (r < N - 1) {
+            const downP = currentBoard[(r + 1) * N + c];
+            if (p.bottom.pairId && p.bottom.pairId === downP.top.pairId && p.bottom.kind !== downP.top.kind) {
+              matched++;
+            }
+          }
+        }
+      }
+      return matched;
+    }
+
+    function countCorrectPieces() {
+      let ok = 0;
+      currentBoard.forEach((p, idx) => {
+        if (p.id === idx) ok++;
+      });
+      return ok;
+    }
+
+    function renderEdgePill(edge, isMatchedSide) {
+      const cls = edge.kind === "border"
+        ? "edge-border"
+        : (edge.kind === "term" ? "edge-term" : "edge-def");
+      const matchedCls = (isMatchedSide && edge.kind !== "border") ? "edge-matched" : "";
+      return `<div class="edge-pill ${cls} ${matchedCls}">${edge.text}</div>`;
+    }
+
+    function renderJigsawBoard() {
+      const grid = document.getElementById("jigsawGrid");
+      grid.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
+
+      grid.innerHTML = currentBoard.map((piece, slotIdx) => {
+        const isSelected = selectedSlotIdx === slotIdx;
+        const isHinted = hintedSlots.has(slotIdx);
+        const checkState = checkStates[slotIdx];
+        const edgeStatus = isEdgeMatchedAt(slotIdx);
+
+        let extraCls = "";
+        if (isSelected) extraCls += " is-selected";
+        if (isHinted) extraCls += " is-hinted";
+        if (checkState === "correct") extraCls += " check-correct";
+        if (checkState === "wrong") extraCls += " check-wrong";
+
+        return `
+          <div id="slot-${slotIdx}"
+               draggable="true"
+               ondragstart="handleTileDragStart(event, ${slotIdx})"
+               ondragover="handleTileDragOver(event)"
+               ondragleave="handleTileDragLeave(event)"
+               ondrop="handleTileDrop(event, ${slotIdx})"
+               onclick="handleTileClick(${slotIdx})"
+               class="jigsaw-tile min-h-[154px] sm:min-h-[172px] ${extraCls}">
+            <!-- Top Edge -->
+            <div style="grid-row:1; grid-column:1 / 4; width:100%; display:flex; justify-content:center;">
+              ${renderEdgePill(piece.top, edgeStatus.topOk)}
+            </div>
+
+            <!-- Left Edge -->
+            <div style="grid-row:2; grid-column:1; width:100%; display:flex; justify-content:flex-start;">
+              ${renderEdgePill(piece.left, edgeStatus.leftOk)}
+            </div>
+
+            <!-- Center Piece Badge -->
+            <div style="grid-row:2; grid-column:2;" class="px-1.5 py-1 rounded-full bg-green-100 border border-green-300 text-[11px] font-heading font-bold text-[#14532D] shrink-0">
+              🧩#${piece.labelNum}
+            </div>
+
+            <!-- Right Edge -->
+            <div style="grid-row:2; grid-column:3; width:100%; display:flex; justify-content:flex-end;">
+              ${renderEdgePill(piece.right, edgeStatus.rightOk)}
+            </div>
+
+            <!-- Bottom Edge -->
+            <div style="grid-row:3; grid-column:1 / 4; width:100%; display:flex; justify-content:center;">
+              ${renderEdgePill(piece.bottom, edgeStatus.bottomOk)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function ensureTimer() {
+      if (timerStarted || isSolved) return;
+      timerStarted = true;
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        document.getElementById("hudTimerText").textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function handleTileClick(slotIdx) {
+      if (isSolved) return;
+      ensureTimer();
+      checkStates = {};
+      hintedSlots.clear();
+
+      if (selectedSlotIdx === null) {
+        selectedSlotIdx = slotIdx;
+        playSound("select");
+        renderJigsawBoard();
+      } else if (selectedSlotIdx === slotIdx) {
+        selectedSlotIdx = null;
+        playSound("select");
+        renderJigsawBoard();
+      } else {
+        swapSlots(selectedSlotIdx, slotIdx);
+      }
+    }
+
+    function handleTileDragStart(e, slotIdx) {
+      if (isSolved) return;
+      e.dataTransfer.setData("text/plain", String(slotIdx));
+      selectedSlotIdx = slotIdx;
+    }
+
+    function handleTileDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("drag-over");
+    }
+
+    function handleTileDragLeave(e) {
+      e.currentTarget.classList.remove("drag-over");
+    }
+
+    function handleTileDrop(e, targetSlotIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      if (isSolved) return;
+      ensureTimer();
+      const fromStr = e.dataTransfer.getData("text/plain");
+      const fromSlotIdx = fromStr !== "" ? Number(fromStr) : selectedSlotIdx;
+      if (fromSlotIdx !== null && fromSlotIdx !== targetSlotIdx) {
+        checkStates = {};
+        hintedSlots.clear();
+        swapSlots(fromSlotIdx, targetSlotIdx);
+      }
+    }
+
+    function swapSlots(idxA, idxB) {
+      const temp = currentBoard[idxA];
+      currentBoard[idxA] = currentBoard[idxB];
+      currentBoard[idxB] = temp;
+      selectedSlotIdx = null;
+      movesCount++;
+      playSound("swap");
+      renderJigsawBoard();
+      updateHud();
+
+      const totalEdges = 2 * gridSize * (gridSize - 1);
+      if (countMatchedEdges() === totalEdges) {
+        handlePuzzleSolved();
+      }
+    }
+
+    function updateHud() {
+      const totalEdges = 2 * gridSize * (gridSize - 1);
+      const totalPieces = gridSize * gridSize;
+      document.getElementById("hudEdgesText").textContent = `${countMatchedEdges()} / ${totalEdges}`;
+      document.getElementById("hudPiecesText").textContent = `${countCorrectPieces()} / ${totalPieces}`;
+      document.getElementById("hudMovesText").textContent = movesCount;
+      document.getElementById("hudTimerText").textContent = formatTime(elapsedSeconds);
+    }
+
+    // =========================================================================
+    // 9. HINT 1 PAIR & CHECK ANSWERS
+    // =========================================================================
+    function useHintPair() {
+      if (isSolved) return;
+      if (hintsRemaining <= 0) {
+        showToast("ใช้สิทธิ์ขอคำใบ้ครบ 2 ครั้งในรอบนี้แล้วครับ", "warning");
+        return;
+      }
+
+      // Find a piece that is not in its solved slot and swap it into its correct slot
+      const wrongSlotIdx = currentBoard.findIndex((p, idx) => p.id !== idx);
+      if (wrongSlotIdx === -1) return;
+
+      const pieceToPlace = currentBoard[wrongSlotIdx];
+      const targetSlotIdx = pieceToPlace.id;
+
+      ensureTimer();
+      hintsRemaining--;
+      document.getElementById("hintLeftSpan").textContent = hintsRemaining;
+      if (hintsRemaining <= 0) {
+        document.getElementById("btnHintPair").disabled = true;
+      }
+
+      // Swap into correct spot and highlight
+      const displaced = currentBoard[targetSlotIdx];
+      currentBoard[targetSlotIdx] = pieceToPlace;
+      currentBoard[wrongSlotIdx] = displaced;
+      selectedSlotIdx = null;
+      checkStates = {};
+      hintedSlots = new Set([targetSlotIdx, wrongSlotIdx]);
+
+      playSound("hint");
+      renderJigsawBoard();
+      updateHud();
+      showToast(`คำใบ้: จัดวางชิ้นส่วน #${pieceToPlace.labelNum} ลงตำแหน่งที่ถูกต้องให้แล้ว!`, "info");
+
+      const totalEdges = 2 * gridSize * (gridSize - 1);
+      if (countMatchedEdges() === totalEdges) {
+        handlePuzzleSolved();
+      }
+    }
+
+    function checkPuzzleBoard() {
+      if (isSolved) return;
+      checkStates = {};
+      let correctPieces = 0;
+      currentBoard.forEach((p, idx) => {
+        if (p.id === idx) {
+          checkStates[idx] = "correct";
+          correctPieces++;
+        } else {
+          checkStates[idx] = "wrong";
+        }
+      });
+
+      renderJigsawBoard();
+      playSound("check");
+      const total = gridSize * gridSize;
+      if (correctPieces === total) {
+        handlePuzzleSolved();
+      } else {
+        showToast(`ตรวจตำแหน่งแล้ว: ถูกต้อง ${correctPieces}/${total} ชิ้น (สีเขียว = ถูก, สีแดง = ลองสลับใหม่)`, "info");
+      }
+    }
+
+    // =========================================================================
+    // 10. VICTORY MODAL + STARS + CONFETTI + SERIES STORAGE
+    // =========================================================================
+    function handlePuzzleSolved() {
+      isSolved = true;
+      clearInterval(timerInterval);
+
+      const totalPieces = gridSize * gridSize;
+      let stars = 1;
+      if (movesCount <= totalPieces + 3 && elapsedSeconds <= totalPieces * 12) stars = 3;
+      else if (movesCount <= totalPieces * 2) stars = 2;
+
+      const starStr = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+      const computedScore = Math.max(50, totalPieces * 15 - movesCount * 2);
+
+      document.getElementById("victoryStarsBox").textContent = starStr;
+      document.getElementById("victorySummaryText").textContent =
+        `ขนาด ${gridSize}×${gridSize} (${totalPieces} ชิ้น) • ย้ายทั้งหมด ${movesCount} ครั้ง • ใช้เวลา ${formatTime(elapsedSeconds)} • คะแนนที่ได้ ${computedScore} คะแนน`;
+
+      // Save to SERIES_STORAGE_KEY
+      const series = loadSeriesData();
+      series.completed.game_jigsaw = true;
+      const prevBest = series.scores.game_jigsaw || 0;
+      if (computedScore >= prevBest) {
+        series.scores.game_jigsaw = computedScore;
+      }
+      saveSeriesData(series);
+
+      playSound("win");
+      launchConfetti();
+
+      const modal = document.getElementById("victoryModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      showToast("ต่อจิ๊กซอว์ความรู้สำเร็จ 100%! บันทึกผลแล้ว 🏆", "success");
+    }
+
+    function closeVictoryAndRestart() {
+      const modal = document.getElementById("victoryModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      initJigsawGame();
+    }
+
+    // =========================================================================
+    // 11. LIGHTWEIGHT CANVAS CONFETTI
+    // =========================================================================
+    let confettiAnimId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#16A34A", "#CA8A04", "#0D9488", "#FACC15", "#4ADE80", "#FB7185"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        w: 8 + Math.random() * 6,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 3.5,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        vrot: -5 + Math.random() * 10
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 190) {
+          confettiAnimId = requestAnimationFrame(draw);
+        } else {
+          stopConfetti();
+        }
+      }
+      confettiAnimId = requestAnimationFrame(draw);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      const canvas = document.getElementById("confettiCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 12. INIT
+    // =========================================================================
+    function initNavLinks() {
+      const map = [
+        ["navPortalTop", NAV_LINKS.portal],
+        ["navPortalBottom", NAV_LINKS.portal],
+        ["navPortalModal", NAV_LINKS.portal],
+        ["navMatchingTop", NAV_LINKS.game_matching],
+        ["navMatchingBottom", NAV_LINKS.game_matching],
+        ["navSnakesTop", NAV_LINKS.game_snakes],
+        ["navSnakesBottom", NAV_LINKS.game_snakes],
+        ["navSnakesModal", NAV_LINKS.game_snakes]
+      ];
+      map.forEach(([id, url]) => {
+        const el = document.getElementById(id);
+        if (el) el.href = url;
+      });
+      const t = document.getElementById("heroTeacherName");
+      if (t) t.textContent = TEACHER_NAME;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initNavLinks();
+      initHeroBanner();
+      initJigsawGame();
+    });
+  </script>
+</body>
+</html>
