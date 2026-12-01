@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>แบบฝึกหัด &amp; ใบงาน PDF A4: การใช้ทรัพยากรอย่างยั่งยืน | สังคมศึกษาฯ ป.6</title>
+  <title>ใบความรู้โต้ตอบ: การใช้ทรัพยากรอย่างยั่งยืน | สังคมศึกษาฯ ป.6</title>
 
   <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,6 +46,7 @@
       --bg: #F0FDF4;
       --surface: #FFFFFF;
       --text: #14532D;
+      --content-scale: 1;
     }
 
     body {
@@ -55,623 +56,997 @@
       overflow-x: hidden;
     }
 
-    h1, h2, h3, h4, .font-heading, button {
+    h1, h2, h3, h4, .font-heading, button, .nav-pill {
       font-family: 'Mali', cursive, sans-serif;
     }
 
+    /* Dynamic font scaling for classroom projection */
+    .scalable-content {
+      font-size: calc(1.0625rem * var(--content-scale));
+      line-height: 1.75;
+    }
+    .scalable-content h2 {
+      font-size: calc(1.5rem * var(--content-scale));
+      line-height: 1.35;
+    }
+    .scalable-content h3 {
+      font-size: calc(1.2rem * var(--content-scale));
+      line-height: 1.4;
+    }
+    .scalable-content .text-sm-scale {
+      font-size: calc(0.95rem * var(--content-scale));
+    }
+
     /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #DCFCE7; }
-    ::-webkit-scrollbar-thumb { background: #16A34A; border-radius: 999px; }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #DCFCE7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #16A34A;
+      border-radius: 999px;
+    }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
+    /* Card Hover & Smooth Transitions */
     .edu-card {
       background: var(--surface);
       border: 1.5px solid #DCFCE7;
       box-shadow: 0 4px 18px rgba(20, 83, 45, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .edu-card:hover {
+      box-shadow: 0 8px 26px rgba(22, 163, 74, 0.12);
     }
 
-    .tab-btn.active {
-      background: #16A34A;
+    /* Section Checked State */
+    .section-card.is-read {
+      border-color: #16A34A;
+      box-shadow: 0 6px 24px rgba(22, 163, 74, 0.14);
+    }
+
+    /* TOC Active Link */
+    .toc-link.active {
+      background-color: #DCFCE7;
+      color: #14532D;
+      font-weight: 700;
+      border-left: 4px solid #16A34A;
+    }
+
+    /* Mobile TOC pill active */
+    .mobile-toc-pill.active {
+      background-color: #16A34A;
       color: #FFFFFF;
       border-color: #16A34A;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
     }
 
-    /* Drag & Drop */
-    .drag-card {
-      cursor: grab;
-      user-select: none;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .drag-card:active { cursor: grabbing; }
-    .drag-card.selected-card {
-      border-color: #CA8A04 !important;
-      background-color: #FEFCE8 !important;
-      box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.25);
-      transform: translateY(-2px);
-    }
-    .drop-zone.drag-over {
-      border-color: #0D9488 !important;
-      background-color: #CCFBF1 !important;
-      transform: scale(1.01);
-    }
-
-    /* Matching Nodes */
-    .match-item {
-      transition: all 0.18s ease;
-      user-select: none;
-    }
-    .match-item.is-selected {
-      border-color: #CA8A04 !important;
-      background-color: #FEFCE8 !important;
-      box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.25);
-    }
-    .match-item.is-paired {
-      border-color: #0D9488;
-      background-color: #F0FDFA;
-    }
-
-    /* Toast */
+    /* Toast Animation */
     @keyframes slideInUp {
-      from { transform: translateY(18px); opacity: 0; }
+      from { transform: translateY(20px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .toast-enter { animation: slideInUp 0.25s ease forwards; }
-
-    /* A4 Preview Paper inside Modal */
-    .a4-paper {
-      width: 210mm;
-      max-width: 100%;
-      min-height: 297mm;
-      background: #FFFFFF;
-      color: #111827;
-      margin: 0 auto;
-      padding: 14mm 15mm;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
-      font-family: 'Sarabun', sans-serif;
-      line-height: 1.55;
-    }
-    .a4-paper h1, .a4-paper h2, .a4-paper h3 {
-      font-family: 'Mali', cursive, sans-serif;
-    }
-    .print-question-item {
-      break-inside: avoid;
-      page-break-inside: avoid;
+    .toast-enter {
+      animation: slideInUp 0.28s ease forwards;
     }
 
-    /* ==================== PRINT STYLES (A4 PORTRAIT) ==================== */
-    @page {
-      size: A4 portrait;
-      margin: 12mm 15mm;
+    /* Subtle floating SVG animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
     }
 
-    #printOnlyRoot {
+    /* Hide scrollbar for mobile TOC */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
 
+    /* Print optimization */
     @media print {
-      body {
-        background: #FFFFFF !important;
-        color: #000000 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .no-print, #appShell, #studentModal, #printStudioModal, #toastContainer {
-        display: none !important;
-      }
-      #printOnlyRoot {
-        display: block !important;
-        width: 100% !important;
-        background: #FFFFFF !important;
-      }
-      .a4-paper {
-        width: 100% !important;
-        min-height: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-      }
-      .print-question-item {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .edu-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; break-inside: avoid; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-green-200 selection:text-green-900">
 
-  <!-- ==================== MAIN INTERACTIVE APP SHELL ==================== -->
-  <div id="appShell" class="min-h-screen flex flex-col">
+  <!-- ==================== TOP SCROLL LINE ==================== -->
+  <div class="fixed top-0 left-0 w-full h-1 bg-green-100 z-50 no-print">
+    <div id="scrollLineBar" class="h-full bg-gradient-to-r from-[#16A34A] via-[#0D9488] to-[#CA8A04] transition-all duration-150" style="width: 0%;"></div>
+  </div>
 
-    <!-- STICKY HEADER -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-green-200 shadow-sm no-print">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <!-- Left Navigation -->
+  <!-- ==================== STICKY HEADER NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-green-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand & Back to Portal -->
+        <div class="flex items-center gap-2.5">
+          <a id="navPortalTop" href="index.html"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 text-sm font-semibold transition">
+            <span>🏠</span>
+            <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+          </a>
           <div class="flex items-center gap-2">
-            <a id="navPortalTop" href="index.html"
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 text-xs sm:text-sm font-bold transition">
-              <span>🏠</span>
-              <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
-            </a>
-            <a id="navKnowledgeTop" href="01-knowledge.html"
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs sm:text-sm font-bold transition">
-              <span>⬅️</span>
-              <span class="hidden md:inline">ใบความรู้: นำเสนอเว็บไซต์</span>
-              <span class="md:hidden">ใบความรู้</span>
-            </a>
-          </div>
-
-          <!-- Right Controls -->
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Prominent Print Studio Button -->
-            <button type="button" onclick="openPrintStudio()"
-                    class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl bg-[#CA8A04] hover:bg-yellow-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <span>🖨️</span>
-              <span class="hidden sm:inline">พิมพ์ / ดาวน์โหลดใบงาน PDF (A4)</span>
-              <span class="sm:hidden">ใบงาน A4</span>
-            </button>
-
-            <!-- Sound Toggle -->
-            <button type="button" onclick="toggleSound()"
-                    class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-50 hover:bg-green-100 border border-green-200 text-[#16A34A] transition"
-                    title="เปิด/ปิดเสียงเอฟเฟกต์">
-              <i id="soundIcon" class="fa-solid fa-volume-high"></i>
-            </button>
-
-            <!-- Student Profile -->
-            <button type="button" onclick="openStudentModal()"
-                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold transition">
-              <i class="fa-solid fa-user-graduate text-[#CA8A04]"></i>
-              <span id="headerStudentName" class="max-w-[85px] sm:max-w-[130px] truncate">ลงชื่อนักเรียน</span>
-            </button>
-
-            <!-- Next Game Link -->
-            <a id="navBoardgameTop" href="03-game-board.html"
-               class="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold shadow-sm transition">
-              <span>บอร์ดเกมเดินกระดาน 28 ช่อง</span>
-              <span>➡️</span>
-            </a>
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#16A34A] text-white text-sm shadow-sm">
+              <i class="fa-solid fa-leaf"></i>
+            </span>
+            <div class="leading-tight">
+              <div class="font-heading font-bold text-sm sm:text-base text-[#14532D]">ใบความรู้โต้ตอบ ป.6</div>
+              <div class="text-[11px] text-green-700 font-medium hidden md:block">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</div>
+            </div>
           </div>
         </div>
 
-        <!-- Score Progress Summary Strip -->
-        <div class="mt-2 pt-2 border-t border-green-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-          <div class="flex items-center gap-2 font-heading font-bold text-[#14532D]">
-            <i class="fa-solid fa-trophy text-[#CA8A04]"></i>
-            <span>คะแนนรวมแบบฝึกหัด:</span>
-            <span id="totalScoreText" class="text-[#16A34A] text-base">0 / 25</span>
-            <span id="worksheetDonePill" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs border border-emerald-300">
-              <i class="fa-solid fa-circle-check"></i> บันทึกผลแล้ว
+        <!-- Classroom Controls: Font Scale, Sound, Student Profile, Next Page -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Font Size Controls -->
+          <div class="inline-flex items-center bg-green-50 border border-green-200 rounded-xl p-0.5" title="ปรับขนาดตัวอักษรสำหรับสอนหน้าชั้น">
+            <button type="button" onclick="adjustFontSize(-0.1)" aria-label="ลดขนาดตัวอักษร"
+                    class="px-2 py-1 text-xs sm:text-sm font-bold text-[#14532D] hover:bg-white rounded-lg transition">
+              ก-
+            </button>
+            <button type="button" onclick="resetFontSize()" aria-label="ขนาดตัวอักษรปกติ"
+                    class="px-2 py-1 text-xs sm:text-sm font-bold text-[#16A34A] hover:bg-white rounded-lg transition border-x border-green-200/70">
+              ก
+            </button>
+            <button type="button" onclick="adjustFontSize(0.1)" aria-label="ขยายขนาดตัวอักษร"
+                    class="px-2 py-1 text-xs sm:text-sm font-bold text-[#14532D] hover:bg-white rounded-lg transition">
+              ก+
+            </button>
+          </div>
+
+          <!-- Sound Toggle -->
+          <button id="soundToggleBtn" type="button" onclick="toggleSound()"
+                  class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-50 hover:bg-green-100 border border-green-200 text-[#16A34A] transition"
+                  title="เปิด/ปิดเสียงเอฟเฟกต์">
+            <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+          </button>
+
+          <!-- Student Profile Pill -->
+          <button type="button" onclick="openStudentModal()"
+                  class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold transition">
+            <i class="fa-solid fa-user-graduate text-[#CA8A04]"></i>
+            <span id="headerStudentName" class="max-w-[90px] sm:max-w-[140px] truncate">ลงชื่อนักเรียน</span>
+          </button>
+
+          <!-- Next Web Link -->
+          <a id="navWorksheetTop" href="02-worksheet.html"
+             class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-semibold shadow-sm transition">
+            <span>แบบฝึกหัด &amp; ใบงาน PDF A4</span>
+            <span>➡️</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Reading Progress Bar Row -->
+      <div class="mt-2 pt-2 border-t border-green-100 flex items-center gap-3">
+        <div class="flex items-center gap-1.5 text-xs font-heading font-bold text-[#14532D] whitespace-nowrap">
+          <i class="fa-solid fa-book-open-reader text-[#0D9488]"></i>
+          <span>ความคืบหน้าการอ่าน:</span>
+          <span id="progressPercentText" class="text-[#16A34A] text-sm">0%</span>
+        </div>
+        <div class="flex-1 h-2.5 bg-green-100 rounded-full overflow-hidden border border-green-200/70">
+          <div id="readingProgressBar" class="h-full bg-gradient-to-r from-[#16A34A] to-[#0D9488] rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <span id="progressCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-[#14532D] whitespace-nowrap">
+          0/6 หัวข้อ
+        </span>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal TOC -->
+    <div class="lg:hidden border-t border-green-100 bg-[#F0FDF4]/90 px-3 py-2 overflow-x-auto no-scrollbar">
+      <div id="mobileTocList" class="flex items-center gap-2 min-w-max text-xs">
+        <a href="#sec-intro" data-sec="sec-intro" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-white border border-green-200 text-[#14532D] font-semibold transition">เป้าหมาย &amp; สาระสำคัญ</a>
+        <a href="#sec-1" data-sec="sec-1" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-white border border-green-200 text-[#14532D] font-semibold transition">1. ความหมายทรัพยากร</a>
+        <a href="#sec-2" data-sec="sec-2" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-white border border-green-200 text-[#14532D] font-semibold transition">2. หลัก 7R</a>
+        <a href="#sec-3" data-sec="sec-3" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-white border border-green-200 text-[#14532D] font-semibold transition">3. ประโยชน์</a>
+        <a href="#sec-4" data-sec="sec-4" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-white border border-green-200 text-[#14532D] font-semibold transition">4. สร้างจิตสำนึก</a>
+        <a href="#sec-5" data-sec="sec-5" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-white border border-green-200 text-[#14532D] font-semibold transition">5. วางแผน &amp; เทคโนโลยี</a>
+        <a href="#sec-summary" data-sec="sec-summary" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 font-semibold transition">⚡ สรุป 1 นาที</a>
+        <a href="#sec-quiz" data-sec="sec-quiz" class="mobile-toc-pill px-3 py-1.5 rounded-full bg-teal-50 border border-teal-300 text-teal-900 font-semibold transition">🎯 เช็กความเข้าใจ 3 ข้อ</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="relative overflow-hidden border-b border-green-200">
+    <!-- Optional Custom Banner Image Layer -->
+    <div id="heroBannerImageWrap" class="hidden absolute inset-0 z-0">
+      <img id="heroBannerImg" alt="แบนเนอร์บทเรียนการใช้ทรัพยากรอย่างยั่งยืน" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#14532D]/90 via-[#16A34A]/75 to-[#0D9488]/80"></div>
+    </div>
+
+    <!-- Default Fallback Gradient Hero Layer -->
+    <div id="heroBannerFallback" class="absolute inset-0 z-0 bg-gradient-to-br from-[#14532D] via-[#16A34A] to-[#0D9488]">
+      <!-- Subtle decorative pattern SVG -->
+      <svg class="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="leafPattern" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path d="M30 8 C42 8 50 18 50 30 C38 30 30 22 30 8 Z" fill="#FFFFFF" />
+            <circle cx="12" cy="46" r="4" fill="#FDE047" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#leafPattern)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs sm:text-sm font-heading font-semibold">
+              <i class="fa-solid fa-book"></i> วิชาสังคมศึกษาฯ (สาระเศรษฐศาสตร์)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CA8A04] text-white text-xs sm:text-sm font-heading font-bold shadow-sm">
+              ระดับชั้น ป.6 • ตัวชี้วัด ส 3.1 ป.6/3
+            </span>
+            <span id="heroCompletedBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-300 text-[#14532D] text-xs sm:text-sm font-heading font-bold shadow-sm">
+              <i class="fa-solid fa-circle-check"></i> เรียนจบบทเรียนนี้แล้ว
             </span>
           </div>
-          <div class="flex items-center gap-2 flex-1 max-w-md">
-            <div class="flex-1 h-2.5 bg-green-100 rounded-full overflow-hidden border border-green-200/70">
-              <div id="totalScoreBar" class="h-full bg-gradient-to-r from-[#16A34A] via-[#0D9488] to-[#CA8A04] rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-            <span id="totalScorePct" class="font-heading font-bold text-[#0D9488] min-w-[38px] text-right">0%</span>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-[2.6rem] font-heading font-bold leading-tight drop-shadow-sm">
+            หน่วยการเรียนรู้ที่ 2<br class="sm:hidden" />
+            <span class="text-amber-200">การใช้ทรัพยากรอย่างยั่งยืน</span>
+          </h1>
+
+          <p class="mt-3 text-green-50 text-base sm:text-lg max-w-2xl leading-relaxed">
+            เรียนรู้ความหมายของทรัพยากรทางเศรษฐศาสตร์ หลักการใช้ทรัพยากรให้เกิดประโยชน์สูงสุด <strong>7R</strong> ประโยชน์ต่อชุมชน การสร้างจิตสำนึก และการประยุกต์ใช้เทคโนโลยีรักษ์โลก
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-green-100">
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-school text-amber-300"></i>
+              <span>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-chalkboard-user text-amber-300"></i>
+              <span>ครูผู้สอน: <strong id="heroTeacherName" class="text-white">ครูมูนีร เสาะเล๊าะ</strong></span>
+            </span>
           </div>
         </div>
-      </div>
-    </header>
 
-    <!-- HERO BANNER -->
-    <section class="relative overflow-hidden border-b border-green-200">
-      <div id="heroBannerImageWrap" class="hidden absolute inset-0 z-0">
-        <img id="heroBannerImg" alt="แบนเนอร์แบบฝึกหัดการใช้ทรัพยากรอย่างยั่งยืน" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#14532D]/90 via-[#16A34A]/75 to-[#0D9488]/80"></div>
-      </div>
-      <div id="heroBannerFallback" class="absolute inset-0 z-0 bg-gradient-to-br from-[#14532D] via-[#16A34A] to-[#0D9488]">
-        <svg class="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="wsPattern" width="56" height="56" patternUnits="userSpaceOnUse">
-              <circle cx="14" cy="14" r="3" fill="#FEF08A" />
-              <path d="M36 24 L46 34 L36 44 L26 34 Z" fill="#FFFFFF" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#wsPattern)" />
-        </svg>
-      </div>
-
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-8 text-white">
-            <div class="flex flex-wrap items-center gap-2 mb-2.5">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs sm:text-sm font-heading font-semibold">
-                <i class="fa-solid fa-pen-to-square"></i> เว็บที่ 2 • แบบฝึกหัดโต้ตอบ &amp; ใบงาน PDF A4
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CA8A04] text-white text-xs sm:text-sm font-heading font-bold">
-                สังคมศึกษาฯ ป.6 • ตัวชี้วัด ส 3.1 ป.6/3
-              </span>
-            </div>
-            <h1 class="text-2xl sm:text-4xl font-heading font-bold leading-tight drop-shadow-sm">
-              แบบฝึกหัด 5 ตอน 25 ข้อ:<br class="sm:hidden" />
-              <span class="text-amber-200">การใช้ทรัพยากรอย่างยั่งยืน</span>
-            </h1>
-            <p class="mt-2.5 text-green-50 text-sm sm:text-base max-w-2xl">
-              ฝึกฝนครบทั้ง 5 รูปแบบ (ตอบสั้น • วิเคราะห์จัดกลุ่ม • ถูก-ผิด • เติมคำ • โยงเส้นจับคู่ SVG) ตรวจคำตอบอัตโนมัติพร้อมเฉลย และสั่งพิมพ์เป็นใบงานกระดาษ A4 ได้ทั้งฉบับนักเรียนและฉบับเฉลยครู
-            </p>
-            <div class="mt-4 flex flex-wrap items-center gap-3">
-              <button type="button" onclick="openPrintStudio()"
-                      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white text-[#14532D] hover:bg-amber-50 font-heading font-bold text-sm sm:text-base shadow-lg transition">
-                <span>🖨️ พิมพ์ / ดาวน์โหลดใบงาน PDF (A4)</span>
-              </button>
-              <span class="text-xs sm:text-sm text-green-100 inline-flex items-center gap-1.5">
-                <i class="fa-solid fa-school text-amber-300"></i> โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | ครูผู้สอน: <strong id="heroTeacherName" class="text-white">ครูมูนีร เสาะเล๊าะ</strong>
-              </span>
-            </div>
-          </div>
-
-          <!-- Inline SVG Illustration -->
-          <div class="lg:col-span-4 hidden lg:flex justify-center">
-            <svg viewBox="0 0 260 190" class="w-60 h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพประกอบใบงานและแบบฝึกหัด">
-              <rect x="44" y="16" width="142" height="162" rx="14" fill="#FFFFFF" stroke="#DCFCE7" stroke-width="4" />
-              <rect x="62" y="34" width="106" height="12" rx="6" fill="#16A34A" />
-              <rect x="62" y="58" width="76" height="8" rx="4" fill="#CBD5E1" />
-              <rect x="62" y="76" width="104" height="8" rx="4" fill="#E2E8F0" />
-              <circle cx="70" cy="104" r="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5" />
-              <path d="M66 104 L69 107 L75 100" stroke="#16A34A" stroke-width="2.5" fill="none" stroke-linecap="round" />
-              <rect x="86" y="100" width="80" height="8" rx="4" fill="#94A3B8" />
-              <circle cx="70" cy="130" r="9" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5" />
-              <path d="M66 130 L69 133 L75 126" stroke="#CA8A04" stroke-width="2.5" fill="none" stroke-linecap="round" />
-              <rect x="86" y="126" width="68" height="8" rx="4" fill="#94A3B8" />
-              <rect x="62" y="150" width="54" height="14" rx="7" fill="#0D9488" />
-              <!-- Pencil -->
-              <g transform="translate(178, 86) rotate(28)">
-                <rect x="0" y="0" width="18" height="68" rx="4" fill="#FACC15" stroke="#CA8A04" stroke-width="2" />
-                <polygon points="0,68 18,68 9,86" fill="#FDE68A" stroke="#CA8A04" stroke-width="2" />
-                <polygon points="6,80 12,80 9,86" fill="#14532D" />
-                <rect x="0" y="-10" width="18" height="12" rx="3" fill="#FB7185" />
-              </g>
+        <!-- Inline SVG Hero Illustration -->
+        <div class="lg:col-span-4 flex justify-center">
+          <div class="w-56 sm:w-64 lg:w-full max-w-[290px] float-slow">
+            <svg viewBox="0 0 320 240" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพประกอบการใช้ทรัพยากรอย่างยั่งยืน">
+              <!-- Soft Glow Circle -->
+              <circle cx="160" cy="122" r="96" fill="rgba(255,255,255,0.16)" />
+              <circle cx="160" cy="122" r="76" fill="rgba(255,255,255,0.14)" />
+              <!-- Earth Globe -->
+              <circle cx="160" cy="130" r="64" fill="#0D9488" stroke="#FFFFFF" stroke-width="4" />
+              <!-- Continents -->
+              <path d="M122 104 C135 95, 152 100, 158 112 C164 124, 148 138, 134 142 C118 145, 112 120, 122 104 Z" fill="#4ADE80" />
+              <path d="M174 96 C192 98, 206 112, 205 130 C203 148, 186 154, 175 142 C168 132, 166 108, 174 96 Z" fill="#22C55E" />
+              <path d="M145 156 C158 152, 172 160, 174 174 C160 182, 142 178, 138 166 Z" fill="#86EFAC" />
+              <!-- Sprout on Top -->
+              <path d="M160 68 L160 40" stroke="#FEF08A" stroke-width="5" stroke-linecap="round" />
+              <path d="M160 48 C142 46, 132 32, 136 20 C150 20, 160 32, 160 48 Z" fill="#86EFAC" stroke="#FFFFFF" stroke-width="2" />
+              <path d="M160 44 C178 42, 190 28, 186 14 C172 14, 160 28, 160 44 Z" fill="#FDE047" stroke="#FFFFFF" stroke-width="2" />
+              <!-- Wind Turbine Left -->
+              <line x1="68" y1="196" x2="68" y2="128" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              <circle cx="68" cy="128" r="5" fill="#FDE047" />
+              <path d="M68 128 L68 100 M68 128 L92 142 M68 128 L44 142" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Solar Panel Right -->
+              <polygon points="222,174 274,162 286,192 234,204" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2.5" />
+              <line x1="248" y1="168" x2="260" y2="198" stroke="#93C5FD" stroke-width="1.5" />
+              <line x1="228" y1="189" x2="280" y2="177" stroke="#93C5FD" stroke-width="1.5" />
+              <line x1="254" y1="198" x2="254" y2="212" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              <!-- Recycle Arrows Badge -->
+              <rect x="116" y="198" width="88" height="28" rx="14" fill="#FFFFFF" />
+              <text x="160" y="217" text-anchor="middle" fill="#14532D" font-family="Mali, sans-serif" font-size="13" font-weight="700">♻️ หลัก 7R</text>
             </svg>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+  <!-- ==================== MAIN LAYOUT (SIDEBAR + CONTENT) ==================== -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- 5-TAB NAVIGATION BAR -->
-      <div class="edu-card rounded-2xl p-2.5 sm:p-3">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
-          <button type="button" id="tabBtn-1" onclick="switchTab(1)"
-                  class="tab-btn active shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-green-200 bg-green-50/60 text-[#14532D] font-heading font-bold text-xs sm:text-sm transition">
-            <span>✍️ ตอนที่ 1: ตอบคำถามสั้น</span>
-            <span id="badgeScore-1" class="px-2 py-0.5 rounded-full bg-white/80 text-[#14532D] text-xs">0/5</span>
-          </button>
-          <button type="button" id="tabBtn-2" onclick="switchTab(2)"
-                  class="tab-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-green-200 bg-green-50/60 text-[#14532D] font-heading font-bold text-xs sm:text-sm transition">
-            <span>🗂️ ตอนที่ 2: วิเคราะห์จัดกลุ่ม</span>
-            <span id="badgeScore-2" class="px-2 py-0.5 rounded-full bg-white/80 text-[#14532D] text-xs">0/5</span>
-          </button>
-          <button type="button" id="tabBtn-3" onclick="switchTab(3)"
-                  class="tab-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-green-200 bg-green-50/60 text-[#14532D] font-heading font-bold text-xs sm:text-sm transition">
-            <span>✅ ตอนที่ 3: ถูก - ผิด</span>
-            <span id="badgeScore-3" class="px-2 py-0.5 rounded-full bg-white/80 text-[#14532D] text-xs">0/5</span>
-          </button>
-          <button type="button" id="tabBtn-4" onclick="switchTab(4)"
-                  class="tab-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-green-200 bg-green-50/60 text-[#14532D] font-heading font-bold text-xs sm:text-sm transition">
-            <span>🔤 ตอนที่ 4: เติมคำในช่องว่าง</span>
-            <span id="badgeScore-4" class="px-2 py-0.5 rounded-full bg-white/80 text-[#14532D] text-xs">0/5</span>
-          </button>
-          <button type="button" id="tabBtn-5" onclick="switchTab(5)"
-                  class="tab-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-green-200 bg-green-50/60 text-[#14532D] font-heading font-bold text-xs sm:text-sm transition">
-            <span>🔗 ตอนที่ 5: โยงเส้นจับคู่ SVG</span>
-            <span id="badgeScore-5" class="px-2 py-0.5 rounded-full bg-white/80 text-[#14532D] text-xs">0/5</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- ==================== PART 1: SHORT ANSWER ==================== -->
-      <section id="panel-1" class="tab-panel edu-card rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-green-100">
-          <div>
-            <span class="text-xs font-heading font-bold uppercase tracking-wider text-[#16A34A]">ตอนที่ 1 • 5 คะแนน</span>
-            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#14532D]">แบบฝึกหัดตอบคำถามสั้น (Short Answer)</h2>
-            <p class="text-sm text-green-800 mt-0.5">พิมพ์คำตอบที่ถูกต้องลงในช่องว่าง ระบบตรวจคำสำคัญอัตโนมัติ (รองรับคำพ้องความหมายและตัดช่องว่างส่วนเกิน)</p>
+      <!-- LEFT STICKY SIDEBAR TOC (Desktop) -->
+      <aside class="hidden lg:block lg:col-span-3 sticky top-[126px] no-print">
+        <div class="edu-card rounded-2xl p-4">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-green-100">
+            <h2 class="font-heading font-bold text-base text-[#14532D] flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-[#16A34A]"></i> สารบัญบทเรียน
+            </h2>
+            <span id="sidebarBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-[#16A34A]">0/6</span>
           </div>
-          <div id="partScoreBanner-1" class="px-4 py-2 rounded-2xl bg-green-50 border border-green-200 font-heading font-bold text-[#14532D]">
-            คะแนนตอนที่ 1: <span class="text-[#16A34A]">0 / 5</span>
-          </div>
-        </div>
 
-        <div id="part1Container" class="space-y-4"></div>
+          <nav id="desktopTocList" class="space-y-1 text-sm">
+            <a href="#sec-intro" data-sec="sec-intro" class="toc-link flex items-center justify-between px-3 py-2 rounded-xl text-green-900 hover:bg-green-50 transition">
+              <span>🎯 เป้าหมาย &amp; สาระสำคัญ</span>
+              <i class="toc-check fa-regular fa-circle text-green-300"></i>
+            </a>
+            <a href="#sec-1" data-sec="sec-1" class="toc-link flex items-center justify-between px-3 py-2 rounded-xl text-green-900 hover:bg-green-50 transition">
+              <span>1. ความหมายของทรัพยากร</span>
+              <i class="toc-check fa-regular fa-circle text-green-300"></i>
+            </a>
+            <a href="#sec-2" data-sec="sec-2" class="toc-link flex items-center justify-between px-3 py-2 rounded-xl text-green-900 hover:bg-green-50 transition">
+              <span>2. หลัก 7R ใช้คุ้มค่า</span>
+              <i class="toc-check fa-regular fa-circle text-green-300"></i>
+            </a>
+            <a href="#sec-3" data-sec="sec-3" class="toc-link flex items-center justify-between px-3 py-2 rounded-xl text-green-900 hover:bg-green-50 transition">
+              <span>3. ประโยชน์ความยั่งยืน</span>
+              <i class="toc-check fa-regular fa-circle text-green-300"></i>
+            </a>
+            <a href="#sec-4" data-sec="sec-4" class="toc-link flex items-center justify-between px-3 py-2 rounded-xl text-green-900 hover:bg-green-50 transition">
+              <span>4. การสร้างจิตสำนึก</span>
+              <i class="toc-check fa-regular fa-circle text-green-300"></i>
+            </a>
+            <a href="#sec-5" data-sec="sec-5" class="toc-link flex items-center justify-between px-3 py-2 rounded-xl text-green-900 hover:bg-green-50 transition">
+              <span>5. วางแผน &amp; เทคโนโลยี</span>
+              <i class="toc-check fa-regular fa-circle text-green-300"></i>
+            </a>
+            <div class="pt-2 mt-2 border-t border-green-100 space-y-1">
+              <a href="#sec-summary" data-sec="sec-summary" class="toc-link flex items-center gap-2 px-3 py-2 rounded-xl text-amber-900 bg-amber-50/70 hover:bg-amber-100 transition font-semibold">
+                <span>⚡ จำง่ายใน 1 นาที</span>
+              </a>
+              <a href="#sec-quiz" data-sec="sec-quiz" class="toc-link flex items-center gap-2 px-3 py-2 rounded-xl text-teal-900 bg-teal-50/70 hover:bg-teal-100 transition font-semibold">
+                <span>📝 เช็กความเข้าใจ 3 ข้อ</span>
+              </a>
+            </div>
+          </nav>
 
-        <div class="mt-6 pt-4 border-t border-green-100 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="resetPart1()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
-            <i class="fa-solid fa-rotate-left"></i> ทำใหม่ตอนที่ 1
-          </button>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="gradePart1()"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
-              <i class="fa-solid fa-check-double"></i> ตรวจคำตอบตอนที่ 1
-            </button>
-            <button type="button" onclick="switchTab(2)"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white font-heading font-bold text-sm transition">
-              <span>ไปตอนที่ 2</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
+          <!-- Quick Jump to Series -->
+          <div class="mt-4 pt-3 border-t border-green-100">
+            <p class="text-xs text-green-700 font-semibold mb-2">ชุดบทเรียนนี้:</p>
+            <a id="navWorksheetSide" href="02-worksheet.html"
+               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold shadow-sm transition">
+              <span>ไปทำใบงาน PDF A4</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
           </div>
         </div>
-      </section>
+      </aside>
 
-      <!-- ==================== PART 2: CATEGORIZATION ==================== -->
-      <section id="panel-2" class="tab-panel hidden edu-card rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-green-100">
-          <div>
-            <span class="text-xs font-heading font-bold uppercase tracking-wider text-[#0D9488]">ตอนที่ 2 • 5 คะแนน</span>
-            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#14532D]">แบบฝึกหัดวิเคราะห์ความสัมพันธ์และจัดกลุ่มหลัก 7R</h2>
-            <p class="text-sm text-green-800 mt-0.5"><strong>วิธีทำ:</strong> ลากการ์ดสถานการณ์ไปวางในหมวดหมู่ หรือ <strong>คลิกการ์ดแล้วคลิกหมวดหมู่</strong> (หรือกดปุ่มเลือกหมวดบนการ์ดได้ทันที)</p>
+      <!-- MAIN LEARNING CONTENT -->
+      <main class="lg:col-span-9 space-y-6 scalable-content">
+
+        <!-- ==================== SECTION 0: เป้าหมายการเรียนรู้ & จุดประกายความคิด ==================== -->
+        <article id="sec-intro" class="edu-card section-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-[#14532D] text-sm font-heading font-bold">
+              <i class="fa-solid fa-bullseye text-[#16A34A]"></i> เป้าหมายการเรียนรู้ &amp; สาระสำคัญ
+            </span>
+            <span class="text-xs font-semibold text-[#0D9488] bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">มาตรฐาน ส 3.1 ป.6/3</span>
           </div>
-          <div id="partScoreBanner-2" class="px-4 py-2 rounded-2xl bg-green-50 border border-green-200 font-heading font-bold text-[#14532D]">
-            คะแนนตอนที่ 2: <span class="text-[#16A34A]">0 / 5</span>
+
+          <!-- จุดประสงค์ & สาระสำคัญ -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4">
+              <h3 class="font-heading font-bold text-[#16A34A] flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-flag-checkered"></i> ตัวชี้วัดปลายทาง
+              </h3>
+              <p class="text-[#14532D]">
+                <strong>บอกวิธีและประโยชน์ของการใช้ทรัพยากรอย่างยั่งยืน (ส 3.1 ป.6/3)</strong><br />
+                เข้าใจการบริหารจัดการทรัพยากรที่มีอยู่จำกัดได้อย่างมีประสิทธิภาพ คุ้มค่า และยึดหลักเศรษฐกิจพอเพียง
+              </p>
+            </div>
+            <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4">
+              <h3 class="font-heading font-bold text-[#CA8A04] flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-lightbulb"></i> สาระสำคัญ
+              </h3>
+              <p class="text-[#14532D]">
+                ทรัพยากรเป็นสิ่งจำเป็นต่อการดำรงชีวิต ทรัพยากรบางชนิดมีอยู่อย่างจำกัด เมื่อนำมาใช้อย่างฟุ่มเฟือยก็จะหมดไป การสร้างจิตสำนึกให้คนรู้คุณค่าจะทำให้มีทรัพยากรใช้ได้ยาวนานขึ้น
+              </p>
+            </div>
           </div>
-        </div>
 
-        <!-- Unassigned Cards Pool -->
-        <div class="mb-5">
-          <div class="font-heading font-bold text-sm text-[#14532D] mb-2 flex items-center gap-2">
-            <i class="fa-solid fa-layer-group text-[#CA8A04]"></i> การ์ดสถานการณ์ที่รอจัดกลุ่ม:
+          <!-- จุดประกายความคิด -->
+          <div class="rounded-2xl bg-gradient-to-r from-[#0D9488] to-[#16A34A] text-white p-5 mb-5 shadow-md">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0">
+                💧
+              </div>
+              <div>
+                <div class="text-xs uppercase tracking-wider text-amber-200 font-heading font-bold mb-1">จุดประกายความคิด ชวนคุยหน้าชั้นเรียน</div>
+                <blockquote class="font-heading text-lg sm:text-xl font-bold text-white">
+                  “วันวานน้ำมี &nbsp; วันนี้น้ำหมด &nbsp; ใช้น้ำไม่ลด &nbsp; อนาคตอดน้ำ”
+                </blockquote>
+                <p class="text-green-50 text-sm-scale mt-1">
+                  นักเรียนคิดว่าคำขวัญนี้เตือนใจเราเรื่องอะไร? หากเราใช้น้ำและทรัพยากรอย่างสิ้นเปลือง อนาคตจะเกิดอะไรขึ้น?
+                </p>
+              </div>
+            </div>
           </div>
-          <div id="catPool" class="min-h-[74px] p-3 rounded-2xl bg-[#F0FDF4] border-2 border-dashed border-green-300 flex flex-wrap gap-2.5"
-               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropToCategory(event, null)">
+
+          <!-- 3 แนวทางหลักการใช้ทรัพยากรอย่างยั่งยืน -->
+          <div class="mb-5">
+            <h3 class="font-heading font-bold text-[#14532D] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-earth-asia text-[#0D9488]"></i> 3 แนวทางภาพรวมของการใช้ทรัพยากรอย่างยั่งยืน
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-center">
+                <div class="text-3xl mb-2">☀️🌬️</div>
+                <div class="font-heading font-bold text-sky-900">1. การใช้สิ่งอื่นทดแทน</div>
+                <p class="text-sm-scale text-sky-800 mt-1">เช่น พลังงานแสงอาทิตย์ พลังงานลม แทนน้ำมันและถ่านหิน</p>
+              </div>
+              <div class="rounded-2xl bg-green-50 border border-green-200 p-4 text-center">
+                <div class="text-3xl mb-2">♻️🔄</div>
+                <div class="font-heading font-bold text-green-900">2. การนำกลับมาใช้ใหม่</div>
+                <p class="text-sm-scale text-green-800 mt-1">คัดแยกขยะ ใช้ซ้ำ ซ่อมแซม และแปรรูปนำกลับมาใช้ใหม่</p>
+              </div>
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center">
+                <div class="text-3xl mb-2">🔍⛏️</div>
+                <div class="font-heading font-bold text-amber-900">3. สำรวจแหล่งทรัพยากรเพิ่ม</div>
+                <p class="text-sm-scale text-amber-800 mt-1">สำรวจหาแหล่งทรัพยากรธรรมชาติเพิ่มเติมอย่างรอบคอบและเป็นมิตรต่อโลก</p>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- 3 Category Drop Zones -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="catZonesGrid"></div>
-
-        <!-- Part 2 Feedback Box -->
-        <div id="part2FeedbackBox" class="hidden mt-5 rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-sm"></div>
-
-        <div class="mt-6 pt-4 border-t border-green-100 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="resetPart2()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
-            <i class="fa-solid fa-rotate-left"></i> ทำใหม่ตอนที่ 2
-          </button>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="gradePart2()"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
-              <i class="fa-solid fa-check-double"></i> ตรวจคำตอบตอนที่ 2
-            </button>
-            <button type="button" onclick="switchTab(3)"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white font-heading font-bold text-sm transition">
-              <span>ไปตอนที่ 3</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PART 3: TRUE / FALSE ==================== -->
-      <section id="panel-3" class="tab-panel hidden edu-card rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-green-100">
-          <div>
-            <span class="text-xs font-heading font-bold uppercase tracking-wider text-[#CA8A04]">ตอนที่ 3 • 5 คะแนน</span>
-            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#14532D]">แบบฝึกหัดถูก - ผิด (True / False)</h2>
-            <p class="text-sm text-green-800 mt-0.5">อ่านข้อความสถานการณ์แล้วกดปุ่ม <strong>ถูก</strong> หรือ <strong>ผิด</strong> เพื่อรับคำอธิบายเหตุผลทันที</p>
-          </div>
-          <div id="partScoreBanner-3" class="px-4 py-2 rounded-2xl bg-green-50 border border-green-200 font-heading font-bold text-[#14532D]">
-            คะแนนตอนที่ 3: <span class="text-[#16A34A]">0 / 5</span>
-          </div>
-        </div>
-
-        <div id="part3Container" class="space-y-4"></div>
-
-        <div class="mt-6 pt-4 border-t border-green-100 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="resetPart3()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
-            <i class="fa-solid fa-rotate-left"></i> ทำใหม่ตอนที่ 3
-          </button>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="gradePart3()"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
-              <i class="fa-solid fa-check-double"></i> สรุปคะแนนตอนที่ 3
-            </button>
-            <button type="button" onclick="switchTab(4)"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white font-heading font-bold text-sm transition">
-              <span>ไปตอนที่ 4</span> <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PART 4: FILL IN THE BLANKS ==================== -->
-      <section id="panel-4" class="tab-panel hidden edu-card rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-green-100">
-          <div>
-            <span class="text-xs font-heading font-bold uppercase tracking-wider text-[#16A34A]">ตอนที่ 4 • 5 คะแนน</span>
-            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#14532D]">แบบฝึกหัดเติมคำในช่องว่าง (Fill in the Blanks)</h2>
-            <p class="text-sm text-green-800 mt-0.5">คลิกเลือกคำจาก <strong>คลังคำ (Word Bank)</strong> เพื่อเติมลงช่องว่างที่เลือก หรือพิมพ์เติมลงในช่องว่างได้โดยตรง</p>
-          </div>
-          <div id="partScoreBanner-4" class="px-4 py-2 rounded-2xl bg-green-50 border border-green-200 font-heading font-bold text-[#14532D]">
-            คะแนนตอนที่ 4: <span class="text-[#16A34A]">0 / 5</span>
-          </div>
-        </div>
-
-        <!-- Word Bank -->
-        <div class="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 mb-5">
-          <div class="font-heading font-bold text-sm text-amber-900 mb-2.5 flex items-center gap-2">
-            <i class="fa-solid fa-tags text-[#CA8A04]"></i> คลังคำ (Word Bank) — คลิกคำเพื่อเติมลงช่องว่าง:
-          </div>
-          <div id="wordBankContainer" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <div id="part4Container" class="space-y-4"></div>
-
-        <div class="mt-6 pt-4 border-t border-green-100 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="resetPart4()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
-            <i class="fa-solid fa-eraser"></i> ล้างคำตอบตอนที่ 4
-          </button>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="gradePart4()"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
-              <i class="fa-solid fa-check-double"></i> ตรวจคำตอบตอนที่ 4
-            </button>
-            <button type="button" onclick="switchTab(5)"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white font-heading font-bold text-sm transition">
-              <span>ไปตอนที่ 5</span> <i class="fa-solid fa-arrow-right"></i>
+          <!-- Checklist Button -->
+          <div class="flex justify-end pt-3 border-t border-green-100 no-print">
+            <button type="button" data-check-btn="sec-intro" onclick="toggleSectionRead('sec-intro')"
+                    class="check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition">
+              <i class="fa-regular fa-square"></i>
+              <span>อ่านเข้าใจแล้ว</span>
             </button>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- ==================== PART 5: INTERACTIVE SVG LINE MATCHING ==================== -->
-      <section id="panel-5" class="tab-panel hidden edu-card rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-green-100">
-          <div>
-            <span class="text-xs font-heading font-bold uppercase tracking-wider text-[#0D9488]">ตอนที่ 5 • 5 คะแนน</span>
-            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#14532D]">แบบฝึกหัดโยงเส้นจับคู่ (Interactive SVG Line Matching)</h2>
-            <p class="text-sm text-green-800 mt-0.5">แตะ/คลิกรายการ <strong>ฝั่งซ้าย</strong> แล้วแตะ/คลิกคำอธิบายที่คู่กัน <strong>ฝั่งขวา</strong> เพื่อลากเส้นเชื่อมต่อ (รองรับทัชสกรีน 100%)</p>
+        <!-- ==================== SECTION 1: ความหมายและความจำเป็นของทรัพยากร ==================== -->
+        <article id="sec-1" class="edu-card section-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-2xl bg-[#16A34A] text-white font-heading font-bold text-xl flex items-center justify-center shadow-sm">1</span>
+            <h2 class="font-heading font-bold text-[#14532D]">ความหมายและความจำเป็นของทรัพยากร</h2>
           </div>
-          <div id="partScoreBanner-5" class="px-4 py-2 rounded-2xl bg-green-50 border border-green-200 font-heading font-bold text-[#14532D]">
-            คะแนนตอนที่ 5: <span class="text-[#16A34A]">0 / 5</span>
-          </div>
-        </div>
 
-        <!-- Interactive SVG Matching Board -->
-        <div id="matchingBoard" class="relative py-2">
-          <svg id="matchingSvg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
-          <div class="grid grid-cols-2 gap-8 sm:gap-16 md:gap-24 relative z-20">
-            <div id="matchLeftCol" class="space-y-3.5"></div>
-            <div id="matchRightCol" class="space-y-3.5"></div>
-          </div>
-        </div>
-
-        <div id="part5FeedbackBox" class="hidden mt-5 rounded-2xl bg-teal-50 border border-teal-200 p-4 text-sm space-y-1.5"></div>
-
-        <div class="mt-6 pt-4 border-t border-green-100 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="resetPart5()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
-            <i class="fa-solid fa-rotate-left"></i> ล้างเส้นจับคู่ทั้งหมด
-          </button>
-          <button type="button" onclick="gradePart5()"
-                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
-            <i class="fa-solid fa-check-double"></i> ตรวจคำตอบตอนที่ 5
-          </button>
-        </div>
-      </section>
-
-      <!-- ==================== BOTTOM NAVIGATION & SUMMARY CTA ==================== -->
-      <section class="rounded-3xl bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#0D9488] text-white p-6 sm:p-7 shadow-lg">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div class="text-center md:text-left">
-            <h2 class="font-heading text-xl sm:text-2xl font-bold">สรุปผลการทำแบบฝึกหัด &amp; ไปต่อในชุดบทเรียน</h2>
-            <p class="text-green-100 text-sm mt-1">
-              เมื่อทำแบบฝึกหัดและตรวจคำตอบแล้ว ระบบจะบันทึกคะแนนและสถานะเรียนจบลงในชุดบทเรียนอัตโนมัติ
+          <!-- Definition Box -->
+          <div class="rounded-2xl bg-green-50 border-l-4 border-[#16A34A] p-4 sm:p-5 mb-5">
+            <div class="font-heading font-bold text-[#16A34A] text-sm uppercase tracking-wide mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-bookmark"></i> นิยามสำคัญ
+            </div>
+            <p class="text-[#14532D] font-medium">
+              <strong>ทรัพยากรทางเศรษฐศาสตร์</strong> หมายถึง สิ่งต่าง ๆ ที่นำมาใช้ในกระบวนการผลิต เพื่อก่อให้เกิดเป็นผลผลิตในรูปของ <strong>สินค้าและบริการ</strong> เพื่อตอบสนองความต้องการและความจำเป็นในการดำรงชีวิตของมนุษย์
             </p>
           </div>
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <button type="button" onclick="openPrintStudio()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#CA8A04] hover:bg-yellow-600 text-white font-heading font-bold text-sm shadow-md transition">
-              <span>🖨️ พิมพ์ใบงาน PDF A4</span>
+
+          <h3 class="font-heading font-bold text-[#14532D] mb-3">
+            ปัจจัยการผลิต (ทรัพยากรทางเศรษฐศาสตร์) แบ่งออกเป็น 4 ประเภท
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <!-- 1. ที่ดิน -->
+            <div class="rounded-2xl bg-white border-2 border-emerald-100 p-4 flex gap-3.5 items-start hover:border-[#16A34A] transition">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+                🏔️
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-emerald-900">1. ที่ดิน (Land)</h4>
+                <p class="text-sm-scale text-green-900/90 mt-1">
+                  พื้นที่ที่ใช้ประกอบกิจกรรมทางเศรษฐกิจ รวมทั้งทรัพยากรบนดินและใต้ดิน <span class="text-[#0D9488] font-semibold">เช่น ดิน หิน แร่ แหล่งน้ำ ป่าไม้</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- 2. แรงงาน -->
+            <div class="rounded-2xl bg-white border-2 border-amber-100 p-4 flex gap-3.5 items-start hover:border-[#CA8A04] transition">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0">
+                👷‍♀️
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-amber-900">2. แรงงาน (Labor)</h4>
+                <p class="text-sm-scale text-green-900/90 mt-1">
+                  กำลังแรงงาน (กำลังกาย) และสติปัญญา (ความรู้ความสามารถ) ของมนุษย์ที่ใช้ผลิตสินค้าและบริการ <span class="text-[#CA8A04] font-semibold">เช่น ชาวนา ช่างฝีมือ วิศวกร</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- 3. ทุน -->
+            <div class="rounded-2xl bg-white border-2 border-teal-100 p-4 flex gap-3.5 items-start hover:border-[#0D9488] transition">
+              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl shrink-0">
+                🏭
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-teal-900">3. ทุน (Capital)</h4>
+                <p class="text-sm-scale text-green-900/90 mt-1">
+                  วัสดุ อุปกรณ์ต่าง ๆ ที่มนุษย์สร้างขึ้นเพื่อนำไปใช้ผลิตสินค้าและบริการ <span class="text-[#0D9488] font-semibold">เช่น เครื่องมือ เครื่องจักร อาคารโรงงาน</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- 4. ผู้ประกอบการ -->
+            <div class="rounded-2xl bg-white border-2 border-lime-200 p-4 flex gap-3.5 items-start hover:border-[#16A34A] transition">
+              <div class="w-12 h-12 rounded-2xl bg-lime-100 text-lime-800 flex items-center justify-center text-2xl shrink-0">
+                🧑‍💼
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-lime-900">4. ผู้ประกอบการ (Entrepreneur)</h4>
+                <p class="text-sm-scale text-green-900/90 mt-1">
+                  บุคคลที่นำปัจจัยการผลิตทั้งหมด (ที่ดิน แรงงาน ทุน) มาบริหารจัดการและรวบรวมให้เกิดเป็นสินค้าและบริการ
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Caution Box -->
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 mb-5 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+              <div class="font-heading font-bold text-rose-800">ข้อควรระวังทางเศรษฐศาสตร์!</div>
+              <p class="text-sm-scale text-rose-900 mt-0.5">
+                <strong>“ทรัพยากรมีอยู่อย่างจำกัด แต่ความต้องการของมนุษย์มีไม่จำกัด”</strong> หากมีการนำทรัพยากรมาผลิตและบริโภคอย่างฟุ่มเฟือยเกินขีดจำกัดของธรรมชาติ จะส่งผลให้เกิด <strong>การขาดแคลนทรัพยากร</strong> และ <strong>สิ่งแวดล้อมเสื่อมโทรม</strong> นอกจากนี้คำว่า <em>“ทุน”</em> ในทางเศรษฐศาสตร์ไม่ได้หมายถึงแค่เงินสด แต่หมายถึงเครื่องมือ เครื่องจักร และโรงงานที่ใช้ในการผลิตด้วย
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t border-green-100 no-print">
+            <button type="button" data-check-btn="sec-1" onclick="toggleSectionRead('sec-1')"
+                    class="check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition">
+              <i class="fa-regular fa-square"></i>
+              <span>อ่านเข้าใจแล้ว</span>
             </button>
-            <a id="navKnowledgeBottom" href="01-knowledge.html"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-heading font-bold text-sm transition">
-              <span>⬅️ ใบความรู้: นำเสนอเว็บไซต์</span>
-            </a>
-            <a id="navPortalBottom" href="index.html"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-heading font-bold text-sm transition">
-              <span>🏠 หน้าหลักบทเรียน</span>
-            </a>
-            <a id="navBoardgameBottom" href="03-game-board.html"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#14532D] hover:bg-amber-50 font-heading font-bold text-sm sm:text-base shadow-md transition">
-              <span>บอร์ดเกมเดินกระดาน 28 ช่อง ➡️</span>
-            </a>
           </div>
-        </div>
-      </section>
+        </article>
 
-    </main>
+        <!-- ==================== SECTION 2: หลักการและวิธีการใช้ทรัพยากรให้เกิดประโยชน์สูงสุด (7R) ==================== -->
+        <article id="sec-2" class="edu-card section-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-2xl bg-[#16A34A] text-white font-heading font-bold text-xl flex items-center justify-center shadow-sm">2</span>
+            <h2 class="font-heading font-bold text-[#14532D]">หลักการและวิธีการใช้ทรัพยากรให้เกิดประโยชน์สูงสุด (หลัก 7R)</h2>
+          </div>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-green-200 py-5 px-4 text-center text-xs sm:text-sm text-green-800 no-print">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div><strong>แบบฝึกหัด &amp; ใบงาน PDF A4</strong> • วิชาสังคมศึกษาฯ ป.6 เรื่อง การใช้ทรัพยากรอย่างยั่งยืน</div>
-        <div>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | รหัสชุดบทเรียน: <code class="px-1.5 py-0.5 rounded bg-green-50 text-[#16A34A] font-bold">edu_soc_mz1cq</code></div>
-      </div>
-    </footer>
+          <p class="mb-4">
+            เพื่อแก้ไขปัญหาการใช้ทรัพยากรอย่างฟุ่มเฟือย โดยเฉพาะในภาคอุตสาหกรรมและการใช้ชีวิตประจำวัน เราต้องบริหารจัดการทรัพยากรอย่างคุ้มค่า เช่น <strong>การใช้เทคโนโลยีบำบัดน้ำเสีย</strong> เพื่อนำกลับมาใช้ใหม่ และ <strong>การใช้รถยนต์พลังงานไฟฟ้า</strong> ซึ่งเป็นพลังงานสะอาดที่ไม่ส่งผลกระทบต่อสิ่งแวดล้อม รวมถึงการปฏิบัติตาม <strong>หลัก 7 อาร์ (7R)</strong> ดังนี้:
+          </p>
+
+          <!-- Interactive 7R Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5">
+            <!-- R1: Refuse -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#16A34A] text-white font-heading font-bold text-sm flex items-center justify-center">R1</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Refuse (การปฏิเสธการใช้)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">ไม่ใช้สินค้าที่ทำลายสิ่งแวดล้อมหรือสร้างมลพิษ ปฏิเสธการใช้ทรัพยากรแบบครั้งเดียวทิ้ง</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: ปฏิเสธหลอดพลาสติกเมื่อซื้อเครื่องดื่ม
+              </div>
+            </div>
+
+            <!-- R2: Recycle -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#0D9488] text-white font-heading font-bold text-sm flex items-center justify-center">R2</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Recycle (การแปรสภาพนำกลับมาใช้ใหม่)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">นำทรัพยากรที่หมุนเวียนกลับมาใช้ได้อีก มาผ่านกระบวนการแปรสภาพเป็นวัตถุดิบผลิตสินค้าชนิดใหม่</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: นำขวดพลาสติกเข้าโรงงานแปรสภาพเป็นขวดหรือเส้นใยใหม่
+              </div>
+            </div>
+
+            <!-- R3: Reuse -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#CA8A04] text-white font-heading font-bold text-sm flex items-center justify-center">R3</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Reuse (การใช้ซ้ำ)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">นำทรัพยากรหรือสิ่งของที่ใช้แล้วกลับมาใช้ประโยชน์อีกโดยไม่ต้องแปรสภาพใหม่</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: นำเสื้อผ้าเก่ามาทำผ้าขี้ริ้ว หรือใช้กระดาษหน้าสอง
+              </div>
+            </div>
+
+            <!-- R4: Refill -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#16A34A] text-white font-heading font-bold text-sm flex items-center justify-center">R4</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Refill (การใช้สินค้าที่เติมได้)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">เลือกใช้สินค้าชนิดเติมแทนการซื้อบรรจุภัณฑ์ใหม่ เพื่อลดการใช้ทรัพยากรในการผลิตขวด/กล่อง</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: ซื้อน้ำยาล้างจานหรือครีมอาบน้ำชนิดถุงเติม
+              </div>
+            </div>
+
+            <!-- R5: Repair -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#0D9488] text-white font-heading font-bold text-sm flex items-center justify-center">R5</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Repair (การซ่อมแซมนำกลับมาใช้ใหม่)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">ซ่อมแซมสิ่งของเครื่องใช้ที่ชำรุด เพื่อยืดอายุการใช้งานให้สามารถนำกลับมาใช้ประโยชน์ได้ใหม่</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: ซ่อมแซมโต๊ะเก้าอี้ พัดลม หรือรองเท้าที่ชำรุดแทนการทิ้ง
+              </div>
+            </div>
+
+            <!-- R6: Reduce -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#CA8A04] text-white font-heading font-bold text-sm flex items-center justify-center">R6</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Reduce (การลดปริมาณการใช้)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">ลดปริมาณการใช้ ไม่สร้างขยะเพิ่ม ใช้สินค้าที่อายุการใช้งานยาวนานและประหยัดพลังงาน</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: ลดการใช้ถุงพลาสติกหรือกล่องโฟมในการบรรจุอาหาร
+              </div>
+            </div>
+
+            <!-- R7: Return -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 hover:border-[#16A34A] transition md:col-span-2">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-lg bg-[#14532D] text-white font-heading font-bold text-sm flex items-center justify-center">R7</span>
+                <h3 class="font-heading font-bold text-[#14532D]">Return (การหมุนเวียนมาใช้ใหม่)</h3>
+              </div>
+              <p class="text-sm-scale text-green-900">เลือกใช้สินค้าที่เป็นบรรจุภัณฑ์หมุนเวียน ส่งคืนให้กับผู้ผลิตหรือร้านค้า เพื่อล้างทำความสะอาดแล้วนำกลับมาใช้งานต่อได้</p>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-green-100 text-xs sm:text-sm text-[#0D9488] font-semibold">
+                <i class="fa-solid fa-check-circle mr-1"></i> ตัวอย่างจริง: คืนขวดแก้วเครื่องดื่มหรือบรรจุภัณฑ์ของสินค้าบางชนิดให้ร้านค้า
+              </div>
+            </div>
+          </div>
+
+          <!-- Caution Box: Reuse vs Recycle -->
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 mb-5 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-[#CA8A04] flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div>
+              <div class="font-heading font-bold text-amber-900">จุดที่มักสับสน: Reuse ต่างจาก Recycle อย่างไร?</div>
+              <p class="text-sm-scale text-amber-900/90 mt-0.5">
+                <strong>Reuse (ใช้ซ้ำ)</strong> คือนำของเดิมมาใช้ต่อเลยโดยไม่ผ่านการหลอมหรือแปรรูป (เช่น เอาขวดพลาสติกมาปลูกต้นไม้ หรือเอาเสื้อเก่าทำผ้าขี้ริ้ว) ส่วน <strong>Recycle (แปรสภาพ)</strong> ต้องส่งไปผ่านกระบวนการหลอม/ผลิตใหม่ให้กลายเป็นวัตถุดิบหรือสินค้าชิ้นใหม่
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t border-green-100 no-print">
+            <button type="button" data-check-btn="sec-2" onclick="toggleSectionRead('sec-2')"
+                    class="check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition">
+              <i class="fa-regular fa-square"></i>
+              <span>อ่านเข้าใจแล้ว</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ==================== SECTION 3: ประโยชน์ของการใช้ทรัพยากรอย่างยั่งยืน ==================== -->
+        <article id="sec-3" class="edu-card section-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-2xl bg-[#0D9488] text-white font-heading font-bold text-xl flex items-center justify-center shadow-sm">3</span>
+            <h2 class="font-heading font-bold text-[#14532D]">ประโยชน์ของการใช้ทรัพยากรอย่างยั่งยืน</h2>
+          </div>
+
+          <p class="mb-4">
+            การใช้ทรัพยากรในชุมชนและประเทศอย่างยั่งยืน ก่อให้เกิดผลดีทั้งต่อ <strong>ระดับบุคคล</strong> (ช่วยประหยัดค่าใช้จ่าย) และ <strong>ระดับชุมชนและประเทศชาติ</strong> 4 ประการสำคัญ ดังนี้:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
+              <div class="text-2xl mb-1.5">🌿⚖️</div>
+              <h3 class="font-heading font-bold text-emerald-900">3.1 ช่วยรักษาสมดุลของระบบนิเวศ</h3>
+              <p class="text-sm-scale text-green-900 mt-1">
+                ลดผลกระทบต่อสิ่งแวดล้อม ซึ่งเป็นปัจจัยสำคัญในการประกอบอาชีพของคนในชุมชน เช่น <strong>เกษตรกรรม ประมง และการท่องเที่ยว</strong>
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-teal-50/70 border border-teal-200 p-4">
+              <div class="text-2xl mb-1.5">🛡️🌾</div>
+              <h3 class="font-heading font-bold text-teal-900">3.2 สร้างความมั่นคงทางทรัพยากร</h3>
+              <p class="text-sm-scale text-green-900 mt-1">
+                ทำให้ชุมชนมีทรัพยากรเพียงพอสำหรับประกอบอาชีพและดำรงชีวิตในระยะยาว <strong>มีทรัพยากรใช้ยาวนานขึ้น</strong> และลดความเสี่ยงจากการขาดแคลนในอนาคต
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
+              <div class="text-2xl mb-1.5">🛍️✨</div>
+              <h3 class="font-heading font-bold text-amber-900">3.3 สร้างมูลค่าเพิ่มให้กับผลิตภัณฑ์ชุมชน</h3>
+              <p class="text-sm-scale text-green-900 mt-1">
+                ผลิตภัณฑ์ชุมชนที่ใช้กระบวนการผลิตที่เป็นมิตรต่อสิ่งแวดล้อมได้รับความนิยมจากผู้บริโภคยุคใหม่ ช่วยเพิ่มมูลค่าและสร้างโอกาสทางการตลาดใหม่ ๆ
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4">
+              <div class="text-2xl mb-1.5">🛶🌳</div>
+              <h3 class="font-heading font-bold text-sky-900">3.4 ส่งเสริมการท่องเที่ยวเชิงอนุรักษ์</h3>
+              <p class="text-sm-scale text-green-900 mt-1">
+                ชุมชนที่มีทรัพยากรธรรมชาติอุดมสมบูรณ์และได้รับการดูแลอย่างดี สามารถพัฒนาเป็นแหล่งท่องเที่ยวเชิงอนุรักษ์และสร้างรายได้ให้คนในชุมชน
+              </p>
+            </div>
+          </div>
+
+          <!-- National Benefit Highlight -->
+          <div class="rounded-2xl bg-gradient-to-r from-green-50 to-teal-50 border border-green-200 p-4 mb-5 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-[#16A34A] text-white flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-piggy-bank"></i>
+            </div>
+            <p class="text-sm-scale text-[#14532D] font-medium">
+              <strong>ผลดีต่อประเทศชาติ:</strong> ทำให้เศรษฐกิจของประเทศมีความมั่นคง และช่วย <strong>ประหยัดงบประมาณของรัฐ</strong> ในการฟื้นฟูทรัพยากรธรรมชาติที่เสื่อมโทรมให้กลับมาอุดมสมบูรณ์
+            </p>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t border-green-100 no-print">
+            <button type="button" data-check-btn="sec-3" onclick="toggleSectionRead('sec-3')"
+                    class="check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition">
+              <i class="fa-regular fa-square"></i>
+              <span>อ่านเข้าใจแล้ว</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ==================== SECTION 4: การสร้างจิตสำนึกให้คนในชาติรู้คุณค่าของทรัพยากร ==================== -->
+        <article id="sec-4" class="edu-card section-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-2xl bg-[#CA8A04] text-white font-heading font-bold text-xl flex items-center justify-center shadow-sm">4</span>
+            <h2 class="font-heading font-bold text-[#14532D]">การสร้างจิตสำนึกให้คนในชาติรู้คุณค่าของทรัพยากรที่มีอยู่อย่างจำกัด</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div class="rounded-2xl bg-white border-2 border-green-100 p-4">
+              <h3 class="font-heading font-bold text-[#16A34A] flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-bullhorn"></i> 4.1 สร้างความรู้ความเข้าใจ
+              </h3>
+              <p class="text-sm-scale">
+                รณรงค์ให้ศึกษาความรู้เกี่ยวกับความสำคัญของทรัพยากร การมีอยู่อย่างจำกัด และผลเสียของการใช้ทรัพยากรอย่างฟุ่มเฟือย เพื่อพัฒนาจิตใจและปรับเปลี่ยนวิถีชีวิตให้สอดคล้องกับธรรมชาติ
+              </p>
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-teal-100 p-4">
+              <h3 class="font-heading font-bold text-[#0D9488] flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-hands-holding-circle"></i> 4.2 สร้างความตระหนักให้ทุกคนมีส่วนร่วม
+              </h3>
+              <p class="text-sm-scale">
+                ร่วมกันดูแลรักษาทรัพยากรไม่ให้เสื่อมโทรม รวมกลุ่มกันจัดกิจกรรมอนุรักษ์ในโรงเรียนและชุมชน เช่น จัดโครงการปลูกป่าทดแทน อบรมให้ความรู้ จัดป้ายนิเทศ หรือประชาสัมพันธ์เสียงตามสาย
+              </p>
+            </div>
+          </div>
+
+          <!-- Real Projects Examples -->
+          <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 sm:p-5 mb-5">
+            <h3 class="font-heading font-bold text-[#14532D] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-seedling text-[#16A34A]"></i> ตัวอย่างโครงการอนุรักษ์จริงในประเทศไทย
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white rounded-xl p-3.5 border border-green-100 shadow-sm">
+                <div class="font-heading font-bold text-[#16A34A]">🌱 โครงการต้นกล้าเพื่อโลก</div>
+                <p class="text-sm-scale text-green-900 mt-1">โครงการปลูกต้นไม้เพื่อเพิ่มพื้นที่ป่าและพื้นที่สีเขียว</p>
+              </div>
+              <div class="bg-white rounded-xl p-3.5 border border-amber-100 shadow-sm">
+                <div class="font-heading font-bold text-[#CA8A04]">⚡ โครงการรวมพลังหาร 2</div>
+                <p class="text-sm-scale text-green-900 mt-1">โครงการรณรงค์การใช้พลังงานไฟฟ้าและน้ำมันอย่างประหยัด</p>
+              </div>
+              <div class="bg-white rounded-xl p-3.5 border border-teal-100 shadow-sm">
+                <div class="font-heading font-bold text-[#0D9488]">🍃 โครงการใบไม้สีเขียว</div>
+                <p class="text-sm-scale text-green-900 mt-1">โครงการดูแลรักษาทรัพยากรธรรมชาติและสิ่งแวดล้อมในสถานประกอบการ</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Box: ปฏิบัติ vs ไม่ปฏิบัติ -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 flex items-center gap-3">
+              <span class="text-2xl">✅</span>
+              <div>
+                <div class="font-heading font-bold text-emerald-900">ถ้าทุกคนร่วมกันปฏิบัติ</div>
+                <p class="text-sm-scale text-emerald-800">ทรัพยากรจะคงอยู่และมีใช้ต่อไปถึงลูกหลานในอนาคต สิ่งแวดล้อมอยู่ในสภาพดี</p>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-rose-50 border border-rose-300 p-4 flex items-center gap-3">
+              <span class="text-2xl">❌</span>
+              <div>
+                <div class="font-heading font-bold text-rose-900">ถ้าละเลยไม่ปฏิบัติ</div>
+                <p class="text-sm-scale text-rose-800">จะเกิดปัญหาขาดแคลนทรัพยากรที่จำเป็นในอนาคต และสิ่งแวดล้อมเสื่อมโทรม</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t border-green-100 no-print">
+            <button type="button" data-check-btn="sec-4" onclick="toggleSectionRead('sec-4')"
+                    class="check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition">
+              <i class="fa-regular fa-square"></i>
+              <span>อ่านเข้าใจแล้ว</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ==================== SECTION 5: การวางแผนการใช้ทรัพยากร โดยประยุกต์เทคนิคและวิธีการใหม่ ๆ ==================== -->
+        <article id="sec-5" class="edu-card section-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-2xl bg-[#14532D] text-white font-heading font-bold text-xl flex items-center justify-center shadow-sm">5</span>
+            <h2 class="font-heading font-bold text-[#14532D]">การวางแผนการใช้ทรัพยากร โดยประยุกต์เทคนิคและวิธีการใหม่ ๆ</h2>
+          </div>
+
+          <p class="mb-4">
+            การวางแผนการใช้ทรัพยากรโดยนำเทคโนโลยีและนวัตกรรมสมัยใหม่มาประยุกต์ใช้ จะช่วย <strong>ลดการใช้ทรัพยากร ลดของเสียจากกระบวนการผลิต และเพิ่มประสิทธิภาพ</strong> ให้เกิดประโยชน์สูงสุด ทันต่อสภาพเศรษฐกิจและสังคมยุคปัจจุบัน
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <!-- 1. ปาล์มผลิตน้ำมันเชื้อเพลิง -->
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 flex gap-3.5 items-start">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">🌴⛽</div>
+              <div>
+                <h3 class="font-heading font-bold text-amber-900">พลังงานทางเลือกจากพืชเศรษฐกิจ</h3>
+                <p class="text-sm-scale text-green-900 mt-1">
+                  นำ <strong>ปาล์มน้ำมัน</strong> มาเป็นวัตถุดิบผลิตน้ำมันเชื้อเพลิง (ไบโอดีเซล) ทดแทนเชื้อเพลิงฟอสซิล ช่วยเพิ่มมูลค่าให้พืชเศรษฐกิจและสร้างความมั่นคงทางพลังงานให้ประเทศ
+                </p>
+              </div>
+            </div>
+
+            <!-- 2. บรรจุภัณฑ์จากชานอ้อย -->
+            <div class="rounded-2xl bg-green-50/80 border border-green-200 p-4 flex gap-3.5 items-start">
+              <div class="w-12 h-12 rounded-2xl bg-green-100 text-2xl flex items-center justify-center shrink-0">🥣🌿</div>
+              <div>
+                <h3 class="font-heading font-bold text-green-900">บรรจุภัณฑ์ธรรมชาติย่อยสลายได้</h3>
+                <p class="text-sm-scale text-green-900 mt-1">
+                  ใช้เทคโนโลยีออกแบบบรรจุภัณฑ์จากวัสดุธรรมชาติที่ย่อยสลายได้ เช่น <strong>ถ้วยและกล่องกระดาษจากชานอ้อย</strong> ช่วยลดปัญหาขยะพลาสติกและโฟม
+                </p>
+              </div>
+            </div>
+
+            <!-- 3. เกษตรอัจฉริยะ -->
+            <div class="rounded-2xl bg-teal-50/80 border border-teal-200 p-4 flex gap-3.5 items-start">
+              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-2xl flex items-center justify-center shrink-0">🚁🌾</div>
+              <div>
+                <h3 class="font-heading font-bold text-teal-900">เกษตรอัจฉริยะ (Smart Farming)</h3>
+                <p class="text-sm-scale text-green-900 mt-1">
+                  นำเทคโนโลยีมาเพิ่มผลผลิต ลดต้นทุน และลดผลกระทบสิ่งแวดล้อม เช่น <strong>ใช้โดรนสำรวจแปลงเพาะปลูกหรือใส่ปุ๋ย</strong> และใช้เครื่องจักรกลเก็บเกี่ยวผลผลิต
+                </p>
+              </div>
+            </div>
+
+            <!-- 4. เทคโนโลยีรีไซเคิลขวดพลาสติก -->
+            <div class="rounded-2xl bg-sky-50/80 border border-sky-200 p-4 flex gap-3.5 items-start">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-2xl flex items-center justify-center shrink-0">♻️🧴</div>
+              <div>
+                <h3 class="font-heading font-bold text-sky-900">เทคโนโลยีรีไซเคิลขั้นสูง</h3>
+                <p class="text-sm-scale text-green-900 mt-1">
+                  นำขวดพลาสติกที่ใช้แล้วเข้าสู่กระบวนการรีไซเคิลด้วยเทคโนโลยีที่ทันสมัย เพื่อหมุนเวียนผลิตเป็นขวดใหม่ที่สะอาดและปลอดภัย ลดการใช้เม็ดพลาสติกใหม่
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t border-green-100 no-print">
+            <button type="button" data-check-btn="sec-5" onclick="toggleSectionRead('sec-5')"
+                    class="check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition">
+              <i class="fa-regular fa-square"></i>
+              <span>อ่านเข้าใจแล้ว</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ==================== SUMMARY: จำง่ายใน 1 นาที ==================== -->
+        <section id="sec-summary" class="rounded-3xl bg-gradient-to-br from-amber-50 via-yellow-50 to-green-50 border-2 border-[#CA8A04]/60 p-5 sm:p-7 shadow-md scroll-mt-36">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#CA8A04] text-white text-xl flex items-center justify-center shadow-sm">⚡</span>
+            <div>
+              <h2 class="font-heading font-bold text-[#14532D]">สรุปจำง่ายใน 1 นาที!</h2>
+              <p class="text-xs sm:text-sm text-amber-800 font-medium">ทบทวนหัวใจสำคัญทั้งหมดก่อนทำแบบทดสอบ</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm-scale">
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-200">
+              <div class="font-heading font-bold text-[#16A34A] mb-1">1. ปัจจัยการผลิต 4 อย่าง</div>
+              <p><strong>ที่ดิน • แรงงาน • ทุน • ผู้ประกอบการ</strong> ใช้ผลิตสินค้าและบริการ (มีจำกัด ต้องใช้คุ้มค่า)</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-200">
+              <div class="font-heading font-bold text-[#0D9488] mb-1">2. ท่องจำหลัก 7R</div>
+              <p><strong>Refuse</strong> ปฏิเสธ • <strong>Recycle</strong> แปรสภาพ • <strong>Reuse</strong> ใช้ซ้ำ • <strong>Refill</strong> เติม • <strong>Repair</strong> ซ่อม • <strong>Reduce</strong> ลด • <strong>Return</strong> คืน</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-200">
+              <div class="font-heading font-bold text-[#CA8A04] mb-1">3. ประโยชน์ 4 ด้าน</div>
+              <p>สมดุลระบบนิเวศ • มั่นคงใช้ได้นาน • เพิ่มมูลค่าสินค้าชุมชน • ท่องเที่ยวเชิงอนุรักษ์</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-200">
+              <div class="font-heading font-bold text-[#16A34A] mb-1">4. สร้างจิตสำนึก</div>
+              <p>ให้ความรู้ + ชวนมีส่วนร่วม (ต้นกล้าเพื่อโลก, รวมพลังหาร 2, ใบไม้สีเขียว)</p>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-200 sm:col-span-2">
+              <div class="font-heading font-bold text-[#14532D] mb-1">5. เทคโนโลยีรักษ์โลกยุคใหม่</div>
+              <p>น้ำมันจากปาล์ม (พลังงานทดแทน) • บรรจุภัณฑ์ชานอ้อย (ย่อยสลายได้) • โดรนเกษตรอัจฉริยะ • รีไซเคิลขวดพลาสติกทันสมัย</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MINI QUIZ: เช็กความเข้าใจสั้นๆ 3 ข้อ ==================== -->
+        <section id="sec-quiz" class="edu-card rounded-3xl p-5 sm:p-7 scroll-mt-36">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-[#0D9488] text-white text-xl flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-clipboard-question"></i>
+              </span>
+              <div>
+                <h2 class="font-heading font-bold text-[#14532D]">เช็กความเข้าใจสั้นๆ 3 ข้อ</h2>
+                <p class="text-xs sm:text-sm text-green-700">ลองตอบคำถามเพื่อทดสอบความเข้าใจก่อนกดเรียนจบบทเรียน</p>
+              </div>
+            </div>
+            <span id="quizScorePill" class="hidden px-3 py-1 rounded-full bg-teal-100 text-teal-900 font-heading font-bold text-sm">
+              คะแนน: 0/3
+            </span>
+          </div>
+
+          <div id="miniQuizContainer" class="space-y-5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-green-100 no-print">
+            <button type="button" onclick="resetMiniQuiz()"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
+              <i class="fa-solid fa-rotate-left"></i> ทำใหม่อีกครั้ง
+            </button>
+            <button type="button" onclick="gradeMiniQuiz()"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
+              <i class="fa-solid fa-check-double"></i> ตรวจคำตอบทั้ง 3 ข้อ
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== COMPLETE LESSON CTA CARD ==================== -->
+        <section id="completeLessonBox" class="rounded-3xl bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#0D9488] text-white p-6 sm:p-8 shadow-lg text-center no-print">
+          <div class="max-w-2xl mx-auto">
+            <div class="text-4xl mb-2" id="completeEmoji">🎓</div>
+            <h2 class="font-heading text-2xl sm:text-3xl font-bold mb-2" id="completeTitle">พร้อมไปต่อหรือยัง?</h2>
+            <p class="text-green-100 text-sm sm:text-base mb-5" id="completeSubtitle">
+              เมื่อศึกษาใบความรู้ครบทุกหัวข้อแล้ว กดปุ่มด้านล่างเพื่อบันทึกความก้าวหน้าและปลดล็อกขั้นตอนถัดไปในชุดบทเรียน
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button id="btnCompleteLesson" type="button" onclick="completeKnowledgeLesson()"
+                      class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#CA8A04] hover:bg-yellow-600 text-white font-heading font-bold text-base sm:text-lg shadow-lg transform hover:-translate-y-0.5 transition">
+                <span>เรียนจบบทเรียนนี้แล้ว ✅</span>
+              </button>
+            </div>
+
+            <!-- Next Step Navigation (Highlighted once completed) -->
+            <div id="nextStepNavBox" class="mt-6 pt-5 border-t border-white/25 flex flex-wrap items-center justify-center gap-3">
+              <a id="navPortalBottom" href="index.html"
+                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-heading font-bold text-sm transition">
+                <span>🏠 หน้าหลักบทเรียน</span>
+              </a>
+              <a id="navWorksheetBottom" href="02-worksheet.html"
+                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#14532D] hover:bg-amber-50 font-heading font-bold text-sm sm:text-base shadow-md transition">
+                <span>แบบฝึกหัด &amp; ใบงาน PDF A4 ➡️</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <!-- ==================== PRINT STUDIO MODAL (A4 PREVIEW + 3 PRINT OPTIONS) ==================== -->
-  <div id="printStudioModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-900/80 backdrop-blur-sm no-print">
-    <!-- Top Studio Toolbar -->
-    <div class="bg-[#14532D] text-white px-4 py-3 border-b border-green-700 shadow-lg">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-[#CA8A04] flex items-center justify-center text-lg">🖨️</span>
-          <div>
-            <div class="font-heading font-bold text-base sm:text-lg leading-tight">Print Studio: ใบงานกระดาษ A4</div>
-            <div class="text-xs text-green-200">เลือกฉบับที่ต้องการ แล้วสั่งพิมพ์หรือบันทึกเป็น PDF ได้ทันที</div>
-          </div>
-        </div>
-
-        <!-- Mode Toggle: Student vs Teacher Key -->
-        <div class="inline-flex bg-green-950/60 p-1 rounded-xl border border-green-700">
-          <button type="button" id="btnModeStudent" onclick="setPrintMode('student')"
-                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold bg-[#16A34A] text-white transition">
-            📄 ฉบับนักเรียน
-          </button>
-          <button type="button" id="btnModeTeacher" onclick="setPrintMode('teacher')"
-                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold text-green-200 hover:text-white transition">
-            🔑 ฉบับเฉลยครู
-          </button>
-        </div>
-
-        <!-- 3 Print Options + Close -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="printDirectA4()"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#14532D] hover:bg-amber-50 font-heading font-bold text-xs sm:text-sm shadow transition"
-                  title="สั่งพิมพ์ทันที (window.print)">
-            <i class="fa-solid fa-print text-[#16A34A]"></i> (1) สั่งพิมพ์ทันที
-          </button>
-          <button type="button" onclick="openStandalonePrintTab()"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D9488] hover:bg-teal-600 text-white font-heading font-bold text-xs sm:text-sm shadow transition"
-                  title="เหมาะสำหรับเว็บที่ฝังบน Google Sites">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> (2) เปิดแท็บใหม่พิมพ์
-          </button>
-          <button type="button" onclick="downloadStandaloneWorksheetHtml()"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#CA8A04] hover:bg-yellow-600 text-white font-heading font-bold text-xs sm:text-sm shadow transition">
-            <i class="fa-solid fa-download"></i> (3) ดาวน์โหลด (.html)
-          </button>
-          <button type="button" onclick="closePrintStudio()"
-                  class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"
-                  aria-label="ปิดหน้าต่างเตรียมพิมพ์">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
-        </div>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-green-200 py-5 px-4 text-center text-xs sm:text-sm text-green-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <strong>ชุดบทเรียนอิเล็กทรอนิกส์ สังคมศึกษาฯ ป.6</strong> • หน่วยที่ 2 การใช้ทรัพยากรอย่างยั่งยืน
+      </div>
+      <div>
+        โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | รหัสชุดบทเรียน: <code class="px-1.5 py-0.5 rounded bg-green-50 text-[#16A34A] font-bold">edu_soc_3tye0</code>
       </div>
     </div>
-
-    <!-- Scrollable A4 Preview Canvas -->
-    <div class="flex-1 overflow-y-auto p-4 sm:p-8">
-      <div id="printPreviewContainer"></div>
-    </div>
-  </div>
-
-  <!-- ==================== DEDICATED PRINT-ONLY ROOT ==================== -->
-  <div id="printOnlyRoot"></div>
+  </footer>
 
   <!-- ==================== CUSTOM MODAL: STUDENT PROFILE ==================== -->
   <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-green-200">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-heading font-bold text-lg text-[#14532D] flex items-center gap-2">
-          <i class="fa-solid fa-id-card text-[#16A34A]"></i> ข้อมูลนักเรียน (ดึงไปใส่หัวใบงาน A4)
+          <i class="fa-solid fa-id-card text-[#16A34A]"></i> ข้อมูลนักเรียน (บันทึกข้ามเว็บ)
         </h3>
         <button type="button" onclick="closeStudentModal()" class="w-8 h-8 rounded-full bg-green-50 hover:bg-green-100 text-[#14532D] flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <form onsubmit="saveStudentProfile(event)" class="space-y-3.5">
+      <form id="studentForm" onsubmit="saveStudentProfile(event)" class="space-y-3.5">
         <div>
           <label for="inputStudentName" class="block text-sm font-bold text-[#14532D] mb-1">ชื่อ - นามสกุล</label>
-          <input id="inputStudentName" type="text" placeholder="เช่น ด.ญ.รักษ์โลก ยั่งยืน"
+          <input id="inputStudentName" type="text" placeholder="เช่น ด.ช.รักโลก รักษ์สิ่งแวดล้อม"
                  class="w-full px-3.5 py-2.5 rounded-xl border border-green-300 focus:outline-none focus:ring-2 focus:ring-[#16A34A] text-sm" required />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -682,17 +1057,46 @@
           </div>
           <div>
             <label for="inputStudentNo" class="block text-sm font-bold text-[#14532D] mb-1">เลขที่</label>
-            <input id="inputStudentNo" type="number" min="1" max="60" placeholder="เช่น 5"
+            <input id="inputStudentNo" type="number" min="1" max="60" placeholder="เช่น 12"
                    class="w-full px-3.5 py-2.5 rounded-xl border border-green-300 focus:outline-none focus:ring-2 focus:ring-[#16A34A] text-sm" />
           </div>
         </div>
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-heading font-bold text-sm">ยกเลิก</button>
+          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-heading font-bold text-sm">
+            ยกเลิก
+          </button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-sm shadow-sm">
             <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูล
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL: CELEBRATION ==================== -->
+  <div id="celebrateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-2 border-[#16A34A] text-center">
+      <div class="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center text-4xl mb-3">
+        🏆
+      </div>
+      <h3 class="font-heading font-bold text-2xl text-[#14532D]">เยี่ยมมาก! เรียนจบใบความรู้แล้ว</h3>
+      <p class="text-sm sm:text-base text-green-800 mt-2">
+        ระบบได้บันทึกสถานะ <strong>เรียนจบใบความรู้ (100%)</strong> ลงในความก้าวหน้าของคุณเรียบร้อยแล้ว พร้อมไปลุยใบงานและเกมต่อได้เลย!
+      </p>
+      <div class="mt-5 flex flex-col gap-2.5">
+        <a id="modalNextWorksheet" href="02-worksheet.html"
+           class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-heading font-bold text-base shadow-md transition">
+          <span>ไปทำแบบฝึกหัด &amp; ใบงาน PDF A4 ➡️</span>
+        </a>
+        <a id="modalNextPortal" href="index.html"
+           class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-green-50 hover:bg-green-100 text-[#14532D] border border-green-200 font-heading font-bold text-sm transition">
+          <span>🏠 กลับหน้าหลักชุดบทเรียน</span>
+        </a>
+        <button type="button" onclick="closeCelebrateModal()"
+                class="mt-1 text-xs text-green-700 hover:underline font-semibold">
+          อยู่ทบทวนหน้านี้อีกสักครู่
+        </button>
+      </div>
     </div>
   </div>
 
@@ -702,11 +1106,12 @@
   <!-- ==================== MAIN JAVASCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. SERIES CONFIGURATION (วางไว้บนสุด แก้ไขลิงก์และแบนเนอร์ได้ทันที)
+    // 1. SERIES CONFIGURATION (แก้ไขค่าลิงก์/แบนเนอร์/ชื่อครูได้ที่นี่)
     // =========================================================================
-    const BANNER_IMAGE_URL = ""; // วางลิงก์รูปภาพ หรือลิงก์แชร์ Google Drive ที่นี่
-    const TEACHER_NAME = "ครูมูนีร  เสาะเล๊าะ";
-    const SERIES_STORAGE_KEY = "edu_series_edu_soc_mz1cq";
+    const BANNER_IMAGE_URL = ""; // วางลิงก์รูปภาพ หรือลิงก์แชร์ Google Drive ที่นี่ (ถ้าว่างจะใช้ Hero Banner ธีมธรรมชาติอัตโนมัติ)
+    const TEACHER_NAME = "ครูมูนีร เสาะเล๊าะ"; // แก้ไขชื่อครูผู้สอนได้ทันที
+    const SERIES_STORAGE_KEY = "edu_series_edu_soc_3tye0";
+    const READ_STATE_KEY = "edu_series_edu_soc_3tye0_read_sections";
 
     const NAV_LINKS = {
       portal: "index.html",
@@ -715,206 +1120,63 @@
       game_boardgame: "03-game-board.html",
       game_matching: "03-game-matching.html",
       game_bingo: "03-game-bingo.html",
-      game_jigsaw: "03-game-jigsaw.html",
       game_snakes: "03-game-snakes.html",
       posttest: "04-posttest-cert.html"
     };
 
-    // =========================================================================
-    // 2. WORKSHEET DATA (5 PARTS x 5 QUESTIONS = 25 POINTS)
-    //    อ้างอิงเนื้อหา หน่วยที่ 2 การใช้ทรัพยากรอย่างยั่งยืน (ป.6 ส 3.1 ป.6/3)
-    // =========================================================================
-    const PART1_SHORT_ANSWER = [
-      {
-        id: "sa1",
-        question: "ทรัพยากรทางเศรษฐศาสตร์ที่หมายถึงพื้นที่ประกอบกิจกรรมทางเศรษฐกิจ รวมทั้งทรัพยากรบนดินและใต้ดิน เช่น ดิน หิน แร่ แหล่งน้ำ เรียกว่าอะไร?",
-        hint: "เป็นปัจจัยการผลิตข้อที่ 1 มี 2 พยางค์ ขึ้นต้นด้วยคำว่า “ที่...”",
-        keywords: ["ที่ดิน", "land"],
-        canonicalAnswer: "ที่ดิน",
-        explanation: "ที่ดิน (Land) คือพื้นที่ที่ใช้ประกอบกิจกรรมทางเศรษฐกิจ รวมถึงทรัพยากรธรรมชาติบนดินและใต้ดินทั้งหมด เช่น ดิน หิน แร่ และแหล่งน้ำ"
-      },
-      {
-        id: "sa2",
-        question: "วัสดุ อุปกรณ์ เครื่องมือ เครื่องจักร และอาคารโรงงานที่มนุษย์สร้างขึ้นเพื่อใช้ผลิตสินค้าและบริการ จัดเป็นปัจจัยการผลิตประเภทใด?",
-        hint: "คำสั้น ๆ 1 พยางค์ ทางเศรษฐศาสตร์ไม่ได้หมายถึงแค่เงินสด แต่รวมเครื่องจักรและโรงงานด้วย",
-        keywords: ["ทุน", "capital"],
-        canonicalAnswer: "ทุน",
-        explanation: "ทุน (Capital) ในทางเศรษฐศาสตร์หมายถึง วัสดุ อุปกรณ์ เครื่องมือ เครื่องจักร และอาคารโรงงานที่นำไปใช้ในการผลิตสินค้าและบริการ"
-      },
-      {
-        id: "sa3",
-        question: "แนวคิดหลักการและวิธีการใช้ทรัพยากรให้เกิดประโยชน์สูงสุดและลดผลกระทบต่อสิ่งแวดล้อมที่มีทั้งหมด 7 ข้อ เรียกสั้น ๆ ว่าหลักอะไร?",
-        hint: "ประกอบด้วยตัวเลข 7 และตัวอักษรภาษาอังกฤษ 1 ตัว (หรือภาษาไทยว่า เจ็ดอาร์)",
-        keywords: ["7r", "7 r", "7อาร์", "7 อาร์", "เจ็ดอาร์", "หลัก7r", "หลัก 7r"],
-        canonicalAnswer: "หลัก 7R (7 อาร์)",
-        explanation: "หลัก 7R (7 อาร์) ได้แก่ Refuse, Recycle, Reuse, Refill, Repair, Reduce และ Return"
-      },
-      {
-        id: "sa4",
-        question: "การเลือกซื้อน้ำยาล้างจานหรือครีมอาบน้ำแบบถุงเติม แทนการซื้อขวดใหม่ เพื่อลดการผลิตบรรจุภัณฑ์ ตรงกับหลัก 7R ข้อใด?",
-        hint: "ภาษาอังกฤษขึ้นต้นด้วย Re... แปลว่า การใช้สินค้าที่เติมได้",
-        keywords: ["refill", "รีฟิล", "การใช้สินค้าที่เติมได้", "สินค้าที่เติมได้", "เติมได้"],
-        canonicalAnswer: "Refill (การใช้สินค้าที่เติมได้)",
-        explanation: "Refill คือการเลือกใช้สินค้าชนิดเติมแทนการซื้อสินค้าในบรรจุภัณฑ์ใหม่ ช่วยลดขยะและลดทรัพยากรในการผลิตขวด"
-      },
-      {
-        id: "sa5",
-        question: "โครงการอนุรักษ์ในประเทศไทยที่รณรงค์ให้ทุกคนช่วยกันใช้พลังงานไฟฟ้าและน้ำมันอย่างประหยัด มีชื่อว่าโครงการอะไร?",
-        hint: "ชื่อโครงการมีคำว่า “รวมพลัง...” ตามด้วยตัวเลข 2",
-        keywords: ["รวมพลังหาร2", "รวมพลังหาร 2", "รวมพลังหารสอง", "หาร2", "หาร 2", "หารสอง"],
-        canonicalAnswer: "โครงการรวมพลังหาร 2",
-        explanation: "โครงการรวมพลังหาร 2 เป็นโครงการรณรงค์การใช้พลังงานอย่างประหยัดและคุ้มค่าเพื่อสร้างจิตสำนึกให้คนในชาติ"
-      }
-    ];
-
-    const PART2_CATEGORIES = [
-      { id: "catA", title: "ลดและปฏิเสธ (Refuse / Reduce)", color: "emerald", icon: "🚫" },
-      { id: "catB", title: "ใช้ซ้ำและซ่อมแซม (Reuse / Repair)", color: "amber", icon: "🔧" },
-      { id: "catC", title: "แปรสภาพและส่งคืน (Recycle / Return)", color: "teal", icon: "♻️" }
-    ];
-
-    const PART2_CARDS = [
-      {
-        id: "c1",
-        text: "ปฏิเสธการรับหลอดพลาสติกเมื่อซื้อเครื่องดื่มที่ร้านค้า",
-        correctCat: "catA",
-        explanation: "ตรงกับ Refuse (การปฏิเสธการใช้) เพื่อไม่ใช้ทรัพยากรแบบครั้งเดียวทิ้ง"
-      },
-      {
-        id: "c2",
-        text: "นำเสื้อผ้าเก่าที่ใส่ไม่ได้แล้วมาตัดเย็บเป็นผ้าขี้ริ้วใช้งานต่อ",
-        correctCat: "catB",
-        explanation: "ตรงกับ Reuse (การใช้ซ้ำ) คือนำสิ่งของที่ใช้แล้วกลับมาใช้ประโยชน์อีกโดยไม่ต้องแปรสภาพ"
-      },
-      {
-        id: "c3",
-        text: "ส่งขวดพลาสติกที่ใช้แล้วเข้าโรงงานเพื่อหลอมแปรรูปเป็นขวดใหม่",
-        correctCat: "catC",
-        explanation: "ตรงกับ Recycle (การแปรสภาพเพื่อนำกลับมาใช้ใหม่) โดยผ่านกระบวนการผลิตเป็นวัตถุดิบใหม่"
-      },
-      {
-        id: "c4",
-        text: "ซ่อมแซมโต๊ะเก้าอี้และรองเท้าที่ชำรุดแทนการทิ้งแล้วซื้อใหม่",
-        correctCat: "catB",
-        explanation: "ตรงกับ Repair (การซ่อมแซม) เพื่อยืดอายุการใช้งานของสิ่งของให้คุ้มค่า"
-      },
-      {
-        id: "c5",
-        text: "ส่งคืนขวดแก้วบรรจุภัณฑ์เครื่องดื่มให้ร้านค้าเพื่อล้างหมุนเวียนใช้ต่อ",
-        correctCat: "catC",
-        explanation: "ตรงกับ Return (การหมุนเวียนมาใช้ใหม่) โดยส่งคืนบรรจุภัณฑ์ให้ผู้ผลิตนำกลับมาใช้ซ้ำ"
-      }
-    ];
-
-    const PART3_TRUE_FALSE = [
-      {
-        id: "tf1",
-        statement: "ทรัพยากรธรรมชาติมีอยู่อย่างไม่จำกัด มนุษย์จึงสามารถนำมาผลิตสินค้าได้อย่างฟุ่มเฟือยโดยไม่เกิดผลเสีย",
-        answer: false,
-        explanation: "ผิด — ทรัพยากรมีอยู่อย่างจำกัด แต่ความต้องการของมนุษย์มีไม่จำกัด หากใช้ฟุ่มเฟือยจะเกิดการขาดแคลนและสิ่งแวดล้อมเสื่อมโทรม"
-      },
-      {
-        id: "tf2",
-        statement: "การนำปาล์มน้ำมันมาผลิตเป็นน้ำมันเชื้อเพลิง เป็นการพัฒนาพลังงานทางเลือกแทนเชื้อเพลิงฟอสซิลและเพิ่มมูลค่าพืชเศรษฐกิจ",
-        answer: true,
-        explanation: "ถูก — การนำปาล์มน้ำมันมาผลิตเชื้อเพลิงช่วยสร้างความมั่นคงทางพลังงานและเพิ่มรายได้ให้เกษตรกร"
-      },
-      {
-        id: "tf3",
-        statement: "การใช้ทรัพยากรอย่างยั่งยืนช่วยรักษาสมดุลของระบบนิเวศ ซึ่งเป็นปัจจัยสำคัญของอาชีพเกษตรกรรม ประมง และการท่องเที่ยว",
-        answer: true,
-        explanation: "ถูก — ระบบนิเวศที่สมดุลและอุดมสมบูรณ์ช่วยให้คนในชุมชนประกอบอาชีพได้อย่างมั่นคงในระยะยาว"
-      },
-      {
-        id: "tf4",
-        statement: "การใช้ถ้วยหรือกล่องบรรจุอาหารที่ผลิตจากชานอ้อย จะยิ่งเพิ่มปริมาณขยะพลาสติกที่ย่อยสลายยากในชุมชน",
-        answer: false,
-        explanation: "ผิด — บรรจุภัณฑ์จากชานอ้อยทำจากวัสดุธรรมชาติที่ย่อยสลายได้เองตามธรรมชาติ จึงช่วยลดปัญหาขยะพลาสติก"
-      },
-      {
-        id: "tf5",
-        statement: "การใช้โดรนสำรวจแปลงเพาะปลูกหรือใส่ปุ๋ย จัดเป็นเทคโนโลยีเกษตรอัจฉริยะที่ช่วยเพิ่มผลผลิตและลดต้นทุน",
-        answer: true,
-        explanation: "ถูก — เกษตรอัจฉริยะ (Smart Farming) ใช้โดรนและเครื่องจักรกลเพื่อลดต้นทุน เพิ่มผลผลิต และลดผลกระทบต่อสิ่งแวดล้อม"
-      }
-    ];
-
-    const PART4_WORD_BANK = [
-      "ผู้ประกอบการ",
-      "บำบัดน้ำเสีย",
-      "ความมั่นคงทางทรัพยากร",
-      "การท่องเที่ยวเชิงอนุรักษ์",
-      "โครงการต้นกล้าเพื่อโลก"
-    ];
-
-    const PART4_BLANKS = [
-      {
-        id: "fb1",
-        before: "บุคคลที่นำปัจจัยการผลิตทั้งที่ดิน แรงงาน และทุน มารวมกันเพื่อผลิตเป็นสินค้าและบริการ เรียกว่า",
-        after: "",
-        answer: "ผู้ประกอบการ"
-      },
-      {
-        id: "fb2",
-        before: "ภาคอุตสาหกรรมควรประยุกต์ใช้เทคโนโลยีการ",
-        after: "เพื่อให้สามารถนำน้ำกลับมาใช้ประโยชน์ได้ใหม่",
-        answer: "บำบัดน้ำเสีย"
-      },
-      {
-        id: "fb3",
-        before: "การใช้ทรัพยากรอย่างคุ้มค่าจะช่วยสร้าง",
-        after: "ทำให้ชุมชนมีทรัพยากรเพียงพอสำหรับดำรงชีวิตในระยะยาว",
-        answer: "ความมั่นคงทางทรัพยากร"
-      },
-      {
-        id: "fb4",
-        before: "ชุมชนที่ดูแลรักษาธรรมชาติให้อุดมสมบูรณ์สามารถพัฒนาเป็นแหล่ง",
-        after: "เพื่อช่วยสร้างรายได้ให้คนในท้องถิ่น",
-        answer: "การท่องเที่ยวเชิงอนุรักษ์"
-      },
-      {
-        id: "fb5",
-        before: "โครงการปลูกต้นไม้เพื่อเพิ่มพื้นที่ป่าและกระตุ้นจิตสำนึกอนุรักษ์สิ่งแวดล้อม เช่น",
-        after: "",
-        answer: "โครงการต้นกล้าเพื่อโลก"
-      }
-    ];
-
-    const PART5_MATCHING = [
-      { id: "m1", left: "1. ที่ดิน (Land)", rightId: "r1", right: "ดิน หิน แร่ แหล่งน้ำ และทรัพยากรบนดิน-ใต้ดิน" },
-      { id: "m2", left: "2. แรงงาน (Labor)", rightId: "r2", right: "กำลังกายและสติปัญญาของมนุษย์ที่ใช้ผลิตสินค้า" },
-      { id: "m3", left: "3. Refuse (ปฏิเสธการใช้)", rightId: "r3", right: "ไม่ใช้สินค้าครั้งเดียวทิ้งที่ทำลายสิ่งแวดล้อม" },
-      { id: "m4", left: "4. รถยนต์พลังงานไฟฟ้า", rightId: "r4", right: "การใช้พลังงานสะอาดที่ไม่ส่งผลกระทบต่อสิ่งแวดล้อม" },
-      { id: "m5", left: "5. โครงการใบไม้สีเขียว", rightId: "r5", right: "โครงการดูแลรักษาทรัพยากรธรรมชาติและสิ่งแวดล้อม" }
-    ];
-    const PART5_RIGHT_ORDER = ["r3", "r5", "r1", "r4", "r2"];
+    const SECTION_IDS = ["sec-intro", "sec-1", "sec-2", "sec-3", "sec-4", "sec-5"];
 
     // =========================================================================
-    // 3. STATE MANAGEMENT
+    // 2. MINI QUIZ DATA (3 ข้อ อ้างอิงจากเนื้อหาในหนังสือเรียน ป.6)
+    // =========================================================================
+    const MINI_QUIZ_DATA = [
+      {
+        id: "q1",
+        question: "1. ข้อใดคือทรัพยากรทางเศรษฐศาสตร์ (ปัจจัยการผลิต) ประเภท “ทุน”?",
+        options: [
+          "ก. แหล่งน้ำ ดิน และแร่ธาตุใต้ดิน",
+          "ข. เครื่องจักร เครื่องมือ และอาคารโรงงาน",
+          "ค. ชาวนาและพนักงานในโรงงาน",
+          "ง. เจ้าของกิจการที่นำปัจจัยการผลิตมารวมกัน"
+        ],
+        correctIndex: 1,
+        explanation: "ถูกต้อง! “ทุน” ทางเศรษฐศาสตร์หมายถึง วัสดุ อุปกรณ์ เครื่องมือ เครื่องจักร และโรงงานที่ใช้ผลิตสินค้าและบริการ"
+      },
+      {
+        id: "q2",
+        question: "2. การเลือกซื้อน้ำยาล้างจานและครีมอาบน้ำแบบถุงเติม แทนการซื้อขวดใหม่ ตรงกับหลัก 7R ข้อใด?",
+        options: [
+          "ก. Refuse (การปฏิเสธการใช้)",
+          "ข. Repair (การซ่อมแซม)",
+          "ค. Refill (การใช้สินค้าที่เติมได้)",
+          "ง. Return (การหมุนเวียนคืนบรรจุภัณฑ์)"
+        ],
+        correctIndex: 2,
+        explanation: "ถูกต้อง! การเลือกซื้อสินค้าชนิดเติมเพื่อลดการผลิตบรรจุภัณฑ์ใหม่ คือหลัก Refill (การใช้สินค้าที่เติมได้)"
+      },
+      {
+        id: "q3",
+        question: "3. การใช้ทรัพยากรอย่างยั่งยืนมีประโยชน์สำคัญอย่างไร?",
+        options: [
+          "ก. ทำให้มีทรัพยากรใช้ได้ยาวนานขึ้นและรักษาสมดุลระบบนิเวศ",
+          "ข. ทำให้สามารถใช้ทรัพยากรได้อย่างฟุ่มเฟือยมากขึ้น",
+          "ค. ทำให้สินค้าทุกชนิดมีราคาถูกลงทันที",
+          "ง. ทำให้ไม่ต้องใช้เทคโนโลยีในการผลิตสินค้า"
+        ],
+        correctIndex: 0,
+        explanation: "ถูกต้อง! การใช้ทรัพยากรอย่างคุ้มค่าและยั่งยืนจะทำให้มีทรัพยากรใช้ได้ยาวนานขึ้น ช่วยรักษาสมดุลระบบนิเวศ และสร้างความมั่นคงทางทรัพยากร"
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE HELPERS (Wrapped in try...catch)
     // =========================================================================
     let soundEnabled = true;
     let audioCtx = null;
-    let activeTab = 1;
-    let printMode = "student";
+    let contentScale = 1.0;
+    let readSections = {};
+    let userAnswers = {};
 
-    const partScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    const partGraded = { 1: false, 2: false, 3: false, 4: false, 5: false };
-
-    let catAssignments = {};
-    let selectedCardId = null;
-
-    let tfAnswers = {};
-
-    let activeBlankId = "fb1";
-    let blankValues = {};
-
-    let selectedLeftId = null;
-    let matchPairs = {};
-    let matchGraded = false;
-
-    // =========================================================================
-    // 4. STORAGE HELPERS (try...catch)
-    // =========================================================================
     function getDefaultSeriesData() {
       return {
         studentName: "",
@@ -926,7 +1188,6 @@
           game_boardgame: false,
           game_matching: false,
           game_bingo: false,
-          game_jigsaw: false,
           game_snakes: false,
           posttest: false
         },
@@ -947,6 +1208,7 @@
           scores: { ...(parsed.scores || {}) }
         };
       } catch (err) {
+        console.warn("localStorage read error:", err);
         return getDefaultSeriesData();
       }
     }
@@ -955,102 +1217,160 @@
       try {
         localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
       } catch (err) {
-        showToast("ไม่สามารถบันทึกข้อมูลลง localStorage ได้", "warning");
+        console.warn("localStorage write error:", err);
+        showToast("ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้", "warning");
       }
     }
 
-    function syncScoresToStorage() {
-      const total = Object.values(partScores).reduce((a, b) => a + b, 0);
-      const pct = Math.round((total / 25) * 100);
-
-      document.getElementById("totalScoreText").textContent = `${total} / 25`;
-      document.getElementById("totalScoreBar").style.width = `${pct}%`;
-      document.getElementById("totalScorePct").textContent = `${pct}%`;
-
-      for (let i = 1; i <= 5; i++) {
-        const b = document.getElementById(`badgeScore-${i}`);
-        if (b) b.textContent = `${partScores[i]}/5`;
-        const banner = document.getElementById(`partScoreBanner-${i}`);
-        if (banner) banner.innerHTML = `คะแนนตอนที่ ${i}: <span class="text-[#16A34A]">${partScores[i]} / 5</span>`;
+    function loadReadSections() {
+      try {
+        const raw = localStorage.getItem(READ_STATE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        return {};
       }
+    }
 
-      const series = loadSeriesData();
-      series.scores.worksheet = total;
-      series.scores.worksheet_max = 25;
-      series.scores.worksheet_parts = { ...partScores };
-
-      const gradedCount = Object.values(partGraded).filter(Boolean).length;
-      if (gradedCount >= 1) {
-        series.completed.worksheet = true;
-        document.getElementById("worksheetDonePill").classList.remove("hidden");
+    function saveReadSections() {
+      try {
+        localStorage.setItem(READ_STATE_KEY, JSON.stringify(readSections));
+      } catch (err) {
+        console.warn("Read state save error:", err);
       }
-      saveSeriesData(series);
     }
 
     // =========================================================================
-    // 5. WEB AUDIO API SFX
+    // 4. WEB AUDIO API SOUND ENGINE (No external audio files)
     // =========================================================================
-    function getAudioCtx() {
+    function getAudioContext() {
       try {
         if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
         }
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
         return audioCtx;
-      } catch (e) { return null; }
+      } catch (err) {
+        return null;
+      }
     }
 
-    function playTone(freq, dur = 0.12, type = "sine", vol = 0.11, delay = 0) {
+    function playTone(freq, duration = 0.14, type = "sine", volume = 0.12, delay = 0) {
       if (!soundEnabled) return;
       try {
-        const ctx = getAudioCtx();
+        const ctx = getAudioContext();
         if (!ctx) return;
-        const t = ctx.currentTime + delay;
+        const startTime = ctx.currentTime + delay;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + dur + 0.02);
-      } catch (e) {}
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      } catch (err) {
+        // Silent fail on restricted browsers
+      }
     }
 
-    function playSound(fx) {
+    function playSound(effect) {
       if (!soundEnabled) return;
       try {
-        if (fx === "click") playTone(560, 0.06, "triangle", 0.07);
-        else if (fx === "correct") {
-          playTone(523.25, 0.11, "triangle", 0.11, 0);
-          playTone(659.25, 0.11, "triangle", 0.11, 0.08);
-          playTone(783.99, 0.2, "triangle", 0.13, 0.16);
-        } else if (fx === "wrong") {
-          playTone(250, 0.14, "sawtooth", 0.07, 0);
-          playTone(195, 0.18, "sawtooth", 0.07, 0.11);
-        } else if (fx === "check") {
-          playTone(587.33, 0.1, "sine", 0.1, 0);
-          playTone(880, 0.16, "sine", 0.11, 0.08);
+        if (effect === "click") {
+          playTone(540, 0.07, "triangle", 0.08);
+        } else if (effect === "check") {
+          playTone(523.25, 0.12, "sine", 0.12, 0);
+          playTone(659.25, 0.16, "sine", 0.12, 0.08);
+        } else if (effect === "correct") {
+          playTone(523.25, 0.12, "triangle", 0.12, 0);
+          playTone(659.25, 0.12, "triangle", 0.12, 0.09);
+          playTone(783.99, 0.22, "triangle", 0.14, 0.18);
+        } else if (effect === "wrong") {
+          playTone(260, 0.16, "sawtooth", 0.07, 0);
+          playTone(210, 0.2, "sawtooth", 0.07, 0.12);
+        } else if (effect === "fanfare") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, idx) => {
+            playTone(n, idx === 3 ? 0.45 : 0.14, "triangle", 0.14, idx * 0.11);
+          });
         }
-      } catch (e) {}
+      } catch (err) {
+        // Ignore audio errors
+      }
     }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
       const icon = document.getElementById("soundIcon");
-      if (icon) icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-gray-400";
-      if (soundEnabled) { playSound("click"); showToast("เปิดเสียงเอฟเฟกต์แล้ว 🔊", "success"); }
-      else showToast("ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      if (icon) {
+        icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-gray-400";
+      }
+      if (soundEnabled) {
+        playSound("click");
+        showToast("เปิดเสียงเอฟเฟกต์แล้ว 🔊", "success");
+      } else {
+        showToast("ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      }
     }
 
     // =========================================================================
-    // 6. TOAST & BANNER
+    // 5. GOOGLE DRIVE BANNER CONVERTER + FALLBACK
     // =========================================================================
-    function showToast(msg, type = "success") {
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+        /[?&]id=([a-zA-Z0-9_-]{10,})/,
+        /\/d\/([a-zA-Z0-9_-]{10,})/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function initHeroBanner() {
+      const wrap = document.getElementById("heroBannerImageWrap");
+      const img = document.getElementById("heroBannerImg");
+      const fallback = document.getElementById("heroBannerFallback");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrap.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      const rawUrl = BANNER_IMAGE_URL.trim();
+      const driveId = extractGoogleDriveId(rawUrl);
+      const primaryUrl = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : rawUrl;
+      const backupUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000` : null;
+
+      let triedBackup = false;
+      img.onload = () => {
+        wrap.classList.remove("hidden");
+        fallback.classList.add("hidden");
+      };
+      img.onerror = () => {
+        if (!triedBackup && backupUrl) {
+          triedBackup = true;
+          img.src = backupUrl;
+        } else {
+          wrap.classList.add("hidden");
+          fallback.classList.remove("hidden");
+        }
+      };
+      img.src = primaryUrl;
+    }
+
+    // =========================================================================
+    // 6. TOAST NOTIFICATION (No native alert/confirm/prompt)
+    // =========================================================================
+    function showToast(message, type = "success") {
       const container = document.getElementById("toastContainer");
       if (!container) return;
       const styles = {
@@ -1065,961 +1385,279 @@
       };
       const el = document.createElement("div");
       el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-heading font-semibold ${styles[type] || styles.success}`;
-      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${msg}</span>`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${message}</span>`;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
         el.style.transform = "translateY(10px)";
         el.style.transition = "all 0.25s ease";
         setTimeout(() => el.remove(), 260);
-      }, 2700);
-    }
-
-    function extractGoogleDriveId(url) {
-      if (!url || typeof url !== "string") return null;
-      const patterns = [/\/file\/d\/([a-zA-Z0-9_-]{10,})/, /[?&]id=([a-zA-Z0-9_-]{10,})/, /\/d\/([a-zA-Z0-9_-]{10,})/];
-      for (const r of patterns) {
-        const m = url.match(r);
-        if (m && m[1]) return m[1];
-      }
-      return null;
-    }
-
-    function initHeroBanner() {
-      const wrap = document.getElementById("heroBannerImageWrap");
-      const img = document.getElementById("heroBannerImg");
-      const fb = document.getElementById("heroBannerFallback");
-      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
-        wrap.classList.add("hidden");
-        fb.classList.remove("hidden");
-        return;
-      }
-      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
-      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
-      const backup = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
-      let tried = false;
-      img.onload = () => { wrap.classList.remove("hidden"); fb.classList.add("hidden"); };
-      img.onerror = () => {
-        if (!tried && backup) { tried = true; img.src = backup; }
-        else { wrap.classList.add("hidden"); fb.classList.remove("hidden"); }
-      };
-      img.src = primary;
+      }, 2800);
     }
 
     // =========================================================================
-    // 7. TAB SWITCHER
+    // 7. FONT SIZE CONTROLS (For classroom display)
     // =========================================================================
-    function switchTab(tabNum) {
-      activeTab = tabNum;
-      for (let i = 1; i <= 5; i++) {
-        const panel = document.getElementById(`panel-${i}`);
-        const btn = document.getElementById(`tabBtn-${i}`);
-        if (panel) panel.classList.toggle("hidden", i !== tabNum);
-        if (btn) btn.classList.toggle("active", i === tabNum);
-      }
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--content-scale", contentScale.toFixed(2));
+    }
+
+    function adjustFontSize(delta) {
+      contentScale = Math.min(1.45, Math.max(0.85, +(contentScale + delta).toFixed(2)));
+      applyFontScale();
       playSound("click");
-      if (tabNum === 5) {
-        setTimeout(drawMatchingLines, 60);
-      }
+      showToast(`ปรับขนาดตัวอักษรเป็น ${Math.round(contentScale * 100)}%`, "info");
+    }
+
+    function resetFontSize() {
+      contentScale = 1.0;
+      applyFontScale();
+      playSound("click");
+      showToast("รีเซ็ตขนาดตัวอักษรเป็นปกติ (100%)", "info");
     }
 
     // =========================================================================
-    // 8. PART 1: SHORT ANSWER
+    // 8. READING CHECKLIST & PROGRESS TRACKER
     // =========================================================================
-    function renderPart1() {
-      const c = document.getElementById("part1Container");
-      c.innerHTML = PART1_SHORT_ANSWER.map((item, idx) => `
-        <div id="sa-card-${item.id}" class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 sm:p-5 transition">
-          <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
-            <label for="input-${item.id}" class="font-heading font-bold text-[#14532D] text-base">
-              ข้อ ${idx + 1}. ${item.question}
-            </label>
-            <button type="button" onclick="toggleHint('${item.id}')"
-                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-heading font-bold transition">
-              <i class="fa-regular fa-lightbulb"></i> ขอคำใบ้
-            </button>
-          </div>
-          <div id="hint-${item.id}" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
-            <strong>💡 คำใบ้:</strong> ${item.hint}
-          </div>
-          <input id="input-${item.id}" type="text" placeholder="พิมพ์คำตอบของคุณที่นี่..."
-                 class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-green-200 focus:outline-none focus:border-[#16A34A] text-sm sm:text-base font-medium text-[#14532D]" />
-          <div id="fb-${item.id}" class="hidden mt-3 px-3.5 py-2.5 rounded-xl text-sm"></div>
-        </div>
-      `).join("");
-    }
+    function toggleSectionRead(secId) {
+      readSections[secId] = !readSections[secId];
+      saveReadSections();
+      updateReadingUI();
 
-    function toggleHint(id) {
-      const el = document.getElementById(`hint-${id}`);
-      if (el) {
-        el.classList.toggle("hidden");
+      if (readSections[secId]) {
+        playSound("check");
+        const doneCount = SECTION_IDS.filter(id => readSections[id]).length;
+        if (doneCount === SECTION_IDS.length) {
+          completeKnowledgeLesson(true);
+        } else {
+          showToast(`บันทึกแล้ว! อ่านเข้าใจแล้ว ${doneCount}/${SECTION_IDS.length} หัวข้อ`, "success");
+        }
+      } else {
         playSound("click");
       }
     }
 
-    function normalizeAnswerText(str) {
-      return (str || "").toLowerCase().replace(/\s+/g, " ").trim();
-    }
+    function updateReadingUI() {
+      let doneCount = 0;
+      SECTION_IDS.forEach(secId => {
+        const isDone = !!readSections[secId];
+        if (isDone) doneCount++;
 
-    function gradePart1() {
-      let score = 0;
-      PART1_SHORT_ANSWER.forEach(item => {
-        const input = document.getElementById(`input-${item.id}`);
-        const fb = document.getElementById(`fb-${item.id}`);
-        const card = document.getElementById(`sa-card-${item.id}`);
-        const userVal = normalizeAnswerText(input ? input.value : "");
-        const compactVal = userVal.replace(/\s+/g, "");
+        const card = document.getElementById(secId);
+        if (card) card.classList.toggle("is-read", isDone);
 
-        const isCorrect = item.keywords.some(kw => {
-          const nKw = normalizeAnswerText(kw);
-          const cKw = nKw.replace(/\s+/g, "");
-          return userVal.includes(nKw) || compactVal.includes(cKw);
-        });
+        const btn = document.querySelector(`[data-check-btn="${secId}"]`);
+        if (btn) {
+          if (isDone) {
+            btn.className = "check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] bg-[#16A34A] text-white font-heading font-bold text-sm shadow-sm transition";
+            btn.innerHTML = `<i class="fa-solid fa-square-check"></i><span>อ่านเข้าใจแล้ว ✓</span>`;
+          } else {
+            btn.className = "check-read-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#16A34A] text-[#16A34A] hover:bg-green-50 font-heading font-bold text-sm transition";
+            btn.innerHTML = `<i class="fa-regular fa-square"></i><span>อ่านเข้าใจแล้ว</span>`;
+          }
+        }
 
-        if (isCorrect) score++;
-        fb.classList.remove("hidden");
-        if (isCorrect) {
-          fb.className = "mt-3 px-3.5 py-2.5 rounded-xl text-sm bg-emerald-100 text-emerald-900 border border-emerald-300";
-          fb.innerHTML = `<i class="fa-solid fa-circle-check text-[#16A34A] mr-1"></i><strong>ถูกต้อง!</strong> เฉลย: <strong>${item.canonicalAnswer}</strong> — ${item.explanation}`;
-          card.className = "rounded-2xl bg-emerald-50/70 border-2 border-[#16A34A] p-4 sm:p-5 transition";
-        } else {
-          fb.className = "mt-3 px-3.5 py-2.5 rounded-xl text-sm bg-rose-100 text-rose-900 border border-rose-300";
-          fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i><strong>ยังไม่ถูกต้อง</strong> เฉลยที่ถูกต้องคือ: <strong>${item.canonicalAnswer}</strong> — ${item.explanation}`;
-          card.className = "rounded-2xl bg-rose-50/50 border-2 border-rose-300 p-4 sm:p-5 transition";
+        const tocLink = document.querySelector(`#desktopTocList a[data-sec="${secId}"] .toc-check`);
+        if (tocLink) {
+          tocLink.className = isDone
+            ? "toc-check fa-solid fa-circle-check text-[#16A34A]"
+            : "toc-check fa-regular fa-circle text-green-300";
         }
       });
 
-      partScores[1] = score;
-      partGraded[1] = true;
-      syncScoresToStorage();
-      playSound(score >= 4 ? "correct" : "check");
-      showToast(`ตรวจตอนที่ 1 แล้ว ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
-    }
+      const pct = Math.round((doneCount / SECTION_IDS.length) * 100);
+      const bar = document.getElementById("readingProgressBar");
+      const pctText = document.getElementById("progressPercentText");
+      const countBadge = document.getElementById("progressCountBadge");
+      const sidebarBadge = document.getElementById("sidebarBadge");
 
-    function resetPart1() {
-      partScores[1] = 0;
-      partGraded[1] = false;
-      renderPart1();
-      syncScoresToStorage();
-      playSound("click");
-      showToast("รีเซ็ตตอนที่ 1 เรียบร้อยแล้ว", "info");
+      if (bar) bar.style.width = `${pct}%`;
+      if (pctText) pctText.textContent = `${pct}%`;
+      if (countBadge) countBadge.textContent = `${doneCount}/${SECTION_IDS.length} หัวข้อ`;
+      if (sidebarBadge) sidebarBadge.textContent = `${doneCount}/${SECTION_IDS.length}`;
     }
 
     // =========================================================================
-    // 9. PART 2: CATEGORIZATION (DRAG & DROP + CLICK TO ASSIGN)
+    // 9. MINI QUIZ (3 ข้อ)
     // =========================================================================
-    function initPart2State() {
-      catAssignments = {};
-      PART2_CARDS.forEach(c => { catAssignments[c.id] = null; });
-      selectedCardId = null;
-    }
-
-    function renderPart2() {
-      const pool = document.getElementById("catPool");
-      const zonesGrid = document.getElementById("catZonesGrid");
-
-      const unassigned = PART2_CARDS.filter(c => !catAssignments[c.id]);
-      if (unassigned.length === 0) {
-        pool.innerHTML = `<div class="w-full text-center text-xs sm:text-sm text-green-700 py-3 font-heading">จัดกลุ่มการ์ดครบทั้ง 5 ใบแล้ว! กดปุ่ม “ตรวจคำตอบตอนที่ 2” ได้เลย</div>`;
-      } else {
-        pool.innerHTML = unassigned.map(c => buildCatCardHtml(c)).join("");
-      }
-
-      const colorStyles = {
-        emerald: "border-emerald-300 bg-emerald-50/60",
-        amber: "border-amber-300 bg-amber-50/60",
-        teal: "border-teal-300 bg-teal-50/60"
-      };
-      const headerStyles = {
-        emerald: "bg-[#16A34A] text-white",
-        amber: "bg-[#CA8A04] text-white",
-        teal: "bg-[#0D9488] text-white"
-      };
-
-      zonesGrid.innerHTML = PART2_CATEGORIES.map(cat => {
-        const assignedCards = PART2_CARDS.filter(c => catAssignments[c.id] === cat.id);
+    function renderMiniQuiz() {
+      const container = document.getElementById("miniQuizContainer");
+      if (!container) return;
+      container.innerHTML = MINI_QUIZ_DATA.map((item, qIdx) => {
+        const selected = userAnswers[item.id];
         return `
-          <div class="drop-zone rounded-2xl border-2 ${colorStyles[cat.color]} p-3 flex flex-col min-h-[210px] transition"
-               onclick="handleZoneClick('${cat.id}')"
-               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropToCategory(event, '${cat.id}')">
-            <div class="rounded-xl px-3 py-2 font-heading font-bold text-xs sm:text-sm flex items-center gap-2 mb-3 ${headerStyles[cat.color]}">
-              <span>${cat.icon}</span>
-              <span>${cat.title}</span>
-            </div>
-            <div class="space-y-2 flex-1">
-              ${assignedCards.length === 0
-                ? `<div class="h-full min-h-[110px] rounded-xl border-2 border-dashed border-black/10 flex items-center justify-center text-xs text-green-800/70 p-2 text-center">ลากการ์ดมาวาง หรือคลิกการ์ดแล้วแตะช่องนี้</div>`
-                : assignedCards.map(c => buildCatCardHtml(c, true)).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function buildCatCardHtml(card, isInsideZone = false) {
-      const isSelected = selectedCardId === card.id;
-      return `
-        <div draggable="true"
-             ondragstart="handleDragStart(event, '${card.id}')"
-             onclick="event.stopPropagation(); selectCatCard('${card.id}')"
-             class="drag-card rounded-xl bg-white border-2 border-green-200 p-2.5 shadow-sm text-xs sm:text-sm text-[#14532D] ${isSelected ? 'selected-card' : ''} ${isInsideZone ? 'w-full' : 'w-full sm:w-[calc(50%-0.35rem)]'}">
-          <div class="flex items-start justify-between gap-2">
-            <span class="font-medium leading-snug"><i class="fa-solid fa-grip-vertical text-green-400 mr-1.5"></i>${card.text}</span>
-            ${isInsideZone ? `
-              <button type="button" onclick="event.stopPropagation(); assignCardToCat('${card.id}', null)"
-                      class="shrink-0 w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs" title="นำกลับไปกองกลาง">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            ` : ''}
-          </div>
-          ${!isInsideZone ? `
-            <div class="mt-2 pt-2 border-t border-green-100 flex flex-wrap gap-1">
-              <button type="button" onclick="event.stopPropagation(); assignCardToCat('${card.id}', 'catA')" class="px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-heading font-bold">🚫 ลด/ปฏิเสธ</button>
-              <button type="button" onclick="event.stopPropagation(); assignCardToCat('${card.id}', 'catB')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-heading font-bold">🔧 ใช้ซ้ำ/ซ่อม</button>
-              <button type="button" onclick="event.stopPropagation(); assignCardToCat('${card.id}', 'catC')" class="px-2 py-0.5 rounded-md bg-teal-100 hover:bg-teal-200 text-teal-900 text-[11px] font-heading font-bold">♻️ แปรสภาพ/คืน</button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function handleDragStart(e, cardId) {
-      e.dataTransfer.setData("text/plain", cardId);
-      selectedCardId = cardId;
-    }
-
-    function handleDragOver(e) {
-      e.preventDefault();
-      e.currentTarget.classList.add("drag-over");
-    }
-
-    function handleDragLeave(e) {
-      e.currentTarget.classList.remove("drag-over");
-    }
-
-    function handleDropToCategory(e, catId) {
-      e.preventDefault();
-      e.currentTarget.classList.remove("drag-over");
-      const cardId = e.dataTransfer.getData("text/plain") || selectedCardId;
-      if (cardId) assignCardToCat(cardId, catId);
-    }
-
-    function selectCatCard(cardId) {
-      selectedCardId = (selectedCardId === cardId) ? null : cardId;
-      playSound("click");
-      renderPart2();
-    }
-
-    function handleZoneClick(catId) {
-      if (selectedCardId) {
-        assignCardToCat(selectedCardId, catId);
-      }
-    }
-
-    function assignCardToCat(cardId, catId) {
-      catAssignments[cardId] = catId;
-      selectedCardId = null;
-      playSound("click");
-      renderPart2();
-    }
-
-    function gradePart2() {
-      const assignedCount = Object.values(catAssignments).filter(Boolean).length;
-      if (assignedCount < PART2_CARDS.length) {
-        playSound("wrong");
-        showToast("กรุณาจัดกลุ่มการ์ดให้ครบทั้ง 5 ใบก่อนตรวจนะครับ", "warning");
-        return;
-      }
-
-      let score = 0;
-      const lines = PART2_CARDS.map((card, i) => {
-        const isCorrect = catAssignments[card.id] === card.correctCat;
-        if (isCorrect) score++;
-        const catObj = PART2_CATEGORIES.find(c => c.id === card.correctCat);
-        return `
-          <div class="p-2.5 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}">
-            <span class="font-bold">${isCorrect ? '✅' : '❌'} การ์ดที่ ${i + 1}:</span> ${card.text}<br/>
-            <span class="text-xs sm:text-sm"><strong>หมวดที่ถูกต้อง:</strong> ${catObj.title} — ${card.explanation}</span>
-          </div>
-        `;
-      });
-
-      const fbBox = document.getElementById("part2FeedbackBox");
-      fbBox.classList.remove("hidden");
-      fbBox.innerHTML = `<div class="font-heading font-bold text-[#14532D] mb-1">เฉลยและเหตุผลตอนที่ 2 (ได้ ${score}/5 คะแนน):</div>` + lines.join("");
-
-      partScores[2] = score;
-      partGraded[2] = true;
-      syncScoresToStorage();
-      playSound(score >= 4 ? "correct" : "check");
-      showToast(`ตรวจตอนที่ 2 แล้ว ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
-    }
-
-    function resetPart2() {
-      initPart2State();
-      partScores[2] = 0;
-      partGraded[2] = false;
-      document.getElementById("part2FeedbackBox").classList.add("hidden");
-      renderPart2();
-      syncScoresToStorage();
-      playSound("click");
-      showToast("รีเซ็ตตอนที่ 2 เรียบร้อยแล้ว", "info");
-    }
-
-    // =========================================================================
-    // 10. PART 3: TRUE / FALSE (INSTANT FEEDBACK)
-    // =========================================================================
-    function renderPart3() {
-      const c = document.getElementById("part3Container");
-      c.innerHTML = PART3_TRUE_FALSE.map((item, idx) => {
-        const chosen = tfAnswers[item.id];
-        const hasAnswered = typeof chosen === "boolean";
-        const isCorrect = hasAnswered && chosen === item.answer;
-
-        return `
-          <div class="rounded-2xl p-4 sm:p-5 border-2 transition ${
-            !hasAnswered ? 'bg-[#F0FDF4] border-green-200' : (isCorrect ? 'bg-emerald-50/70 border-[#16A34A]' : 'bg-rose-50/60 border-rose-300')
-          }">
-            <div class="font-heading font-bold text-[#14532D] text-base mb-3">
-              ข้อ ${idx + 1}. ${item.statement}
-            </div>
-            <div class="grid grid-cols-2 gap-3 max-w-md">
-              <button type="button" onclick="answerTrueFalse('${item.id}', true)"
-                      class="py-3 px-4 rounded-xl border-2 font-heading font-bold text-base flex items-center justify-center gap-2 transition ${
-                        chosen === true
-                          ? 'bg-[#16A34A] text-white border-[#16A34A] shadow-md'
-                          : 'bg-white text-[#14532D] border-green-300 hover:bg-green-50'
-                      }">
-                <i class="fa-solid fa-circle-check"></i> ถูก
-              </button>
-              <button type="button" onclick="answerTrueFalse('${item.id}', false)"
-                      class="py-3 px-4 rounded-xl border-2 font-heading font-bold text-base flex items-center justify-center gap-2 transition ${
-                        chosen === false
-                          ? 'bg-rose-600 text-white border-rose-600 shadow-md'
-                          : 'bg-white text-[#14532D] border-green-300 hover:bg-rose-50'
-                      }">
-                <i class="fa-solid fa-circle-xmark"></i> ผิด
-              </button>
-            </div>
-            ${hasAnswered ? `
-              <div class="mt-3 px-3.5 py-2.5 rounded-xl text-sm ${
-                isCorrect ? 'bg-emerald-100 text-emerald-950 border border-emerald-300' : 'bg-rose-100 text-rose-950 border border-rose-300'
-              }">
-                <strong>${isCorrect ? '🎉 ถูกต้อง!' : '💡 ยังไม่ถูกครับ'}</strong> ${item.explanation}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function answerTrueFalse(id, val) {
-      tfAnswers[id] = val;
-      const item = PART3_TRUE_FALSE.find(x => x.id === id);
-      const isCorrect = item && item.answer === val;
-      playSound(isCorrect ? "correct" : "wrong");
-
-      let score = 0;
-      PART3_TRUE_FALSE.forEach(q => {
-        if (tfAnswers[q.id] === q.answer) score++;
-      });
-      partScores[3] = score;
-      if (Object.keys(tfAnswers).length === PART3_TRUE_FALSE.length) {
-        partGraded[3] = true;
-      }
-      renderPart3();
-      syncScoresToStorage();
-    }
-
-    function gradePart3() {
-      if (Object.keys(tfAnswers).length < PART3_TRUE_FALSE.length) {
-        playSound("wrong");
-        showToast("กรุณาเลือก ถูก/ผิด ให้ครบทั้ง 5 ข้อนะครับ", "warning");
-        return;
-      }
-      partGraded[3] = true;
-      syncScoresToStorage();
-      playSound(partScores[3] >= 4 ? "correct" : "check");
-      showToast(`สรุปคะแนนตอนที่ 3 ได้ ${partScores[3]} / 5 คะแนน`, "success");
-    }
-
-    function resetPart3() {
-      tfAnswers = {};
-      partScores[3] = 0;
-      partGraded[3] = false;
-      renderPart3();
-      syncScoresToStorage();
-      playSound("click");
-      showToast("รีเซ็ตตอนที่ 3 เรียบร้อยแล้ว", "info");
-    }
-
-    // =========================================================================
-    // 11. PART 4: FILL IN THE BLANKS (WORD BANK + DIRECT TYPING)
-    // =========================================================================
-    function renderPart4() {
-      const wb = document.getElementById("wordBankContainer");
-      const usedWords = Object.values(blankValues).map(v => normalizeAnswerText(v));
-
-      wb.innerHTML = PART4_WORD_BANK.map(word => {
-        const isUsed = usedWords.includes(normalizeAnswerText(word));
-        return `
-          <button type="button" onclick="pickWordFromBank('${word}')"
-                  class="px-3.5 py-2 rounded-xl border-2 font-heading font-bold text-xs sm:text-sm transition ${
-                    isUsed
-                      ? 'bg-green-100 border-green-300 text-green-700 opacity-75'
-                      : 'bg-white border-[#CA8A04] text-[#14532D] hover:bg-amber-100 shadow-sm'
-                  }">
-            ${word} ${isUsed ? '✓' : ''}
-          </button>
-        `;
-      }).join("");
-
-      const c = document.getElementById("part4Container");
-      c.innerHTML = PART4_BLANKS.map((item, idx) => {
-        const val = blankValues[item.id] || "";
-        const isActive = activeBlankId === item.id;
-        return `
-          <div id="fb-card-${item.id}" class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 sm:p-5 transition">
-            <div class="text-sm sm:text-base leading-loose text-[#14532D]">
-              <span class="font-heading font-bold text-[#16A34A] mr-1">ข้อ ${idx + 1}.</span>
-              <span>${item.before}</span>
-              <input id="blank-${item.id}" type="text" value="${val.replace(/"/g, '&quot;')}"
-                     onfocus="setActiveBlank('${item.id}')"
-                     oninput="onBlankInput('${item.id}', this.value)"
-                     placeholder="คลิกเลือกคำหรือพิมพ์ที่นี่..."
-                     class="mx-1.5 my-1 px-3 py-1 rounded-xl border-2 text-center font-heading font-bold text-[#0D9488] bg-white focus:outline-none min-w-[190px] sm:min-w-[220px] transition ${
-                       isActive ? 'border-[#CA8A04] ring-2 ring-amber-200' : 'border-teal-300'
-                     }" />
-              <span>${item.after}</span>
-            </div>
-            <div id="blank-fb-${item.id}" class="hidden mt-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm"></div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function setActiveBlank(id) {
-      activeBlankId = id;
-    }
-
-    function onBlankInput(id, val) {
-      blankValues[id] = val;
-      const usedWords = Object.values(blankValues).map(v => normalizeAnswerText(v));
-      const wb = document.getElementById("wordBankContainer");
-      if (wb) {
-        wb.innerHTML = PART4_WORD_BANK.map(word => {
-          const isUsed = usedWords.includes(normalizeAnswerText(word));
-          return `
-            <button type="button" onclick="pickWordFromBank('${word}')"
-                    class="px-3.5 py-2 rounded-xl border-2 font-heading font-bold text-xs sm:text-sm transition ${
-                      isUsed
-                        ? 'bg-green-100 border-green-300 text-green-700 opacity-75'
-                        : 'bg-white border-[#CA8A04] text-[#14532D] hover:bg-amber-100 shadow-sm'
+          <div id="quiz-card-${item.id}" class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 sm:p-5">
+            <div class="font-heading font-bold text-[#14532D] mb-3">${item.question}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${item.options.map((opt, oIdx) => {
+                const isSelected = selected === oIdx;
+                return `
+                  <button type="button"
+                          onclick="selectQuizOption('${item.id}', ${oIdx})"
+                          class="quiz-opt-btn text-left px-3.5 py-2.5 rounded-xl border-2 text-sm-scale font-medium transition flex items-center gap-2 ${
+                            isSelected
+                              ? "border-[#0D9488] bg-teal-50 text-teal-950 font-bold shadow-sm"
+                              : "border-green-200 bg-white text-[#14532D] hover:border-[#16A34A] hover:bg-green-50/50"
+                          }">
+                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                      isSelected ? "border-[#0D9488] bg-[#0D9488] text-white" : "border-green-300"
                     }">
-              ${word} ${isUsed ? '✓' : ''}
-            </button>
-          `;
-        }).join("");
-      }
-    }
-
-    function pickWordFromBank(word) {
-      let targetId = activeBlankId;
-      if (blankValues[targetId] && blankValues[targetId].trim() !== "") {
-        const nextEmpty = PART4_BLANKS.find(b => !blankValues[b.id] || blankValues[b.id].trim() === "");
-        if (nextEmpty) targetId = nextEmpty.id;
-      }
-      blankValues[targetId] = word;
-      const nextAfter = PART4_BLANKS.find(b => !blankValues[b.id] || blankValues[b.id].trim() === "");
-      if (nextAfter) activeBlankId = nextAfter.id;
-      playSound("click");
-      renderPart4();
-    }
-
-    function gradePart4() {
-      let score = 0;
-      PART4_BLANKS.forEach(item => {
-        const val = normalizeAnswerText(blankValues[item.id] || "").replace(/\s+/g, "");
-        const ans = normalizeAnswerText(item.answer).replace(/\s+/g, "");
-        const isCorrect = val === ans;
-        if (isCorrect) score++;
-
-        const fb = document.getElementById(`blank-fb-${item.id}`);
-        const card = document.getElementById(`fb-card-${item.id}`);
-        fb.classList.remove("hidden");
-        if (isCorrect) {
-          fb.className = "mt-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm bg-emerald-100 text-emerald-950 border border-emerald-300";
-          fb.innerHTML = `<i class="fa-solid fa-circle-check text-[#16A34A] mr-1"></i><strong>ถูกต้อง!</strong> (${item.answer})`;
-          card.className = "rounded-2xl bg-emerald-50/70 border-2 border-[#16A34A] p-4 sm:p-5 transition";
-        } else {
-          fb.className = "mt-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm bg-rose-100 text-rose-950 border border-rose-300";
-          fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i><strong>ยังไม่ถูกต้อง</strong> คำตอบที่ถูกต้องคือ: <strong>${item.answer}</strong>`;
-          card.className = "rounded-2xl bg-rose-50/50 border-2 border-rose-300 p-4 sm:p-5 transition";
-        }
-      });
-
-      partScores[4] = score;
-      partGraded[4] = true;
-      syncScoresToStorage();
-      playSound(score >= 4 ? "correct" : "check");
-      showToast(`ตรวจตอนที่ 4 แล้ว ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
-    }
-
-    function resetPart4() {
-      blankValues = {};
-      activeBlankId = "fb1";
-      partScores[4] = 0;
-      partGraded[4] = false;
-      renderPart4();
-      syncScoresToStorage();
-      playSound("click");
-      showToast("ล้างคำตอบตอนที่ 4 เรียบร้อยแล้ว", "info");
-    }
-
-    // =========================================================================
-    // 12. PART 5: INTERACTIVE SVG LINE MATCHING
-    // =========================================================================
-    function renderPart5() {
-      const leftCol = document.getElementById("matchLeftCol");
-      const rightCol = document.getElementById("matchRightCol");
-
-      leftCol.innerHTML = PART5_MATCHING.map(item => {
-        const isSelected = selectedLeftId === item.id;
-        const isPaired = !!matchPairs[item.id];
-        return `
-          <button type="button" id="match-left-${item.id}" onclick="selectMatchLeft('${item.id}')"
-                  class="match-item w-full text-left px-3.5 py-3 rounded-2xl border-2 bg-white border-green-200 hover:border-[#16A34A] font-heading font-bold text-xs sm:text-sm text-[#14532D] flex items-center justify-between gap-2 shadow-sm ${isSelected ? 'is-selected' : ''} ${isPaired ? 'is-paired' : ''}">
-            <span>${item.left}</span>
-            <span class="w-3.5 h-3.5 rounded-full shrink-0 border-2 ${isSelected ? 'bg-[#CA8A04] border-[#CA8A04]' : (isPaired ? 'bg-[#0D9488] border-[#0D9488]' : 'bg-white border-green-400')}"></span>
-          </button>
+                      ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                    </span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div id="quiz-fb-${item.id}" class="hidden mt-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"></div>
+          </div>
         `;
       }).join("");
-
-      const rightMap = {};
-      PART5_MATCHING.forEach(m => { rightMap[m.rightId] = m; });
-      const pairedRightIds = Object.values(matchPairs);
-
-      rightCol.innerHTML = PART5_RIGHT_ORDER.map((rId, idx) => {
-        const item = rightMap[rId];
-        const isPaired = pairedRightIds.includes(rId);
-        const letter = ["ก", "ข", "ค", "ง", "จ"][idx];
-        return `
-          <button type="button" id="match-right-${rId}" onclick="selectMatchRight('${rId}')"
-                  class="match-item w-full text-left px-3.5 py-3 rounded-2xl border-2 bg-white border-green-200 hover:border-[#0D9488] text-xs sm:text-sm text-[#14532D] flex items-center gap-2.5 shadow-sm ${isPaired ? 'is-paired' : ''}">
-            <span class="w-3.5 h-3.5 rounded-full shrink-0 border-2 ${isPaired ? 'bg-[#0D9488] border-[#0D9488]' : 'bg-white border-teal-400'}"></span>
-            <span><strong class="font-heading text-[#0D9488]">${letter}.</strong> ${item.right}</span>
-          </button>
-        `;
-      }).join("");
-
-      requestAnimationFrame(drawMatchingLines);
     }
 
-    function selectMatchLeft(leftId) {
-      matchGraded = false;
-      selectedLeftId = (selectedLeftId === leftId) ? null : leftId;
+    function selectQuizOption(qId, optIdx) {
+      userAnswers[qId] = optIdx;
       playSound("click");
-      renderPart5();
+      renderMiniQuiz();
     }
 
-    function selectMatchRight(rightId) {
-      if (!selectedLeftId) {
-        showToast("กรุณาแตะเลือกรายการฝั่งซ้ายก่อน แล้วจึงแตะฝั่งขวานะครับ", "info");
-        return;
-      }
-      matchGraded = false;
-      Object.keys(matchPairs).forEach(k => {
-        if (matchPairs[k] === rightId) delete matchPairs[k];
-      });
-      matchPairs[selectedLeftId] = rightId;
-      selectedLeftId = null;
-      playSound("check");
-      renderPart5();
-    }
-
-    function drawMatchingLines() {
-      const board = document.getElementById("matchingBoard");
-      const svg = document.getElementById("matchingSvg");
-      if (!board || !svg || board.offsetParent === null) return;
-
-      const boardRect = board.getBoundingClientRect();
-      svg.setAttribute("viewBox", `0 0 ${boardRect.width} ${boardRect.height}`);
-      svg.innerHTML = "";
-
-      Object.entries(matchPairs).forEach(([leftId, rightId]) => {
-        const leftEl = document.getElementById(`match-left-${leftId}`);
-        const rightEl = document.getElementById(`match-right-${rightId}`);
-        if (!leftEl || !rightEl) return;
-
-        const lRect = leftEl.getBoundingClientRect();
-        const rRect = rightEl.getBoundingClientRect();
-
-        const x1 = lRect.right - boardRect.left;
-        const y1 = lRect.top + lRect.height / 2 - boardRect.top;
-        const x2 = rRect.left - boardRect.left;
-        const y2 = rRect.top + rRect.height / 2 - boardRect.top;
-        const midX = (x1 + x2) / 2;
-
-        let strokeColor = "#0D9488";
-        if (matchGraded) {
-          const item = PART5_MATCHING.find(m => m.id === leftId);
-          strokeColor = (item && item.rightId === rightId) ? "#16A34A" : "#DC2626";
-        }
-
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
-        path.setAttribute("stroke", strokeColor);
-        path.setAttribute("stroke-width", "3.5");
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke-linecap", "round");
-        svg.appendChild(path);
-
-        [ [x1, y1], [x2, y2] ].forEach(([cx, cy]) => {
-          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          dot.setAttribute("cx", cx);
-          dot.setAttribute("cy", cy);
-          dot.setAttribute("r", "4.5");
-          dot.setAttribute("fill", strokeColor);
-          svg.appendChild(dot);
-        });
-      });
-    }
-
-    function gradePart5() {
-      if (Object.keys(matchPairs).length < PART5_MATCHING.length) {
+    function gradeMiniQuiz() {
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount < MINI_QUIZ_DATA.length) {
         playSound("wrong");
-        showToast("กรุณาโยงเส้นจับคู่ให้ครบทั้ง 5 คู่ก่อนตรวจนะครับ", "warning");
+        showToast(`กรุณาเลือกคำตอบให้ครบทั้ง ${MINI_QUIZ_DATA.length} ข้อก่อนตรวจนะครับ`, "warning");
         return;
       }
 
-      matchGraded = true;
       let score = 0;
-      const lines = PART5_MATCHING.map(item => {
-        const isCorrect = matchPairs[item.id] === item.rightId;
+      MINI_QUIZ_DATA.forEach(item => {
+        const fb = document.getElementById(`quiz-fb-${item.id}`);
+        const card = document.getElementById(`quiz-card-${item.id}`);
+        const isCorrect = userAnswers[item.id] === item.correctIndex;
         if (isCorrect) score++;
-        return `
-          <div class="px-3 py-1.5 rounded-xl ${isCorrect ? 'bg-emerald-100 text-emerald-950' : 'bg-rose-100 text-rose-950'}">
-            ${isCorrect ? '✅' : '❌'} <strong>${item.left}</strong> ↔ ${item.right}
-          </div>
-        `;
+
+        if (fb) {
+          fb.classList.remove("hidden");
+          if (isCorrect) {
+            fb.className = "mt-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-100 text-emerald-900 border border-emerald-300";
+            fb.innerHTML = `<i class="fa-solid fa-circle-check text-[#16A34A] mr-1.5"></i>${item.explanation}`;
+          } else {
+            fb.className = "mt-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-rose-100 text-rose-900 border border-rose-300";
+            fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i>ยังไม่ถูกครับ — คำตอบที่ถูกคือ <strong>${item.options[item.correctIndex]}</strong> (${item.explanation})`;
+          }
+        }
+        if (card) {
+          card.classList.remove("border-green-200", "border-emerald-400", "border-rose-300");
+          card.classList.add(isCorrect ? "border-emerald-400" : "border-rose-300");
+        }
       });
 
-      drawMatchingLines();
-      const fb = document.getElementById("part5FeedbackBox");
-      fb.classList.remove("hidden");
-      fb.innerHTML = `<div class="font-heading font-bold text-[#14532D] mb-1">เฉลยการจับคู่ตอนที่ 5 (ได้ ${score}/5 คะแนน • เส้นสีเขียว = ถูก, สีแดง = ผิด):</div>` + lines.join("");
+      const pill = document.getElementById("quizScorePill");
+      if (pill) {
+        pill.classList.remove("hidden");
+        pill.textContent = `คะแนน: ${score}/${MINI_QUIZ_DATA.length}`;
+      }
 
-      partScores[5] = score;
-      partGraded[5] = true;
-      syncScoresToStorage();
-      playSound(score >= 4 ? "correct" : "check");
-      showToast(`ตรวจตอนที่ 5 แล้ว ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
-    }
-
-    function resetPart5() {
-      matchPairs = {};
-      selectedLeftId = null;
-      matchGraded = false;
-      partScores[5] = 0;
-      partGraded[5] = false;
-      document.getElementById("part5FeedbackBox").classList.add("hidden");
-      renderPart5();
-      syncScoresToStorage();
-      playSound("click");
-      showToast("ล้างเส้นจับคู่ตอนที่ 5 เรียบร้อยแล้ว", "info");
-    }
-
-    // =========================================================================
-    // 13. PRINT STUDIO (A4 WORKSHEET BUILDER — STUDENT & TEACHER KEY)
-    // =========================================================================
-    function buildA4WorksheetMarkup(mode) {
-      const isTeacher = mode === "teacher";
+      // Save mini quiz score into shared series storage
       const series = loadSeriesData();
-      const stName = series.studentName ? series.studentName : "............................................................";
-      const stClass = series.studentClass ? series.studentClass : "ป.6/.......";
-      const stNo = series.studentNo ? series.studentNo : "..........";
+      series.scores.knowledge_miniquiz = score;
+      saveSeriesData(series);
 
-      const rightMap = {};
-      PART5_MATCHING.forEach(m => { rightMap[m.rightId] = m; });
-      const letters = ["ก", "ข", "ค", "ง", "จ"];
-
-      return `
-        <div class="a4-paper">
-          <!-- Standard Thai Teacher Header -->
-          <div style="border: 2px solid #14532D; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <svg width="46" height="46" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="30" cy="30" r="28" fill="#F0FDF4" stroke="#16A34A" stroke-width="3"/>
-                  <path d="M30 14 C40 16, 46 25, 44 36 C34 38, 25 32, 30 14 Z" fill="#16A34A"/>
-                  <path d="M30 46 L30 26" stroke="#14532D" stroke-width="2.5" stroke-linecap="round"/>
-                  <circle cx="22" cy="28" r="5" fill="#CA8A04"/>
-                </svg>
-                <div>
-                  <div style="font-family:'Mali',sans-serif; font-weight:700; font-size:15px; color:#14532D;">
-                    โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223
-                  </div>
-                  <div style="font-size:13px; color:#166534;">
-                    ใบงานวิชา <strong>สังคมศึกษาฯ (สาระเศรษฐศาสตร์)</strong> • ระดับชั้น <strong>ประถมศึกษาปีที่ 6</strong> (ส 3.1 ป.6/3)
-                  </div>
-                  <div style="font-size:13.5px; font-weight:700; color:#14532D;">
-                    เรื่อง การใช้ทรัพยากรอย่างยั่งยืน
-                    ${isTeacher ? '<span style="background:#FEF08A; color:#854D0E; padding:1px 8px; border-radius:99px; font-size:12px; margin-left:6px;">🔑 ฉบับเฉลยครู</span>' : '<span style="background:#DCFCE7; color:#14532D; padding:1px 8px; border-radius:99px; font-size:12px; margin-left:6px;">📄 ฉบับนักเรียน</span>'}
-                  </div>
-                </div>
-              </div>
-              <div style="border:2px solid #16A34A; border-radius:10px; padding:6px 12px; text-align:center; min-width:92px; background:#F0FDF4;">
-                <div style="font-family:'Mali',sans-serif; font-size:11px; color:#14532D; font-weight:700;">คะแนนที่ได้</div>
-                <div style="font-family:'Mali',sans-serif; font-size:18px; font-weight:700; color:#16A34A; margin-top:2px;">
-                  ${isTeacher ? '25' : '.......'} / 25
-                </div>
-              </div>
-            </div>
-            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #86EFAC; font-size:13px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between;">
-              <span><strong>ชื่อ-นามสกุล:</strong> ${stName}</span>
-              <span><strong>ชั้น:</strong> ${stClass}</span>
-              <span><strong>เลขที่:</strong> ${stNo}</span>
-            </div>
-          </div>
-
-          <!-- PART 1 -->
-          <div style="margin-bottom:14px;">
-            <div style="font-family:'Mali',sans-serif; font-weight:700; font-size:14px; background:#DCFCE7; color:#14532D; padding:4px 10px; border-left:4px solid #16A34A; border-radius:6px; margin-bottom:8px;">
-              ตอนที่ 1 ตอบคำถามสั้นให้ถูกต้อง (5 คะแนน)
-            </div>
-            ${PART1_SHORT_ANSWER.map((q, i) => `
-              <div class="print-question-item" style="margin-bottom:8px; font-size:13px;">
-                <div><strong>${i + 1}.</strong> ${q.question}</div>
-                ${isTeacher
-                  ? `<div style="color:#15803D; font-weight:700; margin-left:16px;">เฉลย: ${q.canonicalAnswer} <span style="font-weight:400; color:#374151;">(${q.explanation})</span></div>`
-                  : `<div style="margin-left:16px; margin-top:2px; color:#6B7280;">ตอบ ................................................................................................................................................</div>`}
-              </div>
-            `).join("")}
-          </div>
-
-          <!-- PART 2 -->
-          <div style="margin-bottom:14px;">
-            <div style="font-family:'Mali',sans-serif; font-weight:700; font-size:14px; background:#CCFBF1; color:#115E59; padding:4px 10px; border-left:4px solid #0D9488; border-radius:6px; margin-bottom:8px;">
-              ตอนที่ 2 วิเคราะห์สถานการณ์แล้วระบุหมวดหลัก 7R: [ลด/ปฏิเสธ] • [ใช้ซ้ำ/ซ่อมแซม] • [แปรสภาพ/ส่งคืน] (5 คะแนน)
-            </div>
-            ${PART2_CARDS.map((c, i) => {
-              const cat = PART2_CATEGORIES.find(x => x.id === c.correctCat);
-              return `
-                <div class="print-question-item" style="margin-bottom:6px; font-size:13px;">
-                  <div><strong>${i + 1}.</strong> ${c.text}</div>
-                  ${isTeacher
-                    ? `<div style="color:#0F766E; font-weight:700; margin-left:16px;">เฉลย: ${cat.title} <span style="font-weight:400; color:#374151;">— ${c.explanation}</span></div>`
-                    : `<div style="margin-left:16px; color:#6B7280;">หมวดหมู่: .....................................................................</div>`}
-                </div>
-              `;
-            }).join("")}
-          </div>
-
-          <!-- PART 3 -->
-          <div style="margin-bottom:14px;">
-            <div style="font-family:'Mali',sans-serif; font-weight:700; font-size:14px; background:#FEF9C3; color:#854D0E; padding:4px 10px; border-left:4px solid #CA8A04; border-radius:6px; margin-bottom:8px;">
-              ตอนที่ 3 ทำเครื่องหมาย ✓ หน้าข้อที่ถูก หรือ ✗ หน้าข้อที่ผิด (5 คะแนน)
-            </div>
-            ${PART3_TRUE_FALSE.map((q, i) => `
-              <div class="print-question-item" style="margin-bottom:6px; font-size:13px;">
-                <div>
-                  <span style="display:inline-block; width:34px; font-weight:700; color:${isTeacher ? (q.answer ? '#15803D' : '#DC2626') : '#374151'};">
-                    (${isTeacher ? (q.answer ? ' ✓ ' : ' ✗ ') : '     '})
-                  </span>
-                  <strong>${i + 1}.</strong> ${q.statement}
-                </div>
-                ${isTeacher ? `<div style="margin-left:38px; font-size:12px; color:#4B5563;">เหตุผล: ${q.explanation}</div>` : ''}
-              </div>
-            `).join("")}
-          </div>
-
-          <!-- PART 4 -->
-          <div style="margin-bottom:14px;">
-            <div style="font-family:'Mali',sans-serif; font-weight:700; font-size:14px; background:#DCFCE7; color:#14532D; padding:4px 10px; border-left:4px solid #16A34A; border-radius:6px; margin-bottom:8px;">
-              ตอนที่ 4 เลือกคำจากคลังคำเติมลงในช่องว่างให้สมบูรณ์ (5 คะแนน)
-            </div>
-            <div style="border:1px dashed #CA8A04; background:#FEFCE8; padding:6px 10px; border-radius:8px; font-size:12.5px; margin-bottom:8px;">
-              <strong>คลังคำ:</strong> ${PART4_WORD_BANK.join(" &nbsp;|&nbsp; ")}
-            </div>
-            ${PART4_BLANKS.map((q, i) => `
-              <div class="print-question-item" style="margin-bottom:6px; font-size:13px;">
-                <strong>${i + 1}.</strong> ${q.before}
-                ${isTeacher
-                  ? `<strong style="color:#15803D; text-decoration:underline; padding:0 4px;">${q.answer}</strong>`
-                  : `<span style="color:#6B7280;">.....................................................</span>`}
-                ${q.after}
-              </div>
-            `).join("")}
-          </div>
-
-          <!-- PART 5 -->
-          <div class="print-question-item" style="margin-bottom:10px;">
-            <div style="font-family:'Mali',sans-serif; font-weight:700; font-size:14px; background:#CCFBF1; color:#115E59; padding:4px 10px; border-left:4px solid #0D9488; border-radius:6px; margin-bottom:8px;">
-              ตอนที่ 5 โยงเส้นจับคู่ (หรือเขียนตัวอักษร ก–จ หน้าข้อ) ให้สัมพันธ์กัน (5 คะแนน)
-            </div>
-            <table style="width:100%; border-collapse:collapse; font-size:13px;">
-              <tbody>
-                ${PART5_MATCHING.map((m, idx) => {
-                  const rId = PART5_RIGHT_ORDER[idx];
-                  const rObj = rightMap[rId];
-                  const correctIdx = PART5_RIGHT_ORDER.indexOf(m.rightId);
-                  const correctLetter = letters[correctIdx];
-                  return `
-                    <tr>
-                      <td style="padding:5px 6px; width:44%; border-bottom:1px dotted #CBD5E1;">
-                        <span style="font-weight:700; color:${isTeacher ? '#15803D' : '#6B7280'};">(${isTeacher ? correctLetter : '   '})</span>
-                        ${m.left}
-                      </td>
-                      <td style="padding:5px 6px; width:8%; text-align:center; color:#94A3B8;">● &nbsp;&nbsp; ●</td>
-                      <td style="padding:5px 6px; width:48%; border-bottom:1px dotted #CBD5E1;">
-                        <strong>${letters[idx]}.</strong> ${rObj.right}
-                      </td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-
-          <div style="margin-top:12px; padding-top:8px; border-top:1px solid #E2E8F0; font-size:11.5px; color:#64748B; display:flex; justify-content:space-between;">
-            <span>ครูผู้สอน: ${TEACHER_NAME} | โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</span>
-            <span>ชุดบทเรียนอิเล็กทรอนิกส์ สังคมศึกษาฯ ป.6 (edu_soc_mz1cq)</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function openPrintStudio() {
-      renderPrintPreview();
-      const modal = document.getElementById("printStudioModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      playSound("click");
-    }
-
-    function closePrintStudio() {
-      const modal = document.getElementById("printStudioModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function setPrintMode(mode) {
-      printMode = mode;
-      const btnS = document.getElementById("btnModeStudent");
-      const btnT = document.getElementById("btnModeTeacher");
-      if (mode === "student") {
-        btnS.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold bg-[#16A34A] text-white transition";
-        btnT.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold text-green-200 hover:text-white transition";
-      } else {
-        btnT.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold bg-[#CA8A04] text-white transition";
-        btnS.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-bold text-green-200 hover:text-white transition";
-      }
-      playSound("click");
-      renderPrintPreview();
-    }
-
-    function renderPrintPreview() {
-      const markup = buildA4WorksheetMarkup(printMode);
-      document.getElementById("printPreviewContainer").innerHTML = markup;
-      document.getElementById("printOnlyRoot").innerHTML = markup;
-    }
-
-    function buildStandaloneHtmlDocument(mode) {
-      const titleSuffix = mode === "teacher" ? "ฉบับเฉลยครู" : "ฉบับนักเรียน";
-      const markup = buildA4WorksheetMarkup(mode);
-      return `<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <title>ใบงาน ป.6 การใช้ทรัพยากรอย่างยั่งยืน (${titleSuffix})</title>
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
-  <style>
-    @page { size: A4 portrait; margin: 12mm 15mm; }
-    body { margin: 0; padding: 16px; background: #F1F5F9; font-family: 'Sarabun', sans-serif; color: #111827; }
-    .toolbar { max-width: 210mm; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
-    .btn-print { background: #16A34A; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-family: 'Mali', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .a4-paper { width: 210mm; max-width: 100%; background: #fff; margin: 0 auto; padding: 12mm 14mm; box-shadow: 0 8px 24px rgba(0,0,0,0.12); box-sizing: border-box; line-height: 1.55; }
-    .print-question-item { break-inside: avoid; page-break-inside: avoid; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar { display: none !important; }
-      .a4-paper { width: 100%; padding: 0; box-shadow: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="toolbar">
-    <button class="btn-print" onclick="window.print()">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF (A4)</button>
-  </div>
-  ${markup}
-</body>
-</html>`;
-    }
-
-    function printDirectA4() {
-      try {
-        renderPrintPreview();
-        playSound("click");
-        setTimeout(() => { window.print(); }, 120);
-      } catch (err) {
-        showToast("ไม่สามารถสั่งพิมพ์ตรงได้ กรุณาใช้ปุ่ม (2) เปิดแท็บใหม่พิมพ์", "warning");
-      }
-    }
-
-    function openStandalonePrintTab() {
-      try {
-        const html = buildStandaloneHtmlDocument(printMode);
-        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const win = window.open(url, "_blank");
-        if (!win) {
-          showToast("เบราว์เซอร์บล็อกป๊อปอัป กรุณาอนุญาตหรือใช้ปุ่ม (3) ดาวน์โหลดไฟล์", "warning");
-        } else {
-          playSound("check");
-          showToast("เปิดใบงาน A4 ในแท็บใหม่เรียบร้อยแล้ว", "success");
-        }
-      } catch (err) {
-        showToast("เกิดข้อผิดพลาดในการเปิดแท็บใหม่ กรุณาลองปุ่มดาวน์โหลด", "warning");
-      }
-    }
-
-    function downloadStandaloneWorksheetHtml() {
-      try {
-        const html = buildStandaloneHtmlDocument(printMode);
-        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `ใบงาน-การใช้ทรัพยากรอย่างยั่งยืน-ป6-${printMode === "teacher" ? "เฉลยครู" : "นักเรียน"}.html`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (score === MINI_QUIZ_DATA.length) {
         playSound("correct");
-        showToast("ดาวน์โหลดไฟล์ใบงาน (.html) เรียบร้อยแล้ว", "success");
-      } catch (err) {
-        showToast("ไม่สามารถดาวน์โหลดไฟล์ได้", "warning");
+        showToast("ยอดเยี่ยมมาก! ตอบถูกครบทั้ง 3 ข้อ 🎉", "success");
+      } else {
+        playSound("check");
+        showToast(`ตรวจคำตอบแล้ว ได้ ${score}/${MINI_QUIZ_DATA.length} คะแนน ลองทบทวนคำอธิบายได้เลย`, "info");
+      }
+    }
+
+    function resetMiniQuiz() {
+      userAnswers = {};
+      renderMiniQuiz();
+      const pill = document.getElementById("quizScorePill");
+      if (pill) pill.classList.add("hidden");
+      playSound("click");
+      showToast("รีเซ็ตคำถามทั้ง 3 ข้อแล้ว", "info");
+    }
+
+    // =========================================================================
+    // 10. COMPLETE LESSON & SERIES SYNC
+    // =========================================================================
+    function completeKnowledgeLesson(fromAutoComplete = false) {
+      // Mark all sections as read when user clicks complete
+      SECTION_IDS.forEach(id => { readSections[id] = true; });
+      saveReadSections();
+      updateReadingUI();
+
+      // Save completed.knowledge = true into SERIES_STORAGE_KEY
+      const series = loadSeriesData();
+      series.completed.knowledge = true;
+      saveSeriesData(series);
+
+      renderCompletionState(true);
+      playSound("fanfare");
+
+      if (fromAutoComplete) {
+        showToast("อ่านครบ 100% แล้ว! บันทึกสถานะเรียนจบเรียบร้อย 🎉", "success");
+      }
+      openCelebrateModal();
+    }
+
+    function renderCompletionState(isCompleted) {
+      const heroBadge = document.getElementById("heroCompletedBadge");
+      const btn = document.getElementById("btnCompleteLesson");
+      const emoji = document.getElementById("completeEmoji");
+      const title = document.getElementById("completeTitle");
+      const subtitle = document.getElementById("completeSubtitle");
+
+      if (isCompleted) {
+        if (heroBadge) heroBadge.classList.remove("hidden");
+        if (emoji) emoji.textContent = "🎉";
+        if (title) title.textContent = "เรียนจบใบความรู้บทเรียนนี้แล้ว!";
+        if (subtitle) subtitle.textContent = "ความก้าวหน้าของคุณถูกบันทึกเรียบร้อยแล้ว กดปุ่มด้านล่างเพื่อไปทำแบบฝึกหัด & ใบงาน PDF A4 ได้เลย";
+        if (btn) {
+          btn.innerHTML = `<span>บันทึกเรียนจบแล้ว ✅ (กดเพื่อดูอีกครั้ง)</span>`;
+          btn.classList.remove("bg-[#CA8A04]", "hover:bg-yellow-600");
+          btn.classList.add("bg-emerald-300", "text-[#14532D]", "hover:bg-emerald-200");
+        }
+      }
+    }
+
+    function openCelebrateModal() {
+      const modal = document.getElementById("celebrateModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeCelebrateModal() {
+      const modal = document.getElementById("celebrateModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
       }
     }
 
     // =========================================================================
-    // 14. STUDENT PROFILE MODAL
+    // 11. STUDENT PROFILE MODAL
     // =========================================================================
     function openStudentModal() {
       const series = loadSeriesData();
       document.getElementById("inputStudentName").value = series.studentName || "";
       document.getElementById("inputStudentClass").value = series.studentClass || "ป.6";
       document.getElementById("inputStudentNo").value = series.studentNo || "";
-      const m = document.getElementById("studentModal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
+      const modal = document.getElementById("studentModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
       playSound("click");
     }
 
     function closeStudentModal() {
-      const m = document.getElementById("studentModal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
+      const modal = document.getElementById("studentModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     function saveStudentProfile(e) {
@@ -2027,11 +1665,13 @@
       const name = document.getElementById("inputStudentName").value.trim();
       const cls = document.getElementById("inputStudentClass").value.trim() || "ป.6";
       const no = document.getElementById("inputStudentNo").value.trim();
+
       const series = loadSeriesData();
       series.studentName = name;
       series.studentClass = cls;
       series.studentNo = no;
       saveSeriesData(series);
+
       updateHeaderStudentDisplay();
       closeStudentModal();
       playSound("check");
@@ -2039,55 +1679,79 @@
     }
 
     function updateHeaderStudentDisplay() {
-      const s = loadSeriesData();
+      const series = loadSeriesData();
       const el = document.getElementById("headerStudentName");
       if (el) {
-        el.textContent = s.studentName
-          ? (s.studentNo ? `${s.studentName} (เลขที่ ${s.studentNo})` : s.studentName)
-          : "ลงชื่อนักเรียน";
+        if (series.studentName) {
+          el.textContent = series.studentNo ? `${series.studentName} (เลขที่ ${series.studentNo})` : series.studentName;
+        } else {
+          el.textContent = "ลงชื่อนักเรียน";
+        }
       }
     }
 
     // =========================================================================
-    // 15. INIT
+    // 12. SCROLL SPY & NAVIGATION BINDING
     // =========================================================================
     function initNavLinks() {
       const map = [
         ["navPortalTop", NAV_LINKS.portal],
         ["navPortalBottom", NAV_LINKS.portal],
-        ["navKnowledgeTop", NAV_LINKS.knowledge],
-        ["navKnowledgeBottom", NAV_LINKS.knowledge],
-        ["navBoardgameTop", NAV_LINKS.game_boardgame],
-        ["navBoardgameBottom", NAV_LINKS.game_boardgame]
+        ["modalNextPortal", NAV_LINKS.portal],
+        ["navWorksheetTop", NAV_LINKS.worksheet],
+        ["navWorksheetSide", NAV_LINKS.worksheet],
+        ["navWorksheetBottom", NAV_LINKS.worksheet],
+        ["modalNextWorksheet", NAV_LINKS.worksheet]
       ];
       map.forEach(([id, url]) => {
         const el = document.getElementById(id);
         if (el) el.href = url;
       });
-      const t = document.getElementById("heroTeacherName");
-      if (t) t.textContent = TEACHER_NAME;
+      const teacherEl = document.getElementById("heroTeacherName");
+      if (teacherEl) teacherEl.textContent = TEACHER_NAME;
     }
 
+    function handleScroll() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      const lineBar = document.getElementById("scrollLineBar");
+      if (lineBar) lineBar.style.width = `${scrollPct}%`;
+
+      const spyIds = ["sec-intro", "sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-summary", "sec-quiz"];
+      let currentActive = spyIds[0];
+      for (const id of spyIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 180) {
+          currentActive = id;
+        }
+      }
+
+      document.querySelectorAll("#desktopTocList a[data-sec]").forEach(a => {
+        a.classList.toggle("active", a.dataset.sec === currentActive);
+      });
+      document.querySelectorAll("#mobileTocList a[data-sec]").forEach(a => {
+        a.classList.toggle("active", a.dataset.sec === currentActive);
+      });
+    }
+
+    // =========================================================================
+    // 13. INITIALIZATION
+    // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
       initNavLinks();
       initHeroBanner();
+      readSections = loadReadSections();
+      updateReadingUI();
+      renderMiniQuiz();
       updateHeaderStudentDisplay();
 
-      renderPart1();
-      initPart2State();
-      renderPart2();
-      renderPart3();
-      renderPart4();
-      renderPart5();
-
       const series = loadSeriesData();
-      if (series.completed && series.completed.worksheet) {
-        document.getElementById("worksheetDonePill").classList.remove("hidden");
+      if (series.completed && series.completed.knowledge) {
+        renderCompletionState(true);
       }
 
-      window.addEventListener("resize", () => {
-        if (activeTab === 5) drawMatchingLines();
-      });
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      handleScroll();
     });
   </script>
 </body>
