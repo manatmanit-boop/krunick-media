@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เครื่องมือจัดกิจกรรมคาบที่ 1: แบ่งกลุ่ม & สร้างการ์ดข้อมูล 4 ประเทศเพื่อนบ้าน ป.6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      font-family: 'Sarabun', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0369a1 0%, #0d9488 50%, #15803d 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* โหมดจอใหญ่เต็มหน้าจอ (รองรับ Google Sites iframe) */
+    body.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 9999;
+      padding: 0.5rem !important;
+    }
+    body.pseudo-fullscreen #topBar {
+      display: none !important;
+    }
+    body.pseudo-fullscreen #exitFsFloating {
+      display: flex !important;
+    }
+
+    .poster-title {
+      color: #fef08a;
+      text-shadow:
+        -2px -2px 0 #1e3a8a,
+         2px -2px 0 #1e3a8a,
+        -2px  2px 0 #1e3a8a,
+         2px  2px 0 #1e3a8a,
+         0px  4px 0 #172554,
+         0px  8px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-3d {
+      border-radius: 16px;
+      font-weight: 800;
+      border: 2.5px solid #ffffff;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+    .btn-3d:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* สไตล์สำหรับการสั่งพิมพ์ A4 */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printOutputArea {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      .a4-page {
+        page-break-after: always;
+        break-after: page;
+        padding: 8mm;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-2.5 md:p-4">
+
+  <!-- ปุ่มออกจากโหมดเต็มจอ -->
+  <button id="exitFsFloating" onclick="togglePseudoFullscreen()"
+    class="hidden fixed top-3 right-3 z-[10000] bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-4 py-2 rounded-full shadow-lg border-2 border-white items-center gap-1.5 text-sm no-print">
+    <span>✖ ออกจากจอใหญ่</span>
+  </button>
+
+  <!-- แถบควบคุมด้านบน -->
+  <header id="topBar" class="max-w-[1520px] mx-auto mb-3 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-lg border-2 border-sky-300 flex flex-wrap items-center justify-between gap-2 no-print">
+    <div class="flex items-center gap-2.5">
+      <span class="text-2xl">🧭</span>
+      <div>
+        <span class="font-extrabold text-sky-950 text-base md:text-lg">เครื่องมือจัดกิจกรรม คาบที่ 1: แบ่งกลุ่ม & สร้างการ์ดข้อมูล 1 หน้ากระดาษ</span>
+        <span class="hidden xl:inline-block ml-2 text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full border border-emerald-300">
+          สังคมศึกษาฯ ป.6 (ส ๔.๒ ป.๖/๑) • รองรับห้องเรียน 40 คน ไม่ต้องลุกเดิน
+        </span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="openPrintCenter('worksheet')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 px-3.5 py-1.5 text-sm shadow-[0_3px_0_#b45309]">
+        🖨️ พิมพ์ใบงานการ์ดข้อมูล (A4)
+      </button>
+      <button onclick="openPrintCenter('factsheet')" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 text-sm shadow-[0_3px_0_#064e3b]">
+        📄 พิมพ์ใบความรู้ 4 ประเทศ
+      </button>
+      <button id="soundToggleBtn" onclick="toggleSound()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white px-3.5 py-1.5 text-sm shadow-[0_3px_0_#0369a1]">
+        🔊 เสียง: เปิด
+      </button>
+      <button onclick="togglePseudoFullscreen()" class="btn-3d bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-1.5 text-sm shadow-[0_3px_0_#115e59]">
+        🖥️ เปิดจอใหญ่
+      </button>
+    </div>
+  </header>
+
+  <!-- แบนเนอร์หัวข้อ & ตัวเลือกแท็บการทำงาน 3 ส่วนของคาบที่ 1 -->
+  <section id="heroSection" class="max-w-[1520px] mx-auto mb-4 no-print">
+    <div class="bg-gradient-to-r from-blue-900 via-sky-800 to-teal-800 rounded-3xl border-4 border-amber-300 shadow-xl p-4 md:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <div class="text-center lg:text-left">
+        <div class="inline-block bg-amber-300 text-amber-950 font-extrabold text-xs md:text-sm px-3.5 py-0.5 rounded-full mb-1.5">
+          คาบที่ 1/4 • กิจกรรมสืบค้นแบบกลุ่มย่อยประจำโต๊ะ (Seated Expert Groups)
+        </div>
+        <h1 class="poster-title text-2xl sm:text-3xl md:text-4xl font-extrabold">
+          🗺️ ปฏิบัติการนักสืบ 4 ประเทศเพื่อนบ้านของไทย ✏️
+        </h1>
+      </div>
+
+      <!-- ปุ่มสลับ 3 มุมมองใช้งานหน้าชั้นเรียน -->
+      <div class="flex flex-wrap justify-center gap-2 bg-black/25 p-2 rounded-2xl border border-white/20">
+        <button id="tabBtnAssign" onclick="switchTab('assign')"
+          class="btn-3d px-4 py-2 text-sm md:text-base bg-amber-400 text-amber-950 shadow-[0_4px_0_#b45309]">
+          🎲 1. แบ่งกลุ่ม & สุ่มประเทศ
+        </button>
+        <button id="tabBtnTimer" onclick="switchTab('timer')"
+          class="btn-3d px-4 py-2 text-sm md:text-base bg-white/90 text-slate-800 shadow-[0_4px_0_#64748b]">
+          ⏱️ 2. จับเวลา & ติดตามงาน
+        </button>
+        <button id="tabBtnRoles" onclick="switchTab('roles')"
+          class="btn-3d px-4 py-2 text-sm md:text-base bg-white/90 text-slate-800 shadow-[0_4px_0_#64748b]">
+          🧩 3. บทบาท 5 หน้าที่ในกลุ่ม
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: ระบบแบ่งกลุ่ม (4 หรือ 8 กลุ่ม) และสุ่มประเทศประจำกลุ่ม -->
+  <!-- ===================================================================== -->
+  <main id="tabAssign" class="max-w-[1520px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start no-print">
+    <!-- แผงตั้งค่าและปุ่มสุ่ม (ซ้าย 4 คอลัมน์) -->
+    <div class="lg:col-span-4 bg-white/95 rounded-3xl border-4 border-sky-400 shadow-[0_10px_0_#0284c7] p-5">
+      <h2 class="text-xl font-extrabold text-sky-950 mb-3 pb-2 border-b-2 border-sky-100 flex items-center gap-2">
+        <span>⚙️</span> ตั้งค่าห้องเรียน & สุ่มประเทศ
+      </h2>
+
+      <div class="space-y-4">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+          <label for="studentTotalInput" class="block text-sm font-extrabold text-sky-900 mb-1">จำนวนนักเรียนในห้อง (คน):</label>
+          <input id="studentTotalInput" type="number" min="8" max="60" value="40" oninput="updateGroupCalculation()"
+            class="w-full bg-white border-2 border-sky-400 rounded-xl px-3 py-2 font-extrabold text-lg text-slate-900 focus:outline-none" />
+        </div>
+
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+          <label for="groupModeSelect" class="block text-sm font-extrabold text-emerald-900 mb-1">รูปแบบการแบ่งกลุ่ม:</label>
+          <select id="groupModeSelect" onchange="changeGroupMode(this.value)"
+            class="w-full bg-white border-2 border-emerald-400 rounded-xl px-3 py-2 font-extrabold text-base text-slate-900 focus:outline-none">
+            <option value="8" selected>8 กลุ่ม (ประเทศละ 2 กลุ่ม • แนะนำสำหรับ 40 คน)</option>
+            <option value="4">4 กลุ่ม (ประเทศละ 1 กลุ่ม • สำหรับห้องขนาดเล็ก)</option>
+          </select>
+          <div id="groupCalcSummary" class="mt-2 text-xs md:text-sm font-extrabold text-emerald-800 bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
+            📌 เฉลี่ยกลุ่มละ 5 คน (นั่งประจำโต๊ะเดิม ไม่ต้องลุกเดิน)
+          </div>
+        </div>
+
+        <button id="shuffleCountryBtn" onclick="spinAssignCountries()"
+          class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white text-xl py-4 shadow-[0_6px_0_#c2410c]">
+          🎲 สุ่มแจกประเทศให้ทุกกลุ่ม!
+        </button>
+
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-xs md:text-sm text-amber-950 font-semibold leading-relaxed">
+          <b>💡 เคล็ดลับสำหรับเด็กขี้อาย:</b><br/>
+          การแบ่ง 40 คนเป็น <b>8 กลุ่ม (กลุ่มละ 5 คน)</b> จะทำให้เด็กทุกคนนั่งใกล้ชิดกัน กล้าพูดคุยแลกเปลี่ยนในวงเล็ก ๆ โดยไม่ต้องกังวลว่าจะต้องออกไปพูดหน้าชั้นเรียนครับ
+        </div>
+      </div>
+    </div>
+
+    <!-- กระดานแสดงผลประเทศประจำแต่ละกลุ่ม (ขวา 8 คอลัมน์) -->
+    <div class="lg:col-span-8 bg-white/95 rounded-3xl border-4 border-amber-400 shadow-[0_10px_0_#b45309] p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-100">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🚩</span>
+          <h2 class="text-xl md:text-2xl font-extrabold text-amber-950">กระดานมอบหมายประเทศประจำกลุ่ม</h2>
+        </div>
+        <span class="text-xs md:text-sm font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full border border-amber-300">
+          คลิกที่การ์ดกลุ่มเพื่อดูประเด็นที่ต้องสรุปของประเทศนั้น
+        </span>
+      </div>
+
+      <div id="assignedGroupsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <!-- Render 4 or 8 group cards by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: กระดานจับเวลาทำงาน & เช็กลิสต์ติดตามความคืบหน้า 5 มิติ -->
+  <!-- ===================================================================== -->
+  <main id="tabTimer" class="hidden max-w-[1520px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start no-print">
+    <!-- ฝั่งซ้าย (5 คอลัมน์): นาฬิกาจับเวลาขนาดใหญ่ + เช็กลิสต์ 5 มิติ -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+      <div class="bg-white/95 rounded-3xl border-4 border-rose-400 shadow-[0_10px_0_#be123c] p-5 text-center">
+        <div class="inline-block bg-rose-100 text-rose-900 font-extrabold text-sm px-4 py-1 rounded-full mb-2 border border-rose-300">
+          ⏱️ นาฬิกาจับเวลาสร้างการ์ดข้อมูล 1 หน้ากระดาษ
+        </div>
+
+        <div id="bigTimerDisplay" class="text-6xl sm:text-7xl font-extrabold text-slate-900 tracking-wider my-3 tabular-nums">
+          25:00
+        </div>
+
+        <!-- ปุ่มตั้งเวลาด่วน -->
+        <div class="flex flex-wrap justify-center gap-2 mb-4">
+          <button onclick="setTimerMinutes(15)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm text-slate-800 border border-slate-300">15 นาที</button>
+          <button onclick="setTimerMinutes(20)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm text-slate-800 border border-slate-300">20 นาที</button>
+          <button onclick="setTimerMinutes(25)" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 font-extrabold text-sm text-amber-900 border border-amber-300">25 นาที</button>
+          <button onclick="setTimerMinutes(30)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm text-slate-800 border border-slate-300">30 นาที</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="startPauseTimerBtn" onclick="toggleTimerRun()"
+            class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white text-xl py-3 shadow-[0_5px_0_#047857]">
+            ▶️ เริ่มจับเวลา
+          </button>
+          <button onclick="resetTimer()"
+            class="btn-3d bg-slate-500 hover:bg-slate-600 text-white text-xl py-3 shadow-[0_5px_0_#334155]">
+            🔄 รีเซ็ตเวลา
+          </button>
+        </div>
+      </div>
+
+      <!-- กรอบรายการ 5 มิติที่ต้องมีในการ์ดข้อมูล 1 หน้ากระดาษ -->
+      <div class="bg-white/95 rounded-3xl border-4 border-sky-400 shadow-[0_8px_0_#0284c7] p-5">
+        <h3 class="text-lg font-extrabold text-sky-950 mb-3 flex items-center gap-2">
+          <span>📋</span> เช็กลิสต์ 5 มิติที่ต้องสรุปให้ครบลงในกระดาษ A4
+        </h3>
+        <ul class="space-y-2 text-sm md:text-base font-bold text-slate-800">
+          <li class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2">1️⃣ <b>ตำแหน่งที่ตั้งและภูมิประเทศ:</b> พรมแดนติดใคร แม่น้ำ/ลักษณะเด่น</li>
+          <li class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2">2️⃣ <b>ลักษณะทางเศรษฐกิจ:</b> อาชีพหลัก พืชเศรษฐกิจ สินค้าส่งออกสำคัญ</li>
+          <li class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">3️⃣ <b>ลักษณะทางสังคม:</b> เชื้อชาติ ภาษาประจำชาติ ศาสนาหลัก</li>
+          <li class="bg-purple-50 border border-purple-200 rounded-xl px-3.5 py-2">4️⃣ <b>พัฒนาการทางประวัติศาสตร์:</b> อาณาจักรโบราณ ยุคอาณานิคม/เอกราช</li>
+          <li class="bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">5️⃣ <b>การเมืองการปกครอง:</b> เมืองหลวง ระบอบการปกครอง ประมุข</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ฝั่งขวา (7 คอลัมน์): ตารางติดตามความคืบหน้าของแต่ละกลุ่มแบบเรียลไทม์ -->
+    <div class="lg:col-span-7 bg-white/95 rounded-3xl border-4 border-emerald-400 shadow-[0_10px_0_#047857] p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-emerald-100">
+        <div>
+          <h3 class="text-xl font-extrabold text-emerald-950">✅ กระดานติดตามความคืบหน้าแต่ละกลุ่ม</h3>
+          <p class="text-xs md:text-sm font-bold text-slate-500">ครูเดินดูตามโต๊ะแล้วคลิกติ๊กให้แต่ละกลุ่ม เมื่อทำเสร็จแต่ละหัวข้อ (กระตุ้นความภูมิใจให้เด็กโดยไม่ต้องพูด)</p>
+        </div>
+        <button onclick="resetAllProgress()" class="text-xs font-extrabold text-rose-600 hover:underline">ล้างติ๊กทั้งหมด</button>
+      </div>
+
+      <div id="progressTrackerList" class="space-y-3">
+        <!-- Render group progress rows by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: บทบาท 5 หน้าที่ประจำโต๊ะ (แก้ปัญหาเด็กไม่กล้าแสดงออก/ไม่ช่วยงาน) -->
+  <!-- ===================================================================== -->
+  <main id="tabRoles" class="hidden max-w-[1520px] mx-auto no-print">
+    <div class="bg-white/95 rounded-3xl border-4 border-purple-400 shadow-[0_10px_0_#7e22ce] p-5 md:p-7">
+      <div class="text-center mb-6">
+        <span class="inline-block bg-purple-100 text-purple-900 font-extrabold text-sm px-4 py-1 rounded-full border border-purple-300 mb-2">
+          โครงสร้างทีม 5 คน • ทุกคนมีหน้าที่ชัดเจน ไม่มีใครต้องยืนพูดหน้าห้อง
+        </span>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-purple-950">🧩 แบ่งหน้าที่ 5 ตำแหน่งในกลุ่ม (เลือกตามความถนัดได้เลย!)</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-sky-50 border-3 border-sky-300 rounded-3xl p-4 text-center shadow-sm">
+          <div class="text-5xl mb-2">🔍</div>
+          <div class="inline-block bg-sky-600 text-white font-extrabold text-xs px-3 py-0.5 rounded-full mb-1.5">คนที่ 1</div>
+          <h3 class="text-lg font-extrabold text-sky-950 mb-1">นักสืบค้นข้อมูล</h3>
+          <p class="text-sm font-semibold text-slate-700">เปิดหนังสือเรียนและใบความรู้ ค้นหาคำสำคัญทั้ง 5 มิติ แล้วชี้จุดสำคัญให้เพื่อนดู</p>
+        </div>
+
+        <div class="bg-emerald-50 border-3 border-emerald-300 rounded-3xl p-4 text-center shadow-sm">
+          <div class="text-5xl mb-2">✍️</div>
+          <div class="inline-block bg-emerald-600 text-white font-extrabold text-xs px-3 py-0.5 rounded-full mb-1.5">คนที่ 2</div>
+          <h3 class="text-lg font-extrabold text-emerald-950 mb-1">นักเขียนสรุป (บรรณาธิการ)</h3>
+          <p class="text-sm font-semibold text-slate-700">เขียนสรุปข้อความสั้น ๆ กระชับ อ่านง่าย ตัวบรรจงลงในช่องต่าง ๆ บนกระดาษ A4</p>
+        </div>
+
+        <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 text-center shadow-sm">
+          <div class="text-5xl mb-2">🎨</div>
+          <div class="inline-block bg-amber-500 text-white font-extrabold text-xs px-3 py-0.5 rounded-full mb-1.5">คนที่ 3</div>
+          <h3 class="text-lg font-extrabold text-amber-950 mb-1">นักวาดภาพ & ตกแต่ง</h3>
+          <p class="text-sm font-semibold text-slate-700">วาดธงชาติ สถานที่สำคัญ (เช่น นครวัด ตึกแฝด) และระบายสีตกแต่งการ์ดให้สวยงาม</p>
+        </div>
+
+        <div class="bg-rose-50 border-3 border-rose-300 rounded-3xl p-4 text-center shadow-sm">
+          <div class="text-5xl mb-2">🔎</div>
+          <div class="inline-block bg-rose-500 text-white font-extrabold text-xs px-3 py-0.5 rounded-full mb-1.5">คนที่ 4</div>
+          <h3 class="text-lg font-extrabold text-rose-950 mb-1">ผู้ตรวจสอบความถูกต้อง</h3>
+          <p class="text-sm font-semibold text-slate-700">ตรวจเช็กคำสะกด ชื่อเมืองหลวง และเช็กว่าตอบครบทั้ง 5 มิติตามเช็กลิสต์หรือไม่</p>
+        </div>
+
+        <div class="bg-purple-50 border-3 border-purple-300 rounded-3xl p-4 text-center shadow-sm">
+          <div class="text-5xl mb-2">⏰</div>
+          <div class="inline-block bg-purple-600 text-white font-extrabold text-xs px-3 py-0.5 rounded-full mb-1.5">คนที่ 5</div>
+          <h3 class="text-lg font-extrabold text-purple-950 mb-1">ผู้คุมเวลา & อุปกรณ์</h3>
+          <p class="text-sm font-semibold text-slate-700">ดูเวลาบนหน้าจอ คอยเตือนเพื่อนให้ทำเสร็จทันเวลา และรวบรวมส่งงานให้คุณครู</p>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center text-sm md:text-base font-bold text-emerald-950">
+        📌 เมื่อเสร็จสิ้นคาบที่ 1 คุณครูเก็บ <b>"การ์ดข้อมูล 1 หน้ากระดาษ"</b> ของทั้ง 8 กลุ่มไว้ เพื่อนำไปใช้ในกิจกรรม <b>"ส่งต่อความรู้รอบโต๊ะ (Table-to-Table Jigsaw)"</b> ในคาบที่ 2!
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ศูนย์พิมพ์เอกสาร A4 (ใบงานการ์ดข้อมูล 1 หน้ากระดาษ & ใบความรู้ 4 ประเทศ) -->
+  <!-- ===================================================================== -->
+  <div id="printCenterModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 md:p-5 overflow-y-auto no-print">
+    <div class="animate-pop bg-white rounded-3xl border-4 border-amber-400 shadow-2xl max-w-4xl w-full p-5 md:p-7 my-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">🖨️</span>
+          <h3 id="printModalTitle" class="text-xl md:text-2xl font-extrabold text-slate-900">ศูนย์พิมพ์เอกสาร คาบที่ 1 (ขนาด A4)</h3>
+        </div>
+        <button onclick="closePrintCenter()" class="text-slate-400 hover:text-slate-700 text-2xl font-extrabold px-2">✖</button>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="printDocTypeSelect" class="font-extrabold text-amber-950 text-sm md:text-base">เลือกเอกสาร:</label>
+          <select id="printDocTypeSelect" onchange="renderPrintPreview()"
+            class="bg-white border-2 border-amber-400 rounded-xl px-3 py-1.5 font-extrabold text-slate-800 focus:outline-none">
+            <option value="worksheet">📝 ใบงาน "การ์ดข้อมูล 1 หน้ากระดาษ" (4 ประเทศ = 4 หน้า A4)</option>
+            <option value="factsheet">📖 ใบความรู้สรุปย่อประจำโต๊ะ (4 ประเทศ = 4 หน้า A4)</option>
+            <option value="both">📚 พิมพ์ทั้งใบงาน + ใบความรู้ (รวม 8 หน้า A4)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="executePrintDocument()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 text-sm md:text-base shadow-[0_3px_0_#064e3b]">
+            🖨️ สั่งพิมพ์ / บันทึก PDF
+          </button>
+          <button onclick="openFullscreenPrintMode()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-sm shadow-[0_3px_0_#312e81]">
+            📄 เปิดหน้าพิมพ์เต็มจอ (Ctrl+P)
+          </button>
+        </div>
+      </div>
+
+      <div class="text-xs font-bold text-slate-500 mb-2">
+        * ตัวอย่างหน้าเอกสาร A4 (หากเปิดผ่านหน้าต่างพรีวิวแล้วปุ่มสั่งพิมพ์ไม่เด้ง ให้กดปุ่ม <b>"📄 เปิดหน้าพิมพ์เต็มจอ"</b> แล้วกด Ctrl+P ครับ):
+      </div>
+
+      <div id="printModalPreviewBox" class="max-h-[54vh] overflow-y-auto p-3 bg-slate-100 rounded-2xl border border-slate-300 space-y-4">
+        <!-- Preview rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL แสดงรายละเอียดข้อมูลของประเทศเมื่อคลิกที่การ์ดกลุ่ม -->
+  <div id="countryDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="animate-pop bg-white rounded-3xl border-4 border-sky-400 shadow-2xl max-w-2xl w-full p-6">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-slate-100">
+        <h3 id="detailModalTitle" class="text-2xl font-extrabold text-sky-950">ข้อมูลประเทศ...</h3>
+        <button onclick="closeCountryDetail()" class="text-slate-400 hover:text-slate-700 text-2xl font-extrabold px-2">✖</button>
+      </div>
+      <div id="detailModalBody" class="space-y-2.5 text-sm md:text-base text-slate-800 max-h-[65vh] overflow-y-auto pr-1">
+        <!-- Content -->
+      </div>
+      <div class="mt-4 text-right">
+        <button onclick="closeCountryDetail()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 text-sm shadow-[0_3px_0_#0369a1]">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- พื้นที่เอกสารสำหรับสั่งพิมพ์จริง -->
+  <div id="printOutputArea" class="hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: ข้อมูล 4 ประเทศเพื่อนบ้าน, ระบบสุ่มกลุ่ม, นาฬิกาจับเวลา, ระบบพิมพ์ A4 -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ระบบเสียงประกอบ Web Audio API
+    // =========================================================================
+    let soundOn = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type = 'sine', dur = 0.14, delay = 0, vol = 0.16) {
+      if (!soundOn) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click: () => playTone(520, 'sine', 0.09, 0, 0.12),
+      spin: () => {
+        for (let i = 0; i < 6; i++) playTone(280 + i * 60, 'triangle', 0.08, i * 0.07, 0.13);
+      },
+      success: () => {
+        playTone(523.25, 'sine', 0.14, 0, 0.18);
+        playTone(659.25, 'sine', 0.14, 0.1, 0.18);
+        playTone(783.99, 'triangle', 0.25, 0.2, 0.2);
+      },
+      alarm: () => {
+        for (let i = 0; i < 4; i++) {
+          playTone(880, 'square', 0.16, i * 0.25, 0.15);
+          playTone(660, 'square', 0.16, i * 0.25 + 0.12, 0.15);
+        }
+      }
+    };
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      const btn = document.getElementById('soundToggleBtn');
+      if (soundOn) {
+        btn.textContent = '🔊 เสียง: เปิด';
+        btn.classList.replace('bg-slate-400', 'bg-sky-500');
+        SFX.click();
+      } else {
+        btn.textContent = '🔇 เสียง: ปิด';
+        btn.classList.replace('bg-sky-500', 'bg-slate-400');
+      }
+    }
+
+    function togglePseudoFullscreen() {
+      document.body.classList.toggle('pseudo-fullscreen');
+    }
+
+    // =========================================================================
+    // 2. ข้อมูล 4 ประเทศเพื่อนบ้าน (อ้างอิงจากไฟล์คู่มือครู หน่วยที่ 3)
+    // =========================================================================
+    const COUNTRIES = {
+      myanmar: {
+        id: 'myanmar',
+        name: 'สาธารณรัฐแห่งสหภาพเมียนมา',
+        shortName: 'ประเทศเมียนมา',
+        flag: '🇲🇲',
+        landmark: 'พระมหาธาตุเจดีย์ชเวดากอง / เมืองพุกาม',
+        themeBg: 'bg-pink-50',
+        themeBorder: 'border-pink-400',
+        themeBadge: 'bg-pink-600 text-white',
+        facts: {
+          location: 'ทิศตะวันตกเฉียงเหนือติดอินเดียและบังกลาเทศ ตะวันออกเฉียงเหนือติดจีน ตะวันออกติดลาว และทิศใต้ติดประเทศไทย (ภาคเหนือ-ภาคตะวันตก) พื้นที่ประมาณ 676,578 ตร.กม. (ใหญ่เป็นอันดับ 2 ในอาเซียน) มีแม่น้ำสำคัญคือ แม่น้ำอิรวดี แม่น้ำสะโตง และแม่น้ำสาละวิน',
+          economy: 'ประชากรส่วนใหญ่ประกอบอาชีพเกษตรกรรม (ข้าว ปอ อ้อย) โดยเฉพาะบริเวณดินดอนสามเหลี่ยมปากแม่น้ำอิรวดี ทางตอนเหนือมีไม้สัก อุดมสมบูรณ์ด้วยทรัพยากร เช่น ดีบุก อัญมณี น้ำมัน และแก๊สธรรมชาติ',
+          society: 'มีความหลากหลายทางชาติพันธุ์ (พม่าเป็นส่วนใหญ่ ร่วมกับไทใหญ่ มอญ ยะไข่ กะเหรี่ยง) ประชากรส่วนใหญ่นับถือพระพุทธศาสนา ภาษาประจำชาติคือ ภาษาพม่า',
+          history: 'เคยเป็นที่ตั้งอาณาจักรศรีเกษตร พุกาม (พระเจ้าอโนรธา), ราชวงศ์ตองอู (พระเจ้าบุเรงนอง), ราชวงศ์คองบอง (พระเจ้าอลองพญา) ตกเป็นอาณานิคมของอังกฤษ ผู้นำเรียกร้องเอกราชคือนายพลอูอองซานและนายอูนุ ได้รับเอกราชวันที่ 4 มกราคม พ.ศ. 2491',
+          politics: 'เมืองหลวงคือ เนปยีดอ ปกครองระบอบประชาธิปไตยแบบสาธารณรัฐ มีประธานาธิบดีเป็นประมุข (ต่อมาเกิดเหตุการณ์รัฐประหาร พ.ศ. 2564 ทำให้อยู่ภายใต้การปกครองของรัฐบาลทหาร/SAC)'
+        }
+      },
+      laos: {
+        id: 'laos',
+        name: 'สาธารณรัฐประชาธิปไตยประชาชนลาว',
+        shortName: 'ประเทศลาว',
+        flag: '🇱🇦',
+        landmark: 'อนุสรณ์สถานประตูชัย / ปราสาทหินวัดพู',
+        themeBg: 'bg-sky-50',
+        themeBorder: 'border-sky-400',
+        themeBadge: 'bg-sky-600 text-white',
+        facts: {
+          location: 'ทิศเหนือติดจีนและเมียนมา ตะวันออกติดเวียดนาม ใต้ติดกัมพูชา ตะวันตกติดประเทศไทย พื้นที่ประมาณ 236,800 ตร.กม. เป็นประเทศเดียวในเอเชียตะวันออกเฉียงใต้ที่ “ไม่มีทางออกสู่ทะเล” มีแม่น้ำโขงและแม่น้ำอู',
+          economy: 'ประชากรส่วนใหญ่เป็นเกษตรกร (ข้าว ข้าวโพด ยาสูบ ไม้) อุตสาหกรรมสำคัญคือ พลังงานไฟฟ้า โทรคมนาคม และเหมืองแร่ โดยประเทศไทยเป็นผู้สั่งซื้อพลังงานไฟฟ้ารายใหญ่จากลาว',
+          society: 'กลุ่มชาติพันธุ์ลาวเป็นประชากรส่วนใหญ่ ร่วมกับไทขาว ไทดำ ม้ง เย้า ข่า นับถือพระพุทธศาสนา ภาษาประจำชาติคือ ภาษาลาว มีภาษา อาหาร และการแต่งกายคล้ายคลึงกับไทย',
+          history: 'เจ้าฟ้างุ้มรวบรวมดินแดนเป็นอาณาจักรล้านช้าง ต่อมาแตกเป็น 3 อาณาจักร (หลวงพระบาง เวียงจันทน์ จำปาศักดิ์) ตกเป็นอาณานิคมของฝรั่งเศส เจ้าสุภานุวงศ์และท่านไกสอน พมวิหานร่วมต่อสู้จนฝรั่งเศสแพ้สงครามเดียนเบียนฟู ได้รับเอกราช พ.ศ. 2497',
+          politics: 'เมืองหลวงคือ กรุงเวียงจันทน์ ปกครองระบอบสังคมนิยม นำโดยพรรคคอมมิวนิสต์ (พรรคประชาชนปฏิวัติลาว) มีประธานประเทศเป็นประมุข'
+        }
+      },
+      cambodia: {
+        id: 'cambodia',
+        name: 'ราชอาณาจักรกัมพูชา',
+        shortName: 'ประเทศกัมพูชา',
+        flag: '🇰🇭',
+        landmark: 'ปราสาทนครวัด / ทะเลสาบโตนเลสาบ',
+        themeBg: 'bg-amber-50',
+        themeBorder: 'border-amber-400',
+        themeBadge: 'bg-amber-600 text-white',
+        facts: {
+          location: 'ทิศเหนือติดไทยและลาว ตะวันออกติดเวียดนาม ทิศใต้ติดอ่าวไทย พื้นที่ประมาณ 181,035 ตร.กม. มีภูเขา ที่ราบกว้างใหญ่ และมี “โตนเลสาบ” (ทะเลสาบเขมร) เป็นทะเลสาบน้ำจืดใหญ่ที่สุดในอาเซียน มีแม่น้ำบาสักและแม่น้ำโขง',
+          economy: 'รายได้หลักมาจากการประมงน้ำจืดและการทำป่าไม้ สินค้าส่งออกสำคัญได้แก่ ข้าว ไม้ และยางพารา รองลงมาคือข้าวโพด ถั่วเหลือง ผลไม้ และปลา',
+          society: 'ประชากรส่วนใหญ่เป็นกลุ่มชาติพันธุ์เขมร ร่วมกับเวียดนาม จีน จาม นับถือพระพุทธศาสนา ภาษาประจำชาติคือ ภาษาเขมร มีนครวัดเป็นศาสนสถานมรดกโลก (สร้างสมัยพระเจ้าสุริยวรมันที่ 2)',
+          history: 'เคยเป็นที่ตั้งอาณาจักรฟูนันและเจนละ พระเจ้าชัยวรมันที่ 2 รวบรวมเป็นอาณาจักรกัมพูชา ต่อมาตกเป็นอาณานิคมของฝรั่งเศส เจ้านโรดมสีหนุนำการเรียกร้องเอกราช ได้รับเอกราช พ.ศ. 2496 สหประชาชาติช่วยยุติสงครามกลางเมือง เข้าเป็นสมาชิกอาเซียน พ.ศ. 2542',
+          politics: 'เมืองหลวงคือ กรุงพนมเปญ ปกครองระบอบประชาธิปไตย มีพระมหากษัตริย์เป็นประมุข บริหารประเทศโดยคณะรัฐมนตรีซึ่งมีนายกรัฐมนตรีเป็นหัวหน้ารัฐบาล'
+        }
+      },
+      malaysia: {
+        id: 'malaysia',
+        name: 'สหพันธรัฐมาเลเซีย',
+        shortName: 'ประเทศมาเลเซีย',
+        flag: '🇲🇾',
+        landmark: 'ตึกแฝดเปโตรนาส / เมืองประวัติศาสตร์มะละกา',
+        themeBg: 'bg-rose-50',
+        themeBorder: 'border-rose-400',
+        themeBadge: 'bg-rose-600 text-white',
+        facts: {
+          location: 'พื้นที่ประมาณ 329,758 ตร.กม. แบ่งเป็น 2 ฝั่งคั่นด้วย “ทะเลจีนใต้” คือ มาเลเซียตะวันตก (คาบสมุทรมลายู ติดไทย-สิงคโปร์) และมาเลเซียตะวันออก (ตอนเหนือเกาะบอร์เนียว: รัฐซาบาห์-ซาราวัก ติดอินโดนีเซียและล้อมรอบบรูไน) มีแม่น้ำปะหังยาวที่สุด',
+          economy: 'ปลูกยางพารา มะพร้าว ข้าว และป่าไม้ ส่งออก “แร่ดีบุก” มากเป็นอันดับ 1 ของโลก และเป็นผู้ส่งออกน้ำมันดิบรายใหญ่อันดับ 2 ในอาเซียนรองจากอินโดนีเซีย',
+          society: 'ประชากรส่วนใหญ่เป็นเชื้อชาติมาเลย์ (ร่วมกับชาวไทย จีน อินเดีย และชาวพื้นเมือง) ประชากรส่วนใหญ่นับถือศาสนาอิสลาม ภาษาประจำชาติคือ ภาษามลายู',
+          history: 'ระยะแรกรับวัฒนธรรมอินเดีย-จีน ต่อมาพุทธศตวรรษที่ 18 ศาสนาอิสลามเข้ามามีอิทธิพล อาณาจักรมะละการุ่งเรือง ตกเป็นอาณานิคมของอังกฤษ และได้รับเอกราชเมื่อ พ.ศ. 2500',
+          politics: 'เมืองหลวงคือ กรุงกัวลาลัมเปอร์ ปกครองระบอบประชาธิปไตยแบบสหพันธรัฐ มีสมเด็จพระราชาธิบดีผลัดเปลี่ยนกันเป็นประมุขคราวละ 5 ปี บริหารประเทศโดยคณะรัฐมนตรี'
+        }
+      }
+    };
+
+    const COUNTRY_KEYS = ['myanmar', 'laos', 'cambodia', 'malaysia'];
+
+    // =========================================================================
+    // 3. สถานะของกลุ่ม & ตัวจับเวลา
+    // =========================================================================
+    let groupCount = 8;
+    let groupAssignments = []; // [{ groupNo, countryId, checks: [bool x5] }]
+    let timerSeconds = 25 * 60;
+    let initialTimerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function initGroups(count) {
+      groupCount = count;
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        list.push({
+          groupNo: i + 1,
+          countryId: COUNTRY_KEYS[i % 4],
+          checks: [false, false, false, false, false]
+        });
+      }
+      groupAssignments = list;
+      updateGroupCalculation();
+      renderAssignedGroups();
+      renderProgressTracker();
+    }
+
+    function changeGroupMode(val) {
+      SFX.click();
+      initGroups(parseInt(val, 10));
+    }
+
+    function updateGroupCalculation() {
+      const total = parseInt(document.getElementById('studentTotalInput').value, 10) || 40;
+      const perGroup = Math.floor(total / groupCount);
+      const remainder = total % groupCount;
+      const text = remainder === 0
+        ? `📌 เฉลี่ยกลุ่มละ ${perGroup} คน (นั่งประจำโต๊ะเดิม ไม่ต้องลุกเดิน)`
+        : `📌 เฉลี่ยกลุ่มละ ${perGroup}–${perGroup + 1} คน (${groupCount} กลุ่ม ครบทั้ง ${total} คน)`;
+      document.getElementById('groupCalcSummary').textContent = text;
+    }
+
+    // สุ่มแจกประเทศแบบยุติธรรม (8 กลุ่ม = ประเทศละ 2 กลุ่มพอดี / 4 กลุ่ม = ประเทศละ 1 กลุ่มพอดี)
+    function spinAssignCountries() {
+      SFX.spin();
+      const btn = document.getElementById('shuffleCountryBtn');
+      btn.disabled = true;
+      btn.textContent = '🎲 กำลังสุ่มประเทศ...';
+
+      let pool = [];
+      const repeat = groupCount / 4;
+      for (let r = 0; r < repeat; r++) {
+        pool.push(...COUNTRY_KEYS);
+      }
+
+      // Shuffle Fisher-Yates
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      setTimeout(() => {
+        groupAssignments.forEach((g, idx) => {
+          g.countryId = pool[idx];
+        });
+        SFX.success();
+        btn.disabled = false;
+        btn.textContent = '🎲 สุ่มแจกประเทศให้ทุกกลุ่ม!';
+        renderAssignedGroups();
+        renderProgressTracker();
+      }, 600);
+    }
+
+    function renderAssignedGroups() {
+      const grid = document.getElementById('assignedGroupsGrid');
+      grid.innerHTML = groupAssignments.map(g => {
+        const c = COUNTRIES[g.countryId];
+        return `
+          <div onclick="openCountryDetail('${c.id}', ${g.groupNo})"
+            class="cursor-pointer ${c.themeBg} border-3 ${c.themeBorder} rounded-2xl p-4 shadow-sm hover:scale-[1.02] transition-transform flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-extrabold text-base text-slate-900 bg-white px-3 py-0.5 rounded-full border border-slate-300 shadow-sm">
+                กลุ่มที่ ${g.groupNo}
+              </span>
+              <span class="text-3xl">${c.flag}</span>
+            </div>
+            <div>
+              <div class="inline-block ${c.themeBadge} text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                ผู้เชี่ยวชาญประจำประเทศ
+              </div>
+              <div class="text-lg font-extrabold text-slate-900 leading-tight">${c.shortName}</div>
+              <div class="text-xs font-bold text-slate-600 mt-1">🏛️ ${c.landmark}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCountryDetail(countryId, groupNo) {
+      SFX.click();
+      const c = COUNTRIES[countryId];
+      document.getElementById('detailModalTitle').textContent = `${c.flag} กลุ่มที่ ${groupNo}: ${c.name}`;
+      document.getElementById('detailModalBody').innerHTML = `
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><b>1. ตำแหน่งที่ตั้งและภูมิประเทศ:</b> ${c.facts.location}</div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>2. ลักษณะทางเศรษฐกิจ:</b> ${c.facts.economy}</div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b>3. ลักษณะทางสังคม:</b> ${c.facts.society}</div>
+        <div class="p-3 rounded-xl bg-purple-50 border border-purple-200"><b>4. พัฒนาการทางประวัติศาสตร์:</b> ${c.facts.history}</div>
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><b>5. การเมืองการปกครอง:</b> ${c.facts.politics}</div>
+      `;
+      document.getElementById('countryDetailModal').classList.remove('hidden');
+    }
+
+    function closeCountryDetail() {
+      document.getElementById('countryDetailModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. สลับแท็บ 3 มุมมอง
+    // =========================================================================
+    function switchTab(tabName) {
+      SFX.click();
+      const tabs = ['assign', 'timer', 'roles'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'btn-3d px-4 py-2 text-sm md:text-base bg-amber-400 text-amber-950 shadow-[0_4px_0_#b45309]';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'btn-3d px-4 py-2 text-sm md:text-base bg-white/90 text-slate-800 shadow-[0_4px_0_#64748b]';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. นาฬิกาจับเวลา & กระดานติดตามความคืบหน้า 5 มิติ
+    // =========================================================================
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setTimerMinutes(mins) {
+      SFX.click();
+      stopTimerInterval();
+      initialTimerSeconds = mins * 60;
+      timerSeconds = initialTimerSeconds;
+      document.getElementById('bigTimerDisplay').textContent = formatMMSS(timerSeconds);
+      document.getElementById('bigTimerDisplay').classList.remove('text-rose-600');
+      updateTimerButtonUI(false);
+    }
+
+    function toggleTimerRun() {
+      SFX.click();
+      if (timerInterval) {
+        stopTimerInterval();
+        updateTimerButtonUI(false);
+      } else {
+        if (timerSeconds <= 0) timerSeconds = initialTimerSeconds;
+        updateTimerButtonUI(true);
+        timerInterval = setInterval(() => {
+          timerSeconds -= 1;
+          document.getElementById('bigTimerDisplay').textContent = formatMMSS(Math.max(0, timerSeconds));
+          if (timerSeconds <= 60 && timerSeconds > 0) {
+            document.getElementById('bigTimerDisplay').classList.add('text-rose-600');
+          }
+          if (timerSeconds <= 0) {
+            stopTimerInterval();
+            updateTimerButtonUI(false);
+            SFX.alarm();
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      SFX.click();
+      stopTimerInterval();
+      timerSeconds = initialTimerSeconds;
+      document.getElementById('bigTimerDisplay').textContent = formatMMSS(timerSeconds);
+      document.getElementById('bigTimerDisplay').classList.remove('text-rose-600');
+      updateTimerButtonUI(false);
+    }
+
+    function updateTimerButtonUI(running) {
+      const btn = document.getElementById('startPauseTimerBtn');
+      if (running) {
+        btn.textContent = '⏸️ พักเวลาชั่วคราว';
+        btn.className = 'btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 text-xl py-3 shadow-[0_5px_0_#b45309]';
+      } else {
+        btn.textContent = '▶️ เริ่มจับเวลา';
+        btn.className = 'btn-3d bg-emerald-500 hover:bg-emerald-600 text-white text-xl py-3 shadow-[0_5px_0_#047857]';
+      }
+    }
+
+    function renderProgressTracker() {
+      const container = document.getElementById('progressTrackerList');
+      const labels = ['ที่ตั้ง', 'เศรษฐกิจ', 'สังคม', 'ประวัติฯ', 'การเมือง'];
+
+      container.innerHTML = groupAssignments.map((g, gIdx) => {
+        const c = COUNTRIES[g.countryId];
+        const doneCount = g.checks.filter(Boolean).length;
+        const isAllDone = doneCount === 5;
+        return `
+          <div class="p-3 rounded-2xl border-2 ${isAllDone ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-slate-900 text-white font-extrabold flex items-center justify-center text-sm shrink-0">${g.groupNo}</span>
+              <div>
+                <div class="font-extrabold text-slate-900 text-sm md:text-base">${c.flag} กลุ่มที่ ${g.groupNo} (${c.shortName})</div>
+                <div class="text-xs font-bold ${isAllDone ? 'text-emerald-700' : 'text-slate-500'}">
+                  ${isAllDone ? '🎉 สรุปครบทั้ง 5 มิติแล้ว!' : `เสร็จแล้ว ${doneCount} / 5 มิติ`}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${labels.map((lb, cIdx) => `
+                <button onclick="toggleGroupCheck(${gIdx}, ${cIdx})"
+                  class="px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 transition-all ${
+                    g.checks[cIdx]
+                      ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
+                      : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
+                  }">
+                  ${g.checks[cIdx] ? '✅' : '⬜'} ${lb}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleGroupCheck(gIdx, cIdx) {
+      groupAssignments[gIdx].checks[cIdx] = !groupAssignments[gIdx].checks[cIdx];
+      if (groupAssignments[gIdx].checks.every(Boolean)) SFX.success();
+      else SFX.click();
+      renderProgressTracker();
+    }
+
+    function resetAllProgress() {
+      SFX.click();
+      groupAssignments.forEach(g => g.checks = [false, false, false, false, false]);
+      renderProgressTracker();
+    }
+
+    // =========================================================================
+    // 6. ศูนย์พิมพ์เอกสาร A4 (ใบงานการ์ดข้อมูล 1 หน้ากระดาษ + ใบความรู้ 4 ประเทศ)
+    // =========================================================================
+    function openPrintCenter(defaultType) {
+      SFX.click();
+      document.getElementById('printDocTypeSelect').value = defaultType || 'worksheet';
+      renderPrintPreview();
+      document.getElementById('printCenterModal').classList.remove('hidden');
+    }
+
+    function closePrintCenter() {
+      document.getElementById('printCenterModal').classList.add('hidden');
+    }
+
+    function buildWorksheetA4Html(country) {
+      return `
+        <div class="a4-page bg-white border-2 border-slate-800 rounded-2xl p-6 text-slate-900">
+          <!-- หัวใบงาน -->
+          <div class="flex items-center justify-between border-b-4 border-slate-900 pb-3 mb-4">
+            <div>
+              <div class="text-xs font-extrabold text-slate-600 uppercase">ใบงานคาบที่ 1 • วิชาสังคมศึกษาฯ ป.6 (หน่วยที่ 3 ประเทศเพื่อนบ้านของไทย)</div>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${country.flag} การ์ดข้อมูล 1 หน้ากระดาษ: ${country.name}</h2>
+            </div>
+            <div class="border-2 border-slate-800 rounded-xl px-3 py-1.5 text-center">
+              <div class="text-xs font-bold">กลุ่มที่</div>
+              <div class="text-xl font-extrabold">.........</div>
+            </div>
+          </div>
+
+          <!-- ช่องรายชื่อสมาชิก 5 ตำแหน่ง -->
+          <div class="bg-slate-50 border border-slate-400 rounded-xl p-2.5 mb-4 text-xs font-bold">
+            <div class="mb-1">รายชื่อสมาชิกในกลุ่มและหน้าที่รับผิดชอบ:</div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+              <div>1. (นักสืบค้น) ......................................................</div>
+              <div>2. (นักเขียนสรุป) ..................................................</div>
+              <div>3. (นักวาดตกแต่ง) ...............................................</div>
+              <div>4. (ผู้ตรวจสอบ) ....................................................</div>
+              <div class="col-span-2">5. (ผู้คุมเวลาและอุปกรณ์) ..................................................................................................</div>
+            </div>
+          </div>
+
+          <!-- ตารางสรุป 5 มิติ + ช่องวาดภาพสัญลักษณ์ -->
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="border-2 border-slate-800 rounded-xl p-3 min-h-[155px]">
+              <div class="font-extrabold text-sm border-b border-slate-300 pb-1 mb-2">1. ตำแหน่งที่ตั้งและภูมิประเทศเด่น</div>
+              <div class="text-xs text-slate-400 space-y-3 mt-2">
+                <div>• อาณาเขตติดต่อ: ........................................................</div>
+                <div>• แม่น้ำ / ลักษณะเด่น: .................................................</div>
+                <div>....................................................................................</div>
+              </div>
+            </div>
+
+            <div class="border-2 border-slate-800 rounded-xl p-3 min-h-[155px]">
+              <div class="font-extrabold text-sm border-b border-slate-300 pb-1 mb-2">2. ลักษณะทางเศรษฐกิจและสินค้าสำคัญ</div>
+              <div class="text-xs text-slate-400 space-y-3 mt-2">
+                <div>• อาชีพหลัก / พืชเศรษฐกิจ: ........................................</div>
+                <div>• ทรัพยากร / สินค้าส่งออก: ........................................</div>
+                <div>....................................................................................</div>
+              </div>
+            </div>
+
+            <div class="border-2 border-slate-800 rounded-xl p-3 min-h-[155px]">
+              <div class="font-extrabold text-sm border-b border-slate-300 pb-1 mb-2">3. ลักษณะทางสังคม ภาษา และศาสนา</div>
+              <div class="text-xs text-slate-400 space-y-3 mt-2">
+                <div>• เชื้อชาติ / ภาษาประจำชาติ: .....................................</div>
+                <div>• ศาสนาหลัก / วัฒนธรรม: .........................................</div>
+                <div>....................................................................................</div>
+              </div>
+            </div>
+
+            <div class="border-2 border-slate-800 rounded-xl p-3 min-h-[155px]">
+              <div class="font-extrabold text-sm border-b border-slate-300 pb-1 mb-2">4. พัฒนาการทางประวัติศาสตร์</div>
+              <div class="text-xs text-slate-400 space-y-3 mt-2">
+                <div>• อาณาจักรโบราณ / กษัตริย์สำคัญ: ............................</div>
+                <div>• ยุคอาณานิคม & ปีที่ได้เอกราช: ...............................</div>
+                <div>....................................................................................</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3">
+            <div class="col-span-7 border-2 border-slate-800 rounded-xl p-3 min-h-[165px]">
+              <div class="font-extrabold text-sm border-b border-slate-300 pb-1 mb-2">5. การเมืองการปกครองในปัจจุบัน</div>
+              <div class="text-xs text-slate-400 space-y-3.5 mt-2">
+                <div>• เมืองหลวง: .............................................................................</div>
+                <div>• ระบอบการปกครอง: ...............................................................</div>
+                <div>• ประมุขของประเทศ: ................................................................</div>
+              </div>
+            </div>
+
+            <div class="col-span-5 border-2 border-dashed border-slate-700 rounded-xl p-3 min-h-[165px] flex flex-col justify-between text-center">
+              <div class="font-extrabold text-xs text-slate-700">🎨 วาดธงชาติ หรือ สถานที่สำคัญ<br/>(${country.landmark})</div>
+              <div class="text-[11px] text-slate-400">ระบายสีให้สวยงาม เพื่อส่งต่อให้เพื่อนกลุ่มอื่นอ่านในคาบที่ 2!</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildFactSheetA4Html(country) {
+      return `
+        <div class="a4-page bg-white border-2 border-slate-800 rounded-2xl p-6 text-slate-900">
+          <div class="flex items-center justify-between border-b-4 border-slate-900 pb-3 mb-4">
+            <div>
+              <div class="text-xs font-extrabold text-slate-600">ใบความรู้ประจำโต๊ะ • วิชาสังคมศึกษาฯ ป.6 (หน่วยที่ 3)</div>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">${country.flag} สรุปข้อมูลสำคัญ: ${country.name}</h2>
+            </div>
+            <span class="bg-slate-900 text-white font-extrabold text-xs px-3 py-1 rounded-lg">สำหรับสืบค้นในกลุ่ม</span>
+          </div>
+
+          <div class="space-y-3.5 text-sm leading-relaxed">
+            <div class="border-2 border-slate-300 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-extrabold text-base text-slate-900 mb-1">1. ตำแหน่งที่ตั้งและภูมิประเทศ</div>
+              <p>${country.facts.location}</p>
+            </div>
+            <div class="border-2 border-slate-300 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-extrabold text-base text-slate-900 mb-1">2. ลักษณะทางเศรษฐกิจ</div>
+              <p>${country.facts.economy}</p>
+            </div>
+            <div class="border-2 border-slate-300 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-extrabold text-base text-slate-900 mb-1">3. ลักษณะทางสังคม วัฒนธรรม และสถานที่สำคัญ</div>
+              <p>${country.facts.society} | สถานที่สำคัญ: <b>${country.landmark}</b></p>
+            </div>
+            <div class="border-2 border-slate-300 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-extrabold text-base text-slate-900 mb-1">4. พัฒนาการทางประวัติศาสตร์</div>
+              <p>${country.facts.history}</p>
+            </div>
+            <div class="border-2 border-slate-300 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-extrabold text-base text-slate-900 mb-1">5. การเมืองการปกครองปัจจุบัน</div>
+              <p>${country.facts.politics}</p>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-300 text-xs font-bold text-slate-500 text-center">
+            ให้นักเรียนอ่านร่วมกันในกลุ่ม แล้วช่วยกันสรุปประเด็นสำคัญลงใน "ใบงานการ์ดข้อมูล 1 หน้ากระดาษ" ให้ครบถ้วน
+          </div>
+        </div>
+      `;
+    }
+
+    function generatePrintDocumentHtml() {
+      const docType = document.getElementById('printDocTypeSelect').value;
+      let html = '';
+      if (docType === 'worksheet' || docType === 'both') {
+        COUNTRY_KEYS.forEach(k => { html += buildWorksheetA4Html(COUNTRIES[k]); });
+      }
+      if (docType === 'factsheet' || docType === 'both') {
+        COUNTRY_KEYS.forEach(k => { html += buildFactSheetA4Html(COUNTRIES[k]); });
+      }
+      return html;
+    }
+
+    function renderPrintPreview() {
+      const html = generatePrintDocumentHtml();
+      document.getElementById('printModalPreviewBox').innerHTML = html;
+      document.getElementById('printOutputArea').innerHTML = html;
+    }
+
+    function executePrintDocument() {
+      const content = generatePrintDocumentHtml();
+      const win = window.open('', '_blank', 'width=920,height=1000');
+      if (win) {
+        win.document.write(`
+          <!DOCTYPE html>
+          <html lang="th">
+          <head>
+            <meta charset="UTF-8" />
+            <title>พิมพ์เอกสารกิจกรรมคาบที่ 1 - 4 ประเทศเพื่อนบ้าน ป.6</title>
+            <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+            <script src="https://cdn.tailwindcss.com"><\/script>
+            <style>
+              * { font-family: 'Sarabun', sans-serif; box-sizing: border-box; }
+              body { background: #e2e8f0; margin: 0; padding: 16px; }
+              .a4-page {
+                max-width: 210mm;
+                margin: 0 auto 16px auto;
+                page-break-after: always;
+                break-after: page;
+              }
+              @media print {
+                body { background: #ffffff; padding: 0; }
+                .no-print-bar { display: none !important; }
+                .a4-page { margin: 0; border: 2px solid #0f172a !important; }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="no-print-bar max-w-[210mm] mx-auto mb-4 bg-emerald-700 text-white p-4 rounded-2xl flex items-center justify-between shadow-lg">
+              <div>
+                <div class="font-extrabold text-lg">🖨️ เอกสารคาบที่ 1 พร้อมพิมพ์แล้ว!</div>
+                <div class="text-xs opacity-90">กดปุ่มด้านขวา หรือกด Ctrl+P เพื่อสั่งพิมพ์ / บันทึกเป็น PDF</div>
+              </div>
+              <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-5 py-2.5 rounded-xl shadow">
+                🖨️ สั่งพิมพ์ / บันทึก PDF
+              </button>
+            </div>
+            ${content}
+            <script>
+              window.onload = function() {
+                setTimeout(function() { window.print(); }, 600);
+              };
+            <\/script>
+          </body>
+          </html>
+        `);
+        win.document.close();
+      } else {
+        openFullscreenPrintMode();
+      }
+    }
+
+    function openFullscreenPrintMode() {
+      renderPrintPreview();
+      closePrintCenter();
+      document.getElementById('topBar').classList.add('hidden');
+      document.getElementById('heroSection').classList.add('hidden');
+      document.getElementById('tabAssign').classList.add('hidden');
+      document.getElementById('tabTimer').classList.add('hidden');
+      document.getElementById('tabRoles').classList.add('hidden');
+
+      const out = document.getElementById('printOutputArea');
+      out.classList.remove('hidden');
+      out.className = 'max-w-[210mm] mx-auto space-y-6 pb-8';
+
+      const bar = document.createElement('div');
+      bar.id = 'inlinePrintBar';
+      bar.className = 'no-print sticky top-2 z-50 bg-slate-900 text-white p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-xl';
+      bar.innerHTML = `
+        <span class="font-extrabold text-sm md:text-base">📄 โหมดเอกสารพร้อมพิมพ์ A4 (กด Ctrl+P หรือเลือก "บันทึกเป็น PDF")</span>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-1.5 rounded-xl text-sm">🖨️ พิมพ์ / บันทึก PDF</button>
+          <button onclick="exitFullscreenPrintMode()" class="bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-4 py-1.5 rounded-xl text-sm">✖ กลับหน้าเครื่องมือ</button>
+        </div>
+      `;
+      out.prepend(bar);
+      window.print();
+    }
+
+    function exitFullscreenPrintMode() {
+      const bar = document.getElementById('inlinePrintBar');
+      if (bar) bar.remove();
+      const out = document.getElementById('printOutputArea');
+      out.className = 'hidden';
+      document.getElementById('topBar').classList.remove('hidden');
+      document.getElementById('heroSection').classList.remove('hidden');
+      switchTab('assign');
+    }
+
+    // เริ่มต้นเมื่อโหลดหน้าเว็บ
+    window.onload = function () {
+      initGroups(8);
+    };
+  </script>
+</body>
+</html>
