@@ -222,6 +222,19 @@
           <button onclick="revealSignAnswer('malaysia')" id="sign-choice-malaysia"
             class="sign-card-btn btn-3d p-4 bg-rose-100 hover:bg-rose-200 border-rose-400 text-rose-950 shadow-[0_5px_0_#be123c] flex flex-col items-center gap-1">
             <span class="text-3xl">🇲🇾</span>
+            <span class="text-lg md:text-xl font-extrabold">มาเลเซีย</span>
+            <span class="text-xs font-bold opacity-80">เมืองหลวง: กัวลาลัมเปอร์</span>
+          </button>
+        </div>
+
+        <!-- กล่องเฉลยและคำอธิบายประกอบ -->
+        <div id="signAnswerBox" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-4 text-center">
+          <div id="signAnswerTitle" class="text-xl md:text-2xl font-extrabold text-emerald-900 mb-1">✅ เฉลย: ...</div>
+          <p id="signAnswerDetail" class="text-sm md:text-base font-semibold text-emerald-950 leading-relaxed">...</p>
+        </div>
+      </div>
+    </div>
+
     <!-- ฝั่งขวา (4 คอลัมน์): ตารางให้คะแนนกลุ่มย่อย (ปรับตั้งค่าได้ 2 - 8 กลุ่ม) -->
     <aside class="lg:col-span-4 bg-white/95 rounded-3xl border-4 border-emerald-400 shadow-[0_10px_0_#047857] p-4 md:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-emerald-100">
@@ -340,6 +353,15 @@
 
       <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
+          <label for="sheetCountSelect" class="font-extrabold text-amber-950 text-sm md:text-base">จำนวนตารางที่ต้องการสร้าง:</label>
+          <select id="sheetCountSelect" onchange="generateBingoSheetsPreview()"
+            class="bg-white border-2 border-amber-400 rounded-xl px-3 py-1.5 font-extrabold text-slate-800 focus:outline-none">
+            <option value="20">20 ชุด (10 หน้า A4)</option>
+            <option value="30">30 ชุด (15 หน้า A4)</option>
+            <option value="40" selected>40 ชุด (20 หน้า A4)</option>
+            <option value="50">50 ชุด (25 หน้า A4)</option>
+          </select>
+        </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="generateBingoSheetsPreview()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 text-sm shadow-[0_3px_0_#0369a1]">
             🔀 สุ่มสลับตารางใหม่
@@ -878,12 +900,6 @@
       renderEightGroups();
     }
 
-    function resetGroupScores() {
-      SFX.click();
-      groupScores = [0, 0, 0, 0, 0, 0, 0, 0];
-      renderEightGroups();
-    }
-
     // =========================================================================
     // 6. โหมด 2: เกม BINGO 4 ประเทศเพื่อนบ้าน (สำหรับนักเรียน 40 คน)
     // =========================================================================
@@ -1025,7 +1041,8 @@
     }
 
     function generateBingoSheetsPreview() {
-      const count = parseInt(document.getElementById('sheetCountSelect').value, 10);
+      const selectEl = document.getElementById('sheetCountSelect');
+      const count = selectEl ? parseInt(selectEl.value, 10) : 40;
       const allCards = [];
       for (let i = 1; i <= count; i++) {
         allCards.push(buildSingleBingoCardHtml(i));
