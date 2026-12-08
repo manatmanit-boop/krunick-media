@@ -217,11 +217,24 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-bold">โหมดหลังบ้าน</span>
-        <span>กำลังอยู่ในโหมดจัดการข้อมูล: สามารถแก้ไขข้อมูลกรรมการ กรอกคะแนนประเมินตนเอง ดูคำแนะนำ และแนบรูปภาพ/เอกสารได้ทุกข้อ</span>
+        <span>กำลังอยู่ในโหมดจัดการข้อมูล: เมื่อแก้ไขหรือแนบรูปเสร็จแล้ว กรุณากด <strong>"บันทึกขึ้น Google Sheet"</strong> เพื่ออัปเดตให้ทุกอุปกรณ์เห็นตรงกัน</span>
       </div>
-      <button onclick="exitAdminMode()" class="px-3 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold transition">
-        สลับไปหน้าบ้าน (โหมดนำเสนอ)
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="syncToGas()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
+          ↑ บันทึกขึ้น Google Sheet
+        </button>
+        <button onclick="exitAdminMode()" class="px-3 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold transition">
+          สลับไปหน้าบ้าน (โหมดนำเสนอ)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- แถบสถานะกำลังโหลดข้อมูลล่าสุดจาก Google Sheet -->
+  <div id="syncLoadingBanner" class="no-print hidden bg-sky-50 border-b border-sky-200 text-sky-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs flex items-center justify-center gap-2 font-medium">
+      <span class="inline-block w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></span>
+      <span>กำลังดึงข้อมูลและรูปภาพล่าสุดจาก Google Sheet...</span>
     </div>
   </div>
 
@@ -407,28 +420,49 @@
 
         <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-gold-400">โค้ด Code.gs (คัดลอกไปวางใน Apps Script ของ Google Sheet)</span>
+            <span class="text-xs font-semibold text-gold-400">โค้ด Code.gs (รุ่นรองรับรูปภาพขนาดใหญ่ — แบ่งเก็บหลายแถวอัตโนมัติ)</span>
             <button onclick="copyGasCode()" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium">คัดลอกโค้ด</button>
           </div>
           <pre id="gasCodeBlock" class="text-[11px] overflow-x-auto leading-relaxed text-emerald-200 select-all">function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName('PA2570_DB') || ss.insertSheet('PA2570_DB');
-  const data = sheet.getRange('A1').getValue();
-  return ContentService.createTextOutput(data || '{}')
+  const lastRow = sheet.getLastRow();
+  let fullJson = '';
+  if (lastRow >= 2) {
+    const values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    fullJson = values.map(row => row[0]).join('');
+  } else if (lastRow === 1) {
+    const a1 = String(sheet.getRange('A1').getValue() || '').trim();
+    if (a1.startsWith('{')) fullJson = a1;
+  }
+  return ContentService.createTextOutput(fullJson || '{}')
     .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName('PA2570_DB') || ss.insertSheet('PA2570_DB');
-  const payload = e.postData.contents;
-  sheet.getRange('A1').setValue(payload);
-  sheet.getRange('A2').setValue('Updated: ' + new Date());
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
-    .setMimeType(ContentService.MimeType.JSON);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('PA2570_DB') || ss.insertSheet('PA2570_DB');
+    const payload = e.postData.contents;
+    const chunkSize = 45000; // แบ่งช่องละ 45,000 ตัวอักษร เพื่อไม่ให้เกินลิมิต 50,000 ของ Google Sheet
+    const chunks = [];
+    for (let i = 0; i < payload.length; i += chunkSize) {
+      chunks.push([payload.substring(i, i + chunkSize)]);
+    }
+    sheet.clearContents();
+    sheet.getRange('A1').setValue('Updated: ' + new Date().toLocaleString('th-TH'));
+    if (chunks.length > 0) {
+      sheet.getRange(2, 1, chunks.length, 1).setValues(chunks);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', chunks: chunks.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }</pre>
-          <p class="text-[11px] text-slate-400">
-            ขั้นตอน: เปิด Google Sheet → ส่วนขยาย → Apps Script → วางโค้ดนี้ → กด "ทำให้ใช้งานได้" (Deploy) → เว็บแอป → เลือกผู้เข้าถึงเป็น "ทุกคน" → นำ URL มาวางด้านบน
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            <strong>สำคัญสำหรับ GitHub Pages:</strong> หลังจาก Deploy (หรือจัดการการทำให้ใช้งานได้ → แก้ไข → เลือก "เวอร์ชันใหม่") แล้ว ให้คัดลอก URL ไปวางที่ตัวแปร <code class="text-gold-300">DEFAULT_GAS_URL</code> ในไฟล์ HTML ก่อนอัปโหลดขึ้น GitHub เพื่อให้ทุกอุปกรณ์ดึงข้อมูลล่าสุดได้อัตโนมัติ
           </p>
         </div>
       </div>
@@ -519,6 +553,13 @@ function doPost(e) {
     const STORAGE_KEY = 'PA_REPORT_2570_MUNEER_V2';
     const SCHOOL_LOGO_URL = 'https://lh3.googleusercontent.com/d/1hzUrRabOCEf6tvL3uQBUyAXLOPufx3jL';
 
+    // =========================================================================
+    // [สำคัญมากสำหรับ GitHub Pages]
+    // ให้นำ Web App URL ของ Google Apps Script (ลงท้ายด้วย /exec) มาวางในเครื่องหมาย '' ด้านล่างนี้
+    // ก่อนอัปโหลดไฟล์ขึ้น GitHub เพื่อให้ทุกอุปกรณ์และเครื่องคณะกรรมการโหลดข้อมูลล่าสุดอัตโนมัติ
+    // =========================================================================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby9zHgJ6sij_R_99O4YFyCdE1hFggyp5g-3QQGouJXvdyEoOEcD1p-xZoPHnF83tk7EWw/exec';
+
     // ระดับคะแนนตามเกณฑ์ PA2/ส (วิทยฐานะครูชำนาญการพิเศษ: ริเริ่ม พัฒนา)
     const SELF_SCORE_LEVELS = [
       { level: 1, desc: 'ปฏิบัติได้ต่ำกว่าระดับฯ ที่คาดหวังมาก' },
@@ -530,7 +571,7 @@ function doPost(e) {
     // โครงสร้างข้อมูลหลักเริ่มต้น (ครบ 15 ตัวชี้วัด + 2 ประเด็นท้าทาย + กรรมการ 3 ท่าน)
     function createDefaultData() {
       return {
-        gasUrl: '',
+        gasUrl: DEFAULT_GAS_URL,
         teacher: {
           name: 'นายมูนีร เสาะเล๊าะ',
           position: 'ตำแหน่ง ครู วิทยฐานะครูชำนาญการพิเศษ (อันดับ คศ.3)',
@@ -1055,10 +1096,18 @@ function doPost(e) {
           if (Array.isArray(parsed.committee)) state.committee = parsed.committee;
           if (Array.isArray(parsed.items)) state.items = parsed.items;
           if (Array.isArray(parsed.challenges)) state.challenges = parsed.challenges;
-          if (typeof parsed.gasUrl === 'string') state.gasUrl = parsed.gasUrl;
+          if (typeof parsed.gasUrl === 'string' && parsed.gasUrl.trim()) state.gasUrl = parsed.gasUrl.trim();
         }
       } catch (e) {
         console.warn('ไม่สามารถโหลดข้อมูลจาก LocalStorage ได้:', e);
+      }
+      // หากมีพารามิเตอร์ ?gas=... ในลิงก์ หรือมีการฝัง DEFAULT_GAS_URL ไว้ในโค้ด ให้ใช้เป็นค่าหลัก
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramGas = urlParams.get('gas');
+      if (paramGas) {
+        state.gasUrl = paramGas.trim();
+      } else if (!state.gasUrl && DEFAULT_GAS_URL) {
+        state.gasUrl = DEFAULT_GAS_URL.trim();
       }
       ensureSelfEvalDefaults();
       updateGasStatusUI();
@@ -2022,7 +2071,7 @@ function doPost(e) {
       state.pendingPhotoFiles = [];
       for (const f of files) {
         try {
-          const dataUrl = await compressImageFile(f, 960, 0.78);
+          const dataUrl = await compressImageFile(f, 800, 0.72);
           state.pendingPhotoFiles.push(dataUrl);
         } catch (e) {
           console.warn(e);
@@ -2149,31 +2198,74 @@ function doPost(e) {
     }
 
     async function syncToGas() {
-      const url = document.getElementById('gasUrlInput').value.trim() || state.gasUrl;
+      const inputEl = document.getElementById('gasUrlInput');
+      const url = (inputEl && inputEl.value.trim()) || state.gasUrl || DEFAULT_GAS_URL;
       if (!url) {
-        showToast('กรุณากรอก Web App URL ของ GAS ก่อนบันทึก', 'error');
+        showToast('กรุณาตั้งค่า Web App URL ของ Google Apps Script ก่อนบันทึก', 'error');
+        openGasModal();
         return;
       }
       state.gasUrl = url;
       saveLocalData();
       updateGasStatusUI();
       try {
-        showToast('กำลังบันทึกข้อมูลขึ้น Google Sheet...', 'info');
+        showToast('กำลังบันทึกข้อมูลและรูปภาพขึ้น Google Sheet...', 'info');
         const payload = {
           teacher: state.teacher,
           committee: state.committee,
           items: state.items,
           challenges: state.challenges
         };
-        await fetch(url, {
+        const res = await fetch(url, {
           method: 'POST',
-          mode: 'no-cors',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        showToast('ส่งข้อมูลขึ้น Google Sheet เรียบร้อยแล้ว');
+        const result = await res.json();
+        if (result && result.status === 'ok') {
+          showToast(`บันทึกข้อมูลขึ้น Google Sheet สำเร็จแล้ว (${result.chunks || 1} ส่วนข้อมูล)`);
+        } else {
+          showToast('บันทึกไม่สำเร็จ: ' + (result?.message || 'กรุณาอัปเดตโค้ด Code.gs เป็นเวอร์ชันใหม่'), 'error');
+        }
       } catch (e) {
-        showToast('ไม่สามารถส่งข้อมูลได้ กรุณาตรวจสอบ URL ของ GAS', 'error');
+        showToast('ไม่สามารถเชื่อมต่อ Google Sheet ได้ กรุณาตรวจสอบการ Deploy เป็น "เวอร์ชันใหม่" และสิทธิ์ "ทุกคน"', 'error');
+      }
+    }
+
+    async function loadFromGas(silent = false) {
+      const inputEl = document.getElementById('gasUrlInput');
+      const url = (inputEl && inputEl.value.trim()) || state.gasUrl || DEFAULT_GAS_URL;
+      if (!url) {
+        if (!silent) showToast('กรุณากรอก Web App URL ของ GAS ก่อนโหลดข้อมูล', 'error');
+        return;
+      }
+      const loadingBanner = document.getElementById('syncLoadingBanner');
+      if (loadingBanner) loadingBanner.classList.remove('hidden');
+      try {
+        if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheet...', 'info');
+        const cacheBuster = (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+        const res = await fetch(url + cacheBuster, { redirect: 'follow' });
+        const data = await res.json();
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          state.teacher = data.teacher || state.teacher;
+          state.committee = data.committee || state.committee;
+          state.items = data.items;
+          state.challenges = data.challenges || state.challenges;
+          ensureSelfEvalDefaults();
+          saveLocalData();
+          renderCurrentView();
+          if (!silent) {
+            closeModal('gasModal');
+            showToast('โหลดข้อมูลล่าสุดจาก Google Sheet สำเร็จ');
+          }
+        } else if (!silent) {
+          showToast('ยังไม่มีข้อมูลที่บันทึกไว้ใน Google Sheet', 'info');
+        }
+      } catch (e) {
+        if (!silent) showToast('โหลดข้อมูลไม่สำเร็จ ตรวจสอบสิทธิ์แชร์ Web App (ทุกคน)', 'error');
+      } finally {
+        if (loadingBanner) loadingBanner.classList.add('hidden');
       }
     }
 
@@ -2370,10 +2462,14 @@ function doPost(e) {
     // -----------------------------------------------------------------------
     // 8. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ
     // -----------------------------------------------------------------------
-    window.onload = function () {
+    window.onload = async function () {
       loadLocalData();
       updateHeaderAdminUI();
       switchView('welcome');
+      // ดึงข้อมูลล่าสุดจาก Google Sheet อัตโนมัติเมื่อเปิดเว็บ (ทำให้ทุกอุปกรณ์เห็นข้อมูลตรงกัน)
+      if (state.gasUrl) {
+        await loadFromGas(true);
+      }
     };
   </script>
 </body>
