@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบรายงานผลการดำเนินการตามข้อตกลง (PA) ประจำปีงบประมาณ พ.ศ. 2570</title>
+
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            gold: {
+              100: '#fef3c7',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* ซ่อน Scrollbar แนวนอนของแถบเมนู */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ตั้งค่าการพิมพ์รายงานขนาด A4 */
+    #printArea { display: none; }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 13px;
+      }
+      .no-print { display: none !important; }
+      #printArea { display: block !important; }
+      .print-page-break { page-break-before: always; }
+      .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+      table.print-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.print-table thead {
+        display: table-header-group;
+      }
+      table.print-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      table.print-table th, table.print-table td {
+        border: 1px solid #334155;
+        padding: 6px 8px;
+        vertical-align: top;
+      }
+      table.print-table th {
+        background-color: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       ส่วนหัวเว็บไซต์ (Header & Navigation)
+       ===================================================================== -->
+  <header class="no-print sticky top-0 z-40 bg-gradient-to-r from-brand-900 via-brand-800 to-brand-900 text-white shadow-lg border-b-4 border-gold-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- แถวบน: โลโก้ + ชื่อระบบ + ปุ่มเครื่องมือ -->
+      <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-white p-1 shadow flex items-center justify-center flex-shrink-0">
+            <img
+              src="https://lh3.googleusercontent.com/d/1hzUrRabOCEf6tvL3uQBUyAXLOPufx3jL"
+              alt="โลโก้โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223"
+              class="w-full h-full object-contain"
+              onerror="this.onerror=null;this.src='https://placehold.co/80x80/065f46/ffffff?text=คบ';"
+            />
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">
+              ระบบรายงานผล PA 2570 (15 ตัวชี้วัด)
+            </h1>
+            <p class="text-[11px] sm:text-xs text-brand-100 truncate">
+              นายมูนีร เสาะเล๊าะ • ครูชำนาญการพิเศษ (คศ.3) • รร.บ้านโคกมือบา มิตรภาพที่ 223
+            </p>
+          </div>
+        </div>
+
+        <!-- ปุ่มเครื่องมือด้านขวา -->
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <!-- สถานะการเชื่อมต่อ GAS (แสดงเฉพาะระบบหลังบ้าน) -->
+          <button
+            onclick="openGasModal()"
+            id="gasStatusBtn"
+            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 border border-white/20 transition"
+            title="ตั้งค่าเชื่อมต่อ Google Sheets / Google Apps Script"
+          >
+            <span id="gasStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="hidden sm:inline" id="gasStatusText">เชื่อมต่อ GAS / Sheet</span>
+          </button>
+
+          <!-- ปุ่มสำรอง/นำเข้าไฟล์ JSON (แสดงเฉพาะระบบหลังบ้าน) -->
+          <button
+            onclick="openBackupModal()"
+            id="backupBtn"
+            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 border border-white/20 transition"
+            title="บันทึกหรือโหลดไฟล์ข้อมูลสำรอง"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            <span class="hidden md:inline">สำรองข้อมูล</span>
+          </button>
+
+          <!-- ปุ่มพิมพ์รายงานฉบับเต็ม -->
+          <button
+            onclick="prepareAndPrintAll()"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold-500 hover:bg-gold-600 text-slate-900 shadow transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>พิมพ์ / PDF</span>
+          </button>
+
+          <!-- ปุ่มเข้าสู่ระบบหลังบ้าน (แสดงเมื่ออยู่หน้าบ้าน) -->
+          <button
+            onclick="openAdminLoginModal()"
+            id="adminLoginBtn"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 border border-white/25 transition"
+            title="เข้าสู่ระบบหลังบ้านเพื่อแก้ไขข้อมูลและแนบหลักฐาน"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span class="hidden sm:inline">ระบบหลังบ้าน</span>
+          </button>
+
+          <!-- ปุ่มกลับหน้าบ้าน (แสดงเมื่ออยู่ในระบบหลังบ้าน) -->
+          <button
+            onclick="exitAdminMode()"
+            id="adminExitBtn"
+            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow transition"
+            title="ออกจากระบบหลังบ้านกลับสู่โหมดนำเสนอคณะกรรมการ"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <span class="hidden sm:inline">ดูหน้าบ้าน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- เมนูแท็บสลับหน้า -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 pt-1 text-xs sm:text-sm font-medium">
+        <button onclick="switchView('welcome')" data-tab="welcome" class="nav-tab px-4 py-2 rounded-full whitespace-nowrap transition">
+          ยินดีต้อนรับคณะกรรมการ
+        </button>
+        <button onclick="switchView('domain1')" data-tab="domain1" class="nav-tab px-4 py-2 rounded-full whitespace-nowrap transition">
+          ด้านที่ 1 การจัดการเรียนรู้ (1.1–1.8)
+        </button>
+        <button onclick="switchView('domain2')" data-tab="domain2" class="nav-tab px-4 py-2 rounded-full whitespace-nowrap transition">
+          ด้านที่ 2 ส่งเสริมสนับสนุนฯ (2.1–2.4)
+        </button>
+        <button onclick="switchView('domain3')" data-tab="domain3" class="nav-tab px-4 py-2 rounded-full whitespace-nowrap transition">
+          ด้านที่ 3 พัฒนาตนเองฯ (3.1–3.3)
+        </button>
+        <button onclick="switchView('challenges')" data-tab="challenges" class="nav-tab px-4 py-2 rounded-full whitespace-nowrap transition">
+          ส่วนที่ 2 ประเด็นท้าทาย (2 หัวข้อ)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- แถบแจ้งเตือนสถานะระบบหลังบ้าน (แสดงเฉพาะเมื่อเข้าสู่ระบบหลังบ้านแล้ว) -->
+  <div id="adminBanner" class="no-print hidden bg-amber-50 border-b border-amber-300 text-amber-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-bold">โหมดหลังบ้าน</span>
+        <span>กำลังอยู่ในโหมดจัดการข้อมูล: สามารถแก้ไขข้อมูลกรรมการ กรอกคะแนนประเมินตนเอง ดูคำแนะนำ และแนบรูปภาพ/เอกสารได้ทุกข้อ</span>
+      </div>
+      <button onclick="exitAdminMode()" class="px-3 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold transition">
+        สลับไปหน้าบ้าน (โหมดนำเสนอ)
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       พื้นที่เนื้อหาหลัก (Main Interactive Workspace)
+       ===================================================================== -->
+  <main id="appContainer" class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- แสดงผลด้วย JavaScript -->
+  </main>
+
+  <!-- ส่วนท้ายหน้าเว็บ -->
+  <footer class="no-print bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      รายงานผลการดำเนินการตามข้อตกลงในการพัฒนางาน (PA) ประจำปีงบประมาณ พ.ศ. 2570 • โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 สพป.นราธิวาส เขต 2
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       พื้นที่สำหรับสั่งพิมพ์ / Export PDF ขนาด A4
+       ===================================================================== -->
+  <div id="printArea"></div>
+
+  <!-- =====================================================================
+       Modal 1: แก้ไขข้อมูลคณะกรรมการประเมิน
+       ===================================================================== -->
+  <div id="committeeModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-brand-800 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-semibold text-base">แก้ไขข้อมูลคณะกรรมการประเมิน</h3>
+        <button onclick="closeModal('committeeModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="saveCommitteeMember(event)" class="p-5 space-y-4">
+        <input type="hidden" id="committeeIdx" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">บทบาทในคณะกรรมการ</label>
+          <input type="text" id="committeeRole" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50" readonly />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ - นามสกุล</label>
+          <input type="text" id="committeeName" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง / วิทยฐานะ</label>
+          <input type="text" id="committeePosition" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สถานศึกษา / หน่วยงาน</label>
+          <input type="text" id="committeeOrg" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รูปภาพกรรมการ (เลือกไฟล์จากเครื่อง หรือวางลิงก์ Google Drive)</label>
+          <input type="file" accept="image/*" onchange="handleCommitteePhotoFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-semibold hover:file:bg-brand-100 mb-2" />
+          <input type="text" id="committeePhotoUrl" placeholder="หรือวางลิงก์รูปภาพ / ลิงก์แชร์ Google Drive" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('committeeModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Modal 2: แนบรูปภาพประกอบ
+       ===================================================================== -->
+  <div id="photoModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-brand-800 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-semibold text-base">แนบรูปภาพประกอบการปฏิบัติงาน</h3>
+        <button onclick="closeModal('photoModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="savePhotoAttachment(event)" class="p-5 space-y-4">
+        <input type="hidden" id="photoTargetType" />
+        <input type="hidden" id="photoTargetId" />
+
+        <div class="bg-brand-50/70 border border-brand-200 rounded-xl p-3 text-xs text-brand-900">
+          <strong>วิธีแนบง่ายๆ:</strong> เลือกรูปจากเครื่อง (ระบบย่อขนาดให้อัตโนมัติ) <strong>หรือ</strong> วางลิงก์แชร์จาก Google Drive (ตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์") ระบบจะแปลงเป็นรูปให้ทันที
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">วิธีที่ 1: เลือกไฟล์รูปภาพจากเครื่อง (เลือกได้หลายรูป)</label>
+          <input type="file" id="photoFileInput" accept="image/*" multiple onchange="handlePhotoFilesSelected(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-brand-700 file:text-white file:font-semibold hover:file:bg-brand-800 cursor-pointer" />
+          <div id="photoFilePreviewCount" class="text-[11px] text-brand-700 font-medium mt-1"></div>
+        </div>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-[11px] text-slate-400">หรือ</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">วิธีที่ 2: วางลิงก์รูปภาพ / ลิงก์แชร์ Google Drive</label>
+          <input type="text" id="photoUrlInput" placeholder="https://drive.google.com/file/d/.../view" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายภาพ (Caption)</label>
+          <input type="text" id="photoCaptionInput" placeholder="เช่น บรรยากาศการสอน Active Learning ด้วยเกมศึกชักเย่อประวัติศาสตร์ ป.6" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('photoModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow">บันทึกรูปภาพ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Modal 3: แนบเอกสารหลักฐาน / ลิงก์นวัตกรรม
+       ===================================================================== -->
+  <div id="docModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-semibold text-base">แนบเอกสารหลักฐาน / ลิงก์ผลงาน</h3>
+        <button onclick="closeModal('docModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="saveDocAttachment(event)" class="p-5 space-y-4">
+        <input type="hidden" id="docTargetType" />
+        <input type="hidden" id="docTargetId" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทเอกสารหลักฐาน</label>
+          <select id="docCategoryInput" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none bg-white">
+            <option value="PDF / เอกสาร">PDF / เอกสาร</option>
+            <option value="แผนการสอน">แผนการสอน / หลักสูตร</option>
+            <option value="เว็บแอป / สื่อ">เว็บแอปพลิเคชัน / สื่อดิจิทัล</option>
+            <option value="เกียรติบัตร / คำสั่ง">เกียรติบัตร / คำสั่งโรงเรียน</option>
+            <option value="รายงาน / วิจัย">รายงานผล / วิจัยในชั้นเรียน</option>
+            <option value="วิดีโอ / โฟลเดอร์">วิดีโอ / โฟลเดอร์ Google Drive</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเอกสาร / ชื่อผลงาน</label>
+          <input type="text" id="docTitleInput" required placeholder="เช่น แผนการจัดการเรียนรู้ ประวัติศาสตร์ ป.6 (20 คาบ)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์เอกสาร (Google Drive, PDF, เว็บไซต์, YouTube)</label>
+          <input type="url" id="docUrlInput" required placeholder="https://drive.google.com/..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('docModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow">บันทึกเอกสารแนบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Modal 4: ตั้งค่าเชื่อมต่อ Google Apps Script (GAS) / Google Sheet
+       ===================================================================== -->
+  <div id="gasModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="bg-brand-900 text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
+        <h3 class="font-semibold text-base">เชื่อมต่อฐานข้อมูล Google Sheets / Google Apps Script (GAS)</h3>
+        <button onclick="closeModal('gasModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <p class="text-slate-600">
+          คุณครูสามารถบันทึกข้อมูลทั้งหมดขึ้น Google Sheet เพื่อเปิดดูจากเครื่องอื่นหรือส่งลิงก์ให้คณะกรรมการได้ โดยวาง URL ของ Web App จาก Google Apps Script ด้านล่างนี้
+        </p>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Web App URL (ลงท้ายด้วย /exec)</label>
+          <div class="flex gap-2">
+            <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none" />
+            <button onclick="saveGasUrl()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white">บันทึก URL</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="syncToGas()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+            ↑ บันทึกข้อมูลขึ้น Google Sheet
+          </button>
+          <button onclick="loadFromGas()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">
+            ↓ โหลดข้อมูลจาก Google Sheet
+          </button>
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-gold-400">โค้ด Code.gs (คัดลอกไปวางใน Apps Script ของ Google Sheet)</span>
+            <button onclick="copyGasCode()" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium">คัดลอกโค้ด</button>
+          </div>
+          <pre id="gasCodeBlock" class="text-[11px] overflow-x-auto leading-relaxed text-emerald-200 select-all">function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('PA2570_DB') || ss.insertSheet('PA2570_DB');
+  const data = sheet.getRange('A1').getValue();
+  return ContentService.createTextOutput(data || '{}')
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('PA2570_DB') || ss.insertSheet('PA2570_DB');
+  const payload = e.postData.contents;
+  sheet.getRange('A1').setValue(payload);
+  sheet.getRange('A2').setValue('Updated: ' + new Date());
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          <p class="text-[11px] text-slate-400">
+            ขั้นตอน: เปิด Google Sheet → ส่วนขยาย → Apps Script → วางโค้ดนี้ → กด "ทำให้ใช้งานได้" (Deploy) → เว็บแอป → เลือกผู้เข้าถึงเป็น "ทุกคน" → นำ URL มาวางด้านบน
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Modal 5: สำรองข้อมูล / นำเข้าไฟล์ JSON
+       ===================================================================== -->
+  <div id="backupModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-semibold text-base">สำรองข้อมูล / กู้คืนข้อมูล (.json)</h3>
+        <button onclick="closeModal('backupModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm">
+        <p class="text-slate-600">
+          ข้อมูลที่คุณครูแก้ไขจะถูกบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้ และสามารถดาวน์โหลดเป็นไฟล์สำรองเก็บไว้หรือย้ายไปเปิดเครื่องอื่นได้
+        </p>
+        <button onclick="exportJsonData()" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          ดาวน์โหลดไฟล์สำรองข้อมูล (.json)
+        </button>
+        <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-300 flex items-center justify-center gap-2 cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          นำเข้าไฟล์ข้อมูลเดิม (.json)
+          <input type="file" accept=".json" class="hidden" onchange="importJsonData(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Modal 6: เข้าสู่ระบบหลังบ้าน (Admin Login)
+       ===================================================================== -->
+  <div id="adminLoginModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden fade-in">
+      <div class="bg-brand-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <h3 class="font-semibold text-base">เข้าสู่ระบบหลังบ้าน (ผู้จัดทำ PA)</h3>
+        </div>
+        <button onclick="closeModal('adminLoginModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          สำหรับครูผู้รับการประเมินใช้จัดการข้อมูลกรรมการ กรอกคะแนนประเมินตนเอง แนบรูปภาพ/เอกสารหลักฐาน ดูคำแนะนำการแนบไฟล์ และเชื่อมต่อ Google Sheet
+        </p>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่านเข้าสู่ระบบหลังบ้าน</label>
+          <input
+            type="password"
+            id="adminPinInput"
+            placeholder="กรอกรหัสผ่าน (ค่าเริ่มต้น: 2570)"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none"
+            autocomplete="off"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">รหัสผ่านเริ่มต้นสำหรับครูผู้สอนคือ <strong>2570</strong></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow">เข้าสู่ระบบหลังบ้าน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Modal 7: ขยายดูรูปภาพประกอบแบบเต็มจอ (Lightbox สำหรับหน้าบ้าน)
+       ===================================================================== -->
+  <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="no-print fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl fade-in">
+      <button onclick="closeModal('lightboxModal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white text-xl flex items-center justify-center">&times;</button>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[75vh] object-contain bg-slate-900" />
+      <div id="lightboxCaption" class="p-4 text-sm font-medium text-slate-800 text-center bg-white"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Toast Notification (แทน alert)
+       ===================================================================== -->
+  <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
+
+  <!-- =====================================================================
+       JavaScript Application Logic
+       ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'PA_REPORT_2570_MUNEER_V2';
+    const SCHOOL_LOGO_URL = 'https://lh3.googleusercontent.com/d/1hzUrRabOCEf6tvL3uQBUyAXLOPufx3jL';
+
+    // ระดับคะแนนตามเกณฑ์ PA2/ส (วิทยฐานะครูชำนาญการพิเศษ: ริเริ่ม พัฒนา)
+    const SELF_SCORE_LEVELS = [
+      { level: 1, desc: 'ปฏิบัติได้ต่ำกว่าระดับฯ ที่คาดหวังมาก' },
+      { level: 2, desc: 'ปฏิบัติได้ต่ำกว่าระดับฯ ที่คาดหวัง' },
+      { level: 3, desc: 'ปฏิบัติได้ตามระดับฯ ที่คาดหวัง (ริเริ่ม พัฒนา)' },
+      { level: 4, desc: 'ปฏิบัติได้สูงกว่าระดับฯ ที่คาดหวัง' }
+    ];
+
+    // โครงสร้างข้อมูลหลักเริ่มต้น (ครบ 15 ตัวชี้วัด + 2 ประเด็นท้าทาย + กรรมการ 3 ท่าน)
+    function createDefaultData() {
+      return {
+        gasUrl: '',
+        teacher: {
+          name: 'นายมูนีร เสาะเล๊าะ',
+          position: 'ตำแหน่ง ครู วิทยฐานะครูชำนาญการพิเศษ (อันดับ คศ.3)',
+          salary: '41,390 บาท',
+          school: 'โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223',
+          district: 'สำนักงานเขตพื้นที่การศึกษาประถมศึกษานราธิวาส เขต 2',
+          fiscalYear: 'ประจำปีงบประมาณ พ.ศ. 2570 (1 ตุลาคม 2569 – 30 กันยายน 2570)',
+          expectedLevel: 'ริเริ่ม พัฒนา (Originate & Improve)',
+          workloadTotal: '38 ชั่วโมง/สัปดาห์ (สอน 19 ชม. | ส่งเสริมฯ 8 ชม. | พัฒนาคุณภาพฯ 9 ชม. | นโยบายฯ 2 ชม.)'
+        },
+        committee: [
+          {
+            role: 'ประธานกรรมการประเมิน',
+            name: 'นายมูหามะสือลาม ตาเล๊ะ',
+            position: 'ผู้อำนวยการโรงเรียน',
+            organization: 'โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223',
+            photo: ''
+          },
+          {
+            role: 'กรรมการผู้ทรงคุณวุฒิ (คนที่ 1)',
+            name: 'รอระบุชื่อ-นามสกุลกรรมการ',
+            position: 'รอระบุตำแหน่ง / วิทยฐานะ',
+            organization: 'รอระบุสถานศึกษา / สังกัด',
+            photo: ''
+          },
+          {
+            role: 'กรรมการผู้ทรงคุณวุฒิ (คนที่ 2)',
+            name: 'รอระบุชื่อ-นามสกุลกรรมการ',
+            position: 'รอระบุตำแหน่ง / วิทยฐานะ',
+            organization: 'รอระบุสถานศึกษา / สังกัด',
+            photo: ''
+          }
+        ],
+        items: [
+          // ==================== ด้านที่ 1 การจัดการเรียนรู้ (1.1 - 1.8) ====================
+          {
+            id: '1.1', domain: 'domain1',
+            title: '1.1 การสร้างและหรือพัฒนาหลักสูตร',
+            tasks: [
+              'ริเริ่มและพัฒนารายวิชาและหน่วยการเรียนรู้กลุ่มสาระสังคมศึกษาฯ (ประวัติศาสตร์ ป.4–6, สังคมศึกษาฯ ป.6), อิสลามศึกษา ม.1–3 และชุมนุมโค้ดดิ้ง ม.1–3 ให้สอดคล้องกับบริบทสถานศึกษาและยุค AI',
+              'พัฒนาหลักสูตรโครงงานฐานสมรรถนะ Tinkercad Circuits และ Arduino (40 สัปดาห์) และบูรณาการหลักสูตรธนาคารหน่วยกิต (Credit Bank) ระดับ ม.2 ร่วมกับวิทยาลัยการอาชีพตากใบ มหาวิทยาลัยนราธิวาสราชนครินทร์'
+            ],
+            outcomes: [
+              'ผู้เรียนได้รับการจัดการเรียนรู้ตามหลักสูตรที่ทันสมัย เชื่อมโยงบริบทท้องถิ่นและทักษะแห่งศตวรรษที่ 21',
+              'ผู้เรียนระดับมัธยมศึกษาตอนต้นมีโอกาสสะสมหน่วยกิตสายอาชีพและพัฒนาทักษะนวัตกรรม'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 70 มีผลสัมฤทธิ์ทางการเรียนตามหลักสูตรสถานศึกษาผ่านเกณฑ์ที่กำหนด',
+              'ผู้เรียนรายวิชาธนาคารหน่วยกิต (Credit Bank) ไม่น้อยกว่าร้อยละ 75 มีความรู้ ทักษะพื้นฐาน และเจตคติที่ดีต่องานอาชีพตามเกณฑ์'
+            ],
+            actualResult: 'ดำเนินการวิเคราะห์มาตรฐานการเรียนรู้และตัวชี้วัด ริเริ่มปรับปรุงโครงสร้างรายวิชาประวัติศาสตร์ ป.4–6 สังคมศึกษาฯ ป.6 หลักสูตรชุมนุมโค้ดดิ้ง Tinkercad & Arduino 40 สัปดาห์ และบูรณาการหลักสูตรธนาคารหน่วยกิต (Credit Bank) ม.2 เสร็จสมบูรณ์และนำไปใช้จัดการเรียนรู้จริงตลอดปีงบประมาณ',
+            photoGuide: [
+              'ภาพการประชุม/วิพากษ์หลักสูตรสถานศึกษาร่วมกับคณะครูหรือวิทยาลัยการอาชีพตากใบ',
+              'ภาพปกเอกสารหลักสูตรสถานศึกษา / โครงสร้างรายวิชาประวัติศาสตร์และหลักสูตรโค้ดดิ้ง 40 สัปดาห์'
+            ],
+            docGuide: [
+              'ไฟล์ PDF โครงสร้างรายวิชาและคำอธิบายรายวิชา (ประวัติศาสตร์ ป.4–6, สังคมฯ ป.6, โค้ดดิ้ง)',
+              'เอกสารหลักสูตรธนาคารหน่วยกิต (Credit Bank) ม.2 หรือบันทึกข้อตกลงความร่วมมือ (MOU)'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.2', domain: 'domain1',
+            title: '1.2 การออกแบบการจัดการเรียนรู้',
+            tasks: [
+              'ริเริ่มและออกแบบแผนการจัดการเรียนรู้เชิงรุก (Active Learning) รายวิชาประวัติศาสตร์ ป.6 (20 คาบ เรื่อง สมัยรัตนโกสินทร์) ที่เน้นกระบวนการคิดวิเคราะห์และใบงานเชิงกิจกรรม (Activity Worksheet)',
+              'ออกแบบการเรียนรู้แบบโครงงานเป็นฐาน (PBL) สำหรับชุมนุมโค้ดดิ้ง เชื่อมโยงจาก Block Coding สู่ Text Coding และหุ่นยนต์จริง'
+            ],
+            outcomes: [
+              'ผู้เรียนเกิดกระบวนการคิดวิเคราะห์ คิดอย่างมีวิจารณญาณ ค้นพบองค์ความรู้ด้วยตนเอง และเชื่อมโยงกับชีวิตจริงได้',
+              'ผู้เรียนมีแรงบันดาลใจ มีคุณลักษณะอันพึงประสงค์ และเจตคติที่ดีต่อวิชาประวัติศาสตร์และโค้ดดิ้ง'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 78 มีความสามารถในการคิดวิเคราะห์ คิดอย่างมีวิจารณญาณ และแก้ปัญหาผ่านเกณฑ์',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 71 มีคุณลักษณะและค่านิยมที่ดีตามที่สถานศึกษากำหนดในระดับดีขึ้นไป'
+            ],
+            actualResult: 'ออกแบบแผนการจัดการเรียนรู้เชิงรุก (Active Learning) ครบทุกหน่วยการเรียนรู้ พร้อมใบงานเชิงกิจกรรม (Activity Worksheet) และแผนโครงงานฐานสมรรถนะ (PBL) ผ่านการตรวจสอบและอนุมัติจากผู้บริหารสถานศึกษา',
+            photoGuide: [
+              'ภาพตัวอย่างแผนการจัดการเรียนรู้พร้อมบันทึกหลังสอนที่ผู้บริหารลงนามรับรอง',
+              'ภาพตัวอย่างใบงานเชิงกิจกรรม (Activity Worksheet) และชิ้นงานการคิดวิเคราะห์ของนักเรียน'
+            ],
+            docGuide: [
+              'ไฟล์ PDF แผนการจัดการเรียนรู้ Active Learning วิชาประวัติศาสตร์ ป.6 (20 คาบ)',
+              'ไฟล์แผนการจัดการเรียนรู้ PBL ชุมนุมโค้ดดิ้ง และตัวอย่างใบงานเชิงกิจกรรม'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.3', domain: 'domain1',
+            title: '1.3 การจัดกิจกรรมการเรียนรู้',
+            tasks: [
+              'ริเริ่มและจัดกิจกรรมการเรียนรู้เชิงรุก (Active Learning) ผสานเกมการศึกษา (Gamification) ในวิชาสังคมศึกษาฯ/ประวัติศาสตร์ (เช่น เกมศึกชักเย่อประวัติศาสตร์, จิ๊กซอว์จับคู่คำ 4x4, เกมบิงโก, เกมกระดาน 27 ช่อง)',
+              'จัดกิจกรรมปฏิบัติการลงมือทำ (Hands-on) ด้านการต่อวงจร การเขียนโค้ดควบคุมบอร์ด Arduino, micro:bit, ESP32, หุ่นยนต์ซูโม่ 1 กก. และการเขียนโค้ด Python ควบคุมโดรน'
+            ],
+            outcomes: [
+              'ผู้เรียนมีส่วนร่วมในการเรียนรู้เชิงรุกอย่างกระตือรือร้น กล้าแสดงออก แลกเปลี่ยนความคิดเห็น และทำงานร่วมกันเป็นทีมได้',
+              'ผู้เรียนได้รับการพัฒนาเต็มตามศักยภาพและสามารถประยุกต์ใช้ความรู้สร้างชิ้นงานได้จริง'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 78 มีความสามารถในการคิดวิเคราะห์ อภิปรายแลกเปลี่ยนความคิดเห็น และแก้ปัญหาได้',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 75 มีความพึงพอใจและมีส่วนร่วมในกิจกรรมการเรียนรู้ผ่านกระบวนการคิดและปฏิบัติจริงในระดับมากขึ้นไป'
+            ],
+            actualResult: 'จัดกิจกรรมการเรียนรู้เชิงรุกที่เปิดโอกาสให้ผู้เรียนลงมือปฏิบัติจริง ทั้งเกมประวัติศาสตร์แบบมีส่วนร่วมและการทดลองประกอบหุ่นยนต์/โค้ดดิ้ง ส่งผลให้ผู้เรียนมีส่วนร่วมและพึงพอใจในระดับสูง',
+            photoGuide: [
+              'ภาพบรรยากาศนักเรียนเล่นเกมศึกชักเย่อประวัติศาสตร์ จิ๊กซอว์ 4x4 หรือเกมกระดานในห้องเรียน',
+              'ภาพนักเรียนชุมนุมโค้ดดิ้งกำลังต่อวงจร Arduino/micro:bit/ESP32 ทดสอบหุ่นยนต์ซูโม่ หรือบินโดรน'
+            ],
+            docGuide: [
+              'แบบบันทึกหลังการจัดการเรียนรู้ (บันทึกหลังสอน) และภาพ/วิดีโอคลิปการสอนจริง',
+              'แบบสรุปผลความพึงพอใจของผู้เรียนต่อการจัดกิจกรรมการเรียนรู้เชิงรุก'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.4', domain: 'domain1',
+            title: '1.4 การสร้างและหรือพัฒนาสื่อ นวัตกรรม เทคโนโลยี และแหล่งเรียนรู้',
+            tasks: [
+              'ริเริ่มและพัฒนาเว็บแอปพลิเคชันเกมการศึกษาและสื่ออินเทอร์แอคทีฟ (HTML/Web App) เช่น ศึกชักเย่อประวัติศาสตร์ วงล้อสุ่ม และคลังสื่อดิจิทัล Nick Media',
+              'พัฒนาสื่อการสอนด้วยเทคโนโลยี AI (Generative AI, Canva for Education) และชุดฝึกปฏิบัติการจำลองวงจร Tinkercad Circuits พร้อมใบงานและเฉลย รวมถึงการใช้เครื่องพิมพ์ 3 มิติ สร้างชิ้นส่วนหุ่นยนต์'
+            ],
+            outcomes: [
+              'ผู้เรียนเข้าถึงสื่อ นวัตกรรม และแหล่งเรียนรู้ดิจิทัลที่ทันสมัยได้ทุกที่ทุกเวลาผ่าน Nick Media',
+              'ผู้เรียนเกิดทักษะการใช้เทคโนโลยีสารสนเทศอย่างสร้างสรรค์และสามารถต่อยอดสร้างนวัตกรรมของตนเองได้'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 75 มีความสามารถในการใช้เทคโนโลยีสารสนเทศและการสื่อสารเพื่อการเรียนรู้',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 73 มีความสามารถในการสร้างนวัตกรรมหรือชิ้นงานจากสื่อและเทคโนโลยีที่พัฒนาขึ้น'
+            ],
+            actualResult: 'สร้างและเผยแพร่เว็บแอปพลิเคชันเกมการศึกษา คลังสื่อดิจิทัล Nick Media และชุดฝึกจำลองวงจร Tinkercad Circuits เพื่อให้นักเรียนเข้าถึงและฝึกปฏิบัติได้ทั้งในห้องเรียนและนอกเวลาเรียน',
+            photoGuide: [
+              'ภาพหน้าจอ (Screenshot) เว็บแอปฯ เกมศึกชักเย่อประวัติศาสตร์ และคลังสื่อ Nick Media',
+              'ภาพหน้าจอจำลองวงจร Tinkercad Circuits และภาพชิ้นงานที่พิมพ์จากเครื่องพิมพ์ 3 มิติ'
+            ],
+            docGuide: [
+              'ลิงก์เข้าใช้งานคลังสื่อดิจิทัล Nick Media และเว็บแอปพลิเคชันเกมการศึกษา',
+              'ทะเบียนสื่อ นวัตกรรม และเทคโนโลยีประกอบการจัดการเรียนรู้ (ไฟล์ PDF)'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.5', domain: 'domain1',
+            title: '1.5 การวัดและประเมินผลการเรียนรู้',
+            tasks: [
+              'ริเริ่มและพัฒนาเครื่องมือวัดและประเมินผลตามสภาพจริง (Authentic Assessment) ที่หลากหลาย ได้แก่ เกณฑ์รูบริค (Rubric) ประเมินชิ้นงาน/โครงงานหุ่นยนต์ ใบงานเชิงกิจกรรม และแบบทดสอบดิจิทัลผ่านเว็บแอปพลิเคชัน',
+              'ตรวจสอบ ประเมินผลอย่างเป็นระบบ และให้ข้อมูลย้อนกลับ (Feedback) เพื่อพัฒนาผู้เรียนอย่างต่อเนื่อง'
+            ],
+            outcomes: [
+              'ผู้เรียนได้รับการประเมินอย่างเป็นธรรม ครอบคลุมทั้งด้านความรู้ ทักษะกระบวนการ (P) และเจตคติ (A)',
+              'ผู้เรียนรับทราบจุดเด่นและจุดที่ต้องพัฒนาของตนเองเพื่อปรับปรุงการเรียนรู้ได้ตรงจุด'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 70 มีผลสัมฤทธิ์ทางการเรียนผ่านเกณฑ์การประเมินตามระเบียบของสถานศึกษา',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 78 ได้รับการตรวจสอบ ประเมินผลตามสภาพจริง และนำผลมาพัฒนาอย่างเป็นระบบ'
+            ],
+            actualResult: 'ดำเนินการวัดและประเมินผลตามสภาพจริงด้วยเครื่องมือที่หลากหลาย ทั้งเกณฑ์รูบริคชิ้นงาน แบบทดสอบก่อน–หลังเรียน และรายงานผลในแบบ ปพ.5 อย่างเป็นระบบพร้อมสะท้อนผลให้นักเรียนพัฒนาตนเอง',
+            photoGuide: [
+              'ภาพการตรวจให้คะแนนชิ้นงาน/โครงงานหุ่นยนต์ตามเกณฑ์รูบริค หรือการสอบผ่านระบบดิจิทัล',
+              'ภาพการให้ข้อมูลย้อนกลับ (Feedback) และซ่อมเสริมนักเรียนเป็นรายบุคคล'
+            ],
+            docGuide: [
+              'ไฟล์สรุปผลสัมฤทธิ์ทางการเรียน (ปพ.5) รายวิชาประวัติศาสตร์ สังคมศึกษาฯ และชุมนุมโค้ดดิ้ง',
+              'ตัวอย่างเกณฑ์การให้คะแนนรูบริค (Rubric) และแบบทดสอบก่อนเรียน–หลังเรียน'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.6', domain: 'domain1',
+            title: '1.6 การศึกษา วิเคราะห์ สังเคราะห์ เพื่อแก้ปัญหาหรือพัฒนาการเรียนรู้',
+            tasks: [
+              'ริเริ่มศึกษา วิเคราะห์ และสังเคราะห์ข้อมูลผู้เรียนรายบุคคล ปัญหาความเบื่อหน่ายในวิชาเนื้อหาความจำ (ประวัติศาสตร์/สังคมฯ) และข้อจำกัดด้านทักษะการเขียนโค้ด',
+              'จัดทำวิจัยในชั้นเรียน (Classroom Action Research) เพื่อพัฒนาผลสัมฤทธิ์และทักษะการสร้างนวัตกรรมของผู้เรียน และนำผลไปปรับปรุงการสอน'
+            ],
+            outcomes: [
+              'ผู้เรียนได้รับการแก้ไขปัญหาการเรียนรู้ตรงตามสาเหตุและความแตกต่างระหว่างบุคคล',
+              'ผู้เรียนเกิดการพัฒนาทักษะการคิดและผลสัมฤทธิ์ทางการเรียนอย่างเป็นระบบและมีหลักฐานเชิงประจักษ์'
+            ],
+            indicators: [
+              'ผู้เรียนกลุ่มเป้าหมายไม่น้อยกว่าร้อยละ 70 มีผลสัมฤทธิ์ทางการเรียนหลังการแก้ปัญหาสูงกว่าก่อนเรียน',
+              'ผู้เรียนกลุ่มเป้าหมายไม่น้อยกว่าร้อยละ 78 มีพัฒนาการด้านการคิดวิเคราะห์และการแก้ปัญหาดีขึ้น'
+            ],
+            actualResult: 'ดำเนินการวิเคราะห์ผู้เรียนรายบุคคลและจัดทำวิจัยในชั้นเรียนเพื่อแก้ปัญหาการเรียนรู้วิชาประวัติศาสตร์ ป.6 และชุมนุมโค้ดดิ้ง โดยนำผลวิเคราะห์มาปรับปรุงสื่อนวัตกรรมจนผู้เรียนมีพัฒนาการสูงขึ้น',
+            photoGuide: [
+              'ภาพปกเล่มรายงานวิจัยในชั้นเรียน หรือกราฟเปรียบเทียบคะแนนก่อนเรียน–หลังเรียน',
+              'ภาพกิจกรรมการซ่อมเสริม/แก้ปัญหาการเรียนรู้ให้กับนักเรียนกลุ่มเป้าหมาย'
+            ],
+            docGuide: [
+              'ไฟล์ PDF รายงานวิจัยในชั้นเรียน (Classroom Action Research) ปีการศึกษา 2569–2570',
+              'แบบบันทึกการวิเคราะห์ผู้เรียนเป็นรายบุคคลและแผนการพัฒนาผู้เรียน'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.7', domain: 'domain1',
+            title: '1.7 การจัดบรรยากาศที่ส่งเสริมและพัฒนาผู้เรียน',
+            tasks: [
+              'ริเริ่มจัดบรรยากาศห้องเรียนคุณภาพและห้องปฏิบัติการคอมพิวเตอร์/หุ่นยนต์ด้วยแนวทางการบริหารจัดการชั้นเรียนเชิงบวก ให้ปลอดภัย เอื้อต่อการคิดค้น ทดลอง และสร้างแรงบันดาลใจ',
+              'นำเทคโนโลยีการแสดงผลไร้สาย (Wireless HDMI) และสื่อมัลติมีเดียมาสร้างสภาพแวดล้อมการเรียนรู้ที่ทันสมัย'
+            ],
+            outcomes: [
+              'ผู้เรียนเรียนรู้อย่างมีความสุข ปลอดภัย รู้สึกมีส่วนร่วมและกล้าทดลองสิ่งใหม่โดยไม่กลัวความผิดพลาด',
+              'ผู้เรียนเกิดทักษะชีวิต ทักษะการทำงานร่วมกัน และทักษะด้านสารสนเทศ สื่อ และเทคโนโลยี'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 78 มีความพึงพอใจต่อบรรยากาศการเรียนรู้และการบริหารจัดการชั้นเรียนเชิงบวกในระดับดีขึ้นไป',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 75 ผ่านการประเมินสมรรถนะด้านการใช้เทคโนโลยีสารสนเทศและการสื่อสารในระดับดีขึ้นไป'
+            ],
+            actualResult: 'จัดสภาพแวดล้อมห้องเรียนและห้องปฏิบัติการคอมพิวเตอร์/หุ่นยนต์ให้สะอาด ปลอดภัย ทันสมัย ใช้การเสริมแรงเชิงบวกและเทคโนโลยีแสดงผลไร้สาย ช่วยสร้างแรงบันดาลใจในการเรียนรู้ให้ผู้เรียน',
+            photoGuide: [
+              'ภาพมุมเรียนรู้ ป้ายนิเทศผลงานนักเรียน และสภาพห้องเรียน/ห้องปฏิบัติการหุ่นยนต์ที่สะอาดปลอดภัย',
+              'ภาพบรรยากาศการเรียนรู้เชิงบวก นักเรียนยิ้มแย้ม กล้านำเสนอผลงานหน้าชั้นเรียน'
+            ],
+            docGuide: [
+              'แบบประเมินความพึงพอใจของผู้เรียนต่อบรรยากาศการเรียนรู้และการบริหารชั้นเรียนเชิงบวก',
+              'แบบประเมินสมรรถนะสำคัญของผู้เรียน 5 ด้าน (ด้านการใช้เทคโนโลยี)'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '1.8', domain: 'domain1',
+            title: '1.8 การอบรมและพัฒนาคุณลักษณะที่ดีของผู้เรียน',
+            tasks: [
+              'ริเริ่มและบูรณาการการปลูกฝังคุณธรรม จริยธรรม วินัย จิตอาสา ความภาคภูมิใจในท้องถิ่น และความซื่อสัตย์สุจริตผ่านรายวิชาอิสลามศึกษา กิจกรรมอัลกุรอาน ลูกเสือ-เนตรนารี กิจกรรม Safety Day และโครงการโรงเรียนคุณธรรม/โรงเรียนสุจริต',
+              'ส่งเสริมการทำความดีผ่านระบบบันทึกความดี และระบบธนาคารขยะรีไซเคิลของสถานศึกษา'
+            ],
+            outcomes: [
+              'ผู้เรียนมีคุณธรรม จริยธรรม ค่านิยมที่ดี มีความภูมิใจในท้องถิ่นและความเป็นไทย และอยู่ร่วมกันบนความหลากหลายได้อย่างมีความสุข',
+              'ผู้เรียนมีพฤติกรรมพึงประสงค์และสุขภาวะทางร่างกายและจิตสังคมที่ดี'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 71 มีคุณลักษณะและค่านิยมที่ดีตามที่สถานศึกษากำหนดในระดับดีขึ้นไป',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 70 มีความภูมิใจในท้องถิ่นและความเป็นไทย และไม่น้อยกว่าร้อยละ 78 มีสุขภาวะทางร่างกายและจิตสังคมที่ดี'
+            ],
+            actualResult: 'ปลูกฝังคุณธรรม จริยธรรม วินัย จิตสาธารณะ และความปลอดภัยทางไซเบอร์อย่างต่อเนื่อง ผ่านกิจกรรมลูกเสือ อิสลามศึกษา Safety Day ระบบบันทึกความดี และธนาคารขยะรีไซเคิล',
+            photoGuide: [
+              'ภาพกิจกรรมลูกเสือ–เนตรนารี กิจกรรมอัลกุรอาน หรือกิจกรรม Safety Day',
+              'ภาพนักเรียนร่วมกิจกรรมจิตอาสา ธนาคารขยะรีไซเคิล หรือหน้าจอระบบบันทึกความดี'
+            ],
+            docGuide: [
+              'แบบสรุปผลการประเมินคุณลักษณะอันพึงประสงค์ 8 ประการของนักเรียน',
+              'รายงานผลกิจกรรมโรงเรียนคุณธรรม / โรงเรียนสุจริต / ธนาคารขยะรีไซเคิล'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+
+          // ==================== ด้านที่ 2 ส่งเสริมและสนับสนุนฯ (2.1 - 2.4) ====================
+          {
+            id: '2.1', domain: 'domain2',
+            title: '2.1 การจัดทำข้อมูลสารสนเทศของผู้เรียนและรายวิชา',
+            tasks: [
+              'ริเริ่มและพัฒนาระบบจัดเก็บและรายงานข้อมูลสารสนเทศผู้เรียนและรายวิชาแบบดิจิทัลที่เป็นปัจจุบัน เชื่อมโยงบนเว็บไซต์โรงเรียน (www.khokmeba223.ac.th), KMB APP V.3, และ StudentApp เพื่อให้ตรวจสอบข้อมูลและผลการเรียนได้รวดเร็ว'
+            ],
+            outcomes: [
+              'ผู้เรียนและผู้ปกครองสามารถเข้าถึงข้อมูลรายวิชา ผลการประเมิน และความก้าวหน้าทางการเรียนได้อย่างถูกต้อง รวดเร็ว และโปร่งใส',
+              'ครูมีฐานข้อมูลที่แม่นยำสำหรับวางแผนพัฒนาผู้เรียนรายบุคคล'
+            ],
+            indicators: [
+              'ผู้เรียนร้อยละ 100 มีข้อมูลสารสนเทศรายบุคคลและผลการเรียนที่เป็นปัจจุบันในระบบดิจิทัล',
+              'ผู้เรียนและผู้ปกครองไม่น้อยกว่าร้อยละ 79 เข้าถึงและใช้ประโยชน์จากระบบเทคโนโลยีสารสนเทศเพื่อติดตามการเรียนรู้ได้'
+            ],
+            actualResult: 'จัดทำและปรับปรุงข้อมูลสารสนเทศผู้เรียนและรายวิชาให้เป็นปัจจุบัน 100% พร้อมเชื่อมโยงระบบตรวจสอบผลการเรียนออนไลน์ผ่านเว็บไซต์โรงเรียน KMB APP V.3 และ StudentApp',
+            photoGuide: [
+              'ภาพหน้าจอ (Screenshot) เว็บไซต์โรงเรียน www.khokmeba223.ac.th และ KMB APP V.3 / StudentApp',
+              'ภาพหน้าจอระบบตรวจสอบผลการเรียนออนไลน์และฐานข้อมูลผู้เรียนรายบุคคล'
+            ],
+            docGuide: [
+              'ลิงก์เว็บไซต์โรงเรียน (www.khokmeba223.ac.th) และลิงก์ระบบสารสนเทศผู้เรียน',
+              'รายงานสรุปข้อมูลสารสนเทศผู้เรียนและผลการประเมินรายวิชา (ไฟล์ PDF)'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '2.2', domain: 'domain2',
+            title: '2.2 การดำเนินการตามระบบดูแลช่วยเหลือนักเรียน',
+            tasks: [
+              'ริเริ่มและพัฒนาเว็บแอปพลิเคชัน ระบบบันทึกการเยี่ยมบ้านนักเรียน (Google Apps Script) ที่จัดเก็บข้อมูลคัดกรอง วิเคราะห์ความเสี่ยง และสร้างรายงาน PDF ได้อัตโนมัติ',
+              'ดำเนินการเยี่ยมบ้าน คัดกรอง ป้องกันและช่วยเหลือผู้เรียนร่วมกับผู้ปกครองและครูที่ปรึกษา'
+            ],
+            outcomes: [
+              'ผู้เรียนในความดูแลได้รับการเยี่ยมบ้าน คัดกรอง และดูแลช่วยเหลืออย่างทั่วถึง ครอบคลุมทั้งด้านการเรียน เศรษฐกิจ และความปลอดภัย',
+              'ผู้เรียนกลุ่มเสี่ยงได้รับการป้องกันและช่วยเหลืออย่างทันท่วงที'
+            ],
+            indicators: [
+              'ผู้เรียนในความรับผิดชอบทุกคน (ร้อยละ 100) ได้รับการเยี่ยมบ้านและนำข้อมูลมาใช้ในการดูแลช่วยเหลือนักเรียน',
+              'ผู้เรียนทุกคน (ร้อยละ 100) ไม่เกี่ยวข้องกับยาเสพติดและไม่ทะเลาะวิวาทในโรงเรียน'
+            ],
+            actualResult: 'พัฒนาและใช้งานระบบบันทึกการเยี่ยมบ้านนักเรียนออนไลน์ ดำเนินการเยี่ยมบ้าน คัดกรอง SDQ และให้การช่วยเหลือผู้เรียนครบทั้ง 100% พร้อมจัดทำรายงาน PDF เสนอผู้บริหารอย่างเป็นระบบ',
+            photoGuide: [
+              'ภาพการลงพื้นที่เยี่ยมบ้านนักเรียนและพูดคุยแลกเปลี่ยนข้อมูลกับผู้ปกครอง',
+              'ภาพหน้าจอเว็บแอปพลิเคชันระบบบันทึกการเยี่ยมบ้านนักเรียน และตัวอย่างรายงาน PDF ที่ระบบสร้างขึ้น'
+            ],
+            docGuide: [
+              'ไฟล์ PDF สรุปรายงานการเยี่ยมบ้านนักเรียน ครบ 100% และแบบคัดกรอง SDQ',
+              'ลิงก์ระบบบันทึกการเยี่ยมบ้านนักเรียน (Google Apps Script)'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '2.3', domain: 'domain2',
+            title: '2.3 การปฏิบัติงานวิชาการ และงานอื่น ๆ ของสถานศึกษา',
+            tasks: [
+              'ปฏิบัติหน้าที่ หัวหน้าฝ่ายบริหารทั่วไป, ผู้รับผิดชอบโครงการระบบดูแลช่วยเหลือนักเรียน และผู้ดูแลระบบเว็บไซต์ เครือข่าย ICT และข้อมูลสารสนเทศของสถานศึกษา (Google Workspace โดเมน khokmeba223.ac.th)',
+              'ริเริ่มและพัฒนาระบบบริหารจัดการสถานศึกษาดิจิทัล เช่น Smart Saraban AI, ระบบสารสนเทศรองรับการประเมิน ITA และจัดทำแผนบริหารจัดการความเสี่ยง (อุทกภัย) ประจำปีงบประมาณ 2570'
+            ],
+            outcomes: [
+              'สถานศึกษามีระบบเทคโนโลยีสารสนเทศที่คล่องตัว โครงสร้างบริหารจัดการที่โปร่งใส และแผนรองรับภัยพิบัติที่มีประสิทธิภาพ ส่งผลให้การจัดการเรียนรู้ดำเนินได้อย่างต่อเนื่อง',
+              'ผู้เรียนได้รับประโยชน์จากสภาพแวดล้อมและทรัพยากรการเรียนรู้ที่ปลอดภัยและพร้อมใช้งาน'
+            ],
+            indicators: [
+              'ระบบเว็บไซต์ เครือข่าย ICT และสารสนเทศเพื่อการบริหารและการเรียนรู้มีความเหมาะสม คล่องตัว และพร้อมใช้งานไม่น้อยกว่าร้อยละ 79',
+              'ผู้เรียนได้รับประโยชน์จากการบริหารจัดการคุณภาพงานวิชาการและสภาพแวดล้อมที่เอื้อต่อการเรียนรู้ไม่น้อยกว่าร้อยละ 78'
+            ],
+            actualResult: 'ปฏิบัติหน้าที่หัวหน้าฝ่ายบริหารทั่วไปและผู้ดูแลระบบ ICT/เว็บไซต์โรงเรียนอย่างเต็มศักยภาพ พร้อมพัฒนาระบบ Smart Saraban AI รองรับการประเมิน ITA และจัดทำแผนรับมืออุทกภัยของสถานศึกษา',
+            photoGuide: [
+              'ภาพหน้าจอระบบ Smart Saraban AI, ระบบ Google Workspace และหน้าเว็บไซต์ ITA ของโรงเรียน',
+              'ภาพการปฏิบัติงานดูแลเครือข่าย ICT และประชุมวางแผนบริหารงานทั่วไป/แผนรับมืออุทกภัย'
+            ],
+            docGuide: [
+              'คำสั่งโรงเรียนแต่งตั้งหัวหน้าฝ่ายบริหารทั่วไปและผู้รับผิดชอบงาน ICT/ระบบดูแลฯ',
+              'เอกสารแผนบริหารจัดการความเสี่ยง (อุทกภัย) และผลการประเมิน ITA ของสถานศึกษา'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '2.4', domain: 'domain2',
+            title: '2.4 การประสานความร่วมมือกับผู้ปกครอง ภาคีเครือข่าย และหรือสถานประกอบการ',
+            tasks: [
+              'ริเริ่มและพัฒนาช่องทางสื่อสารกับผู้ปกครองผ่านแพลตฟอร์ม KMB APP for Parent และระบบแจ้งเตือนออนไลน์ พร้อมร่วมประชุมผู้ปกครองภาคเรียนละ 1 ครั้ง',
+              'ประสานความร่วมมือกับภาคีเครือข่ายภายนอก เช่น วิทยาลัยการอาชีพตากใบ มหาวิทยาลัยนราธิวาสราชนครินทร์ (โครงการธนาคารหน่วยกิต) และเครือข่ายการแข่งขันหุ่นยนต์เยาวชนทั้งในประเทศและระดับนานาชาติ'
+            ],
+            outcomes: [
+              'ผู้ปกครองมีส่วนร่วมในการติดตามและส่งเสริมการเรียนรู้ของบุตรหลานอย่างใกล้ชิด',
+              'ผู้เรียนได้รับโอกาสเปิดโลกทัศน์ พัฒนาทักษะอาชีพ และแสดงศักยภาพด้านหุ่นยนต์และนวัตกรรมในเวทีภายนอก'
+            ],
+            indicators: [
+              'ผู้ปกครองและภาคีเครือข่ายมีส่วนร่วมในการสนับสนุนและพัฒนาผู้เรียนไม่น้อยกว่าร้อยละ 75',
+              'ผู้เรียนที่เข้าร่วมกิจกรรมเครือข่ายวิชาการ/ธนาคารหน่วยกิต/การแข่งขันหุ่นยนต์ไม่น้อยกว่าร้อยละ 75 มีความรู้และทักษะพื้นฐานที่สูงขึ้น'
+            ],
+            actualResult: 'ประสานความร่วมมือกับผู้ปกครองผ่านประชุมผู้ปกครองและ KMB APP for Parent พร้อมสร้างเครือข่ายวิชาการกับวิทยาลัยการอาชีพตากใบ มหาวิทยาลัยนราธิวาสราชนครินทร์ และนำนักเรียนเข้าร่วมเวทีแข่งขันหุ่นยนต์',
+            photoGuide: [
+              'ภาพกิจกรรมประชุมผู้ปกครอง และภาพหน้าจอการสื่อสารผ่าน KMB APP for Parent',
+              'ภาพความร่วมมือโครงการธนาคารหน่วยกิตกับวิทยาลัยการอาชีพตากใบ หรือภาพนำนักเรียนแข่งขันหุ่นยนต์'
+            ],
+            docGuide: [
+              'บันทึกความร่วมมือ (MOU) / หนังสือเชิญเข้าร่วมโครงการธนาคารหน่วยกิตและการแข่งขันหุ่นยนต์',
+              'เกียรติบัตรรางวัลของนักเรียนและครูผู้ฝึกสอนจากการแข่งขันระดับเขตพื้นที่/ภาค/นานาชาติ'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+
+          // ==================== ด้านที่ 3 พัฒนาตนเองและวิชาชีพ (3.1 - 3.3) ====================
+          {
+            id: '3.1', domain: 'domain3',
+            title: '3.1 การพัฒนาตนเองอย่างเป็นระบบและต่อเนื่อง',
+            tasks: [
+              'วางแผนพัฒนาตนเอง (ID Plan) อย่างต่อเนื่องด้านเทคโนโลยีดิจิทัลและ AI เพื่อการศึกษา (Generative AI, Google AI Studio, NotebookLM), การเขียนโปรแกรม (Python, Web App, Google Apps Script), หุ่นยนต์/AIoT, โดรน และการจัดการเรียนรู้เชิงรุก',
+              'เข้าร่วมอบรม/สัมมนาทั้งแบบ Onsite และ Online อย่างต่อเนื่องไม่น้อยกว่า 20 ชั่วโมง/ปี'
+            ],
+            outcomes: [
+              'ผู้เรียนได้เรียนรู้จากครูที่มีความรู้เท่าทันเทคโนโลยี AI และนวัตกรรมการสอนยุคใหม่',
+              'ผู้เรียนได้รับการถ่ายทอดทักษะการคิดเชิงคำนวณและการใช้เทคโนโลยีสารสนเทศอย่างสร้างสรรค์และปลอดภัย'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 75 มีความสามารถในการใช้เทคโนโลยีสารสนเทศและการสื่อสารเพื่อการเรียนรู้',
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 70 มีผลสัมฤทธิ์ทางการเรียนตามหลักสูตรสถานศึกษาผ่านเกณฑ์ที่กำหนด'
+            ],
+            actualResult: 'ดำเนินการพัฒนาตนเองตามแผน ID Plan ทั้งแบบ Onsite และ Online ด้าน AI เพื่อการศึกษา การพัฒนาเว็บแอปพลิเคชัน หุ่นยนต์ และโดรน รวมมากกว่า 20 ชั่วโมงต่อปี พร้อมนำความรู้มาปรับใช้ในการสอนจริง',
+            photoGuide: [
+              'ภาพถ่ายขณะเข้าร่วมการอบรม/สัมมนาเชิงปฏิบัติการด้าน AI, Coding, หุ่นยนต์ หรือการสอนเชิงรุก',
+              'ภาพรวมเกียรติบัตรการพัฒนาตนเองประจำปีงบประมาณ 2570'
+            ],
+            docGuide: [
+              'แผนพัฒนาตนเองรายบุคคล (ID Plan) ประจำปีงบประมาณ พ.ศ. 2570',
+              'แฟ้มรวมเกียรติบัตรการอบรมพัฒนาตนเอง (ไฟล์ PDF หรือโฟลเดอร์ Google Drive)'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '3.2', domain: 'domain3',
+            title: '3.2 การมีส่วนร่วมในการแลกเปลี่ยนเรียนรู้ทางวิชาชีพ',
+            tasks: [
+              'ริเริ่มและเป็นผู้นำในชุมชนแห่งการเรียนรู้ทางวิชาชีพ (PLC) ทั้งในสถานศึกษาและเครือข่ายออนไลน์ เพื่อร่วมออกแบบกิจกรรม แก้ปัญหาการสอน และแบ่งปันองค์ความรู้ด้านการใช้ AI และเว็บแอปพลิเคชันช่วยสอนให้แก่เพื่อนครู',
+              'เผยแพร่สื่อนวัตกรรมและแนวปฏิบัติที่เป็นเลิศ (Best Practice) ผ่านคลังสื่อ Nick Media และช่องทางออนไลน์'
+            ],
+            outcomes: [
+              'ผู้เรียนในสถานศึกษาได้รับประโยชน์จากการยกระดับคุณภาพการสอนของคณะครูที่นำสื่อนวัตกรรมและวิธีการสอนจากวง PLC ไปประยุกต์ใช้',
+              'ปัญหาการเรียนรู้ของผู้เรียนได้รับการแก้ไขอย่างเป็นระบบจากมุมมองที่หลากหลาย'
+            ],
+            indicators: [
+              'มีการแลกเปลี่ยนเรียนรู้และให้ข้อมูลสะท้อนกลับ (PLC) เพื่อพัฒนาการจัดการเรียนรู้อย่างต่อเนื่องไม่น้อยกว่าร้อยละ 70 ของแผนการดำเนินงาน',
+              'ผู้เรียนในชั้นเรียนที่นำแนวทางจาก PLC ไปปรับใช้มีผลสัมฤทธิ์ทางการเรียนผ่านเกณฑ์ไม่น้อยกว่าร้อยละ 70'
+            ],
+            actualResult: 'ร่วมเป็นผู้นำและแลกเปลี่ยนเรียนรู้ในวง PLC ของสถานศึกษาอย่างสม่ำเสมอ รวมถึงถ่ายทอดความรู้การใช้ AI และเว็บแอปฯ ช่วยสอนให้เพื่อนครู และเผยแพร่สื่อผ่านคลังสื่อ Nick Media',
+            photoGuide: [
+              'ภาพการประชุมกลุ่ม PLC แลกเปลี่ยนเรียนรู้และวิพากษ์แผนการสอน/สื่อนวัตกรรมกับเพื่อนครู',
+              'ภาพการเป็นวิทยากร/แบ่งปันความรู้ด้าน AI หรือการเผยแพร่สื่อบนคลังสื่อ Nick Media'
+            ],
+            docGuide: [
+              'แบบบันทึกการเข้าร่วมชุมชนแห่งการเรียนรู้ทางวิชาชีพ (Logbook PLC)',
+              'เอกสารรายงานวิธีปฏิบัติที่เป็นเลิศ (Best Practice) หรือลิงก์สื่อที่เผยแพร่'
+            ],
+            selfScore: 3, photos: [], docs: []
+          },
+          {
+            id: '3.3', domain: 'domain3',
+            title: '3.3 การนำความรู้ ความสามารถ ทักษะที่ได้จากการพัฒนาตนเองและวิชาชีพมาใช้ฯ',
+            tasks: [
+              'นำความรู้ด้านการเขียนโค้ดและ AI มา ริเริ่มและสร้างนวัตกรรมการเรียนรู้ (เว็บแอปฯ เกมประวัติศาสตร์, หลักสูตร Tinkercad Circuits & Robotics) และระบบสนับสนุนการสอน (ระบบเยี่ยมบ้าน, Nick Media, Smart Saraban AI) มาใช้จริงในชั้นเรียนและสถานศึกษา'
+            ],
+            outcomes: [
+              'ผู้เรียนเกิดทักษะการคิดวิเคราะห์ การคิดเชิงคำนวณ และสามารถสร้างชิ้นงานนวัตกรรมที่แก้ปัญหาได้จริง',
+              'คุณภาพการจัดการเรียนรู้และผลสัมฤทธิ์ของผู้เรียนสูงขึ้นอย่างเป็นรูปธรรม'
+            ],
+            indicators: [
+              'ผู้เรียนไม่น้อยกว่าร้อยละ 70 มีผลสัมฤทธิ์ทางการเรียนผ่านเกณฑ์ตามหลักสูตรสถานศึกษา',
+              'ผู้เรียนที่เรียนรู้ผ่านนวัตกรรมที่ครูพัฒนาขึ้นไม่น้อยกว่าร้อยละ 73 มีความสามารถในการสร้างนวัตกรรมหรือชิ้นงานตามเกณฑ์ที่กำหนด'
+            ],
+            actualResult: 'นำองค์ความรู้จากการพัฒนาตนเองมาสร้างนวัตกรรมที่ใช้งานได้จริงทั้งด้านการสอน (เว็บแอปฯ เกมประวัติศาสตร์, หลักสูตรโค้ดดิ้ง) และด้านบริหารจัดการ (ระบบเยี่ยมบ้าน, Nick Media, Smart Saraban AI) ส่งผลเชิงบวกต่อผู้เรียนและสถานศึกษา',
+            photoGuide: [
+              'ภาพผลงานนวัตกรรม/หุ่นยนต์ที่นักเรียนสร้างขึ้นจากการเรียนผ่านนวัตกรรมของครู',
+              'ภาพการนำระบบดิจิทัลที่ครูพัฒนาขึ้นไปใช้งานจริงในโรงเรียน'
+            ],
+            docGuide: [
+              'ลิงก์รวมผลงานนวัตกรรมและเว็บแอปพลิเคชันที่ครูพัฒนาขึ้น',
+              'รายงานสรุปผลสัมฤทธิ์และผลงานนวัตกรรมของผู้เรียนประจำปีการศึกษา'
+            ],
+            selfScore: 3, photos: [], docs: []
+          }
+        ],
+        challenges: [
+          {
+            id: 'ch1',
+            badge: 'ประเด็นท้าทายที่ 1 • สังคมศึกษาฯ (ประวัติศาสตร์ ป.6)',
+            title: 'การริเริ่มและพัฒนารูปแบบการจัดการเรียนรู้เชิงรุก (Active Learning) ร่วมกับเว็บแอปพลิเคชันเกมการศึกษา (Gamification) เพื่อพัฒนาผลสัมฤทธิ์ทางการเรียนและทักษะการคิดวิเคราะห์ รายวิชาประวัติศาสตร์ (เรื่อง สมัยรัตนโกสินทร์) ของนักเรียนชั้นประถมศึกษาปีที่ 6 โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223',
+            problem: 'จากการจัดการเรียนรู้รายวิชาประวัติศาสตร์ ระดับชั้นประถมศึกษาปีที่ 6 ที่ผ่านมา พบว่าเนื้อหาเรื่องสมัยรัตนโกสินทร์มีรายละเอียดเกี่ยวกับเหตุการณ์ ลำดับเวลา บุคคลสำคัญ และพัฒนาการด้านต่าง ๆ เป็นจำนวนมาก หากจัดการเรียนรู้โดยเน้นการบรรยายหรือท่องจำจะส่งผลให้ผู้เรียนเกิดความเบื่อหน่าย ขาดการมีส่วนร่วม ไม่สามารถเชื่อมโยงเหตุและผลทางประวัติศาสตร์ได้ และมีทักษะการคิดวิเคราะห์อยู่ในระดับที่ต้องพัฒนา ครูผู้สอนจึงริเริ่มและพัฒนารูปแบบการจัดการเรียนรู้เชิงรุก (Active Learning) บูรณาการร่วมกับเว็บแอปพลิเคชันเกมการศึกษา (Gamification) และใบงานเชิงกิจกรรม เพื่อเปลี่ยนบทเรียนประวัติศาสตร์ให้สนุก ท้าทาย และกระตุ้นให้ผู้เรียนลงมือค้นคว้าและคิดวิเคราะห์ด้วยตนเอง',
+            methods: [
+              'วิเคราะห์หลักสูตรและออกแบบหน่วยการเรียนรู้ วิชาประวัติศาสตร์ ป.6 (เรื่อง สมัยรัตนโกสินทร์) จัดทำแผนการจัดการเรียนรู้เชิงรุก (Active Learning) จำนวน 20 คาบ',
+              'ริเริ่มและพัฒนาเว็บแอปพลิเคชันเกมการศึกษา (HTML/Web App) ได้แก่ เกมศึกชักเย่อประวัติศาสตร์, จิ๊กซอว์จับคู่คำ 4x4, บิงโกประวัติศาสตร์, เกมกระดาน 27 ช่อง และวงล้อสุ่ม บรรจุลงในคลังสื่อ Nick Media พร้อมใบงานเชิงกิจกรรม (Activity Worksheet)',
+              'ตรวจสอบและปรับปรุงแผนการสอนและนวัตกรรมผ่านกระบวนการชุมชนแห่งการเรียนรู้ทางวิชาชีพ (PLC)',
+              'นำนวัตกรรมไปใช้จัดกิจกรรมการเรียนรู้กับนักเรียนชั้นประถมศึกษาปีที่ 6 ภาคเรียนที่ 2/2569 และต่อเนื่องในปีงบประมาณ 2570',
+              'วัดผล ประเมินผลคะแนนก่อนเรียน–หลังเรียน ประเมินทักษะการคิดวิเคราะห์ และสรุปรายงานผลเพื่อเผยแพร่ในวงวิชาชีพ'
+            ],
+            quantitative: [
+              'นักเรียนชั้นประถมศึกษาปีที่ 6 ไม่น้อยกว่าร้อยละ 70 มีผลสัมฤทธิ์ทางการเรียนรายวิชาประวัติศาสตร์ (เรื่อง สมัยรัตนโกสินทร์) ผ่านเกณฑ์ตามที่สถานศึกษากำหนด และมีคะแนนหลังเรียนสูงกว่าก่อนเรียน',
+              'นักเรียนชั้นประถมศึกษาปีที่ 6 ไม่น้อยกว่าร้อยละ 78 มีผลการประเมินทักษะการคิดวิเคราะห์อยู่ในระดับดีขึ้นไป'
+            ],
+            qualitative: [
+              'นักเรียนชั้นประถมศึกษาปีที่ 6 มีความรู้ความเข้าใจ สามารถลำดับเหตุการณ์ วิเคราะห์พัฒนาการสมัยรัตนโกสินทร์ และเกิดความภูมิใจในท้องถิ่นและความเป็นไทย',
+              'นักเรียนมีความกระตือรือร้น สนุกสนาน มีส่วนร่วมในการเรียนรู้เชิงรุก สามารถทำงานร่วมกับผู้อื่นได้ดี และมีเจตคติที่ดีต่อวิชาประวัติศาสตร์'
+            ],
+            actualResult: 'ดำเนินการจัดทำแผนการสอน Active Learning 20 คาบ พัฒนาเว็บแอปฯ เกมประวัติศาสตร์และใบงานเชิงกิจกรรมครบชุด นำไปใช้สอนจริงกับนักเรียน ป.6 ผลปรากฏว่าผู้เรียนมีส่วนร่วมสูง มีคะแนนหลังเรียนสูงกว่าก่อนเรียน และผ่านเกณฑ์ตามเป้าหมายที่กำหนด',
+            photoGuide: [
+              'ภาพหน้าจอเว็บแอปฯ เกมศึกชักเย่อประวัติศาสตร์ จิ๊กซอว์ 4x4 และเกมกระดาน 27 ช่อง',
+              'ภาพบรรยากาศนักเรียน ป.6 ร่วมกิจกรรมเกมประวัติศาสตร์และทำใบงานเชิงกิจกรรมเป็นกลุ่ม',
+              'ภาพกราฟเปรียบเทียบคะแนนทดสอบก่อนเรียน–หลังเรียน และผลงานผังความคิดของนักเรียน'
+            ],
+            docGuide: [
+              'ไฟล์ PDF แผนการจัดการเรียนรู้ Active Learning วิชาประวัติศาสตร์ ป.6 (20 คาบ) และใบงานเชิงกิจกรรม',
+              'ลิงก์เว็บแอปพลิเคชันเกมการศึกษาทั้งหมดบนคลังสื่อ Nick Media',
+              'รายงานสรุปผลสัมฤทธิ์ทางการเรียนก่อนเรียน–หลังเรียน และแบบประเมินทักษะการคิดวิเคราะห์'
+            ],
+            selfEval: { method: 3, quant: 3, qual: 3 },
+            photos: [],
+            docs: []
+          },
+          {
+            id: 'ch2',
+            badge: 'ประเด็นท้าทายที่ 2 • การจัดการเรียนรู้ Coding (ชุมนุมโค้ดดิ้ง ม.1–3)',
+            title: 'การริเริ่มและพัฒนารูปแบบการจัดการเรียนรู้แบบโครงงานเป็นฐาน (Project-Based Learning: PBL) ด้วยการจำลองวงจร Tinkercad Circuits สู่การสร้างนวัตกรรมหุ่นยนต์และระบบ AIoT เพื่อพัฒนาทักษะการคิดเชิงคำนวณและสมรรถนะการสร้างนวัตกรรมของผู้เรียน ชุมนุมโค้ดดิ้ง โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223',
+            problem: 'จากการจัดกิจกรรมชุมนุมโค้ดดิ้งและรายวิชาวิทยาการคำนวณที่ผ่านมา พบว่าผู้เรียนจำนวนหนึ่งมีความสนใจด้านเทคโนโลยีและหุ่นยนต์ แต่ยังขาดพื้นฐานการคิดเชิงคำนวณ (Computational Thinking) การออกแบบวงจรอิเล็กทรอนิกส์ และการเขียนโปรแกรมควบคุมอุปกรณ์ รวมถึงมีข้อจำกัดด้านอุปกรณ์ฮาร์ดแวร์ที่มีจำนวนจำกัดและความเสี่ยงที่อุปกรณ์จะเสียหายระหว่างฝึกทดลอง ส่งผลให้ผู้เรียนไม่สามารถเชื่อมโยงทฤษฎีการเขียนโค้ดไปสู่การสร้างชิ้นงานนวัตกรรมจริงได้ ครูผู้สอนจึงริเริ่มและพัฒนารูปแบบการจัดการเรียนรู้แบบโครงงานเป็นฐาน (PBL) โดยใช้แพลตฟอร์ม Tinkercad Circuits เป็นสะพานเชื่อมจากการจำลองวงจรและ Block Coding สู่การเขียนโค้ดแบบ Text Coding (Arduino/Python) และการประกอบหุ่นยนต์/ระบบ AIoT จริง',
+            methods: [
+              'ริเริ่มและพัฒนาหลักสูตรกิจกรรมชุมนุมโค้ดดิ้ง Tinkercad Circuits & Arduino (40 สัปดาห์) แบ่งลำดับขั้นจากง่ายไปยากพร้อมใบงานและคู่มือปฏิบัติการ',
+              'จัดการเรียนรู้แบบโครงงานเป็นฐาน (PBL) 2 ระยะ: ระยะจำลอง (Simulation) บน Tinkercad Circuits เพื่อลดความผิดพลาด และระยะสร้างนวัตกรรมจริง (Prototyping) ด้วยบอร์ด Arduino, micro:bit, ESP32, หุ่นยนต์ซูโม่ 1 กก. และโดรน Python',
+              'แลกเปลี่ยนเรียนรู้ (PLC) ร่วมกับคณะครูเพื่อปรับปรุงใบงานและเกณฑ์การประเมินรูบริค (Rubric) ด้านทักษะการคิดเชิงคำนวณและสมรรถนะการสร้างนวัตกรรม',
+              'เปิดเวทีให้นักเรียนนำเสนอผลงานนวัตกรรมในสถานศึกษา และคัดเลือกพัฒนาทีมนักเรียนเข้าร่วมการแข่งขันทักษะด้านหุ่นยนต์และโค้ดดิ้งในระดับเขตพื้นที่ ระดับประเทศ หรือระดับนานาชาติ',
+              'สรุปผลสัมฤทธิ์ของชิ้นงานโครงงาน ความพึงพอใจ และเผยแพร่วีดิทัศน์ผลงานผ่านช่องทางของสถานศึกษา'
+            ],
+            quantitative: [
+              'ผู้เรียนชุมนุมโค้ดดิ้งไม่น้อยกว่าร้อยละ 75 ผ่านเกณฑ์การประเมินทักษะการใช้เทคโนโลยีสารสนเทศ การคิดเชิงคำนวณ และการเขียนโปรแกรมจำลองวงจรบน Tinkercad Circuits ในระดับดีขึ้นไป',
+              'ผู้เรียนชุมนุมโค้ดดิ้งไม่น้อยกว่าร้อยละ 73 สามารถสร้างสรรค์ชิ้นงานโครงงานหุ่นยนต์หรือนวัตกรรม AIoT ที่ทำงานได้จริงตามเกณฑ์รูบริคในระดับดีขึ้นไป'
+            ],
+            qualitative: [
+              'ผู้เรียนสามารถคิดวิเคราะห์ แยกแยะปัญหา ออกแบบอัลกอริทึม และแก้ไขข้อผิดพลาด (Debugging) ในการเขียนโปรแกรมและการต่อวงจรได้อย่างเป็นระบบ',
+              'ผู้เรียนมีทักษะการทำงานเป็นทีม มีความคิดสร้างสรรค์แบบนวัตกร และมีความมั่นใจในการนำเสนอผลงานหรือเข้าร่วมการแข่งขันทักษะด้านหุ่นยนต์และเทคโนโลยีในระดับที่สูงขึ้น'
+            ],
+            actualResult: 'ดำเนินการจัดกิจกรรมชุมนุมโค้ดดิ้งตามโครงสร้าง Tinkercad Circuits สู่การประกอบหุ่นยนต์และระบบ AIoT จริง ผู้เรียนสามารถออกแบบวงจร เขียนโค้ด และสร้างชิ้นงานหุ่นยนต์ที่ทำงานได้จริง พร้อมเข้าร่วมเวทีนำเสนอผลงานและแข่งขันทักษะหุ่นยนต์',
+            photoGuide: [
+              'ภาพหน้าจอผลงานการจำลองวงจรและโค้ดบน Tinkercad Circuits ของนักเรียน',
+              'ภาพนักเรียนลงมือประกอบหุ่นยนต์ซูโม่ 1 กก. หุ่นยนต์เดินตามเส้น/หลบสิ่งกีดขวาง หรือระบบ AIoT',
+              'ภาพการนำเสนอผลงานนวัตกรรมหรือภาพบรรยากาศการแข่งขันหุ่นยนต์พร้อมถ้วยรางวัล/เกียรติบัตร'
+            ],
+            docGuide: [
+              'ไฟล์ PDF หลักสูตรชุมนุมโค้ดดิ้ง Tinkercad Circuits & Arduino (40 สัปดาห์) และใบงานปฏิบัติการ',
+              'เกณฑ์การประเมินรูบริค (Rubric) และสรุปผลคะแนนการประเมินชิ้นงานโครงงานของผู้เรียน',
+              'ลิงก์วิดีโอสาธิตการทำงานของหุ่นยนต์/โครงงาน AIoT และเกียรติบัตรการแข่งขัน'
+            ],
+            selfEval: { method: 3, quant: 3, qual: 3 },
+            photos: [],
+            docs: []
+          }
+        ]
+      };
+    }
+
+    // สถานะแอปพลิเคชัน
+    const state = {
+      currentView: 'welcome',
+      isAdmin: false, // false = หน้าบ้าน (โหมดนำเสนอคณะกรรมการ), true = ระบบหลังบ้าน
+      adminPin: '2570',
+      pendingPhotoFiles: [],
+      ...createDefaultData()
+    };
+
+    // -----------------------------------------------------------------------
+    // 1. ระบบบันทึก/โหลดข้อมูล (LocalStorage) & Helper Functions
+    // -----------------------------------------------------------------------
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.teacher) state.teacher = { ...state.teacher, ...parsed.teacher };
+          if (Array.isArray(parsed.committee)) state.committee = parsed.committee;
+          if (Array.isArray(parsed.items)) state.items = parsed.items;
+          if (Array.isArray(parsed.challenges)) state.challenges = parsed.challenges;
+          if (typeof parsed.gasUrl === 'string') state.gasUrl = parsed.gasUrl;
+        }
+      } catch (e) {
+        console.warn('ไม่สามารถโหลดข้อมูลจาก LocalStorage ได้:', e);
+      }
+      ensureSelfEvalDefaults();
+      updateGasStatusUI();
+    }
+
+    function saveLocalData() {
+      try {
+        const payload = {
+          gasUrl: state.gasUrl,
+          teacher: state.teacher,
+          committee: state.committee,
+          items: state.items,
+          challenges: state.challenges
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม แนะนำให้ใช้ลิงก์ Google Drive หรือสำรองไฟล์ .json', 'error');
+      }
+    }
+
+    function ensureSelfEvalDefaults() {
+      state.items.forEach(item => {
+        if (typeof item.selfScore !== 'number') item.selfScore = 3;
+      });
+      state.challenges.forEach(ch => {
+        if (!ch.selfEval) ch.selfEval = { method: 3, quant: 3, qual: 3 };
+      });
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // แปลงลิงก์ Google Drive ให้แสดงเป็นรูปภาพได้โดยตรง
+    function normalizeDriveImageUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      const match1 = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (match1) return `https://lh3.googleusercontent.com/d/${match1[1]}`;
+      const match2 = trimmed.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+      if (match2) return `https://lh3.googleusercontent.com/d/${match2[1]}`;
+      const match3 = trimmed.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/);
+      if (match3) return `https://lh3.googleusercontent.com/d/${match3[1]}`;
+      return trimmed;
+    }
+
+    // ย่อขนาดรูปภาพที่อัปโหลดจากเครื่องเพื่อประหยัดพื้นที่
+    function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-brand-800 text-white border-brand-600',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.success}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. ระบบสลับโหมด หน้าบ้าน (นำเสนอ) <-> หลังบ้าน (จัดการข้อมูล)
+    // -----------------------------------------------------------------------
+    function openAdminLoginModal() {
+      document.getElementById('adminPinInput').value = '';
+      openModal('adminLoginModal');
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === state.adminPin) {
+        state.isAdmin = true;
+        closeModal('adminLoginModal');
+        updateHeaderAdminUI();
+        renderCurrentView();
+        showToast('เข้าสู่ระบบหลังบ้านเรียบร้อยแล้ว สามารถแก้ไขข้อมูลและแนบหลักฐานได้ทันที');
+      } else {
+        showToast('รหัสผ่านไม่ถูกต้อง (รหัสผ่านเริ่มต้นคือ 2570)', 'error');
+      }
+    }
+
+    function exitAdminMode() {
+      state.isAdmin = false;
+      updateHeaderAdminUI();
+      renderCurrentView();
+      showToast('สลับกลับสู่หน้าบ้าน (โหมดนำเสนอคณะกรรมการ) เรียบร้อยแล้ว', 'info');
+    }
+
+    function updateHeaderAdminUI() {
+      const toggleFlex = (id, show) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !show);
+        el.classList.toggle('flex', show);
+      };
+      toggleFlex('gasStatusBtn', state.isAdmin);
+      toggleFlex('backupBtn', state.isAdmin);
+      toggleFlex('adminExitBtn', state.isAdmin);
+      toggleFlex('adminLoginBtn', !state.isAdmin);
+
+      const banner = document.getElementById('adminBanner');
+      if (banner) banner.classList.toggle('hidden', !state.isAdmin);
+    }
+
+    function openLightbox(url, caption) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxCaption').textContent = caption || 'ภาพประกอบการปฏิบัติงาน';
+      openModal('lightboxModal');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. การคำนวณสถิติความก้าวหน้าและคะแนนประเมินตนเอง (100 คะแนน)
+    // -----------------------------------------------------------------------
+    function getProgressStats() {
+      const totalItems = state.items.length;
+      let completedItems = 0;
+      let totalPhotos = 0;
+      let totalDocs = 0;
+      state.items.forEach(it => {
+        if (it.photos.length > 0 || it.docs.length > 0) completedItems++;
+        totalPhotos += it.photos.length;
+        totalDocs += it.docs.length;
+      });
+      state.challenges.forEach(ch => {
+        totalPhotos += ch.photos.length;
+        totalDocs += ch.docs.length;
+      });
+      const percent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+      return { totalItems, completedItems, totalPhotos, totalDocs, percent };
+    }
+
+    function calcChallengeScore(ch) {
+      const ev = ch.selfEval || { method: 0, quant: 0, qual: 0 };
+      const methodScore = (ev.method || 0) * 5;
+      const quantScore = (ev.quant || 0) * 2.5;
+      const qualScore = (ev.qual || 0) * 2.5;
+      const total = methodScore + quantScore + qualScore;
+      return { methodScore, quantScore, qualScore, total };
+    }
+
+    function getSelfEvalStats() {
+      let part1Total = 0;
+      let part1Rated = 0;
+      state.items.forEach(it => {
+        if (it.selfScore > 0) {
+          part1Total += it.selfScore;
+          part1Rated++;
+        }
+      });
+
+      let part2Sum = 0;
+      state.challenges.forEach(ch => {
+        part2Sum += calcChallengeScore(ch).total;
+      });
+      const part2Avg = state.challenges.length > 0 ? Number((part2Sum / state.challenges.length).toFixed(2)) : 0;
+      const grandTotal = Number((part1Total + part2Avg).toFixed(2));
+      const passed = grandTotal >= 70;
+      return { part1Total, part1Rated, part2Avg, grandTotal, passed };
+    }
+
+    function setItemSelfScore(itemId, level) {
+      if (!state.isAdmin) return;
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.selfScore = item.selfScore === level ? 0 : level;
+      saveLocalData();
+      renderCurrentView();
+    }
+
+    function setChallengeSelfEval(chId, field, level) {
+      if (!state.isAdmin) return;
+      const ch = state.challenges.find(c => c.id === chId);
+      if (!ch) return;
+      if (!ch.selfEval) ch.selfEval = { method: 0, quant: 0, qual: 0 };
+      ch.selfEval[field] = ch.selfEval[field] === level ? 0 : level;
+      saveLocalData();
+      renderCurrentView();
+    }
+
+    function updateActualResult(type, id, value) {
+      if (!state.isAdmin) return;
+      const target = type === 'item'
+        ? state.items.find(i => i.id === id)
+        : state.challenges.find(c => c.id === id);
+      if (!target) return;
+      target.actualResult = value;
+      saveLocalData();
+      showToast('บันทึกสรุปผลการดำเนินงานแล้ว');
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. การสลับแท็บและการเรนเดอร์หน้าต่าง ๆ
+    // -----------------------------------------------------------------------
+    function switchView(view) {
+      state.currentView = view;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === view;
+        btn.className = active
+          ? 'nav-tab px-4 py-2 rounded-full whitespace-nowrap transition bg-white text-brand-900 font-bold shadow-sm'
+          : 'nav-tab px-4 py-2 rounded-full whitespace-nowrap transition text-brand-100 hover:bg-white/15';
+      });
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('appContainer');
+      if (state.currentView === 'welcome') {
+        container.innerHTML = renderWelcomePage();
+      } else if (state.currentView === 'domain1') {
+        container.innerHTML = renderDomainPage('domain1', 'ด้านที่ 1 ด้านการจัดการเรียนรู้ (ตัวชี้วัด 1.1 – 1.8)', 'ระดับการปฏิบัติที่คาดหวัง (คศ.3): ริเริ่ม พัฒนาการจัดการเรียนรู้ให้เกิดการเปลี่ยนแปลงในทางที่ดีขึ้น');
+      } else if (state.currentView === 'domain2') {
+        container.innerHTML = renderDomainPage('domain2', 'ด้านที่ 2 ด้านการส่งเสริมและสนับสนุนการจัดการเรียนรู้ (ตัวชี้วัด 2.1 – 2.4)', 'ระดับการปฏิบัติที่คาดหวัง (คศ.3): ริเริ่ม พัฒนาสารสนเทศ ระบบดูแลช่วยเหลือ และเครือข่ายความร่วมมือ');
+      } else if (state.currentView === 'domain3') {
+        container.innerHTML = renderDomainPage('domain3', 'ด้านที่ 3 ด้านการพัฒนาตนเองและวิชาชีพ (ตัวชี้วัด 3.1 – 3.3)', 'ระดับการปฏิบัติที่คาดหวัง (คศ.3): พัฒนาตนเอง แลกเปลี่ยนเรียนรู้ PLC และสร้างนวัตกรรมใช้จริง');
+      } else if (state.currentView === 'challenges') {
+        container.innerHTML = renderChallengesPage();
+      }
+    }
+
+    // 4.1 หน้ายินดีต้อนรับคณะกรรมการ
+    function renderWelcomePage() {
+      const stats = getProgressStats();
+      const evalStats = getSelfEvalStats();
+
+      const committeeCardsHtml = state.committee.map((member, idx) => {
+        const photoHtml = member.photo
+          ? `<img src="${escapeHtml(member.photo)}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/240x280/e2e8f0/475569?text=รูปกรรมการ';" />`
+          : `<div class="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-4 text-center">
+               <svg class="w-12 h-12 ${state.isAdmin ? 'mb-2' : ''} text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+               ${state.isAdmin ? '<span class="text-xs font-medium">คลิกแก้ไขเพื่อใส่รูปภาพ</span>' : ''}
+             </div>`;
+
+        const adminEditFooter = state.isAdmin
+          ? `<div class="px-4 py-3 bg-slate-50 border-t border-slate-100">
+               <button
+                 onclick="openCommitteeModal(${idx})"
+                 class="w-full py-2 px-3 rounded-xl text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-brand-50 hover:border-brand-400 hover:text-brand-800 transition flex items-center justify-center gap-1.5"
+               >
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                 แก้ไขรูปภาพ / ชื่อ / ตำแหน่ง
+               </button>
+             </div>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-brand-800 to-brand-700 text-white text-center py-2 px-3 text-xs font-semibold">
+              ${escapeHtml(member.role)}
+            </div>
+            <div class="p-5 flex-1 flex flex-col items-center text-center">
+              <div class="w-32 h-40 rounded-2xl overflow-hidden border-4 border-brand-50 shadow mb-4 bg-slate-50">
+                ${photoHtml}
+              </div>
+              <h4 class="font-bold text-slate-800 text-base">${escapeHtml(member.name)}</h4>
+              <p class="text-xs text-brand-700 font-medium mt-1">${escapeHtml(member.position)}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(member.organization)}</p>
+            </div>
+            ${adminEditFooter}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- แบนเนอร์ยินดีต้อนรับ -->
+          <section class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-emerald-900 text-white shadow-xl border border-brand-700">
+            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-gold-500/15 blur-2xl"></div>
+            <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-emerald-400/10 blur-2xl"></div>
+            <div class="relative p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row items-center gap-6 lg:gap-8">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white p-2 shadow-xl flex items-center justify-center flex-shrink-0 border-2 border-gold-400">
+                <img
+                  src="${SCHOOL_LOGO_URL}"
+                  alt="โลโก้โรงเรียน"
+                  class="w-full h-full object-contain"
+                  onerror="this.onerror=null;this.src='https://placehold.co/120x120/065f46/ffffff?text=คบ';"
+                />
+              </div>
+              <div class="text-center lg:text-left flex-1 space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs font-semibold">
+                  ยินดีต้อนรับคณะกรรมการประเมินผลการพัฒนางานตามข้อตกลง (PA)
+                </span>
+                <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug">
+                  รายงานผลการดำเนินการตามข้อตกลงในการพัฒนางาน (PA)
+                </h2>
+                <p class="text-sm sm:text-base text-brand-100">
+                  ${escapeHtml(state.teacher.fiscalYear)}
+                </p>
+                <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-2 text-xs">
+                  <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">ผู้รับการประเมิน: <strong>${escapeHtml(state.teacher.name)}</strong></span>
+                  <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">${escapeHtml(state.teacher.position)}</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">ระดับที่คาดหวัง: <strong>${escapeHtml(state.teacher.expectedLevel)}</strong></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ส่วนแสดงคณะกรรมการประเมิน 3 ท่าน -->
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-6 rounded-full bg-gold-500 inline-block"></span>
+                  คณะกรรมการประเมินผลการพัฒนางานตามข้อตกลง (PA)
+                </h3>
+                <p class="text-xs text-slate-500">${escapeHtml(state.teacher.school)} สังกัด${escapeHtml(state.teacher.district)}</p>
+              </div>
+              ${state.isAdmin ? `
+                <span class="text-xs text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-xl self-start">
+                  โหมดหลังบ้าน: กดปุ่มแก้ไขด้านล่างการ์ดเพื่อใส่รูป ชื่อ และตำแหน่งกรรมการ
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              ${committeeCardsHtml}
+            </div>
+          </div>
+
+          <!-- แผงสรุปคะแนนประเมินตนเอง (ตามเกณฑ์ PA2/ส เต็ม 100 คะแนน) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-5 rounded-full bg-brand-600 inline-block"></span>
+                  สรุปผลคะแนนประเมินตนเอง (ตามเกณฑ์แบบ PA2/ส เต็ม 100 คะแนน)
+                </h3>
+                <p class="text-xs text-slate-500">เกณฑ์ผ่านการประเมินตาม ก.ค.ศ. ต้องได้คะแนนรวมไม่ต่ำกว่าร้อยละ 70</p>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                evalStats.passed ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'
+              }">
+                ${evalStats.passed ? '✓ ผ่านเกณฑ์ประเมินตนเอง (≥ 70 คะแนน)' : 'รอประเมินเพิ่มเติม (เกณฑ์ผ่าน ≥ 70)'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-brand-50/70 border border-brand-200">
+                <div class="text-xs font-semibold text-brand-800">ส่วนที่ 1: มาตรฐานตำแหน่ง (15 ข้อ)</div>
+                <div class="text-2xl font-bold text-brand-900 mt-1">${evalStats.part1Total} <span class="text-sm font-normal text-slate-500">/ 60 คะแนน</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">ประเมินแล้ว ${evalStats.part1Rated} จาก 15 ตัวชี้วัด</div>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                <div class="text-xs font-semibold text-amber-900">ส่วนที่ 2: ประเด็นท้าทาย (เฉลี่ย 2 หัวข้อ)</div>
+                <div class="text-2xl font-bold text-amber-800 mt-1">${evalStats.part2Avg} <span class="text-sm font-normal text-slate-500">/ 40 คะแนน</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">วิธีดำเนินการ (20) + ปริมาณ (10) + คุณภาพ (10)</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 text-white shadow">
+                <div class="text-xs font-semibold text-gold-400">คะแนนประเมินตนเองรวมทั้ง 2 ส่วน</div>
+                <div class="text-3xl font-bold text-white mt-1">${evalStats.grandTotal} <span class="text-sm font-normal text-slate-300">/ 100 คะแนน</span></div>
+                <div class="text-[11px] text-emerald-300 mt-0.5">คิดเป็นร้อยละ ${evalStats.grandTotal}%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- แผงสรุปสถานะและทางลัดเข้าสู่รายงานแต่ละด้าน -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-800">${state.isAdmin ? 'ภาพรวมความคืบหน้าการแนบหลักฐาน (ทั้ง 15 ตัวชี้วัด)' : 'สารบัญรายงานผลการดำเนินการตามข้อตกลง (PA)'}</h3>
+                <p class="text-xs text-slate-500">ภาระงานรวม: ${escapeHtml(state.teacher.workloadTotal)}</p>
+              </div>
+              ${state.isAdmin ? `
+                <div class="text-right">
+                  <div class="text-lg font-bold text-brand-700">${stats.completedItems} / ${stats.totalItems} ข้อ</div>
+                  <div class="text-[11px] text-slate-500">รูปภาพ ${stats.totalPhotos} รูป • เอกสาร ${stats.totalDocs} รายการ</div>
+                </div>
+              ` : ''}
+            </div>
+
+            ${state.isAdmin ? `
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-5">
+                <div class="h-full bg-gradient-to-r from-brand-600 to-gold-500 rounded-full transition-all duration-500" style="width: ${stats.percent}%"></div>
+              </div>
+            ` : ''}
+
+            <!-- ปุ่มทางลัดเข้าสู่แต่ละด้าน -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <button onclick="switchView('domain1')" class="p-4 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 text-left transition group">
+                <div class="text-xs font-semibold text-brand-700">ด้านที่ 1 (8 ตัวชี้วัด)</div>
+                <div class="font-bold text-slate-800 text-sm mt-0.5 group-hover:text-brand-800">ด้านการจัดการเรียนรู้</div>
+                <div class="text-[11px] text-slate-500 mt-1">ข้อ 1.1 – 1.8 • ${state.isAdmin ? 'คลิกเพื่อแนบหลักฐาน' : 'คลิกเพื่อดูรายงาน'} →</div>
+              </button>
+              <button onclick="switchView('domain2')" class="p-4 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 text-left transition group">
+                <div class="text-xs font-semibold text-brand-700">ด้านที่ 2 (4 ตัวชี้วัด)</div>
+                <div class="font-bold text-slate-800 text-sm mt-0.5 group-hover:text-brand-800">ด้านส่งเสริมและสนับสนุนฯ</div>
+                <div class="text-[11px] text-slate-500 mt-1">ข้อ 2.1 – 2.4 • ${state.isAdmin ? 'คลิกเพื่อแนบหลักฐาน' : 'คลิกเพื่อดูรายงาน'} →</div>
+              </button>
+              <button onclick="switchView('domain3')" class="p-4 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 text-left transition group">
+                <div class="text-xs font-semibold text-brand-700">ด้านที่ 3 (3 ตัวชี้วัด)</div>
+                <div class="font-bold text-slate-800 text-sm mt-0.5 group-hover:text-brand-800">ด้านพัฒนาตนเองและวิชาชีพ</div>
+                <div class="text-[11px] text-slate-500 mt-1">ข้อ 3.1 – 3.3 • ${state.isAdmin ? 'คลิกเพื่อแนบหลักฐาน' : 'คลิกเพื่อดูรายงาน'} →</div>
+              </button>
+              <button onclick="switchView('challenges')" class="p-4 rounded-xl border border-gold-300 bg-gold-100/40 hover:bg-gold-100/70 text-left transition group">
+                <div class="text-xs font-semibold text-gold-700">ส่วนที่ 2 (2 หัวข้อ)</div>
+                <div class="font-bold text-slate-800 text-sm mt-0.5">ประเด็นท้าทาย (คศ.3)</div>
+                <div class="text-[11px] text-slate-600 mt-1">ประวัติศาสตร์ ป.6 & ชุมนุมโค้ดดิ้ง →</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4.2 หน้ารายงานรายด้าน (Domain 1, 2, 3)
+    function renderDomainPage(domainKey, heading, subheading) {
+      const domainItems = state.items.filter(it => it.domain === domainKey);
+      const quickLinks = domainItems.map(it =>
+        `<a href="#item-${it.id.replace('.', '-')}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-brand-500 hover:text-brand-800 transition">ข้อ ${escapeHtml(it.id)}</a>`
+      ).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-brand-900">${escapeHtml(heading)}</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHtml(subheading)}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${quickLinks}</div>
+          </div>
+          <div class="space-y-6">
+            ${domainItems.map(item => renderIndicatorCard(item)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // การ์ดรายงานแต่ละตัวชี้วัด (1 ใน 15 ข้อ)
+    function renderIndicatorCard(item) {
+      const hasEvidence = item.photos.length > 0 || item.docs.length > 0;
+      const currentScore = item.selfScore || 0;
+      const selectedLevelInfo = SELF_SCORE_LEVELS.find(l => l.level === currentScore);
+
+      const scoreSectionHtml = state.isAdmin
+        ? `
+          <div class="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-brand-900">คะแนนประเมินตนเอง ข้อ ${escapeHtml(item.id)} (ระดับการปฏิบัติที่คาดหวัง: ริเริ่ม พัฒนา)</h4>
+                <p class="text-[11px] text-slate-600">คลิกเลือกระดับคะแนน 1–4 ที่สะท้อนผลการปฏิบัติงานจริง (คลิกซ้ำเพื่อยกเลิก)</p>
+              </div>
+              <div class="px-3 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-brand-800 shadow-sm">
+                คะแนนที่ได้: ${currentScore} / 4 คะแนน
+              </div>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${SELF_SCORE_LEVELS.map(lvl => {
+                const isSelected = currentScore === lvl.level;
+                return `
+                  <button
+                    type="button"
+                    onclick="setItemSelfScore('${item.id}', ${lvl.level})"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
+                      isSelected
+                        ? 'bg-brand-700 border-brand-800 text-white shadow-md ring-2 ring-brand-500/40'
+                        : 'bg-white border-slate-200 text-slate-700 hover:border-brand-400 hover:bg-brand-50/50'
+                    }"
+                  >
+                    <div class="flex items-center justify-between w-full mb-1">
+                      <span class="text-xs font-bold">ระดับ ${lvl.level}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${lvl.level} คะแนน</span>
+                    </div>
+                    <div class="text-[11px] leading-snug ${isSelected ? 'text-brand-50' : 'text-slate-500'}">${lvl.desc}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `
+        : (currentScore > 0 ? `
+          <div class="bg-emerald-50/60 rounded-xl px-4 py-3 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm text-brand-900">
+              <strong>ผลการประเมินตนเอง:</strong> ระดับ ${currentScore} — ${escapeHtml(selectedLevelInfo?.desc || '')}
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-brand-700 text-white text-xs font-bold">${currentScore} / 4 คะแนน</span>
+          </div>
+        ` : '');
+
+      const photosHtml = item.photos.length > 0
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+            ${item.photos.map((p, idx) => `
+              <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                <div class="aspect-video bg-slate-100 overflow-hidden cursor-pointer" onclick="openLightbox('${escapeHtml(p.url)}', '${escapeHtml(p.caption || 'ภาพประกอบการปฏิบัติงาน')}')">
+                  <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x400/f1f5f9/64748b?text=ไม่สามารถโหลดรูปได้';" />
+                </div>
+                <div class="p-2.5 flex items-center justify-between gap-2">
+                  <p class="text-xs text-slate-700 line-clamp-2">${escapeHtml(p.caption || 'ภาพประกอบการปฏิบัติงาน')}</p>
+                  ${state.isAdmin ? `<button onclick="deletePhoto('item', '${item.id}', ${idx})" class="text-xs text-red-500 hover:text-red-700 p-1 rounded-lg hover:bg-red-50 flex-shrink-0" title="ลบรูปภาพ">ลบ</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>`
+        : (state.isAdmin
+            ? `<div class="mt-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 text-center text-xs text-slate-500">
+                 ยังไม่มีรูปภาพประกอบในข้อนี้ — กดปุ่ม <strong>"+ แนบรูปภาพ"</strong> ด้านบนเพื่อเพิ่มรูปถ่ายจากเครื่องหรือลิงก์ Google Drive
+               </div>`
+            : `<div class="mt-2 py-3 text-xs text-slate-400 italic">ยังไม่มีภาพประกอบเพิ่มเติมในหัวข้อนี้</div>`);
+
+      const docsHtml = item.docs.length > 0
+        ? `<div class="space-y-2 mt-3">
+            ${item.docs.map((d, idx) => `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-brand-300 transition">
+                <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 min-w-0 flex-1 group">
+                  <span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-brand-100 text-brand-800 flex-shrink-0">${escapeHtml(d.category)}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs sm:text-sm font-medium text-slate-800 group-hover:text-brand-700 truncate">${escapeHtml(d.title)}</div>
+                    ${state.isAdmin ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(d.url)}</div>` : `<div class="text-[11px] text-brand-600">คลิกเพื่อเปิดดูเอกสารหลักฐาน ↗</div>`}
+                  </div>
+                </a>
+                ${state.isAdmin ? `<button onclick="deleteDoc('item', '${item.id}', ${idx})" class="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 flex-shrink-0">ลบ</button>` : ''}
+              </div>
+            `).join('')}
+          </div>`
+        : (state.isAdmin
+            ? `<div class="mt-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 text-center text-xs text-slate-500">
+                 ยังไม่มีเอกสารหลักฐานแนบในข้อนี้ — กดปุ่ม <strong>"+ แนบเอกสาร/ลิงก์"</strong> ด้านบนเพื่อแนบไฟล์ PDF, Google Drive หรือเว็บแอปฯ
+               </div>`
+            : `<div class="mt-2 py-3 text-xs text-slate-400 italic">ยังไม่มีเอกสารหลักฐานเพิ่มเติมในหัวข้อนี้</div>`);
+
+      return `
+        <article id="item-${item.id.replace('.', '-')}" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-28">
+          <div class="bg-gradient-to-r from-brand-800 to-brand-700 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base sm:text-lg">${escapeHtml(item.title)}</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              ${(currentScore > 0 || state.isAdmin) ? `
+                <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                  currentScore > 0 ? 'bg-gold-500 text-slate-900' : 'bg-white/15 text-white border border-white/25'
+                }">
+                  ${currentScore > 0 ? `ประเมินตนเอง: ${currentScore} / 4 คะแนน` : 'ยังไม่ประเมินตนเอง'}
+                </span>
+              ` : ''}
+              ${state.isAdmin ? `
+                <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                  hasEvidence ? 'bg-emerald-400/20 text-emerald-100 border border-emerald-300/40' : 'bg-amber-400/20 text-amber-100 border border-amber-300/40'
+                }">
+                  ${hasEvidence ? `แนบหลักฐานแล้ว (รูป ${item.photos.length} | เอกสาร ${item.docs.length})` : 'รอแนบรูปภาพและเอกสารหลักฐาน'}
+                </span>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- ตารางข้อมูล PA -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                <h4 class="text-xs font-bold text-brand-800 uppercase mb-2">งาน (Tasks) ที่ดำเนินการ</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-4">
+                  ${item.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                <h4 class="text-xs font-bold text-brand-800 uppercase mb-2">ผลลัพธ์ (Outcomes) ที่คาดหวัง</h4>
+                <ol class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-decimal pl-4">
+                  ${item.outcomes.map(o => `<li>${escapeHtml(o)}</li>`).join('')}
+                </ol>
+              </div>
+              <div class="bg-brand-50/60 rounded-xl p-4 border border-brand-200/80">
+                <h4 class="text-xs font-bold text-brand-800 uppercase mb-2">ตัวชี้วัด (Indicators) ตามค่าเป้าหมายโรงเรียน</h4>
+                <ol class="space-y-1.5 text-xs sm:text-sm text-slate-800 list-decimal pl-4 font-medium">
+                  ${item.indicators.map(ind => `<li>${escapeHtml(ind)}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+
+            <!-- สรุปผลการดำเนินงานจริง -->
+            ${state.isAdmin ? `
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">สรุปผลการดำเนินงานจริง / ร่องรอยความสำเร็จ (แก้ไขข้อความได้ทันที)</label>
+                <textarea
+                  rows="2"
+                  onchange="updateActualResult('item', '${item.id}', this.value)"
+                  class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none bg-white"
+                >${escapeHtml(item.actualResult)}</textarea>
+              </div>
+            ` : `
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <h4 class="text-xs font-bold text-brand-800 mb-1">สรุปผลการดำเนินงานจริง / ร่องรอยความสำเร็จ</h4>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(item.actualResult)}</p>
+              </div>
+            `}
+
+            <!-- ส่วนคะแนนประเมินตนเอง -->
+            ${scoreSectionHtml}
+
+            <!-- พื้นที่แสดงรูปภาพและเอกสารประกอบ -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+              <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    รูปภาพประกอบการปฏิบัติงาน ${item.photos.length > 0 ? `(${item.photos.length} ภาพ)` : ''}
+                  </h4>
+                  ${state.isAdmin ? `
+                    <button onclick="openPhotoModal('item', '${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition">
+                      + แนบรูปภาพ
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${state.isAdmin ? `
+                  <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                    <p class="font-semibold mb-1">คำแนะนำ: ภาพถ่ายที่ควรแนบในข้อ ${item.id}</p>
+                    <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">
+                      ${item.photoGuide.map(g => `<li>${escapeHtml(g)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                ${photosHtml}
+              </div>
+
+              <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    เอกสารหลักฐานประกอบ ${item.docs.length > 0 ? `(${item.docs.length} รายการ)` : ''}
+                  </h4>
+                  ${state.isAdmin ? `
+                    <button onclick="openDocModal('item', '${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+                      + แนบเอกสาร/ลิงก์
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${state.isAdmin ? `
+                  <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900">
+                    <p class="font-semibold mb-1">คำแนะนำ: เอกสารหลักฐานที่ควรแนบในข้อ ${item.id}</p>
+                    <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">
+                      ${item.docGuide.map(g => `<li>${escapeHtml(g)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                ${docsHtml}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // 4.3 หน้าส่วนที่ 2 ประเด็นท้าทาย 2 หัวข้อ
+    function renderChallengesPage() {
+      const cardsHtml = state.challenges.map(ch => {
+        const chScore = calcChallengeScore(ch);
+        const ev = ch.selfEval || { method: 0, quant: 0, qual: 0 };
+
+        const evalRows = [
+          { field: 'method', label: '1. วิธีดำเนินการ (20 คะแนน)', max: 20, mult: 5, val: ev.method },
+          { field: 'quant', label: '2.1 ผลลัพธ์เชิงปริมาณ (10 คะแนน)', max: 10, mult: 2.5, val: ev.quant },
+          { field: 'qual', label: '2.2 ผลลัพธ์เชิงคุณภาพ (10 คะแนน)', max: 10, mult: 2.5, val: ev.qual }
+        ];
+
+        const challengeEvalSectionHtml = state.isAdmin
+          ? `
+            <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-amber-900">คะแนนประเมินตนเองส่วนที่ 2 (ตามเกณฑ์ PA2/ส เต็ม 40 คะแนน)</h4>
+                  <p class="text-[11px] text-amber-800/80">ระดับ 1 = ต่ำกว่าฯ มาก | ระดับ 2 = ต่ำกว่าฯ | ระดับ 3 = ตามระดับฯ | ระดับ 4 = สูงกว่าฯ</p>
+                </div>
+                <div class="px-3 py-1 rounded-xl bg-white border border-amber-300 text-xs font-bold text-amber-800 shadow-sm">
+                  รวมหัวข้อนี้: ${chScore.total} / 40 คะแนน
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${evalRows.map(row => `
+                  <div class="bg-white rounded-xl p-3 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">${row.label}</div>
+                      <div class="text-[11px] text-slate-500">คะแนนที่ได้: <strong class="text-amber-700">${(row.val || 0) * row.mult}</strong> / ${row.max} คะแนน</div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 sm:w-80">
+                      ${SELF_SCORE_LEVELS.map(lvl => {
+                        const isSel = row.val === lvl.level;
+                        return `
+                          <button
+                            type="button"
+                            onclick="setChallengeSelfEval('${ch.id}', '${row.field}', ${lvl.level})"
+                            class="py-1.5 px-2 rounded-lg border text-center transition ${
+                              isSel
+                                ? 'bg-amber-600 border-amber-700 text-white font-bold shadow-sm'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-400 hover:bg-amber-50'
+                            }"
+                            title="${lvl.desc}"
+                          >
+                            <div class="text-xs">ระดับ ${lvl.level}</div>
+                            <div class="text-[10px] ${isSel ? 'text-amber-100' : 'text-slate-400'}">${lvl.level * row.mult} ค.</div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : (chScore.total > 0 ? `
+            <div class="bg-amber-50/60 rounded-xl p-4 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-amber-950 space-y-0.5">
+                <div class="font-bold">สรุปคะแนนประเมินตนเองประเด็นท้าทายนี้</div>
+                <div class="text-xs text-amber-900">วิธีดำเนินการ: <strong>${chScore.methodScore}/20</strong> • เชิงปริมาณ: <strong>${chScore.quantScore}/10</strong> • เชิงคุณภาพ: <strong>${chScore.qualScore}/10</strong></div>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">รวม ${chScore.total} / 40 คะแนน</span>
+            </div>
+          ` : '');
+
+        const photosHtml = ch.photos.length > 0
+          ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+              ${ch.photos.map((p, idx) => `
+                <div class="group rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                  <div class="aspect-video bg-slate-100 overflow-hidden cursor-pointer" onclick="openLightbox('${escapeHtml(p.url)}', '${escapeHtml(p.caption || 'ภาพประกอบประเด็นท้าทาย')}')">
+                    <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x400/f1f5f9/64748b?text=ไม่สามารถโหลดรูปได้';" />
+                  </div>
+                  <div class="p-2.5 flex items-center justify-between gap-2">
+                    <p class="text-xs text-slate-700">${escapeHtml(p.caption || 'ภาพประกอบประเด็นท้าทาย')}</p>
+                    ${state.isAdmin ? `<button onclick="deletePhoto('challenge', '${ch.id}', ${idx})" class="text-xs text-red-500 hover:text-red-700 px-2 py-0.5 rounded hover:bg-red-50">ลบ</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+          : (state.isAdmin
+              ? `<div class="mt-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-center text-xs text-slate-500">ยังไม่มีรูปภาพประกอบ — กดปุ่ม "+ แนบรูปภาพ"</div>`
+              : `<div class="mt-2 py-3 text-xs text-slate-400 italic">ยังไม่มีภาพประกอบเพิ่มเติมในหัวข้อนี้</div>`);
+
+        const docsHtml = ch.docs.length > 0
+          ? `<div class="space-y-2 mt-3">
+              ${ch.docs.map((d, idx) => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-brand-300 transition">
+                  <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 min-w-0 flex-1 group">
+                    <span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-gold-100 text-gold-700">${escapeHtml(d.category)}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs sm:text-sm font-medium text-slate-800 group-hover:text-brand-700 truncate">${escapeHtml(d.title)}</div>
+                      ${state.isAdmin ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(d.url)}</div>` : `<div class="text-[11px] text-brand-600">คลิกเพื่อเปิดดูเอกสารหลักฐาน ↗</div>`}
+                    </div>
+                  </a>
+                  ${state.isAdmin ? `<button onclick="deleteDoc('challenge', '${ch.id}', ${idx})" class="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50">ลบ</button>` : ''}
+                </div>
+              `).join('')}
+            </div>`
+          : (state.isAdmin
+              ? `<div class="mt-3 p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-center text-xs text-slate-500">ยังไม่มีเอกสารแนบ — กดปุ่ม "+ แนบเอกสาร/ลิงก์"</div>`
+              : `<div class="mt-2 py-3 text-xs text-slate-400 italic">ยังไม่มีเอกสารหลักฐานเพิ่มเติมในหัวข้อนี้</div>`);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-700 via-gold-600 to-amber-600 text-white px-5 py-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">${escapeHtml(ch.badge)}</span>
+                ${(chScore.total > 0 || state.isAdmin) ? `
+                  <span class="inline-block px-3 py-1 rounded-full bg-white text-amber-900 text-xs font-bold shadow-sm">
+                    ประเมินตนเอง: ${chScore.total} / 40 คะแนน
+                  </span>
+                ` : ''}
+              </div>
+              <h3 class="font-bold text-base sm:text-lg leading-snug">${escapeHtml(ch.title)}</h3>
+            </div>
+            <div class="p-5 space-y-5">
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <h4 class="text-xs font-bold text-brand-800 uppercase mb-1.5">1. สภาพปัญหาการจัดการเรียนรู้และคุณภาพผู้เรียน</h4>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(ch.problem)}</p>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                  <h4 class="text-xs font-bold text-brand-800 uppercase mb-2">2. วิธีการดำเนินการให้บรรลุผล</h4>
+                  <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    ${ch.methods.map(m => `<li>${escapeHtml(m)}</li>`).join('')}
+                  </ol>
+                </div>
+                <div class="bg-brand-50/60 rounded-xl p-4 border border-brand-200 space-y-3">
+                  <div>
+                    <h4 class="text-xs font-bold text-brand-800 uppercase mb-1.5">3.1 ผลลัพธ์เชิงปริมาณที่คาดหวัง</h4>
+                    <ol class="list-decimal pl-4 space-y-1 text-xs sm:text-sm text-slate-800 font-medium">
+                      ${ch.quantitative.map(q => `<li>${escapeHtml(q)}</li>`).join('')}
+                    </ol>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold text-brand-800 uppercase mb-1.5">3.2 ผลลัพธ์เชิงคุณภาพที่คาดหวัง</h4>
+                    <ol class="list-decimal pl-4 space-y-1 text-xs sm:text-sm text-slate-700">
+                      ${ch.qualitative.map(q => `<li>${escapeHtml(q)}</li>`).join('')}
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              ${state.isAdmin ? `
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">สรุปผลการดำเนินงานตามประเด็นท้าทาย (แก้ไขได้)</label>
+                  <textarea
+                    rows="2"
+                    onchange="updateActualResult('challenge', '${ch.id}', this.value)"
+                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-600 outline-none"
+                  >${escapeHtml(ch.actualResult)}</textarea>
+                </div>
+              ` : `
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                  <h4 class="text-xs font-bold text-brand-800 mb-1">สรุปผลการดำเนินงานตามประเด็นท้าทาย</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(ch.actualResult)}</p>
+                </div>
+              `}
+
+              ${challengeEvalSectionHtml}
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+                <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h4 class="text-sm font-bold text-slate-800">รูปภาพประกอบประเด็นท้าทาย ${ch.photos.length > 0 ? `(${ch.photos.length} ภาพ)` : ''}</h4>
+                    ${state.isAdmin ? `<button onclick="openPhotoModal('challenge', '${ch.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white">+ แนบรูปภาพ</button>` : ''}
+                  </div>
+                  ${state.isAdmin ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                      <p class="font-semibold mb-1">คำแนะนำภาพถ่ายที่ควรแนบ:</p>
+                      <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">
+                        ${ch.photoGuide.map(g => `<li>${escapeHtml(g)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  ` : ''}
+                  ${photosHtml}
+                </div>
+
+                <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h4 class="text-sm font-bold text-slate-800">เอกสารหลักฐาน / ลิงก์นวัตกรรม ${ch.docs.length > 0 ? `(${ch.docs.length} รายการ)` : ''}</h4>
+                    ${state.isAdmin ? `<button onclick="openDocModal('challenge', '${ch.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white">+ แนบเอกสาร/ลิงก์</button>` : ''}
+                  </div>
+                  ${state.isAdmin ? `
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900">
+                      <p class="font-semibold mb-1">คำแนะนำเอกสารที่ควรแนบ:</p>
+                      <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">
+                        ${ch.docGuide.map(g => `<li>${escapeHtml(g)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  ` : ''}
+                  ${docsHtml}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h2 class="text-lg sm:text-xl font-bold text-amber-800">ส่วนที่ 2 ข้อตกลงในการพัฒนางานที่เป็นประเด็นท้าทาย (2 หัวข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">สะท้อนระดับการปฏิบัติที่คาดหวังของวิทยฐานะครูชำนาญการพิเศษ (ริเริ่ม พัฒนา) ตามข้อกำหนดสถานศึกษา</p>
+          </div>
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. การจัดการคณะกรรมการ, รูปภาพ, และเอกสารแนบ (เฉพาะหลังบ้าน)
+    // -----------------------------------------------------------------------
+    function openCommitteeModal(idx) {
+      if (!state.isAdmin) return;
+      const member = state.committee[idx];
+      document.getElementById('committeeIdx').value = idx;
+      document.getElementById('committeeRole').value = member.role;
+      document.getElementById('committeeName').value = member.name;
+      document.getElementById('committeePosition').value = member.position;
+      document.getElementById('committeeOrg').value = member.organization;
+      document.getElementById('committeePhotoUrl').value = member.photo || '';
+      openModal('committeeModal');
+    }
+
+    async function handleCommitteePhotoFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 500, 0.82);
+        document.getElementById('committeePhotoUrl').value = compressed;
+        showToast('อัปโหลดรูปภาพกรรมการพร้อมบันทึกแล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+      }
+    }
+
+    function saveCommitteeMember(event) {
+      event.preventDefault();
+      const idx = parseInt(document.getElementById('committeeIdx').value, 10);
+      const rawUrl = document.getElementById('committeePhotoUrl').value.trim();
+      state.committee[idx] = {
+        ...state.committee[idx],
+        name: document.getElementById('committeeName').value.trim(),
+        position: document.getElementById('committeePosition').value.trim(),
+        organization: document.getElementById('committeeOrg').value.trim(),
+        photo: rawUrl.startsWith('data:') ? rawUrl : normalizeDriveImageUrl(rawUrl)
+      };
+      saveLocalData();
+      closeModal('committeeModal');
+      renderCurrentView();
+      showToast('บันทึกข้อมูลคณะกรรมการเรียบร้อยแล้ว');
+    }
+
+    function openPhotoModal(type, id) {
+      if (!state.isAdmin) return;
+      state.pendingPhotoFiles = [];
+      document.getElementById('photoTargetType').value = type;
+      document.getElementById('photoTargetId').value = id;
+      document.getElementById('photoFileInput').value = '';
+      document.getElementById('photoFilePreviewCount').textContent = '';
+      document.getElementById('photoUrlInput').value = '';
+      document.getElementById('photoCaptionInput').value = '';
+      openModal('photoModal');
+    }
+
+    async function handlePhotoFilesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      state.pendingPhotoFiles = [];
+      for (const f of files) {
+        try {
+          const dataUrl = await compressImageFile(f, 960, 0.78);
+          state.pendingPhotoFiles.push(dataUrl);
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      document.getElementById('photoFilePreviewCount').textContent = `เลือกแล้ว ${state.pendingPhotoFiles.length} รูปภาพ พร้อมบันทึก`;
+    }
+
+    function savePhotoAttachment(event) {
+      event.preventDefault();
+      const type = document.getElementById('photoTargetType').value;
+      const id = document.getElementById('photoTargetId').value;
+      const urlInput = document.getElementById('photoUrlInput').value.trim();
+      const caption = document.getElementById('photoCaptionInput').value.trim() || 'ภาพประกอบการปฏิบัติงาน';
+
+      const target = type === 'item'
+        ? state.items.find(i => i.id === id)
+        : state.challenges.find(c => c.id === id);
+      if (!target) return;
+
+      let addedCount = 0;
+      if (state.pendingPhotoFiles.length > 0) {
+        state.pendingPhotoFiles.forEach((dataUrl, i) => {
+          const cap = state.pendingPhotoFiles.length > 1 ? `${caption} (${i + 1})` : caption;
+          target.photos.push({ url: dataUrl, caption: cap });
+          addedCount++;
+        });
+      }
+      if (urlInput) {
+        target.photos.push({ url: normalizeDriveImageUrl(urlInput), caption });
+        addedCount++;
+      }
+
+      if (addedCount === 0) {
+        showToast('กรุณาเลือกไฟล์รูปภาพหรือวางลิงก์รูปภาพอย่างน้อย 1 รายการ', 'error');
+        return;
+      }
+
+      saveLocalData();
+      closeModal('photoModal');
+      renderCurrentView();
+      showToast(`แนบรูปภาพสำเร็จจำนวน ${addedCount} รูป`);
+    }
+
+    function deletePhoto(type, id, idx) {
+      if (!state.isAdmin) return;
+      const target = type === 'item'
+        ? state.items.find(i => i.id === id)
+        : state.challenges.find(c => c.id === id);
+      if (!target) return;
+      target.photos.splice(idx, 1);
+      saveLocalData();
+      renderCurrentView();
+      showToast('ลบรูปภาพเรียบร้อยแล้ว', 'info');
+    }
+
+    function openDocModal(type, id) {
+      if (!state.isAdmin) return;
+      document.getElementById('docTargetType').value = type;
+      document.getElementById('docTargetId').value = id;
+      document.getElementById('docTitleInput').value = '';
+      document.getElementById('docUrlInput').value = '';
+      openModal('docModal');
+    }
+
+    function saveDocAttachment(event) {
+      event.preventDefault();
+      const type = document.getElementById('docTargetType').value;
+      const id = document.getElementById('docTargetId').value;
+      const category = document.getElementById('docCategoryInput').value;
+      const title = document.getElementById('docTitleInput').value.trim();
+      const url = document.getElementById('docUrlInput').value.trim();
+
+      const target = type === 'item'
+        ? state.items.find(i => i.id === id)
+        : state.challenges.find(c => c.id === id);
+      if (!target) return;
+
+      target.docs.push({ category, title, url });
+      saveLocalData();
+      closeModal('docModal');
+      renderCurrentView();
+      showToast('แนบเอกสารหลักฐานเรียบร้อยแล้ว');
+    }
+
+    function deleteDoc(type, id, idx) {
+      if (!state.isAdmin) return;
+      const target = type === 'item'
+        ? state.items.find(i => i.id === id)
+        : state.challenges.find(c => c.id === id);
+      if (!target) return;
+      target.docs.splice(idx, 1);
+      saveLocalData();
+      renderCurrentView();
+      showToast('ลบรายการเอกสารเรียบร้อยแล้ว', 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. การเชื่อมต่อ Google Apps Script (GAS) & สำรองไฟล์ JSON
+    // -----------------------------------------------------------------------
+    function openGasModal() {
+      document.getElementById('gasUrlInput').value = state.gasUrl || '';
+      openModal('gasModal');
+    }
+
+    function updateGasStatusUI() {
+      const dot = document.getElementById('gasStatusDot');
+      const text = document.getElementById('gasStatusText');
+      if (!dot || !text) return;
+      if (state.gasUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'เชื่อมต่อ GAS แล้ว';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'เชื่อมต่อ GAS / Sheet';
+      }
+    }
+
+    function saveGasUrl() {
+      state.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      saveLocalData();
+      updateGasStatusUI();
+      showToast(state.gasUrl ? 'บันทึก URL ของ Google Apps Script แล้ว' : 'ล้างการเชื่อมต่อ GAS แล้ว');
+    }
+
+    async function syncToGas() {
+      const url = document.getElementById('gasUrlInput').value.trim() || state.gasUrl;
+      if (!url) {
+        showToast('กรุณากรอก Web App URL ของ GAS ก่อนบันทึก', 'error');
+        return;
+      }
+      state.gasUrl = url;
+      saveLocalData();
+      updateGasStatusUI();
+      try {
+        showToast('กำลังบันทึกข้อมูลขึ้น Google Sheet...', 'info');
+        const payload = {
+          teacher: state.teacher,
+          committee: state.committee,
+          items: state.items,
+          challenges: state.challenges
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        showToast('ส่งข้อมูลขึ้น Google Sheet เรียบร้อยแล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถส่งข้อมูลได้ กรุณาตรวจสอบ URL ของ GAS', 'error');
+      }
+    }
+
+    async function loadFromGas() {
+      const url = document.getElementById('gasUrlInput').value.trim() || state.gasUrl;
+      if (!url) {
+        showToast('กรุณากรอก Web App URL ของ GAS ก่อนโหลดข้อมูล', 'error');
+        return;
+      }
+      try {
+        showToast('กำลังดึงข้อมูลจาก Google Sheet...', 'info');
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && Array.isArray(data.items)) {
+          state.teacher = data.teacher || state.teacher;
+          state.committee = data.committee || state.committee;
+          state.items = data.items;
+          state.challenges = data.challenges || state.challenges;
+          ensureSelfEvalDefaults();
+          saveLocalData();
+          renderCurrentView();
+          closeModal('gasModal');
+          showToast('โหลดข้อมูลจาก Google Sheet สำเร็จ');
+        } else {
+          showToast('ยังไม่มีข้อมูลที่บันทึกไว้ใน Google Sheet', 'info');
+        }
+      } catch (e) {
+        showToast('โหลดข้อมูลไม่สำเร็จ ตรวจสอบสิทธิ์แชร์ Web App (ทุกคน)', 'error');
+      }
+    }
+
+    function copyGasCode() {
+      const code = document.getElementById('gasCodeBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('คัดลอกโค้ด Code.gs เรียบร้อยแล้ว');
+    }
+
+    function openBackupModal() {
+      openModal('backupModal');
+    }
+
+    function exportJsonData() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        gasUrl: state.gasUrl,
+        teacher: state.teacher,
+        committee: state.committee,
+        items: state.items,
+        challenges: state.challenges
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'PA2570_Report_Muneer_Backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อยแล้ว');
+    }
+
+    function importJsonData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.items)) {
+            if (parsed.teacher) state.teacher = parsed.teacher;
+            if (Array.isArray(parsed.committee)) state.committee = parsed.committee;
+            state.items = parsed.items;
+            if (Array.isArray(parsed.challenges)) state.challenges = parsed.challenges;
+            if (parsed.gasUrl) state.gasUrl = parsed.gasUrl;
+            ensureSelfEvalDefaults();
+            saveLocalData();
+            updateGasStatusUI();
+            renderCurrentView();
+            closeModal('backupModal');
+            showToast('นำเข้าข้อมูลจากไฟล์สำรองเรียบร้อยแล้ว');
+          } else {
+            showToast('รูปแบบไฟล์สำรองไม่ถูกต้อง', 'error');
+          }
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ได้', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. โหมดพิมพ์รายงานฉบับเต็มขนาด A4 (มีหัวตารางซ้ำเมื่อขึ้นหน้าใหม่)
+    // -----------------------------------------------------------------------
+    function prepareAndPrintAll() {
+      const evalStats = getSelfEvalStats();
+      const printEl = document.getElementById('printArea');
+
+      const itemsRowsHtml = state.items.map(item => `
+        <tr>
+          <td style="width:20%;"><strong>${escapeHtml(item.title)}</strong></td>
+          <td style="width:32%;">
+            <ul style="margin:0; padding-left:14px;">
+              ${item.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+            </ul>
+          </td>
+          <td style="width:28%;">
+            <div><strong>ผลการดำเนินงาน:</strong> ${escapeHtml(item.actualResult)}</div>
+            ${item.docs.length > 0 ? `<div style="margin-top:4px;"><strong>เอกสารแนบ:</strong> ${item.docs.map(d => escapeHtml(d.title)).join(', ')}</div>` : ''}
+          </td>
+          <td style="width:20%; text-align:center;">
+            <strong>${item.selfScore || 0} / 4 คะแนน</strong>
+            <div style="font-size:11px; margin-top:4px;">ภาพประกอบ: ${item.photos.length} ภาพ<br/>เอกสาร: ${item.docs.length} รายการ</div>
+          </td>
+        </tr>
+      `).join('');
+
+      const challengesPrintHtml = state.challenges.map((ch, idx) => {
+        const sc = calcChallengeScore(ch);
+        return `
+          <div class="print-avoid-break" style="border:1px solid #334155; padding:12px; margin-bottom:14px; border-radius:6px;">
+            <div style="font-weight:bold; font-size:14px; margin-bottom:6px;">ประเด็นท้าทายที่ ${idx + 1}: ${escapeHtml(ch.title)}</div>
+            <p style="margin:4px 0;"><strong>สรุปผลการดำเนินงาน:</strong> ${escapeHtml(ch.actualResult)}</p>
+            <p style="margin:4px 0;"><strong>คะแนนประเมินตนเอง:</strong> วิธีดำเนินการ ${sc.methodScore}/20 • เชิงปริมาณ ${sc.quantScore}/10 • เชิงคุณภาพ ${sc.qualScore}/10 • <strong>รวม ${sc.total}/40 คะแนน</strong></p>
+            ${ch.photos.length > 0 ? `
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;">
+                ${ch.photos.slice(0, 6).map(p => `
+                  <div style="border:1px solid #cbd5e1; padding:4px; text-align:center;">
+                    <img src="${escapeHtml(p.url)}" style="width:100%; height:95px; object-fit:cover;" />
+                    <div style="font-size:10px; margin-top:2px;">${escapeHtml(p.caption)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      printEl.innerHTML = `
+        <div style="text-align:center; margin-bottom:16px;">
+          <img src="${SCHOOL_LOGO_URL}" style="height:68px; margin:0 auto 6px;" />
+          <div style="font-size:18px; font-weight:bold;">รายงานผลการดำเนินการตามข้อตกลงในการพัฒนางาน (PA)</div>
+          <div style="font-size:14px; font-weight:bold;">${escapeHtml(state.teacher.fiscalYear)}</div>
+          <div style="font-size:13px; margin-top:4px;">
+            ผู้รับการประเมิน: <strong>${escapeHtml(state.teacher.name)}</strong> • ${escapeHtml(state.teacher.position)} • อัตราเงินเดือน ${escapeHtml(state.teacher.salary)}<br/>
+            ${escapeHtml(state.teacher.school)} ${escapeHtml(state.teacher.district)}
+          </div>
+        </div>
+
+        <div style="border:1px solid #334155; padding:10px; margin-bottom:14px; background:#f8fafc;">
+          <strong>สรุปคะแนนประเมินตนเอง (ตามเกณฑ์ PA2/ส):</strong>
+          ส่วนที่ 1 (15 ตัวชี้วัด) = <strong>${evalStats.part1Total} / 60 คะแนน</strong> |
+          ส่วนที่ 2 (ประเด็นท้าทาย เฉลี่ย 2 หัวข้อ) = <strong>${evalStats.part2Avg} / 40 คะแนน</strong> |
+          <strong>รวมทั้งหมด = ${evalStats.grandTotal} / 100 คะแนน</strong> (${evalStats.passed ? 'ผ่านเกณฑ์ ≥ 70%' : 'ต่ำกว่าเกณฑ์'})
+        </div>
+
+        <div style="font-weight:bold; font-size:14px; margin-bottom:6px;">ส่วนที่ 1 รายงานผลการปฏิบัติงานตามมาตรฐานตำแหน่งครู (15 ตัวชี้วัด • ระดับที่คาดหวัง: ริเริ่ม พัฒนา)</div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>ลักษณะงานตามมาตรฐานตำแหน่ง</th>
+              <th>งาน (Tasks) ที่ดำเนินการ</th>
+              <th>สรุปผลการดำเนินงานและร่องรอยหลักฐาน</th>
+              <th>คะแนนประเมินตนเอง</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsRowsHtml}
+          </tbody>
+        </table>
+
+        <div class="print-page-break"></div>
+        <div style="font-weight:bold; font-size:15px; margin-bottom:10px;">ส่วนที่ 2 รายงานผลการดำเนินการตามประเด็นท้าทาย (2 หัวข้อ)</div>
+        ${challengesPrintHtml}
+
+        <div class="print-avoid-break" style="margin-top:24px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; text-align:center;">
+          ${state.committee.map(m => `
+            <div style="padding-top:28px;">
+              <div>ลงชื่อ......................................................</div>
+              <div style="margin-top:4px;">(${escapeHtml(m.name)})</div>
+              <div style="font-size:11px;">${escapeHtml(m.position)}</div>
+              <div style="font-size:11px; font-weight:bold;">${escapeHtml(m.role)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      setTimeout(() => window.print(), 200);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ
+    // -----------------------------------------------------------------------
+    window.onload = function () {
+      loadLocalData();
+      updateHeaderAdminUI();
+      switchView('welcome');
+    };
+  </script>
+</body>
+</html>
