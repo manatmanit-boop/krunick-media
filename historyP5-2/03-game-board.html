@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บอร์ดเกมเดินกระดาน 28 ช่อง: พัฒนาการสมัยอยุธยา | ประวัติศาสตร์ ป.5</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#B45309',
+            secondary: '#DC2626',
+            accent: '#D97706',
+            cream: '#FFFBEB',
+            surface: '#FFFFFF',
+            ink: '#451A03'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-primary: #B45309;
+      --color-secondary: #DC2626;
+      --color-accent: #D97706;
+      --color-bg: #FFFBEB;
+      --color-surface: #FFFFFF;
+      --color-text: #451A03;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: 'Sarabun', sans-serif;
+      background-image:
+        radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(217, 119, 6, 0.04) 1px, var(--color-bg) 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* ปุ่ม 3D */
+    .btn-3d {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 0 rgba(69, 26, 3, 0.25);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(69, 26, 3, 0.25);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(69, 26, 3, 0.25);
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* กระดาน CSS Grid 10x6 */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(68px, 1fr));
+      grid-template-rows: repeat(6, minmax(76px, 1fr));
+      gap: 6px;
+      min-width: 720px;
+    }
+
+    .board-cell {
+      position: relative;
+      border-radius: 14px;
+      border: 2px solid #FDE68A;
+      background: #FFFFFF;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .board-cell.cell-active-highlight {
+      box-shadow: 0 0 0 3px #DC2626, 0 8px 18px rgba(220, 38, 38, 0.25);
+      transform: scale(1.03);
+      z-index: 5;
+    }
+
+    .board-center {
+      grid-column: 2 / 10;
+      grid-row: 2 / 6;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 3px solid #F59E0B;
+      box-shadow: inset 0 4px 20px rgba(180, 83, 9, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* หมากทีม */
+    .pawn-token {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pawn-token.is-current {
+      animation: pawnBounce 0.9s infinite ease-in-out;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 4px 10px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+    }
+
+    @keyframes pawnBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.12); }
+    }
+
+    /* ลูกเต๋าแอนิเมชัน */
+    .dice-box {
+      font-size: 64px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 3px solid #B45309;
+      box-shadow: 0 8px 0 #92400E, 0 12px 24px rgba(69, 26, 3, 0.2);
+      color: #B45309;
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+
+    .dice-box.is-rolling {
+      animation: diceShake 0.18s infinite linear;
+      color: #DC2626;
+      border-color: #DC2626;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1.04); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      50% { transform: rotate(0deg) scale(1.04); }
+      75% { transform: rotate(12deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1.04); }
+    }
+
+    /* แอนิเมชัน Modal & Toast */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: slideInToast 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-ink">
+
+  <!-- ================= STICKY TOP NAV ================= -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ฝั่งซ้าย -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <a id="navPortalBtn" href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-ink border border-amber-300 font-heading font-bold text-xs sm:text-sm transition">
+          <span>🏠</span><span>หน้าหลักบทเรียน</span>
+        </a>
+        <a id="navBingoBtn" href="03-game-bingo.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-primary border border-amber-300 font-heading font-bold text-xs sm:text-sm transition">
+          <span>⬅️</span><span class="hidden sm:inline">เกม Bingo เปิดป้ายคำถาม</span><span class="sm:hidden">เกม Bingo</span>
+        </a>
+      </div>
+
+      <!-- ฝั่งขวา -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="soundToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-ink text-xs font-heading font-semibold transition cursor-pointer" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i id="soundToggleIcon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="soundToggleLabel" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+
+        <a id="navMatchingBtn" href="03-game-matching.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-amber-800 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+          <span class="hidden sm:inline">เกมเปิดป้ายจับคู่</span><span class="sm:hidden">เกมจับคู่</span><span>➡️</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO BANNER ================= -->
+  <header id="heroBannerSection" class="w-full relative overflow-hidden shadow-md border-b-4 border-amber-600/80">
+    <!-- กรณีมีภาพจาก BANNER_IMAGE_URL -->
+    <div id="bannerImageWrapper" class="hidden relative w-full h-44 sm:h-56 bg-ink">
+      <img id="bannerImageEl" src="" alt="แบนเนอร์บอร์ดเกมพัฒนาการสมัยอยุธยา" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#451A03]/90 via-[#451A03]/45 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 max-w-7xl mx-auto px-4 sm:px-6 pb-5 text-white">
+        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/90 text-xs font-heading font-bold mb-1.5">
+          🎲 เว็บ 3.2: บอร์ดเกมเดินกระดาน 28 ช่อง • ประวัติศาสตร์ ป.5
+        </span>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold drop-shadow">พัฒนาการสมัยอยุธยา</h1>
+        <p class="text-xs sm:text-sm text-amber-100 mt-1">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร เสาะเล๊าะ</p>
+      </div>
+    </div>
+
+    <!-- Fallback Hero Banner ไล่เฉดสีธีมอำพัน-แดงอิฐ + Inline SVG เจดีย์และเรือสำเภา -->
+    <div
+      id="bannerFallback"
+      class="relative w-full py-6 sm:py-8 px-4 sm:px-6 text-white overflow-hidden"
+      style="background: linear-gradient(135deg, #B45309 0%, #D97706 50%, #DC2626 100%);"
+    >
+      <svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="thaiPatternBoard" width="54" height="54" patternUnits="userSpaceOnUse">
+            <path d="M27 4 L50 27 L27 50 L4 27 Z" fill="none" stroke="#FFFBEB" stroke-width="1.4" />
+            <circle cx="27" cy="27" r="4.5" fill="none" stroke="#FFFBEB" stroke-width="1.2" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#thaiPatternBoard)" />
+      </svg>
+
+      <!-- เงาเจดีย์และเรือสำเภากรุงศรีอยุธยา (Inline SVG) -->
+      <svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" class="absolute bottom-0 left-0 w-full h-28 sm:h-36 opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+        <!-- เจดีย์และพระปรางค์ฝั่งซ้าย -->
+        <path d="M0,180 L0,148 L70,148 L86,105 L102,148 L175,148 L192,92 L204,48 L216,92 L233,148 L320,148 L338,108 L352,70 L362,36 L372,70 L386,108 L404,148 L520,148 L520,180 Z" fill="#451A03" />
+        <!-- เรือสำเภาค้าขายฝั่งขวา -->
+        <path d="M780,152 Q880,174 995,148 L975,168 Q880,182 798,168 Z" fill="#451A03" />
+        <rect x="845" y="72" width="6" height="82" fill="#451A03" />
+        <rect x="910" y="56" width="6" height="98" fill="#451A03" />
+        <path d="M852,78 Q888,105 852,135 Z" fill="#FFFBEB" opacity="0.65" />
+        <path d="M917,64 Q965,102 917,138 Z" fill="#FFFBEB" opacity="0.75" />
+        <!-- ระลอกน้ำ -->
+        <path d="M0,168 Q80,158 160,168 T320,168 T480,168 T640,168 T800,168 T960,168 T1120,168 T1200,168 L1200,180 L0,180 Z" fill="#FFFBEB" opacity="0.25" />
+      </svg>
+
+      <div class="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-amber-200/30 text-amber-50 text-xs font-heading font-semibold mb-2">
+            <i class="fa-solid fa-dice"></i> เว็บ 3.2: บอร์ดเกมเดินกระดาน 28 ช่อง เล่นเป็นทีม • ประวัติศาสตร์ ป.5
+          </span>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight drop-shadow">
+            ผจญภัยกรุงศรีอยุธยา ๔๑๗ ปี
+          </h1>
+          <p class="mt-1 text-xs sm:text-sm text-amber-100/95 flex flex-wrap gap-x-4 gap-y-1">
+            <span><i class="fa-solid fa-school mr-1 text-amber-200"></i>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</span>
+            <span><i class="fa-solid fa-chalkboard-user mr-1 text-amber-200"></i>ครูผู้สอน: ครูมูนีร เสาะเล๊าะ</span>
+          </p>
+        </div>
+
+        <button id="openLessonTopBtn" type="button" class="btn-3d self-start md:self-center px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-amber-200/40 text-white font-heading font-bold text-xs sm:text-sm cursor-pointer">
+          📖 ทบทวนบทเรียน 4 หมวด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT (3 SCREENS) ================= -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-6">
+
+    <!-- =================================================================
+         หน้าจอที่ 1: หน้าตั้งค่า (#setup)
+         ================================================================= -->
+    <section id="setup" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- ฝั่งซ้าย: ตั้งค่าจำนวนทีม ชื่อ สี และตัวเลือกเกม -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-200 shadow-lg space-y-5">
+          <div class="flex items-center justify-between gap-2 border-b-2 border-amber-100 pb-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-ink">ตั้งค่าทีมผู้เข้าแข่งขัน</h2>
+              <p class="text-xs sm:text-sm text-amber-900/75">เลือกจำนวนทีม 2–6 ทีม ปรับชื่อและสีประจำทีมได้ตามต้องการ</p>
+            </div>
+            <span class="text-3xl">🎲</span>
+          </div>
+
+          <!-- เลือกจำนวนทีม 2-6 -->
+          <div>
+            <label class="block text-sm font-heading font-bold text-ink mb-2">จำนวนทีมที่เล่น:</label>
+            <div id="teamCountSelector" class="grid grid-cols-5 gap-2">
+              <!-- สร้างด้วย JS -->
+            </div>
+          </div>
+
+          <!-- รายการกรอกชื่อทีมและสี -->
+          <div id="teamInputsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- สร้างด้วย JS -->
+          </div>
+
+          <!-- สวิตช์เปิด/ปิดจับเวลา 30 วิ และเสียง -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-amber-100">
+            <label class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-amber-200 cursor-pointer select-none">
+              <span class="font-heading font-bold text-sm text-ink"><i class="fa-solid fa-stopwatch text-secondary mr-2"></i>จับเวลาตอบ 30 วินาที</span>
+              <input id="timerToggleCheckbox" type="checkbox" checked class="w-5 h-5 accent-[#B45309] cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-amber-200 cursor-pointer select-none">
+              <span class="font-heading font-bold text-sm text-ink"><i class="fa-solid fa-volume-high text-primary mr-2"></i>เปิดเสียงเอฟเฟกต์</span>
+              <input id="soundSetupCheckbox" type="checkbox" checked class="w-5 h-5 accent-[#B45309] cursor-pointer" />
+            </label>
+          </div>
+
+          <!-- ปุ่มเริ่มเกม & ทบทวนบทเรียน -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button id="setupLessonBtn" type="button" class="flex-1 py-3 px-5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-ink border-2 border-amber-300 font-heading font-bold text-base transition cursor-pointer">
+              📖 ทบทวนบทเรียน 4 หมวด
+            </button>
+            <button id="startBoardGameBtn" type="button" class="btn-3d flex-1 py-3 px-6 rounded-2xl bg-secondary hover:bg-red-700 text-white font-heading font-bold text-lg cursor-pointer">
+              🎲 เริ่มเล่นบอร์ดเกม
+            </button>
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา: คำอธิบายสัญลักษณ์ช่องบนกระดาน (Legend) และกติกา -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-200 shadow-lg space-y-4">
+          <h2 class="text-xl font-bold text-ink border-b-2 border-amber-100 pb-3">
+            <i class="fa-solid fa-map text-primary mr-2"></i>สัญลักษณ์ช่องบนกระดาน (28 ช่อง)
+          </h2>
+
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="text-xl shrink-0">🏰</span>
+              <div><strong>จุดเริ่มต้น (ช่อง 0):</strong> ราชธานีกรุงศรีอยุธยา จุดออกเดินทางของทุกทีม</div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-amber-200">
+              <span class="text-xl shrink-0">👑⚔️🏛️💰</span>
+              <div><strong>ช่องคำถาม 4 หมวด:</strong> ตอบถูก <strong>+10 คะแนน</strong> และรับเหรียญหมวดนั้น / ตอบผิดหรือหมดเวลา <strong>ถอยหลัง 1 ช่อง</strong></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+              <span class="text-xl shrink-0">⛵</span>
+              <div><strong>ช่องโบนัส "ลมมรสุมหนุนสำเภา":</strong> เดินหน้าทันที <strong>+3 ช่อง</strong></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-red-50 border border-red-200">
+              <span class="text-xl shrink-0">🛡️</span>
+              <div><strong>ช่องอุปสรรค "ศึกข้าศึกประชิดด่าน":</strong> ถอยหลัง <strong>-3 ช่อง</strong> แต่ถ้ามีเหรียญหมวดที่ 1 (👑 การปกครองตอนต้น) ป้องกันได้ ไม่ต้องถอยและรับ <strong>+5 คะแนน!</strong></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="text-xl shrink-0">📜</span>
+              <div><strong>ช่องความรู้เสริม "จดหมายเหตุกรุงศรี":</strong> อ่านเกร็ดความรู้ประวัติศาสตร์ รับ <strong>+5 คะแนน</strong></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-yellow-50 border-2 border-amber-400">
+              <span class="text-xl shrink-0">🏆</span>
+              <div><strong>เส้นชัย (ช่อง 27) "มหานครศรีอยุธยา ๔๑๗ ปี":</strong> ทีมแรกที่เดินถึงรับโบนัส <strong>+20 คะแนน</strong> และจบเกมทันที ตัดสินผู้ชนะจากคะแนนรวมสูงสุด!</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================
+         หน้าจอที่ 2: หน้ากระดานเกม (#game)
+         ================================================================= -->
+    <section id="game" class="hidden">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- กระดาน 28 ช่อง (เลื่อนแนวนอนได้บนมือถือเพื่อความชัดเจน) -->
+        <div class="xl:col-span-9 bg-white rounded-3xl p-3 sm:p-4 border-2 border-amber-200 shadow-lg overflow-x-auto">
+          <div id="boardGrid" class="board-grid">
+            <!-- ช่อง 0-27 และพื้นที่ตรงกลางจะถูกสร้างด้วย JS -->
+          </div>
+        </div>
+
+        <!-- แถบด้านข้าง (#side): ตารางคะแนนทุกทีมและเหรียญสะสม 4 หมวด -->
+        <aside id="side" class="xl:col-span-3 bg-white rounded-3xl p-4 border-2 border-amber-200 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b-2 border-amber-100 pb-2.5">
+            <h2 class="text-base sm:text-lg font-bold text-ink">
+              <i class="fa-solid fa-trophy text-accent mr-1.5"></i>ตารางคะแนนทีม
+            </h2>
+            <span id="turnCounterBadge" class="text-xs font-heading font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-primary">รอบที่ 1</span>
+          </div>
+
+          <div id="sideTeamsList" class="space-y-2.5">
+            <!-- การ์ดคะแนนแต่ละทีมสร้างด้วย JS -->
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- =================================================================
+         หน้าจอที่ 3: หน้าสรุปผล (#result)
+         ================================================================= -->
+    <section id="result" class="hidden">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-amber-300 shadow-2xl max-w-4xl mx-auto text-center space-y-6">
+        <div class="space-y-2">
+          <div class="text-5xl sm:text-6xl">🏆</div>
+          <span class="inline-block px-4 py-1 rounded-full bg-amber-100 text-primary font-heading font-bold text-sm">
+            สิ้นสุดการผจญภัยกรุงศรีอยุธยา ๔๑๗ ปี
+          </span>
+          <h2 id="winnerTitleText" class="text-2xl sm:text-4xl font-bold text-ink">ขอแสดงความยินดีกับผู้ชนะ!</h2>
+          <p id="winnerSubText" class="text-sm sm:text-base text-amber-900/80"></p>
+        </div>
+
+        <!-- ตารางจัดอันดับ 1-6 -->
+        <div id="resultRankingsList" class="space-y-3 text-left"></div>
+
+        <!-- ปุ่มหลังจบเกม -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-4 border-t-2 border-amber-100">
+          <button id="playAgainSameTeamsBtn" type="button" class="btn-3d px-6 py-3 rounded-2xl bg-primary hover:bg-amber-800 text-white font-heading font-bold text-base cursor-pointer">
+            🔄 เล่นใหม่อีกครั้ง (ทีมเดิม)
+          </button>
+          <button id="backToSetupBtn" type="button" class="px-6 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-ink border-2 border-amber-300 font-heading font-bold text-base transition cursor-pointer">
+            ⚙️ กลับหน้าตั้งค่าทีม
+          </button>
+          <a id="resultNextGameBtn" href="03-game-matching.html" class="btn-3d px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base">
+            ไปเกมเปิดป้ายจับคู่ ➡️
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="mt-8 bg-[#451A03] text-amber-100 py-5 px-4 border-t-4 border-accent text-center">
+    <p class="font-heading font-semibold text-xs sm:text-sm text-amber-200">
+      พัฒนาการสมัยอยุธยา | ประวัติศาสตร์ ป.5 | โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | ครูมูนีร เสาะเล๊าะ
+    </p>
+  </footer>
+
+  <!-- ================= MODAL 1: คำถาม + จับเวลา 30 วินาที ================= -->
+  <div id="questionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#451A03]/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 border-4 border-amber-400 shadow-2xl space-y-4">
+      <!-- หัวข้อหมวดและเวลา -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span id="qModalCatBadge" class="px-3.5 py-1 rounded-full text-white font-heading font-bold text-xs sm:text-sm">หมวด</span>
+          <span id="qModalTeamBadge" class="px-3 py-1 rounded-full bg-cream border border-amber-300 text-ink font-heading font-bold text-xs sm:text-sm">ทีม</span>
+        </div>
+        <div id="qTimerWrap" class="flex items-center gap-1.5 font-heading font-bold text-secondary text-base">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span id="qTimerText">30</span> วินาที
+        </div>
+      </div>
+
+      <!-- แถบเวลา -->
+      <div id="qTimerBarContainer" class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden">
+        <div id="qTimerBarFill" class="h-full bg-secondary transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+      </div>
+
+      <!-- โจทย์คำถาม -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-cream border-2 border-amber-200">
+        <p id="qModalQuestionText" class="text-lg sm:text-xl font-heading font-bold text-ink leading-relaxed"></p>
+      </div>
+
+      <!-- ตัวเลือก 4 ข้อ -->
+      <div id="qModalOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- ฟีดแบ็กและคำอธิบายหลังตอบ -->
+      <div id="qModalFeedback" class="hidden p-4 rounded-2xl border-2 text-sm sm:text-base leading-relaxed space-y-2"></div>
+
+      <div id="qModalContinueWrap" class="hidden text-center pt-1">
+        <button id="qModalContinueBtn" type="button" class="btn-3d px-8 py-3 rounded-2xl bg-primary hover:bg-amber-800 text-white font-heading font-bold text-base cursor-pointer">
+          ดำเนินการต่อ ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: เหตุการณ์พิเศษ (โบนัส/อุปสรรค/ความรู้/เส้นชัย) ================= -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#451A03]/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-400 shadow-2xl text-center space-y-4">
+      <div id="eventModalIcon" class="text-5xl">⛵</div>
+      <h3 id="eventModalTitle" class="text-2xl font-bold text-ink">เหตุการณ์พิเศษ</h3>
+      <div id="eventModalBody" class="p-4 rounded-2xl bg-cream border border-amber-200 text-sm sm:text-base text-ink/90 leading-relaxed"></div>
+      <button id="eventModalOkBtn" type="button" class="btn-3d px-8 py-3 rounded-2xl bg-primary hover:bg-amber-800 text-white font-heading font-bold text-base cursor-pointer">
+        รับทราบ! 👍
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: ทบทวนบทเรียน 4 หมวด ================= -->
+  <div id="lessonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#451A03]/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col border-2 border-amber-300 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-cream border-b-2 border-amber-200 flex items-center justify-between">
+        <h3 class="text-lg sm:text-xl font-bold text-ink">📖 ทบทวนบทเรียน: พัฒนาการสมัยอยุธยา (4 หมวด)</h3>
+        <button id="closeLessonModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white hover:bg-amber-100 text-ink border border-amber-300 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="lessonTabsBar" class="px-5 pt-3 flex flex-wrap gap-2 border-b border-amber-100 pb-3 bg-white"></div>
+      <div id="lessonContentBody" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3 text-sm sm:text-base leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 4: ยืนยันออกจากเกม ================= -->
+  <div id="exitModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#451A03]/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 border-2 border-amber-300 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-red-100 text-secondary flex items-center justify-center text-2xl shrink-0">🚪</div>
+        <div>
+          <h3 class="text-xl font-bold text-ink">ยืนยันออกจากเกม?</h3>
+          <p class="text-xs text-amber-900/75">คะแนนและตำแหน่งบนกระดานในรอบนี้จะไม่ถูกบันทึก</p>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button id="cancelExitBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-ink border border-amber-300 font-heading font-bold text-sm cursor-pointer">เล่นต่อ</button>
+        <button id="confirmExitBtn" type="button" class="btn-3d flex-1 py-2.5 rounded-xl bg-secondary hover:bg-red-700 text-white font-heading font-bold text-sm cursor-pointer">กลับหน้าตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // =========================================================================
+    // 1. ตัวแปรอัตลักษณ์ชุดบทเรียนร่วม (ประกาศบรรทัดบนสุด)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+    const SERIES_STORAGE_KEY = "edu_series_edu_hist_tjfng";
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      game_wheel: "03-game-wheel.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 2. ข้อมูลหมวดความรู้ 4 หมวด + คลังคำถาม 32 ข้อ (หมวดละ 8 ข้อ) + FACTS + LESSON
+    // =========================================================================
+    const CATEGORIES = [
+      { id: "early", name: "การปกครองตอนต้น", icon: "👑", color: "#B45309", bgLight: "#FEF3C7" },
+      { id: "middle", name: "การปกครองตอนกลาง", icon: "⚔️", color: "#DC2626", bgLight: "#FEE2E2" },
+      { id: "late", name: "ตอนปลายและปัจจัยความเจริญ", icon: "🏛️", color: "#D97706", bgLight: "#FFEDD5" },
+      { id: "economy", name: "เศรษฐกิจ การค้า และภาษี", icon: "💰", color: "#047857", bgLight: "#D1FAE5" }
+    ];
+
+    const QUESTIONS_BANK = {
+      early: [
+        {
+          q: "พระมหากษัตริย์ไทยสมัยอยุธยามีพระราชอำนาจสูงสุดในฐานะใด?",
+          c: ["สมมติเทพ", "พ่อปกครองลูก", "ประธานาธิบดี", "เจ้าเมืองประเทศราช"],
+          a: 0,
+          e: "พระมหากษัตริย์สมัยอยุธยามีพระราชอำนาจสูงสุดในฐานะ 'สมมติเทพ' แต่ทรงปกครองโดยยึดหลักทศพิธราชธรรม"
+        },
+        {
+          q: "พิธีใดเป็นกุศโลบายทางจิตวิทยาเพื่อหล่อหลอมข้าราชการให้ซื่อสัตย์จงรักภักดีต่อพระมหากษัตริย์?",
+          c: ["พิธีถือน้ำพระพิพัฒน์สัตยา", "พิธีจรดพระนังคัลแรกนาขวัญ", "พิธีลอยกระทง", "พิธีบวงสรวงแม่น้ำ"],
+          a: 0,
+          e: "พิธีถือน้ำพระพิพัฒน์สัตยาคือพิธีสาบานตนเพื่อแสดงความซื่อสัตย์สุจริตและจงรักภักดีต่อพระมหากษัตริย์"
+        },
+        {
+          q: "สมเด็จพระรามาธิบดีที่ 1 (พระเจ้าอู่ทอง) ทรงแบ่งส่วนราชการสมัยอยุธยาตอนต้นออกเป็นกี่ส่วน?",
+          c: ["3 ส่วน (ส่วนกลาง ส่วนหัวเมือง และหัวเมืองประเทศราช)", "2 ส่วน (ฝ่ายทหารและฝ่ายพลเรือน)", "4 ส่วน (เหนือ ใต้ ออก ตก)", "5 ส่วน"],
+          a: 0,
+          e: "สมัยอยุธยาตอนต้นแบ่งส่วนราชการเป็น 3 ส่วน คือ การปกครองส่วนกลาง การปกครองส่วนหัวเมือง และการปกครองหัวเมืองประเทศราช"
+        },
+        {
+          q: "กรมใดในจตุสดมภ์ที่มีหน้าที่ดูแลความสงบสุขของราษฎรและปราบปรามโจรผู้ร้าย?",
+          c: ["กรมเวียง", "กรมวัง", "กรมคลัง", "กรมนา"],
+          a: 0,
+          e: "กรมเวียงมีหน้าที่ดูแลความสงบสุขของราษฎร ปราบปรามโจรผู้ร้าย และนำตัวผู้กระทำผิดมาลงโทษ"
+        },
+        {
+          q: "กรมวังในระบบจตุสดมภ์มีบทบาทหน้าที่สำคัญอย่างไร?",
+          c: ["พิจารณาพิพากษาคดีความและดูแลกิจการในราชสำนัก", "เก็บเงินจากภาษีอากร", "ดูแลการทำนาและเสบียงอาหาร", "ควบคุมกองทัพเรือ"],
+          a: 0,
+          e: "กรมวังมีหน้าที่พิจารณาพิพากษาคดีความ ให้ความยุติธรรมแก่ราษฎร และดูแลรับผิดชอบกิจการในราชสำนัก"
+        },
+        {
+          q: "กรมใดในจตุสดมภ์ที่มีหน้าที่ดูแลการทำนาและเก็บรักษาเสบียงอาหารสำหรับคนในพระนคร?",
+          c: ["กรมนา", "กรมคลัง", "กรมเวียง", "กรมวัง"],
+          a: 0,
+          e: "กรมนาทำหน้าที่ดูแลการทำนาและเก็บรักษาเสบียงอาหารให้เพียงพอสำหรับผู้คนในพระนคร"
+        },
+        {
+          q: "เมืองหน้าด่านทั้ง 4 ทิศที่รายล้อมกรุงศรีอยุธยาในสมัยอยุธยาตอนต้น ได้แก่เมืองใดบ้าง?",
+          c: ["ลพบุรี สุพรรณบุรี นครนายก พระประแดง", "พิษณุโลก สุโขทัย จันทบุรี สงขลา", "เชียงใหม่ อยุธยา นครราชสีมา ภูเก็ต", "ราชบุรี เพชรบุรี ชลบุรี ชุมพร"],
+          a: 0,
+          e: "เมืองหน้าด่าน 4 ทิศ คือ ทิศเหนือ-ลพบุรี ทิศตะวันตก-สุพรรณบุรี ทิศตะวันออก-นครนายก และทิศใต้-พระประแดง"
+        },
+        {
+          q: "เมืองใดต่อไปนี้เป็นหัวเมืองประเทศราชในสมัยอยุธยาตอนต้น?",
+          c: ["สุโขทัย มะริด ทวาย", "ลพบุรี พระประแดง", "ราชบุรี เพชรบุรี", "สิงห์บุรี พรหมบุรี"],
+          a: 0,
+          e: "ในสมัยอยุธยาตอนต้น เมืองประเทศราชที่ยอมรับอำนาจอยุธยา เช่น สุโขทัย มะริด และทวาย"
+        }
+      ],
+      middle: [
+        {
+          q: "พระมหากษัตริย์พระองค์ใดทรงปฏิรูปการปกครองสมัยอยุธยาตอนกลาง (พ.ศ. 1991–2231)?",
+          c: ["สมเด็จพระบรมไตรโลกนาถ", "สมเด็จพระรามาธิบดีที่ 1", "สมเด็จพระเพทราชา", "สมเด็จพระนเรศวรมหาราช"],
+          a: 0,
+          e: "สมเด็จพระบรมไตรโลกนาถ (รัชกาลที่ 8) ทรงปฏิรูปการปกครองให้เป็นระเบียบและรวมอำนาจเข้าสู่ศูนย์กลาง"
+        },
+        {
+          q: "ในการแยกอำนาจส่วนกลางสมัยอยุธยาตอนกลาง ผู้ที่เป็นหัวหน้าดูแลฝ่ายทหารคือตำแหน่งใด?",
+          c: ["สมุหพระกลาโหม", "สมุหนายก", "ผู้รั้ง", "ออกญาโกษาธิบดี"],
+          a: 0,
+          e: "สมเด็จพระบรมไตรโลกนาถทรงแยกฝ่ายทหารให้ 'สมุหพระกลาโหม' ดูแล และฝ่ายพลเรือนให้ 'สมุหนายก' ดูแล"
+        },
+        {
+          q: "ในสมัยอยุธยาตอนกลาง มีการปรับเปลี่ยนชื่อ 'กรมเวียง' และ 'กรมคลัง' เป็นชื่อใดตามลำดับ?",
+          c: ["นครบาล และ โกษาธิบดี", "ธรรมาธิกรณ์ และ เกษตราธิการ", "โกษาธิบดี และ นครบาล", "เกษตราธิการ และ ธรรมาธิกรณ์"],
+          a: 0,
+          e: "ปรับชื่อจตุสดมภ์เป็น กรมเวียง→นครบาล, กรมวัง→ธรรมาธิกรณ์, กรมคลัง→โกษาธิบดี, กรมนา→เกษตราธิการ"
+        },
+        {
+          q: "สมเด็จพระบรมไตรโลกนาถทรงตรากฎหมายใดขึ้นเพื่อควบคุมสังคมและการเมืองภายใน?",
+          c: ["กฎหมายศักดินา", "กฎหมายตราสามดวง", "กฎหมายรัฐธรรมนูญ", "กฎหมายภาษีอากร"],
+          a: 0,
+          e: "สมเด็จพระบรมไตรโลกนาถทรงตรากฎหมายศักดินาขึ้น เกิดเป็นระบบทางการเมืองและการควบคุมทางสังคมที่เรียกว่า 'ระบบศักดินา'"
+        },
+        {
+          q: "การปฏิรูปการปกครองส่วนหัวเมืองของสมเด็จพระบรมไตรโลกนาถมีลักษณะสำคัญอย่างไร?",
+          c: ["ยกเลิกเมืองลูกหลวงและรวมอำนาจเข้าสู่ศูนย์กลาง", "ตั้งเมืองหน้าด่านเพิ่มขึ้นเป็น 8 ทิศ", "แบ่งหัวเมืองเป็นฝ่ายเหนือและฝ่ายใต้", "ให้ราษฎรเลือกตั้งเจ้าเมืองเอง"],
+          a: 0,
+          e: "พระองค์ทรงยกเลิกเมืองลูกหลวงเพื่อให้ส่วนกลางมีขอบเขตการบังคับบัญชาโดยตรงกว้างขวางและมีประสิทธิภาพมากขึ้น"
+        },
+        {
+          q: "หัวเมืองชั้นในในสมัยอยุธยาตอนกลางเรียกว่า 'เมืองจัตวา' ผู้ที่ปกครองเมืองเหล่านี้เรียกว่าอะไร?",
+          c: ["ผู้รั้ง", "สมุหนายก", "เจ้าพระยา", "ขุนคลัง"],
+          a: 0,
+          e: "หัวเมืองชั้นใน (เมืองจัตวา) ตั้งอยู่รอบราชธานี เช่น ราชบุรี เพชรบุรี สุพรรณบุรี มีผู้ปกครองเรียกว่า 'ผู้รั้ง'"
+        },
+        {
+          q: "เมืองใดต่อไปนี้จัดอยู่ใน 'หัวเมืองชั้นนอก (เมืองพระยามหานคร) ชั้นเอก'?",
+          c: ["พิษณุโลก นครราชสีมา นครศรีธรรมราช", "กำแพงเพชร จันทบุรี", "ชุมพร นครสวรรค์", "ราชบุรี เพชรบุรี"],
+          a: 0,
+          e: "เมืองชั้นเอก ได้แก่ พิษณุโลก นครราชสีมา นครศรีธรรมราช ส่วนชั้นโท เช่น กำแพงเพชร จันทบุรี และชั้นตรี เช่น ชุมพร นครสวรรค์"
+        },
+        {
+          q: "ข้อใดคือตัวอย่างหัวเมืองประเทศราชในสมัยสมเด็จพระบรมไตรโลกนาถ?",
+          c: ["ทวาย ตะนาวศรี เชียงกราน มะละกา", "ลพบุรี นครนายก", "ชลบุรี สมุทรสงคราม", "สิงห์บุรี อินทร์บุรี"],
+          a: 0,
+          e: "ในสมัยสมเด็จพระบรมไตรโลกนาถ มีหัวเมืองประเทศราช เช่น เมืองทวาย ตะนาวศรี เชียงกราน และมะละกา"
+        }
+      ],
+      late: [
+        {
+          q: "พระมหากษัตริย์พระองค์ใดในสมัยอยุธยาตอนปลายที่ทรงแบ่งหัวเมืองออกเป็น 2 ฝ่าย (ฝ่ายเหนือ-ฝ่ายใต้)?",
+          c: ["สมเด็จพระเพทราชา", "สมเด็จพระบรมไตรโลกนาถ", "สมเด็จพระรามาธิบดีที่ 1", "สมเด็จพระนารายณ์มหาราช"],
+          a: 0,
+          e: "สมเด็จพระเพทราชาทรงแบ่งหัวเมืองเป็นฝ่ายเหนือและฝ่ายใต้ เพื่อจำกัดอำนาจขุนนางผู้ใหญ่ไม่ให้มีอำนาจมากเกินไป"
+        },
+        {
+          q: "ในสมัยอยุธยาตอนปลาย 'หัวเมืองฝ่ายเหนือ' อยู่ในความรับผิดชอบของตำแหน่งใด?",
+          c: ["สมุหนายก (ดูแลทั้งด้านทหารและพลเรือน)", "สมุหพระกลาโหม", "กรมคลัง", "กรมนา"],
+          a: 0,
+          e: "สมัยอยุธยาตอนปลาย สมุหนายกดูแลหัวเมืองฝ่ายเหนือทั้งด้านทหารและพลเรือน ส่วนสมุหพระกลาโหมดูแลหัวเมืองฝ่ายใต้"
+        },
+        {
+          q: "ในสมัยอยุธยาตอนปลาย 'หัวเมืองชายทะเลด้านตะวันออก' ให้หน่วยงานใดเป็นผู้รับผิดชอบ?",
+          c: ["กรมคลัง", "กรมเวียง", "กรมวัง", "กรมนา"],
+          a: 0,
+          e: "สมเด็จพระเพทราชาโปรดให้กรมคลังรับผิดชอบดูแลหัวเมืองชายทะเลด้านตะวันออก"
+        },
+        {
+          q: "เหตุผลสำคัญที่สมเด็จพระเพทราชาทรงปรับแบ่งเขตดูแลหัวเมืองในสมัยอยุธยาตอนปลายคืออะไร?",
+          c: ["เพื่อจำกัดอำนาจขุนนางผู้ใหญ่ไม่ให้มีอำนาจมากเกินไป", "เพื่อขยายดินแดนไปทางยุโรป", "เพื่อยกเลิกระบบจตุสดมภ์", "เพื่อตั้งเมืองหลวงใหม่"],
+          a: 0,
+          e: "การแบ่งเขตดูแลหัวเมืองให้สมุหนายก สมุหพระกลาโหม และกรมคลัง มีจุดมุ่งหมายเพื่อถ่วงดุลและจำกัดอำนาจขุนนางผู้ใหญ่"
+        },
+        {
+          q: "อาณาจักรอยุธยามีความเจริญรุ่งเรืองยาวนานทั้งหมดกี่ปี?",
+          c: ["417 ปี (พ.ศ. 1893–2310)", "200 ปี", "350 ปี", "500 ปี"],
+          a: 0,
+          e: "อาณาจักรอยุธยาสถาปนาเมื่อ พ.ศ. 1893 และสิ้นสุดเมื่อ พ.ศ. 2310 รวมระยะเวลายาวนานถึง 417 ปี"
+        },
+        {
+          q: "ลักษณะการเมืองการปกครองสมัยอยุธยาตอนกลางและตอนปลายมีความคล้ายคลึงกันในเรื่องใด?",
+          c: ["แบ่งการปกครองเป็นหัวเมืองชั้นใน หัวเมืองชั้นนอก และหัวเมืองประเทศราช", "มีเมืองหน้าด่าน 4 ทิศ", "ยกเลิกตำแหน่งสมุหนายก", "ไม่มีการรวมอำนาจเข้าสู่ศูนย์กลาง"],
+          a: 0,
+          e: "ทั้งสมัยอยุธยาตอนกลางและตอนปลายยังคงโครงสร้างการแบ่งหัวเมืองเป็นชั้นใน ชั้นนอก และประเทศราชเหมือนกัน"
+        },
+        {
+          q: "ข้อใดคือปัจจัยทางภูมิศาสตร์ที่ส่งเสริมความเจริญรุ่งเรืองด้านการเมืองการปกครองของอยุธยา?",
+          c: ["ทำเลที่ตั้งเป็นเกาะมีแม่น้ำล้อมรอบ เหมาะแก่การป้องกันข้าศึก", "ตั้งอยู่บนยอดเขาสูงชัน", "อยู่ติดทะเลทรายอันกว้างใหญ่", "อยู่ห่างไกลจากแม่น้ำทุกสาย"],
+          a: 0,
+          e: "กรุงศรีอยุธยามีลักษณะเป็นเกาะมีแม่น้ำ 3 สายล้อมรอบ จึงเป็นปราการธรรมชาติที่ช่วยป้องกันข้าศึกได้เป็นอย่างดี"
+        },
+        {
+          q: "ข้อใดไม่ใช่หน้าที่ของเจ้าเมืองประเทศราชที่มีต่ออาณาจักรอยุธยา?",
+          c: ["ต้องย้ายมาอาศัยอยู่ในพระราชวังอยุธยาตลอดชีวิต", "ส่งเครื่องราชบรรณาการตามเวลาที่กำหนด", "ส่งกองทัพมาช่วยรบยามเกิดศึกสงคราม", "แสดงความจงรักภักดีต่ออยุธยา"],
+          a: 0,
+          e: "เจ้าเมืองประเทศราชสามารถบริหารบ้านเมืองของตนเองได้โดยอิสระ แต่ต้องส่งเครื่องราชบรรณาการและส่งทัพช่วยรบ"
+        }
+      ],
+      economy: [
+        {
+          q: "รากฐานทางเศรษฐกิจที่สำคัญที่สุดของอาณาจักรอยุธยาคืออะไร?",
+          c: ["การเกษตรกรรม (ทำนาปลูกข้าวและพืชผัก)", "อุตสาหกรรมผลิตเครื่องจักร", "การทำเหมืองทองคำ", "การท่องเที่ยวทางทะเล"],
+          a: 0,
+          e: "อยุธยาตั้งอยู่ในที่ราบลุ่มแม่น้ำอันอุดมสมบูรณ์ จึงมีเกษตรกรรมเป็นรากฐานสำคัญ ทำให้มีอาหารเพียงพอและพึ่งตนเองได้"
+        },
+        {
+          q: "ตลาดบกในสมัยอยุธยามักขายของใช้และเรียกว่า 'ป่า' ข้อใดจับคู่ชื่อตลาดบกกับสินค้าได้ถูกต้อง?",
+          c: ["ป่าโทน ขายเครื่องดนตรี / ป่าตอง ขายเครื่องทองเหลือง", "ป่าโทน ขายปลาแห้ง / ป่าถ่าน ขายผลไม้", "ป่าตอง ขายข้าวสาร / ป่าถ่าน ขายเครื่องดนตรี", "ป่าโทน ขายอาวุธปืน / ป่าตอง ขายงาช้าง"],
+          a: 0,
+          e: "ตลาดบกสมัยอยุธยา เช่น ป่าโทนขายเครื่องดนตรี ป่าตองขายเครื่องทองเหลือง และป่าถ่านขายถ่าน"
+        },
+        {
+          q: "สินค้าใดต่อไปนี้เป็น 'สินค้าต้องห้าม' ที่ผูกขาดโดยกรมพระคลังสินค้า?",
+          c: ["ไม้กฤษณา ไม้ฝาง งาช้าง รังนก อาวุธปืน", "ข้าวสาร เกลือ ปลาแห้ง", "ขนม ผลไม้ น้ำมันพืช", "เครื่องดนตรี ถ่าน เครื่องทองเหลือง"],
+          a: 0,
+          e: "ไม้กฤษณา ไม้ฝาง งาช้าง รังนก และอาวุธปืน เป็นสินค้าต้องห้ามที่ต้องซื้อขายผ่านกรมพระคลังสินค้าเท่านั้น"
+        },
+        {
+          q: "สมัยอยุธยา การค้าขายสินค้าต้องห้ามกับต่างประเทศต้องผ่านการตรวจสอบจากบุคคลใด?",
+          c: ["เจ้ากรมโกษาธิบดี (พระคลัง)", "สมุหพระกลาโหม", "สมุหนายก", "ผู้รั้งเมือง"],
+          a: 0,
+          e: "การซื้อขายสินค้าต้องห้ามต้องผ่านการตรวจสอบจากกรมพระคลังสินค้า ซึ่งดูแลโดยเจ้ากรมโกษาธิบดี (พระคลัง)"
+        },
+        {
+          q: "ออกญาโกษาธิบดี (ปาน) มีบทบาทสำคัญอย่างไรในสมัยสมเด็จพระนารายณ์มหาราช?",
+          c: ["เป็นพระคลังและหัวหน้าคณะทูตไทยไปเจริญสัมพันธไมตรีกับฝรั่งเศส", "เป็นผู้ก่อตั้งอาณาจักรอยุธยา", "เป็นผู้ตรากฎหมายศักดินา", "เป็นเจ้าเมืองประเทศราชมะละกา"],
+          a: 0,
+          e: "ออกญาโกษาธิบดี (ปาน) เป็นพระคลังผู้มีชื่อเสียง เคยเป็นหัวหน้าคณะทูตไทยไปเจริญสัมพันธไมตรีกับฝรั่งเศส"
+        },
+        {
+          q: "หน่วยงาน 'กรมท่า' (กรมท่าขวาและกรมท่าซ้าย) จัดตั้งขึ้นในสมัยใดเพื่อดูแลการค้ากับต่างประเทศ?",
+          c: ["สมัยสมเด็จพระบรมไตรโลกนาถ", "สมัยสมเด็จพระเพทราชา", "สมัยสมเด็จพระรามาธิบดีที่ 1", "สมัยกรุงธนบุรี"],
+          a: 0,
+          e: "มีการจัดตั้งหน่วยงานกรมท่าขึ้นในสมัยสมเด็จพระบรมไตรโลกนาถ แบ่งเป็นกรมท่าขวาและกรมท่าซ้าย"
+        },
+        {
+          q: "เงินตราในสมัยอยุธยาที่ทำจากเปลือกหอยและมีค่าเป็นเงินปลีกเรียกว่าอะไร?",
+          c: ["เบี้ย", "เงินพดด้วง", "ธนบัตร", "เหรียญกษาปณ์"],
+          a: 0,
+          e: "เบี้ยทำจากเปลือกหอยมีค่าเป็นเงินปลีก ส่วนเงินพดด้วงทำจากโลหะเงิน ใช้ในการค้าขายที่ขยายตัวกว้างขวาง"
+        },
+        {
+          q: "ภาษีผ่านด่านที่เก็บอัตรา 10 ชัก 1 หรือเก็บตามขนาดเรือ (ค่าปากเรือ) เรียกว่าอะไร?",
+          c: ["จกอบ หรือ จังกอบ", "อากรค่านา (หางข้าว)", "ส่วย", "ฤชา"],
+          a: 0,
+          e: "จกอบหรือจังกอบเป็นภาษีผ่านด่าน (10 ชัก 1 / ค่าปากเรือ) ส่วนอากรเก็บจากอาชีพ เช่น อากรค่านาเก็บเป็นข้าวเรียก 'หางข้าว'"
+        }
+      ]
+    };
+
+    const FACTS = [
+      "📜 อาณาจักรอยุธยามีความเจริญรุ่งเรืองยาวนานถึง 417 ปี (พ.ศ. 1893–2310) โดยมีพระมหากษัตริย์ปกครองโดยยึดหลักทศพิธราชธรรม",
+      "📜 พิธีถือน้ำพระพิพัฒน์สัตยา เป็นกุศโลบายทางจิตวิทยาเพื่อหล่อหลอมข้าราชการให้ตั้งอยู่ในความซื่อสัตย์สุจริตและจงรักภักดี",
+      "📜 เมืองไชยา (ปัจจุบันเป็นอำเภอหนึ่งในจังหวัดสุราษฎร์ธานี) เคยเป็นหัวเมืองชั้นนอกที่สำคัญและเป็นศูนย์กลางการค้าและพระพุทธศาสนา",
+      "📜 สมเด็จพระบรมไตรโลกนาถ เสด็จพระราชสมภพเมื่อ พ.ศ. 1974 และขึ้นครองราชย์เป็นรัชกาลที่ 8 แห่งอยุธยาเมื่อ พ.ศ. 1991",
+      "📜 ตลาดบกสมัยอยุธยามักเรียกว่า 'ป่า' ตามชนิดของใช้ที่ขาย เช่น ป่าโทน (เครื่องดนตรี), ป่าตอง (เครื่องทองเหลือง), ป่าถ่าน (ถ่าน)",
+      "📜 อาวุธปืนเป็นสินค้าต้องห้ามที่ชาวต่างชาติจะขายตรงให้ชาวอยุธยาไม่ได้ เพราะอาจเป็นอันตรายต่ออำนาจทางการเมืองภายใน",
+      "📜 เงินพดด้วงทำจากโลหะเงิน ส่วนเบี้ยทำจากเปลือกหอย ระบบเงินตราทำให้อยุธยาค้าขายหมุนเวียนและขยายตัวได้อย่างกว้างขวาง",
+      "📜 อากรค่านาในสมัยอยุธยาเก็บเป็นข้าวเข้าฉางหลวงเรียกว่า 'หางข้าว' เพื่อสำรองเป็นเสบียงอาหารของแผ่นดิน"
+    ];
+
+    const LESSON = [
+      {
+        title: "👑 หมวด 1: การปกครองสมัยอยุธยาตอนต้น (พ.ศ. 1893–1991)",
+        points: [
+          "พระมหากษัตริย์ทรงเป็น <strong>สมมติเทพ</strong> แต่ปกครองด้วยหลัก <strong>ทศพิธราชธรรม</strong> มีพิธีราชาภิเษกและพิธีถือน้ำพระพิพัฒน์สัตยา",
+          "<strong>สมเด็จพระรามาธิบดีที่ 1 (พระเจ้าอู่ทอง)</strong> แบ่งส่วนราชการเป็น 3 ส่วน: ส่วนกลาง, ส่วนหัวเมือง, และหัวเมืองประเทศราช",
+          "<strong>ส่วนกลาง (จตุสดมภ์ 4 กรม):</strong> กรมเวียง (ความสงบสุข/ปราบโจร), กรมวัง (พิพากษาคดี/ราชสำนัก), กรมคลัง (เก็บภาษี/การเงิน), กรมนา (ทำนา/เสบียง)",
+          "<strong>ส่วนหัวเมือง:</strong> เมืองหน้าด่าน 4 ทิศ (เหนือ-ลพบุรี, ใต้-พระประแดง, ตะวันออก-นครนายก, ตะวันตก-สุพรรณบุรี), หัวเมืองชั้นใน, หัวเมืองชั้นนอก",
+          "<strong>หัวเมืองประเทศราช:</strong> เช่น สุโขทัย มะริด ทวาย ปกครองตนเองได้แต่ต้องส่งเครื่องราชบรรณาการและส่งกองทัพช่วยรบ"
+        ]
+      },
+      {
+        title: "⚔️ หมวด 2: การปกครองสมัยอยุธยาตอนกลาง (พ.ศ. 1991–2231)",
+        points: [
+          "<strong>สมเด็จพระบรมไตรโลกนาถ (รัชกาลที่ 8)</strong> ทรงปฏิรูปการปกครองและรวมอำนาจเข้าสู่ศูนย์กลาง พร้อมตรากฎหมาย <strong>ระบบศักดินา</strong>",
+          "<strong>แยกฝ่ายทหารและพลเรือน:</strong> ฝ่ายทหารมี <strong>สมุหพระกลาโหม</strong> ดูแล / ฝ่ายพลเรือนมี <strong>สมุหนายก</strong> ดูแลและควบคุมจตุสดมภ์",
+          "<strong>เปลี่ยนชื่อจตุสดมภ์:</strong> กรมเวียง→นครบาล, กรมวัง→ธรรมาธิกรณ์, กรมคลัง→โกษาธิบดี, กรมนา→เกษตราธิการ",
+          "<strong>ปฏิรูปหัวเมือง:</strong> ยกเลิกเมืองลูกหลวง เหลือ <strong>หัวเมืองชั้นใน (เมืองจัตวา)</strong> ปกครองโดย 'ผู้รั้ง' และ <strong>หัวเมืองชั้นนอก (เมืองพระยามหานคร)</strong> แบ่งเป็นชั้นเอก (พิษณุโลก นครราชสีมา นครศรีธรรมราช), ชั้นโท (กำแพงเพชร จันทบุรี), ชั้นตรี (ชุมพร นครสวรรค์)"
+        ]
+      },
+      {
+        title: "🏛️ หมวด 3: สมัยอยุธยาตอนปลายและปัจจัยความเจริญ (พ.ศ. 2231–2310)",
+        points: [
+          "<strong>สมเด็จพระเพทราชา</strong> ทรงปรับแบ่งเขตดูแลหัวเมืองเพื่อจำกัดอำนาจขุนนางผู้ใหญ่ไม่ให้มีอำนาจมากเกินไป",
+          "<strong>แบ่งเป็น 3 เขต:</strong> หัวเมืองฝ่ายเหนือ (สมุหนายกดูแลทั้งทหารและพลเรือน), หัวเมืองฝ่ายใต้ (สมุหพระกลาโหมดูแลทั้งทหารและพลเรือน), หัวเมืองชายทะเลด้านตะวันออก (กรมคลังดูแล)",
+          "<strong>ปัจจัยความเจริญทางการเมือง:</strong> ทำเลที่ตั้งเป็นเกาะมีแม่น้ำล้อมรอบเหมาะป้องกันข้าศึก และพระมหากษัตริย์ทรงยึดหลักธรรมทางพระพุทธศาสนา",
+          "<strong>ปัจจัยความเจริญทางเศรษฐกิจ:</strong> อยู่ไม่ไกลจากทะเลเหมาะเป็นศูนย์กลางการค้า และมีทรัพยากรธรรมชาติอุดมสมบูรณ์"
+        ]
+      },
+      {
+        title: "💰 หมวด 4: เศรษฐกิจ การค้า เงินตรา และภาษีอากร",
+        points: [
+          "<strong>เกษตรกรรม:</strong> รากฐานสำคัญในที่ราบลุ่มแม่น้ำ ปลูกข้าวและพืชผัก มีกุ้ง หอย ปู ปลา อุดมสมบูรณ์",
+          "<strong>ตลาดบก (ป่า):</strong> ขายของใช้ เช่น ป่าโทน (เครื่องดนตรี), ป่าตอง (เครื่องทองเหลือง), ป่าถ่าน (ถ่าน) / <strong>ตลาดน้ำ:</strong> ขายของกินค้าขายเสรี",
+          "<strong>การค้าต่างประเทศ:</strong> ผูกขาดสินค้าต้องห้าม (ไม้กฤษณา ไม้ฝาง งาช้าง รังนก อาวุธปืน) โดย <strong>กรมพระคลังสินค้า</strong> มี <strong>กรมท่าขวา-ซ้าย</strong> และพระคลังผู้มีชื่อเสียงคือ <strong>ออกญาโกษาธิบดี (ปาน)</strong>",
+          "<strong>เงินตราและภาษี:</strong> ใช้ <strong>เบี้ย</strong> (เปลือกหอย-เงินปลีก) และ <strong>เงินพดด้วง</strong> (โลหะเงิน) เก็บภาษี <strong>จกอบ/จังกอบ</strong> (ผ่านด่าน 10 ชัก 1, ค่าปากเรือ) และ <strong>อากร</strong> (เช่น อากรค่านาเก็บเป็นข้าวเรียก 'หางข้าว')"
+        ]
+      }
+    ];
+
+    // โครงสร้างกระดาน 28 ช่อง (0–27 เดินตามเข็มนาฬิการอบ Grid 10×6)
+    const BOARD_CELLS = [
+      { idx: 0,  r: 1, c: 1,  type: "start",   label: "จุดเริ่มต้น", sub: "กรุงศรีอยุธยา", icon: "🏰" },
+      { idx: 1,  r: 1, c: 2,  type: "quiz",    catIdx: 0 },
+      { idx: 2,  r: 1, c: 3,  type: "quiz",    catIdx: 1 },
+      { idx: 3,  r: 1, c: 4,  type: "quiz",    catIdx: 2 },
+      { idx: 4,  r: 1, c: 5,  type: "quiz",    catIdx: 3 },
+      { idx: 5,  r: 1, c: 6,  type: "bonus",   label: "ลมมรสุมหนุนสำเภา", sub: "เดินหน้า +3", icon: "⛵" },
+      { idx: 6,  r: 1, c: 7,  type: "quiz",    catIdx: 0 },
+      { idx: 7,  r: 1, c: 8,  type: "quiz",    catIdx: 1 },
+      { idx: 8,  r: 1, c: 9,  type: "fact",    label: "จดหมายเหตุกรุงศรี", sub: "ความรู้ +5", icon: "📜" },
+      { idx: 9,  r: 1, c: 10, type: "quiz",    catIdx: 2 },
+
+      { idx: 10, r: 2, c: 10, type: "quiz",    catIdx: 3 },
+      { idx: 11, r: 3, c: 10, type: "hazard",  label: "ศึกข้าศึกประชิดด่าน", sub: "ถอย -3 / ป้องกันได้", icon: "🛡️" },
+      { idx: 12, r: 4, c: 10, type: "quiz",    catIdx: 0 },
+      { idx: 13, r: 5, c: 10, type: "quiz",    catIdx: 1 },
+
+      { idx: 14, r: 6, c: 10, type: "quiz",    catIdx: 2 },
+      { idx: 15, r: 6, c: 9,  type: "quiz",    catIdx: 3 },
+      { idx: 16, r: 6, c: 8,  type: "bonus",   label: "ลมมรสุมหนุนสำเภา", sub: "เดินหน้า +3", icon: "⛵" },
+      { idx: 17, r: 6, c: 7,  type: "quiz",    catIdx: 0 },
+      { idx: 18, r: 6, c: 6,  type: "quiz",    catIdx: 1 },
+      { idx: 19, r: 6, c: 5,  type: "fact",    label: "จดหมายเหตุกรุงศรี", sub: "ความรู้ +5", icon: "📜" },
+      { idx: 20, r: 6, c: 4,  type: "quiz",    catIdx: 2 },
+      { idx: 21, r: 6, c: 3,  type: "quiz",    catIdx: 3 },
+      { idx: 22, r: 6, c: 2,  type: "hazard",  label: "ศึกข้าศึกประชิดด่าน", sub: "ถอย -3 / ป้องกันได้", icon: "🛡️" },
+      { idx: 23, r: 6, c: 1,  type: "quiz",    catIdx: 0 },
+
+      { idx: 24, r: 5, c: 1,  type: "quiz",    catIdx: 1 },
+      { idx: 25, r: 4, c: 1,  type: "fact",    label: "จดหมายเหตุกรุงศรี", sub: "ความรู้ +5", icon: "📜" },
+      { idx: 26, r: 3, c: 1,  type: "quiz",    catIdx: 3 },
+      { idx: 27, r: 2, c: 1,  type: "finish",  label: "เส้นชัย ๔๑๗ ปี", sub: "โบนัส +20", icon: "🏆" }
+    ];
+
+    const TEAM_PRESETS = [
+      { name: "ทีมกรุงศรี", color: "#B45309", icon: "👑" },
+      { name: "ทีมจตุสดมภ์", color: "#DC2626", icon: "⚔️" },
+      { name: "ทีมสำเภาทอง", color: "#047857", icon: "⛵" },
+      { name: "ทีมโกษาปาน", color: "#2563EB", icon: "📜" },
+      { name: "ทีมเมืองหน้าด่าน", color: "#7C3AED", icon: "🛡️" },
+      { name: "ทีมพดด้วง", color: "#DB2777", icon: "💰" }
+    ];
+
+    const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    // =========================================================================
+    // 3. ระบบเสียง Web Audio API
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "click") {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(720, now + 0.06);
+          g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.07);
+        } else if (type === "dice") {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(280 + Math.random() * 260, now);
+          g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.055);
+        } else if (type === "step") {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(440, now); o.frequency.exponentialRampToValueAtTime(600, now + 0.07);
+          g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.085);
+        } else if (type === "correct" || type === "bonus") {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "triangle"; o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.13, now + i * 0.07); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.16);
+            o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.17);
+          });
+        } else if (type === "wrong" || type === "hazard") {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(260, now); o.frequency.linearRampToValueAtTime(165, now + 0.22);
+          g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.25);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "triangle"; o.frequency.setValueAtTime(f, now + i * 0.09);
+            g.gain.setValueAtTime(0.14, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
+            o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.29);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. แบนเนอร์ Google Drive + localStorage + Toast
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      try {
+        if (!url || typeof url !== "string") return null;
+        for (const p of [/\/file\/d\/([a-zA-Z0-9_-]+)/, /[?&]id=([a-zA-Z0-9_-]+)/, /\/d\/([a-zA-Z0-9_-]+)/]) {
+          const m = url.match(p);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      } catch (e) { return null; }
+    }
+
+    function setupBanner() {
+      const wrapper = document.getElementById("bannerImageWrapper");
+      const imgEl = document.getElementById("bannerImageEl");
+      const fallbackEl = document.getElementById("bannerFallback");
+      try {
+        const rawUrl = (BANNER_IMAGE_URL || "").trim();
+        if (!rawUrl) { wrapper.classList.add("hidden"); fallbackEl.classList.remove("hidden"); return; }
+        const driveId = extractGoogleDriveId(rawUrl);
+        const primaryUrl = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : rawUrl;
+        const backupUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000` : null;
+        let triedBackup = false;
+        imgEl.onload = () => { wrapper.classList.remove("hidden"); fallbackEl.classList.add("hidden"); };
+        imgEl.onerror = () => {
+          if (backupUrl && !triedBackup) { triedBackup = true; imgEl.src = backupUrl; }
+          else { wrapper.classList.add("hidden"); fallbackEl.classList.remove("hidden"); }
+        };
+        imgEl.src = primaryUrl;
+      } catch (e) {
+        wrapper.classList.add("hidden"); fallbackEl.classList.remove("hidden");
+      }
+    }
+
+    function getDefaultSeriesData() {
+      return {
+        studentName: "", studentClass: "", studentNo: "",
+        completed: { knowledge: false, worksheet: false, game_bingo: false, game_boardgame: false, game_matching: false, game_jigsaw: false, game_snakes: false, game_wheel: false, posttest: false },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      const defaults = getDefaultSeriesData();
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
+          studentClass: typeof parsed.studentClass === "string" ? parsed.studentClass : "",
+          studentNo: typeof parsed.studentNo === "string" ? parsed.studentNo : "",
+          completed: Object.assign({}, defaults.completed, parsed.completed || {}),
+          scores: parsed.scores && typeof parsed.scores === "object" ? parsed.scores : {}
+        };
+      } catch (e) { return defaults; }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-700 text-white border-emerald-500",
+        info: "bg-primary text-white border-amber-400",
+        error: "bg-secondary text-white border-red-400"
+      };
+      const icons = { success: "fa-circle-check", info: "fa-circle-info", error: "fa-circle-exclamation" };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border-2 shadow-xl font-heading text-sm ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 5. สถานะเกม (Setup & Gameplay State)
+    // =========================================================================
+    let selectedTeamCount = 2;
+    let useTimer = true;
+    let teams = [];
+    let currentTeamIdx = 0;
+    let turnNumber = 1;
+    let isBusy = false;
+    let usedQuestionIndices = { early: [], middle: [], late: [], economy: [] };
+    let questionTimerInterval = null;
+    let currentEventCallback = null;
+
+    // หน้าจอตั้งค่า
+    function renderSetupTeamCount() {
+      const container = document.getElementById("teamCountSelector");
+      container.innerHTML = [2, 3, 4, 5, 6].map(num => `
+        <button type="button" onclick="selectTeamCount(${num})" class="py-2.5 rounded-xl font-heading font-bold text-sm sm:text-base border-2 transition cursor-pointer ${
+          selectedTeamCount === num
+            ? "bg-primary text-white border-primary shadow-md"
+            : "bg-cream hover:bg-amber-100 text-ink border-amber-200"
+        }">${num} ทีม</button>
+      `).join("");
+    }
+
+    function renderTeamInputs() {
+      const container = document.getElementById("teamInputsContainer");
+      container.innerHTML = "";
+      for (let i = 0; i < selectedTeamCount; i++) {
+        const preset = TEAM_PRESETS[i];
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-2xl bg-cream/80 border-2 border-amber-200 flex items-center gap-2.5";
+        card.innerHTML = `
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-white shrink-0 shadow-xs" style="background:${preset.color};">${preset.icon}</span>
+          <div class="flex-1 min-w-0">
+            <label class="block text-[11px] font-heading font-bold text-amber-900/70">ทีมที่ ${i + 1}</label>
+            <input id="teamNameInput_${i}" type="text" value="${preset.name}" maxlength="18" class="w-full px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-ink font-heading font-bold text-sm focus:outline-none focus:border-primary" />
+          </div>
+          <input id="teamColorInput_${i}" type="color" value="${preset.color}" class="w-8 h-8 rounded-lg border border-amber-300 cursor-pointer shrink-0" title="เลือกสีประจำทีม" />
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function selectTeamCount(num) {
+      playSound("click");
+      selectedTeamCount = num;
+      renderSetupTeamCount();
+      renderTeamInputs();
+    }
+
+    function switchScreen(screenId) {
+      ["setup", "game", "result"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== screenId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // เริ่มเกม
+    function startGame(keepExistingTeams = false) {
+      if (!keepExistingTeams) {
+        teams = [];
+        for (let i = 0; i < selectedTeamCount; i++) {
+          const nameEl = document.getElementById(`teamNameInput_${i}`);
+          const colorEl = document.getElementById(`teamColorInput_${i}`);
+          const preset = TEAM_PRESETS[i];
+          teams.push({
+            id: i,
+            name: (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : preset.name,
+            color: (colorEl && colorEl.value) ? colorEl.value : preset.color,
+            icon: preset.icon,
+            pos: 0,
+            score: 0,
+            correct: 0,
+            wrong: 0,
+            medals: { early: 0, middle: 0, late: 0, economy: 0 }
+          });
+        }
+      } else {
+        teams.forEach(t => {
+          t.pos = 0; t.score = 0; t.correct = 0; t.wrong = 0;
+          t.medals = { early: 0, middle: 0, late: 0, economy: 0 };
+        });
+      }
+
+      useTimer = document.getElementById("timerToggleCheckbox").checked;
+      currentTeamIdx = 0;
+      turnNumber = 1;
+      isBusy = false;
+      usedQuestionIndices = { early: [], middle: [], late: [], economy: [] };
+
+      switchScreen("game");
+      buildBoardUI();
+      updateBoardAndSideUI("พร้อมออกเดินทาง! กดปุ่มทอยลูกเต๋าเพื่อเริ่มเกม");
+      playSound("correct");
+    }
+
+    // =========================================================================
+    // 6. สร้างกระดาน 28 ช่อง + อัปเดตตำแหน่งหมากและตารางคะแนน
+    // =========================================================================
+    function buildBoardUI() {
+      const grid = document.getElementById("boardGrid");
+      grid.innerHTML = "";
+
+      // สร้างช่อง 0-27
+      BOARD_CELLS.forEach(cell => {
+        const div = document.createElement("div");
+        div.id = `board_cell_${cell.idx}`;
+        div.style.gridRow = cell.r;
+        div.style.gridColumn = cell.c;
+
+        let bgStyle = "#FFFFFF";
+        let borderCol = "#FDE68A";
+        let icon = cell.icon || "";
+        let title = cell.label || "";
+        let sub = cell.sub || "";
+
+        if (cell.type === "quiz") {
+          const cat = CATEGORIES[cell.catIdx];
+          bgStyle = cat.bgLight;
+          borderCol = cat.color;
+          icon = cat.icon;
+          title = cat.name;
+          sub = "+10 คะแนน";
+        } else if (cell.type === "start") {
+          bgStyle = "#FEF3C7"; borderCol = "#B45309";
+        } else if (cell.type === "bonus") {
+          bgStyle = "#E0F2FE"; borderCol = "#0284C7";
+        } else if (cell.type === "hazard") {
+          bgStyle = "#FEE2E2"; borderCol = "#DC2626";
+        } else if (cell.type === "fact") {
+          bgStyle = "#ECFDF5"; borderCol = "#059669";
+        } else if (cell.type === "finish") {
+          bgStyle = "linear-gradient(135deg, #FEF08A, #FDBA74)"; borderCol = "#B45309";
+        }
+
+        div.className = "board-cell";
+        div.style.background = bgStyle;
+        div.style.borderColor = borderCol;
+
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-heading font-bold px-1.5 py-0.2 rounded-md bg-white/80 text-ink border border-amber-200/70">${cell.idx}</span>
+            <span class="text-sm leading-none">${icon}</span>
+          </div>
+          <div class="text-[10px] font-heading font-bold text-ink leading-tight line-clamp-2 mt-0.5">${title}</div>
+          <div id="pawns_cell_${cell.idx}" class="flex flex-wrap gap-0.5 mt-1 min-h-[22px] items-end"></div>
+        `;
+        grid.appendChild(div);
+      });
+
+      // พื้นที่ตรงกลางกระดาน (grid-column: 2 / 10; grid-row: 2 / 6)
+      const center = document.createElement("div");
+      center.className = "board-center";
+      center.innerHTML = `
+        <div class="relative z-10 text-center space-y-3 max-w-md w-full">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-amber-300 shadow-xs">
+            <span id="centerTeamDot" class="w-4 h-4 rounded-full inline-block"></span>
+            <span class="text-xs font-heading font-bold text-amber-900/70">ตาของ:</span>
+            <span id="centerTeamName" class="text-base sm:text-lg font-heading font-bold text-ink">ทีม</span>
+          </div>
+
+          <div class="flex items-center justify-center gap-5 py-1">
+            <div id="diceDisplay" class="dice-box">⚀</div>
+            <button id="rollDiceBtn" type="button" class="btn-3d px-6 py-4 rounded-2xl bg-secondary hover:bg-red-700 text-white font-heading font-bold text-lg sm:text-xl cursor-pointer">
+              🎲 ทอยลูกเต๋า
+            </button>
+          </div>
+
+          <div id="centerStatusMsg" class="px-4 py-2 rounded-xl bg-white/85 border border-amber-200 text-xs sm:text-sm font-semibold text-ink min-h-[40px] flex items-center justify-center">
+            พร้อมออกเดินทาง!
+          </div>
+
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="centerLessonBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-primary border border-amber-300 font-heading font-bold text-xs cursor-pointer">
+              📖 ทบทวนบทเรียน
+            </button>
+            <button id="centerExitBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-secondary border border-red-200 font-heading font-bold text-xs cursor-pointer">
+              🚪 ออกจากเกม
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(center);
+
+      document.getElementById("rollDiceBtn").addEventListener("click", handleRollDice);
+      document.getElementById("centerLessonBtn").addEventListener("click", openLessonModal);
+      document.getElementById("centerExitBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("exitModal");
+        m.classList.remove("hidden"); m.classList.add("flex");
+      });
+    }
+
+    function updateBoardAndSideUI(statusMsg = null) {
+      // ล้างหมากทุกช่องแล้ววางใหม่
+      for (let i = 0; i < 28; i++) {
+        const pWrap = document.getElementById(`pawns_cell_${i}`);
+        if (pWrap) pWrap.innerHTML = "";
+        const cellEl = document.getElementById(`board_cell_${i}`);
+        if (cellEl) cellEl.classList.remove("cell-active-highlight");
+      }
+
+      teams.forEach((team, idx) => {
+        const pWrap = document.getElementById(`pawns_cell_${team.pos}`);
+        if (pWrap) {
+          const token = document.createElement("span");
+          token.className = `pawn-token ${idx === currentTeamIdx ? "is-current" : ""}`;
+          token.style.backgroundColor = team.color;
+          token.title = `${team.name} (ช่อง ${team.pos})`;
+          token.textContent = team.icon;
+          pWrap.appendChild(token);
+        }
+      });
+
+      const curTeam = teams[currentTeamIdx];
+      const curCell = document.getElementById(`board_cell_${curTeam.pos}`);
+      if (curCell) curCell.classList.add("cell-active-highlight");
+
+      document.getElementById("centerTeamDot").style.backgroundColor = curTeam.color;
+      document.getElementById("centerTeamName").textContent = `${curTeam.icon} ${curTeam.name}`;
+      if (statusMsg) document.getElementById("centerStatusMsg").textContent = statusMsg;
+      document.getElementById("turnCounterBadge").textContent = `รอบที่ ${turnNumber}`;
+
+      // อัปเดตแถบด้านข้าง (#side)
+      const sideList = document.getElementById("sideTeamsList");
+      sideList.innerHTML = teams.map((t, idx) => {
+        const isCurrent = idx === currentTeamIdx;
+        return `
+          <div class="p-3 rounded-2xl border-2 transition ${
+            isCurrent ? "bg-amber-50 border-primary shadow-md" : "bg-cream/50 border-amber-100"
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm text-white shrink-0" style="background:${t.color};">${t.icon}</span>
+                <div class="truncate">
+                  <div class="font-heading font-bold text-sm text-ink truncate">${t.name} ${isCurrent ? "⭐" : ""}</div>
+                  <div class="text-[11px] text-amber-900/70">ช่อง ${t.pos} • ถูก ${t.correct} / ผิด ${t.wrong}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-heading font-bold text-lg text-primary leading-none">${t.score}</div>
+                <div class="text-[10px] text-amber-900/60">คะแนน</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t border-amber-200/60 flex items-center justify-between text-xs">
+              ${CATEGORIES.map(cat => `
+                <span class="px-1.5 py-0.5 rounded-lg bg-white border border-amber-200 font-heading font-bold" title="${cat.name}">
+                  ${cat.icon} ${t.medals[cat.id]}
+                </span>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. กลไกทอยลูกเต๋า เดินหมาก และเหตุการณ์บนช่อง (ป้องกันลูกโซ่)
+    // =========================================================================
+    function handleRollDice() {
+      if (isBusy) return;
+      isBusy = true;
+      const rollBtn = document.getElementById("rollDiceBtn");
+      const diceEl = document.getElementById("diceDisplay");
+      rollBtn.disabled = true;
+      diceEl.classList.add("is-rolling");
+
+      let ticks = 0;
+      const rollInterval = setInterval(() => {
+        const randFace = Math.floor(Math.random() * 6);
+        diceEl.textContent = DICE_FACES[randFace];
+        playSound("dice");
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(rollInterval);
+          diceEl.classList.remove("is-rolling");
+          const steps = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = DICE_FACES[steps - 1];
+          const curTeam = teams[currentTeamIdx];
+          updateBoardAndSideUI(`${curTeam.name} ทอยได้ ${steps} แต้ม! กำลังเดินหน้า...`);
+          moveTeamStepByStep(curTeam, steps);
+        }
+      }, 80);
+    }
+
+    function moveTeamStepByStep(team, steps) {
+      let moved = 0;
+      const stepInterval = setInterval(() => {
+        if (moved < steps && team.pos < 27) {
+          team.pos++;
+          moved++;
+          playSound("step");
+          updateBoardAndSideUI();
+        } else {
+          clearInterval(stepInterval);
+          handleCellLanding(team);
+        }
+      }, 260);
+    }
+
+    function handleCellLanding(team) {
+      const cell = BOARD_CELLS[team.pos];
+
+      if (cell.type === "finish") {
+        team.score += 20;
+        playSound("win");
+        updateBoardAndSideUI(`🏆 ${team.name} เข้าสู่เส้นชัย มหานครศรีอยุธยา ๔๑๗ ปี!`);
+        showEventModal(
+          "🏆",
+          "เข้าสู่เส้นชัย! มหานครศรีอยุธยา ๔๑๗ ปี",
+          `<strong class="text-primary">${team.icon} ${team.name}</strong> เดินทางมาถึงช่อง 27 เป็นทีมแรก! รับโบนัส <strong>+20 คะแนน</strong> และจบเกมเพื่อตัดสินผู้ชนะจากคะแนนรวมสูงสุด!`,
+          () => finishGame()
+        );
+        return;
+      }
+
+      if (cell.type === "quiz") {
+        openQuestionModal(team, cell.catIdx);
+        return;
+      }
+
+      if (cell.type === "bonus") {
+        playSound("bonus");
+        const oldPos = team.pos;
+        const newPos = Math.min(27, team.pos + 3);
+        showEventModal(
+          "⛵",
+          "ช่องโบนัส: ลมมรสุมหนุนสำเภา!",
+          `เรือสำเภาของ <strong>${team.name}</strong> ได้ลมมรสุมพัดหนุน เดินหน้าทันที <strong>+3 ช่อง</strong> (จากช่อง ${oldPos} ➡️ ช่อง ${newPos})`,
+          () => {
+            team.pos = newPos;
+            updateBoardAndSideUI(`${team.name} ได้ลมมรสุมหนุน เดินหน้าถึงช่อง ${newPos}!`);
+            if (team.pos === 27) {
+              team.score += 20;
+              playSound("win");
+              finishGame();
+            } else {
+              nextTurn(); // ป้องกันเหตุการณ์ซ้อนลูกโซ่ จบเทิร์นทันที
+            }
+          }
+        );
+        return;
+      }
+
+      if (cell.type === "hazard") {
+        if (team.medals.early > 0) {
+          playSound("bonus");
+          team.score += 5;
+          showEventModal(
+            "🛡️",
+            "ป้องกันศึกสำเร็จ! (มีเหรียญการปกครองตอนต้น 👑)",
+            `<strong>${team.name}</strong> พบศึกข้าศึกประชิดด่าน แต่มีเหรียญ <strong>👑 การปกครองตอนต้น</strong> ช่วยวางแผนป้องกันเมืองได้! ไม่ต้องถอยหลัง และรับโบนัส <strong>+5 คะแนน</strong>`,
+            () => {
+              updateBoardAndSideUI(`${team.name} ป้องกันศึกได้สำเร็จ รับ +5 คะแนน!`);
+              nextTurn();
+            }
+          );
+        } else {
+          playSound("hazard");
+          const oldPos = team.pos;
+          const newPos = Math.max(0, team.pos - 3);
+          showEventModal(
+            "⚔️",
+            "ช่องอุปสรรค: ศึกข้าศึกประชิดด่าน!",
+            `<strong>${team.name}</strong> ยังไม่มีเหรียญ 👑 การปกครองตอนต้น สำหรับป้องกันเมือง จึงต้องถอยหลัง <strong>-3 ช่อง</strong> (จากช่อง ${oldPos} ➡️ ช่อง ${newPos})`,
+            () => {
+              team.pos = newPos;
+              updateBoardAndSideUI(`${team.name} ถอยหลังมาที่ช่อง ${newPos}`);
+              nextTurn(); // จบเทิร์นทันที ป้องกันลูกโซ่
+            }
+          );
+        }
+        return;
+      }
+
+      if (cell.type === "fact") {
+        playSound("bonus");
+        const factText = FACTS[Math.floor(Math.random() * FACTS.length)];
+        team.score += 5;
+        showEventModal(
+          "📜",
+          "จดหมายเหตุกรุงศรี (+5 คะแนน)",
+          `<div class="text-left space-y-2"><p>${factText}</p><p class="text-emerald-700 font-heading font-bold">✨ ${team.name} อ่านเกร็ดความรู้สำเร็จ รับ +5 คะแนน!</p></div>`,
+          () => {
+            updateBoardAndSideUI(`${team.name} อ่านจดหมายเหตุกรุงศรี รับ +5 คะแนน!`);
+            nextTurn();
+          }
+        );
+        return;
+      }
+
+      nextTurn();
+    }
+
+    function nextTurn() {
+      currentTeamIdx = (currentTeamIdx + 1) % teams.length;
+      if (currentTeamIdx === 0) turnNumber++;
+      isBusy = false;
+      const rollBtn = document.getElementById("rollDiceBtn");
+      if (rollBtn) rollBtn.disabled = false;
+      updateBoardAndSideUI(`ถึงตาของ ${teams[currentTeamIdx].name} ทอยลูกเต๋า!`);
+    }
+
+    // =========================================================================
+    // 8. Modal คำถาม (สุ่มไม่ซ้ำ + สลับตัวเลือก + จับเวลา 30 วิ)
+    // =========================================================================
+    function getNextQuestion(catId) {
+      const bank = QUESTIONS_BANK[catId];
+      if (usedQuestionIndices[catId].length >= bank.length) {
+        usedQuestionIndices[catId] = [];
+      }
+      const available = bank.map((_, i) => i).filter(i => !usedQuestionIndices[catId].includes(i));
+      const pickedIdx = available[Math.floor(Math.random() * available.length)];
+      usedQuestionIndices[catId].push(pickedIdx);
+      return bank[pickedIdx];
+    }
+
+    function openQuestionModal(team, catIdx) {
+      const cat = CATEGORIES[catIdx];
+      const qObj = getNextQuestion(cat.id);
+
+      // สลับลำดับตัวเลือก
+      const shuffledChoices = qObj.c.map((text, idx) => ({ text, isCorrect: idx === qObj.a }))
+        .sort(() => Math.random() - 0.5);
+
+      const catBadge = document.getElementById("qModalCatBadge");
+      catBadge.textContent = `${cat.icon} ${cat.name}`;
+      catBadge.style.backgroundColor = cat.color;
+      document.getElementById("qModalTeamBadge").textContent = `${team.icon} ${team.name}`;
+      document.getElementById("qModalQuestionText").textContent = qObj.q;
+
+      const fbEl = document.getElementById("qModalFeedback");
+      const contWrap = document.getElementById("qModalContinueWrap");
+      fbEl.classList.add("hidden");
+      contWrap.classList.add("hidden");
+
+      const optsContainer = document.getElementById("qModalOptions");
+      optsContainer.innerHTML = "";
+      let answered = false;
+
+      const finalizeAnswer = (isCorrect, isTimeout = false) => {
+        if (answered) return;
+        answered = true;
+        if (questionTimerInterval) clearInterval(questionTimerInterval);
+
+        optsContainer.querySelectorAll("button").forEach(b => b.disabled = true);
+        fbEl.classList.remove("hidden");
+        contWrap.classList.remove("hidden");
+
+        if (isCorrect) {
+          team.score += 10;
+          team.correct++;
+          team.medals[cat.id]++;
+          playSound("correct");
+          fbEl.className = "p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 text-sm sm:text-base leading-relaxed space-y-1";
+          fbEl.innerHTML = `<div class="font-heading font-bold text-base">🎉 ตอบถูกต้อง! รับ +10 คะแนน และเหรียญ ${cat.icon} ${cat.name}</div><div>${qObj.e}</div>`;
+        } else {
+          team.wrong++;
+          team.pos = Math.max(0, team.pos - 1);
+          playSound("wrong");
+          fbEl.className = "p-4 rounded-2xl border-2 border-red-300 bg-red-50 text-red-900 text-sm sm:text-base leading-relaxed space-y-1";
+          fbEl.innerHTML = `<div class="font-heading font-bold text-base">${isTimeout ? "⏰ หมดเวลา!" : "❌ ตอบยังไม่ถูก!"} ถอยหลัง 1 ช่อง (อยู่ที่ช่อง ${team.pos})</div><div><strong>เฉลย:</strong> ${qObj.c[qObj.a]} — ${qObj.e}</div>`;
+        }
+
+        updateBoardAndSideUI();
+      };
+
+      shuffledChoices.forEach((choice, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "p-3.5 rounded-2xl border-2 border-amber-200 bg-white hover:bg-amber-50 hover:border-primary text-left font-body font-semibold text-sm sm:text-base text-ink transition cursor-pointer";
+        btn.textContent = `${["ก.", "ข.", "ค.", "ง."][i]} ${choice.text}`;
+        btn.addEventListener("click", () => {
+          if (answered) return;
+          if (choice.isCorrect) {
+            btn.className = "p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-900 text-left font-body font-bold text-sm sm:text-base";
+          } else {
+            btn.className = "p-3.5 rounded-2xl border-2 border-red-400 bg-red-100 text-red-900 text-left font-body font-bold text-sm sm:text-base";
+          }
+          finalizeAnswer(choice.isCorrect, false);
+        });
+        optsContainer.appendChild(btn);
+      });
+
+      // ตั้งค่าจับเวลา 30 วินาที
+      const timerWrap = document.getElementById("qTimerWrap");
+      const timerBarWrap = document.getElementById("qTimerBarContainer");
+      const timerText = document.getElementById("qTimerText");
+      const timerBarFill = document.getElementById("qTimerBarFill");
+
+      if (questionTimerInterval) clearInterval(questionTimerInterval);
+      if (useTimer) {
+        timerWrap.classList.remove("hidden");
+        timerBarWrap.classList.remove("hidden");
+        let timeLeft = 30;
+        timerText.textContent = timeLeft;
+        timerBarFill.style.width = "100%";
+        questionTimerInterval = setInterval(() => {
+          timeLeft--;
+          timerText.textContent = timeLeft;
+          timerBarFill.style.width = `${(timeLeft / 30) * 100}%`;
+          if (timeLeft <= 0) {
+            clearInterval(questionTimerInterval);
+            finalizeAnswer(false, true);
+          }
+        }, 1000);
+      } else {
+        timerWrap.classList.add("hidden");
+        timerBarWrap.classList.add("hidden");
+      }
+
+      document.getElementById("qModalContinueBtn").onclick = () => {
+        playSound("click");
+        const m = document.getElementById("questionModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+        nextTurn();
+      };
+
+      const modal = document.getElementById("questionModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    // Modal เหตุการณ์พิเศษ
+    function showEventModal(icon, title, bodyHtml, onOk) {
+      document.getElementById("eventModalIcon").textContent = icon;
+      document.getElementById("eventModalTitle").textContent = title;
+      document.getElementById("eventModalBody").innerHTML = bodyHtml;
+      currentEventCallback = onOk;
+      const m = document.getElementById("eventModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+
+    // =========================================================================
+    // 9. จบเกม & สรุปผล (#result) + บันทึก localStorage
+    // =========================================================================
+    function finishGame() {
+      const sorted = teams.slice().sort((a, b) => b.score - a.score || b.pos - a.pos);
+      const winner = sorted[0];
+
+      // บันทึกความคืบหน้าลง SERIES_STORAGE_KEY
+      const sData = loadSeriesData();
+      sData.completed.game_boardgame = true;
+      sData.scores.game_boardgame = `${winner.score} คะแนน (${winner.name})`;
+      saveSeriesData(sData);
+
+      document.getElementById("winnerTitleText").textContent = `ผู้ชนะคือ ${winner.icon} ${winner.name}!`;
+      document.getElementById("winnerSubText").textContent = `ทำคะแนนรวมสูงสุดได้ ${winner.score} คะแนน • บันทึกความคืบหน้าลงชุดบทเรียนเรียบร้อยแล้ว`;
+
+      const rankIcons = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣"];
+      document.getElementById("resultRankingsList").innerHTML = sorted.map((t, idx) => `
+        <div class="p-4 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          idx === 0 ? "bg-amber-50 border-amber-400 shadow-md" : "bg-cream/60 border-amber-200"
+        }">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl sm:text-3xl shrink-0">${rankIcons[idx] || idx + 1}</span>
+            <span class="w-10 h-10 rounded-full flex items-center justify-center text-xl text-white shrink-0" style="background:${t.color};">${t.icon}</span>
+            <div>
+              <div class="font-heading font-bold text-lg text-ink">${t.name}</div>
+              <div class="text-xs text-amber-900/75">ตำแหน่งช่อง ${t.pos} • ตอบถูก ${t.correct} ข้อ / ผิด ${t.wrong} ข้อ</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+            ${CATEGORIES.map(cat => `<span class="px-2 py-1 rounded-xl bg-white border border-amber-200 text-xs font-heading font-bold">${cat.icon} ${t.medals[cat.id]}</span>`).join("")}
+            <span class="px-3.5 py-1.5 rounded-xl bg-primary text-white font-heading font-bold text-base">${t.score} คะแนน</span>
+          </div>
+        </div>
+      `).join("");
+
+      switchScreen("result");
+      showToast("บันทึกผลการเล่นบอร์ดเกมเรียบร้อยแล้ว! 🏆", "success");
+    }
+
+    // =========================================================================
+    // 10. Modal ทบทวนบทเรียน 4 หมวด
+    // =========================================================================
+    let activeLessonTab = 0;
+
+    function openLessonModal() {
+      playSound("click");
+      renderLessonModal();
+      const m = document.getElementById("lessonModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+
+    function renderLessonModal() {
+      const tabsBar = document.getElementById("lessonTabsBar");
+      tabsBar.innerHTML = LESSON.map((l, idx) => `
+        <button type="button" onclick="selectLessonTab(${idx})" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer ${
+          idx === activeLessonTab ? "bg-primary text-white border-primary" : "bg-cream hover:bg-amber-100 text-ink border-amber-200"
+        }">หมวด ${idx + 1}: ${CATEGORIES[idx].name}</button>
+      `).join("");
+
+      const cur = LESSON[activeLessonTab];
+      document.getElementById("lessonContentBody").innerHTML = `
+        <h4 class="font-heading font-bold text-lg text-primary">${cur.title}</h4>
+        <ul class="space-y-2.5">
+          ${cur.points.map(pt => `<li class="p-3 rounded-2xl bg-cream/80 border border-amber-200">${pt}</li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function selectLessonTab(idx) {
+      playSound("click");
+      activeLessonTab = idx;
+      renderLessonModal();
+    }
+
+    // =========================================================================
+    // 11. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("navPortalBtn").href = NAV_LINKS.portal;
+      document.getElementById("navBingoBtn").href = NAV_LINKS.game_bingo;
+      document.getElementById("navMatchingBtn").href = NAV_LINKS.game_matching;
+      document.getElementById("resultNextGameBtn").href = NAV_LINKS.game_matching;
+
+      setupBanner();
+      renderSetupTeamCount();
+      renderTeamInputs();
+
+      // ซิงค์ปุ่มเสียงทั้งด้านบนและหน้าตั้งค่า
+      const syncSoundUI = () => {
+        const icon = document.getElementById("soundToggleIcon");
+        const label = document.getElementById("soundToggleLabel");
+        const cb = document.getElementById("soundSetupCheckbox");
+        if (cb) cb.checked = soundEnabled;
+        if (soundEnabled) {
+          icon.className = "fa-solid fa-volume-high text-primary";
+          label.textContent = "เสียง: เปิด";
+        } else {
+          icon.className = "fa-solid fa-volume-xmark text-gray-400";
+          label.textContent = "เสียง: ปิด";
+        }
+      };
+
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        syncSoundUI();
+        if (soundEnabled) playSound("click");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว", "info");
+      });
+
+      document.getElementById("soundSetupCheckbox").addEventListener("change", (e) => {
+        soundEnabled = e.target.checked;
+        syncSoundUI();
+        if (soundEnabled) playSound("click");
+      });
+
+      // ปุ่มเปิดบทเรียน
+      document.getElementById("openLessonTopBtn").addEventListener("click", openLessonModal);
+      document.getElementById("setupLessonBtn").addEventListener("click", openLessonModal);
+      document.getElementById("closeLessonModalBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("lessonModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+      });
+
+      // ปุ่มเริ่มเกม
+      document.getElementById("startBoardGameBtn").addEventListener("click", () => startGame(false));
+      document.getElementById("playAgainSameTeamsBtn").addEventListener("click", () => startGame(true));
+      document.getElementById("backToSetupBtn").addEventListener("click", () => {
+        playSound("click");
+        switchScreen("setup");
+      });
+
+      // ปุ่ม Modal เหตุการณ์พิเศษ
+      document.getElementById("eventModalOkBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("eventModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+        if (typeof currentEventCallback === "function") {
+          const cb = currentEventCallback;
+          currentEventCallback = null;
+          cb();
+        }
+      });
+
+      // ปุ่ม Modal ยืนยันออกจากเกม
+      document.getElementById("cancelExitBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("exitModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+      });
+      document.getElementById("confirmExitBtn").addEventListener("click", () => {
+        playSound("click");
+        if (questionTimerInterval) clearInterval(questionTimerInterval);
+        const m = document.getElementById("exitModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+        switchScreen("setup");
+      });
+    });
+  </script>
+</body>
+</html>

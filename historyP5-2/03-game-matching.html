@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมเปิดป้ายจับคู่ความจำ 3D: พัฒนาการสมัยอยุธยา | ประวัติศาสตร์ ป.5</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#B45309',
+            secondary: '#DC2626',
+            accent: '#D97706',
+            cream: '#FFFBEB',
+            surface: '#FFFFFF',
+            ink: '#451A03'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-primary: #B45309;
+      --color-secondary: #DC2626;
+      --color-accent: #D97706;
+      --color-bg: #FFFBEB;
+      --color-surface: #FFFFFF;
+      --color-text: #451A03;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: 'Sarabun', sans-serif;
+      background-image:
+        radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(217, 119, 6, 0.04) 1px, var(--color-bg) 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* ปุ่ม 3D */
+    .btn-3d {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 0 rgba(69, 26, 3, 0.25);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(69, 26, 3, 0.25);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(69, 26, 3, 0.25);
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ระบบการ์ด 3 มิติ (3D Flip Card) */
+    .card-scene {
+      perspective: 1100px;
+      aspect-ratio: 4 / 4.4;
+      min-height: 138px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .card-scene:hover .card-inner:not(.is-flipped):not(.is-matched) {
+      transform: translateY(-4px) rotateX(4deg);
+    }
+
+    .card-inner.is-flipped,
+    .card-inner.is-matched {
+      transform: rotateY(180deg);
+    }
+
+    .card-inner.is-matched {
+      cursor: default;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* ด้านหลังการ์ด (ยังไม่เปิด) */
+    .card-back {
+      background: linear-gradient(145deg, #B45309 0%, #D97706 55%, #92400E 100%);
+      border: 3px solid #FDE68A;
+      box-shadow: 0 8px 16px -4px rgba(180, 83, 9, 0.28), inset 0 0 0 3px rgba(255, 251, 235, 0.22);
+      align-items: center;
+      justify-content: center;
+      color: #FFFBEB;
+      padding: 10px;
+    }
+
+    /* ด้านหน้าการ์ด (เปิดหงายแล้ว) */
+    .card-front {
+      transform: rotateY(180deg);
+      background: #FFFFFF;
+      border: 3px solid #F59E0B;
+      box-shadow: 0 8px 18px -4px rgba(69, 26, 3, 0.16);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .card-front.type-term {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      border-color: #D97706;
+    }
+
+    .card-front.type-def {
+      background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%);
+      border-color: #DC2626;
+    }
+
+    .card-inner.is-matched .card-front {
+      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
+      border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3), 0 8px 16px -4px rgba(5, 150, 105, 0.22);
+    }
+
+    /* แอนิเมชันสั่นเมื่อจับคู่ผิด */
+    @keyframes cardShake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      20% { transform: rotateY(180deg) translateX(-6px); }
+      40% { transform: rotateY(180deg) translateX(6px); }
+      60% { transform: rotateY(180deg) translateX(-4px); }
+      80% { transform: rotateY(180deg) translateX(4px); }
+    }
+    .card-inner.is-wrong {
+      animation: cardShake 0.42s ease;
+    }
+
+    /* แอนิเมชันเด้งเมื่อจับคู่ถูก */
+    @keyframes matchPulse {
+      0% { transform: rotateY(180deg) scale(1); }
+      45% { transform: rotateY(180deg) scale(1.07); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+    .card-inner.just-matched {
+      animation: matchPulse 0.45s ease;
+    }
+
+    /* แอนิเมชัน Modal & Toast */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: slideInToast 0.25s ease forwards;
+    }
+
+    /* แคนวาสพลุ Confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-ink">
+
+  <!-- Canvas สำหรับพลุ Confetti -->
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+
+  <!-- ================= STICKY TOP NAV ================= -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ฝั่งซ้าย -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <a id="navPortalBtn" href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-ink border border-amber-300 font-heading font-bold text-xs sm:text-sm transition">
+          <span>🏠</span><span>หน้าหลักบทเรียน</span>
+        </a>
+        <a id="navBoardgameBtn" href="03-game-board.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-primary border border-amber-300 font-heading font-bold text-xs sm:text-sm transition">
+          <span>⬅️</span><span class="hidden sm:inline">บอร์ดเกมเดินกระดาน 28 ช่อง</span><span class="sm:hidden">บอร์ดเกม</span>
+        </a>
+        <span id="navStudentPill" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream border border-amber-200 text-xs font-semibold text-primary">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span id="navStudentText"></span>
+        </span>
+      </div>
+
+      <!-- ฝั่งขวา -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="soundToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-ink text-xs font-heading font-semibold transition cursor-pointer" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i id="soundToggleIcon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="soundToggleLabel" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+
+        <a id="navJigsawBtn" href="03-game-jigsaw.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-amber-800 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+          <span class="hidden sm:inline">เกมต่อจิ๊กซอว์ความรู้</span><span class="sm:hidden">จิ๊กซอว์</span><span>➡️</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO BANNER ================= -->
+  <header class="w-full relative overflow-hidden shadow-md border-b-4 border-amber-600/80">
+    <!-- กรณีมีภาพจาก BANNER_IMAGE_URL -->
+    <div id="bannerImageWrapper" class="hidden relative w-full h-44 sm:h-56 bg-ink">
+      <img id="bannerImageEl" src="" alt="แบนเนอร์เกมเปิดป้ายจับคู่ความจำ พัฒนาการสมัยอยุธยา" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#451A03]/90 via-[#451A03]/45 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 max-w-7xl mx-auto px-4 sm:px-6 pb-5 text-white">
+        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/90 text-xs font-heading font-bold mb-1.5">
+          🃏 เว็บ 3.3: เกมเปิดป้ายจับคู่ความจำ 3D • ประวัติศาสตร์ ป.5
+        </span>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold drop-shadow">พัฒนาการสมัยอยุธยา</h1>
+        <p class="text-xs sm:text-sm text-amber-100 mt-1">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ</p>
+      </div>
+    </div>
+
+    <!-- Fallback Hero Banner ไล่เฉดสีธีมอำพัน-แดงอิฐ + Inline SVG -->
+    <div
+      id="bannerFallback"
+      class="relative w-full py-6 sm:py-8 px-4 sm:px-6 text-white overflow-hidden"
+      style="background: linear-gradient(135deg, #B45309 0%, #D97706 50%, #DC2626 100%);"
+    >
+      <svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="thaiPatternMatch" width="54" height="54" patternUnits="userSpaceOnUse">
+            <path d="M27 4 L50 27 L27 50 L4 27 Z" fill="none" stroke="#FFFBEB" stroke-width="1.4" />
+            <circle cx="27" cy="27" r="4.5" fill="none" stroke="#FFFBEB" stroke-width="1.2" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#thaiPatternMatch)" />
+      </svg>
+
+      <!-- เงาเจดีย์อยุธยา Inline SVG -->
+      <svg viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" class="absolute bottom-0 left-0 w-full h-24 sm:h-32 opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,170 L0,138 L70,138 L85,105 L100,138 L190,138 L206,86 L218,46 L230,86 L246,138 L370,138 L386,98 L400,62 L410,28 L420,62 L434,98 L450,138 L600,138 L618,86 L632,42 L646,86 L664,138 L830,138 L848,96 L860,60 L872,96 L890,138 L1040,138 L1056,102 L1072,138 L1200,138 L1200,170 Z" fill="#451A03" />
+      </svg>
+
+      <div class="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-amber-200/30 text-amber-50 text-xs font-heading font-semibold mb-2">
+            <i class="fa-solid fa-clone"></i> เว็บ 3.3: เกมเปิดป้ายจับคู่ความจำ (Memory Card Match 3D) • ประวัติศาสตร์ ป.5
+          </span>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight drop-shadow">
+            จับคู่ความจำ: พัฒนาการสมัยอยุธยา
+          </h1>
+          <p class="mt-1 text-xs sm:text-sm text-amber-100/95 flex flex-wrap gap-x-4 gap-y-1">
+            <span><i class="fa-solid fa-school mr-1 text-amber-200"></i>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</span>
+            <span><i class="fa-solid fa-chalkboard-user mr-1 text-amber-200"></i>ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ</span>
+          </p>
+        </div>
+
+        <button id="openStudyGuideBtn" type="button" class="btn-3d self-start md:self-center px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-amber-200/40 text-white font-heading font-bold text-xs sm:text-sm cursor-pointer">
+          📖 คู่มือทบทวนคำศัพท์
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 space-y-5">
+
+    <!-- แผงควบคุมหลัก: ระดับความยาก + สถิติ + ปุ่ม Peek All 5 วินาที -->
+    <section class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-200 shadow-lg space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- เลือกระดับความยาก 2 ระดับ -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs sm:text-sm font-heading font-bold text-ink mr-1">ระดับความยาก:</span>
+          <button id="levelNormalBtn" type="button" class="px-3.5 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer bg-primary text-white border-primary shadow-xs">
+            ⭐ ปกติ (12 ใบ / 6 คู่)
+          </button>
+          <button id="levelChallengeBtn" type="button" class="px-3.5 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer bg-cream hover:bg-amber-100 text-ink border-amber-200">
+            🔥 ท้าทาย (16 ใบ / 8 คู่)
+          </button>
+        </div>
+
+        <!-- ปุ่ม Peek All 5 วินาที & เริ่มเกมใหม่ -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="peekAllBtn"
+            type="button"
+            class="btn-3d px-4 py-2.5 rounded-xl bg-accent hover:bg-amber-600 text-white font-heading font-bold text-xs sm:text-sm cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <span>👀 เปิดดูแผ่นป้ายทั้งหมด (5 วิ)</span>
+          </button>
+          <button
+            id="restartGameBtn"
+            type="button"
+            class="btn-3d px-4 py-2.5 rounded-xl bg-secondary hover:bg-red-700 text-white font-heading font-bold text-xs sm:text-sm cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-rotate"></i>
+            <span>เริ่มเกมใหม่</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบนับถอยหลังเมื่อกดปุ่ม Peek All (ซ่อนไว้จนกว่าจะกด) -->
+      <div id="peekBanner" class="hidden p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2">
+        <div class="flex items-center justify-between text-sm font-heading font-bold text-primary">
+          <span>👀 กำลังเปิดดูแผ่นป้ายทั้งหมด! รีบจดจำตำแหน่งไว้ให้ดี...</span>
+          <span class="px-3 py-0.5 rounded-full bg-secondary text-white text-base">
+            เหลือ <span id="peekCountdownNum">5</span> วินาที
+          </span>
+        </div>
+        <div class="w-full h-3 bg-amber-200 rounded-full overflow-hidden">
+          <div
+            id="peekProgressBar"
+            class="h-full bg-secondary rounded-full"
+            style="width: 100%; transition: width 0.1s linear;"
+          ></div>
+        </div>
+      </div>
+
+      <!-- แถบสถิติ 5 ช่อง -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="p-3 rounded-2xl bg-cream border border-amber-200 text-center">
+          <div class="text-[11px] font-heading font-bold text-amber-900/70">คะแนนสะสม</div>
+          <div id="statScore" class="text-xl sm:text-2xl font-heading font-bold text-primary">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-cream border border-amber-200 text-center">
+          <div class="text-[11px] font-heading font-bold text-amber-900/70">จับคู่แล้ว</div>
+          <div id="statPairs" class="text-xl sm:text-2xl font-heading font-bold text-emerald-700">0 / 6</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-cream border border-amber-200 text-center">
+          <div class="text-[11px] font-heading font-bold text-amber-900/70">จำนวนครั้ง (Moves)</div>
+          <div id="statMoves" class="text-xl sm:text-2xl font-heading font-bold text-ink">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-cream border border-amber-200 text-center">
+          <div class="text-[11px] font-heading font-bold text-amber-900/70">เวลาที่ใช้</div>
+          <div id="statTimer" class="text-xl sm:text-2xl font-heading font-bold text-accent">00:00</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-red-50 border border-red-200 text-center">
+          <div class="text-[11px] font-heading font-bold text-red-900/75">คอมโบต่อเนื่อง</div>
+          <div id="statCombo" class="text-xl sm:text-2xl font-heading font-bold text-secondary">x0 🔥</div>
+        </div>
+      </div>
+
+      <!-- คำแนะนำสีการ์ด -->
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-amber-900/80 pt-1">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 font-heading font-bold text-primary">
+          🏷️ ป้ายสีอำพัน = คำสำคัญ / บุคคล / เหตุการณ์
+        </span>
+        <span class="font-bold text-amber-700">คู่กับ</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-100 border border-red-300 font-heading font-bold text-secondary">
+          📖 ป้ายสีแดงอิฐ = ความหมาย / บทบาทหน้าที่
+        </span>
+      </div>
+    </section>
+
+    <!-- ================= กระดานการ์ดจับคู่ 3 มิติ ================= -->
+    <section>
+      <div id="cardBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+        <!-- การ์ด 3D จะถูกสร้างด้วย JS -->
+      </div>
+    </section>
+
+    <!-- กล่องแสดงความรู้สั้น ๆ ของคู่ล่าสุดที่จับได้ -->
+    <section id="lastMatchFactBox" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-start gap-3 shadow-xs">
+      <span class="text-2xl shrink-0">✨</span>
+      <div class="text-sm sm:text-base text-emerald-950">
+        <div class="font-heading font-bold text-emerald-800" id="lastMatchTitle">จับคู่สำเร็จ!</div>
+        <div id="lastMatchDesc" class="mt-0.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="mt-8 bg-[#451A03] text-amber-100 py-5 px-4 border-t-4 border-accent text-center">
+    <p class="font-heading font-semibold text-xs sm:text-sm text-amber-200">
+      พัฒนาการสมัยอยุธยา | ประวัติศาสตร์ ป.5 | โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | ครูมูนีร  เสาะเล๊าะ
+    </p>
+  </footer>
+
+  <!-- ================= MODAL 1: สรุปผลชัยชนะ (1–3 ดาว + ตารางทบทวนทุกคู่) ================= -->
+  <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#451A03]/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col border-4 border-amber-400 shadow-2xl overflow-hidden">
+      <div class="p-6 text-center bg-gradient-to-b from-amber-50 to-white border-b-2 border-amber-100 space-y-2 shrink-0">
+        <div id="resultStarsDisplay" class="text-4xl sm:text-5xl tracking-widest">⭐⭐⭐</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">ยอดเยี่ยมมาก! จับคู่ครบทุกป้ายแล้ว 🎉</h2>
+        <p id="resultSubMsg" class="text-sm text-amber-900/80">บันทึกความคืบหน้าและคะแนนลงชุดบทเรียนเรียบร้อยแล้ว</p>
+
+        <!-- สรุปสถิติ -->
+        <div class="grid grid-cols-3 gap-2.5 pt-2 max-w-md mx-auto">
+          <div class="p-2.5 rounded-2xl bg-cream border border-amber-200">
+            <div class="text-[11px] font-heading font-bold text-amber-900/70">คะแนนรวม</div>
+            <div id="resScore" class="text-xl font-heading font-bold text-primary">0</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-cream border border-amber-200">
+            <div class="text-[11px] font-heading font-bold text-amber-900/70">จำนวนครั้ง</div>
+            <div id="resMoves" class="text-xl font-heading font-bold text-ink">0</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-cream border border-amber-200">
+            <div class="text-[11px] font-heading font-bold text-amber-900/70">เวลาที่ใช้</div>
+            <div id="resTime" class="text-xl font-heading font-bold text-accent">00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางทบทวนทุกคู่ที่จับได้ -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-2.5">
+        <h3 class="font-heading font-bold text-base text-primary">
+          <i class="fa-solid fa-book-open mr-1.5"></i>ตารางทบทวนความรู้ทุกคู่ในรอบนี้
+        </h3>
+        <div id="resultReviewTable" class="space-y-2"></div>
+      </div>
+
+      <!-- ปุ่มด้านล่าง -->
+      <div class="p-4 bg-cream border-t-2 border-amber-200 flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+        <button id="playAgainBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-primary hover:bg-amber-800 text-white font-heading font-bold text-sm cursor-pointer">
+          🔄 เล่นอีกครั้ง
+        </button>
+        <button id="switchChallengeBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-accent hover:bg-amber-700 text-white font-heading font-bold text-sm cursor-pointer">
+          🔥 ลองระดับท้าทาย (16 ใบ)
+        </button>
+        <a id="resultNextGameBtn" href="03-game-jigsaw.html" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-sm">
+          ไปเกมต่อจิ๊กซอว์ความรู้ ➡️
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: คู่มือทบทวนคำศัพท์ ================= -->
+  <div id="studyGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#451A03]/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col border-2 border-amber-300 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-cream border-b-2 border-amber-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold text-ink">📖 คู่มือทบทวน: พัฒนาการสมัยอยุธยา (12 คู่ความรู้)</h3>
+          <p class="text-xs text-amber-900/75">อ่านทบทวนก่อนเริ่มจับคู่เพื่อทำคอมโบสูงสุด!</p>
+        </div>
+        <button id="closeStudyGuideBtn" type="button" class="w-9 h-9 rounded-xl bg-white hover:bg-amber-100 text-ink border border-amber-300 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="studyGuideList" class="flex-1 overflow-y-auto p-5 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // =========================================================================
+    // 1. ตัวแปรอัตลักษณ์ชุดบทเรียนร่วม (ประกาศบรรทัดบนสุด)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+    const SERIES_STORAGE_KEY = "edu_series_edu_hist_tjfng";
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      game_wheel: "03-game-wheel.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 2. คลังคู่ความรู้ 12 คู่ ตรงตามเรื่อง "พัฒนาการสมัยอยุธยา" ป.5 100%
+    // =========================================================================
+    const MATCHING_POOL = [
+      {
+        id: "pair_1",
+        icon: "🏛️",
+        term: "จตุสดมภ์",
+        def: "การปกครองส่วนกลาง 4 กรม (เวียง วัง คลัง นา) สมัยอยุธยาตอนต้น",
+        category: "อยุธยาตอนต้น"
+      },
+      {
+        id: "pair_2",
+        icon: "🛡️",
+        term: "กรมเวียง (นครบาล)",
+        def: "ดูแลความสงบสุขของราษฎร และปราบปรามโจรผู้ร้าย",
+        category: "จตุสดมภ์"
+      },
+      {
+        id: "pair_3",
+        icon: "⚖️",
+        term: "กรมวัง (ธรรมาธิกรณ์)",
+        def: "พิจารณาพิพากษาคดีความ และดูแลกิจการในราชสำนัก",
+        category: "จตุสดมภ์"
+      },
+      {
+        id: "pair_4",
+        icon: "💰",
+        term: "กรมคลัง (โกษาธิบดี)",
+        def: "เก็บภาษีอากร ดูแลรายรับ-รายจ่าย และการค้าต่างประเทศ",
+        category: "จตุสดมภ์"
+      },
+      {
+        id: "pair_5",
+        icon: "🌾",
+        term: "กรมนา (เกษตราธิการ)",
+        def: "ดูแลการทำนา และเก็บรักษาเสบียงอาหารสำหรับพระนคร",
+        category: "จตุสดมภ์"
+      },
+      {
+        id: "pair_6",
+        icon: "📜",
+        term: "สมเด็จพระบรมไตรโลกนาถ",
+        def: "ทรงปฏิรูปการปกครองตอนกลาง แยกฝ่ายทหาร-พลเรือน ยกเลิกเมืองลูกหลวง",
+        category: "อยุธยาตอนกลาง"
+      },
+      {
+        id: "pair_7",
+        icon: "⚔️",
+        term: "สมเด็จพระเพทราชา",
+        def: "ทรงแบ่งหัวเมืองตอนปลายเป็นฝ่ายเหนือ ฝ่ายใต้ และชายทะเลตะวันออก",
+        category: "อยุธยาตอนปลาย"
+      },
+      {
+        id: "pair_8",
+        icon: "🙏",
+        term: "พิธีถือน้ำพระพิพัฒน์สัตยา",
+        def: "พิธีสาบานตนของข้าราชการ เพื่อแสดงความซื่อสัตย์จงรักภักดี",
+        category: "การเมืองการปกครอง"
+      },
+      {
+        id: "pair_9",
+        icon: "⚓",
+        term: "กรมพระคลังสินค้า",
+        def: "หน่วยงานรัฐที่ผูกขาดการค้าต่างประเทศและตรวจสินค้าต้องห้าม",
+        category: "เศรษฐกิจอยุธยา"
+      },
+      {
+        id: "pair_10",
+        icon: "🪵",
+        term: "สินค้าต้องห้าม",
+        def: "ไม้กฤษณา ไม้ฝาง งาช้าง รังนก และอาวุธปืน",
+        category: "เศรษฐกิจอยุธยา"
+      },
+      {
+        id: "pair_11",
+        icon: "🪙",
+        term: "เบี้ย และ เงินพดด้วง",
+        def: "เปลือกหอยที่ใช้เป็นเงินปลีก และเงินตราโลหะเงินสมัยอยุธยา",
+        category: "เศรษฐกิจอยุธยา"
+      },
+      {
+        id: "pair_12",
+        icon: "⛵",
+        term: "จกอบ (จังกอบ)",
+        def: "ภาษีผ่านด่าน เก็บ 10 ชัก 1 หรือเก็บตามขนาดเรือ (ค่าปากเรือ)",
+        category: "ภาษีอากร"
+      }
+    ];
+
+    // =========================================================================
+    // 3. ระบบเสียงเอฟเฟกต์ Web Audio API (ไม่ใช้ไฟล์เสียงภายนอก)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "flip" || type === "click") {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(480, now);
+          o.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          g.gain.setValueAtTime(0.09, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now); o.stop(now + 0.075);
+        } else if (type === "tick") {
+          // เสียงติ๊กต็อกนับถอยหลัง Peek All
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(880, now);
+          o.frequency.exponentialRampToValueAtTime(520, now + 0.05);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now); o.stop(now + 0.065);
+        } else if (type === "peek") {
+          [440, 554.37, 659.25].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(f, now + i * 0.05);
+            g.gain.setValueAtTime(0.1, now + i * 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.12);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.13);
+          });
+        } else if (type === "match") {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, now + i * 0.065);
+            g.gain.setValueAtTime(0.13, now + i * 0.065);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.16);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + i * 0.065); o.stop(now + i * 0.065 + 0.17);
+          });
+        } else if (type === "mismatch") {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(250, now);
+          o.frequency.linearRampToValueAtTime(175, now + 0.18);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now); o.stop(now + 0.21);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, now + i * 0.085);
+            g.gain.setValueAtTime(0.14, now + i * 0.085);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.28);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + i * 0.085); o.stop(now + i * 0.085 + 0.29);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. ระบบแบนเนอร์ Google Drive + localStorage + Toast
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      try {
+        if (!url || typeof url !== "string") return null;
+        for (const p of [/\/file\/d\/([a-zA-Z0-9_-]+)/, /[?&]id=([a-zA-Z0-9_-]+)/, /\/d\/([a-zA-Z0-9_-]+)/]) {
+          const m = url.match(p);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      } catch (e) { return null; }
+    }
+
+    function setupBanner() {
+      const wrapper = document.getElementById("bannerImageWrapper");
+      const imgEl = document.getElementById("bannerImageEl");
+      const fallbackEl = document.getElementById("bannerFallback");
+      try {
+        const rawUrl = (BANNER_IMAGE_URL || "").trim();
+        if (!rawUrl) {
+          wrapper.classList.add("hidden");
+          fallbackEl.classList.remove("hidden");
+          return;
+        }
+        const driveId = extractGoogleDriveId(rawUrl);
+        const primaryUrl = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : rawUrl;
+        const backupUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000` : null;
+        let triedBackup = false;
+        imgEl.onload = () => { wrapper.classList.remove("hidden"); fallbackEl.classList.add("hidden"); };
+        imgEl.onerror = () => {
+          if (backupUrl && !triedBackup) { triedBackup = true; imgEl.src = backupUrl; }
+          else { wrapper.classList.add("hidden"); fallbackEl.classList.remove("hidden"); }
+        };
+        imgEl.src = primaryUrl;
+      } catch (e) {
+        wrapper.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+      }
+    }
+
+    function getDefaultSeriesData() {
+      return {
+        studentName: "", studentClass: "", studentNo: "",
+        completed: { knowledge: false, worksheet: false, game_bingo: false, game_boardgame: false, game_matching: false, game_jigsaw: false, game_snakes: false, game_wheel: false, posttest: false },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      const defaults = getDefaultSeriesData();
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
+          studentClass: typeof parsed.studentClass === "string" ? parsed.studentClass : "",
+          studentNo: typeof parsed.studentNo === "string" ? parsed.studentNo : "",
+          completed: Object.assign({}, defaults.completed, parsed.completed || {}),
+          scores: parsed.scores && typeof parsed.scores === "object" ? parsed.scores : {}
+        };
+      } catch (e) { return defaults; }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-700 text-white border-emerald-500",
+        info: "bg-primary text-white border-amber-400",
+        error: "bg-secondary text-white border-red-400"
+      };
+      const icons = { success: "fa-circle-check", info: "fa-circle-info", error: "fa-circle-exclamation" };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border-2 shadow-xl font-heading text-sm ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 5. สถานะเกมเปิดป้ายจับคู่ 3D (Memory Card Match)
+    // =========================================================================
+    let currentLevel = "normal"; // "normal" (6 pairs / 12 cards) | "challenge" (8 pairs / 16 cards)
+    let activePairsList = [];
+    let deckCards = [];
+    let flippedIndices = [];
+    let matchedPairIds = new Set();
+
+    let score = 0;
+    let moves = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let timerStarted = false;
+
+    let isChecking = false;
+    let isPreviewing = false;
+    let peekUsed = false;
+    let peekTickInterval = null;
+    let peekBarInterval = null;
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(totalSec) {
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function clearAllTimers() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (peekTickInterval) { clearInterval(peekTickInterval); peekTickInterval = null; }
+      if (peekBarInterval) { clearInterval(peekBarInterval); peekBarInterval = null; }
+    }
+
+    function startTimerIfNeeded() {
+      if (timerStarted) return;
+      timerStarted = true;
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById("statTimer").textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 6. เริ่มรอบเกมใหม่ & สร้างกระดานการ์ด 3D
+    // =========================================================================
+    function initGame(level = currentLevel) {
+      clearAllTimers();
+      currentLevel = level;
+      const pairCount = level === "challenge" ? 8 : 6;
+
+      // สุ่มเลือกคู่ความรู้จาก MATCHING_POOL
+      activePairsList = shuffleArray(MATCHING_POOL).slice(0, pairCount);
+
+      // แตกออกเป็น 2 ใบต่อคู่ (term + def) แล้วสุ่มลำดับ
+      const rawDeck = [];
+      activePairsList.forEach(p => {
+        rawDeck.push({ pairId: p.id, kind: "term", text: p.term, icon: p.icon, category: p.category });
+        rawDeck.push({ pairId: p.id, kind: "def", text: p.def, icon: p.icon, category: p.category });
+      });
+      deckCards = shuffleArray(rawDeck);
+
+      flippedIndices = [];
+      matchedPairIds = new Set();
+      score = 0;
+      moves = 0;
+      combo = 0;
+      maxCombo = 0;
+      secondsElapsed = 0;
+      timerStarted = false;
+      isChecking = false;
+      isPreviewing = false;
+      peekUsed = false;
+
+      // รีเซ็ต UI
+      document.getElementById("peekBanner").classList.add("hidden");
+      document.getElementById("lastMatchFactBox").classList.add("hidden");
+      const peekBtn = document.getElementById("peekAllBtn");
+      peekBtn.disabled = false;
+      peekBtn.innerHTML = `<span>👀 เปิดดูแผ่นป้ายทั้งหมด (5 วิ)</span>`;
+
+      updateLevelButtonsUI();
+      updateStatsUI();
+      renderBoard();
+    }
+
+    function updateLevelButtonsUI() {
+      const normBtn = document.getElementById("levelNormalBtn");
+      const chalBtn = document.getElementById("levelChallengeBtn");
+      if (currentLevel === "normal") {
+        normBtn.className = "px-3.5 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer bg-primary text-white border-primary shadow-xs";
+        chalBtn.className = "px-3.5 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer bg-cream hover:bg-amber-100 text-ink border-amber-200";
+      } else {
+        chalBtn.className = "px-3.5 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer bg-secondary text-white border-secondary shadow-xs";
+        normBtn.className = "px-3.5 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border-2 transition cursor-pointer bg-cream hover:bg-amber-100 text-ink border-amber-200";
+      }
+    }
+
+    function updateStatsUI() {
+      const totalPairs = activePairsList.length;
+      document.getElementById("statScore").textContent = score;
+      document.getElementById("statPairs").textContent = `${matchedPairIds.size} / ${totalPairs}`;
+      document.getElementById("statMoves").textContent = moves;
+      document.getElementById("statTimer").textContent = formatTime(secondsElapsed);
+      document.getElementById("statCombo").textContent = `x${combo} 🔥`;
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById("cardBoardGrid");
+      grid.innerHTML = "";
+
+      deckCards.forEach((card, idx) => {
+        const scene = document.createElement("div");
+        scene.className = "card-scene";
+
+        const badgeHtml = card.kind === "term"
+          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-primary border border-amber-300 font-heading font-bold text-[10px] sm:text-xs">🏷️ คำสำคัญ</span>`
+          : `<span class="inline-block px-2 py-0.5 rounded-full bg-red-100 text-secondary border border-red-300 font-heading font-bold text-[10px] sm:text-xs">📖 ความหมาย</span>`;
+
+        const textClass = card.kind === "term"
+          ? "font-heading font-bold text-ink text-sm sm:text-base md:text-lg leading-snug"
+          : "font-body font-semibold text-ink/90 text-xs sm:text-sm leading-snug";
+
+        scene.innerHTML = `
+          <div id="card_inner_${idx}" class="card-inner" role="button" tabindex="0" aria-label="แผ่นป้ายหมายเลข ${idx + 1}">
+            <!-- ด้านหลังการ์ด -->
+            <div class="card-face card-back">
+              <div class="w-full flex items-center justify-between text-[11px] font-heading font-bold text-amber-200/90 px-1">
+                <span>ป้าย ${idx + 1}</span>
+                <span>✦</span>
+              </div>
+              <div class="flex flex-col items-center justify-center my-auto">
+                <svg viewBox="0 0 64 64" class="w-11 h-11 sm:w-12 sm:h-12 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="32" r="28" fill="#FFFBEB" fill-opacity="0.16" stroke="#FDE68A" stroke-width="2" stroke-dasharray="4 3" />
+                  <path d="M32 10 L36 22 L42 32 L46 46 L18 46 L22 32 L28 22 Z" fill="#FEF3C7" />
+                  <rect x="14" y="46" width="36" height="5" rx="2" fill="#FDE68A" />
+                </svg>
+                <span class="mt-1.5 text-[11px] font-heading font-bold text-amber-100 tracking-wide">อยุธยา ป.5</span>
+              </div>
+              <div class="text-[10px] text-amber-200/80 font-heading">คลิกเพื่อเปิด</div>
+            </div>
+
+            <!-- ด้านหน้าการ์ด -->
+            <div class="card-face card-front ${card.kind === "term" ? "type-term" : "type-def"}">
+              <div class="flex items-center justify-between gap-1">
+                ${badgeHtml}
+                <span class="text-base sm:text-lg leading-none">${card.icon}</span>
+              </div>
+              <div class="my-auto px-1 ${textClass}">${card.text}</div>
+              <div class="text-[10px] font-heading font-semibold text-amber-900/55 truncate">${card.category}</div>
+            </div>
+          </div>
+        `;
+
+        const innerEl = scene.querySelector(".card-inner");
+        innerEl.addEventListener("click", () => handleCardClick(idx));
+        innerEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCardClick(idx);
+          }
+        });
+
+        grid.appendChild(scene);
+      });
+    }
+
+    // =========================================================================
+    // 7. ฟีเจอร์ปุ่มเปิดดูแผ่นป้ายทั้งหมดก่อนเริ่ม (Peek All 5 วินาที)
+    // =========================================================================
+    function handlePeekAll() {
+      if (peekUsed || isPreviewing || isChecking) return;
+      if (matchedPairIds.size === activePairsList.length) return;
+
+      peekUsed = true;
+      isPreviewing = true;
+
+      // หากมีการ์ดค้างหงายอยู่ 1 ใบ ให้เคลียร์การเลือกชั่วคราวก่อน
+      flippedIndices = [];
+
+      const peekBtn = document.getElementById("peekAllBtn");
+      peekBtn.disabled = true;
+      peekBtn.innerHTML = `<span>👀 ใช้สิทธิ์เปิดดูแล้ว (0/1)</span>`;
+
+      const banner = document.getElementById("peekBanner");
+      const countNumEl = document.getElementById("peekCountdownNum");
+      const barEl = document.getElementById("peekProgressBar");
+
+      banner.classList.remove("hidden");
+      countNumEl.textContent = "5";
+      barEl.style.width = "100%";
+
+      // หงายการ์ดที่ยังไม่จับคู่ทั้งหมดขึ้นพร้อมกัน
+      deckCards.forEach((card, idx) => {
+        if (!matchedPairIds.has(card.pairId)) {
+          const el = document.getElementById(`card_inner_${idx}`);
+          if (el) el.classList.add("is-flipped");
+        }
+      });
+
+      playSound("peek");
+
+      const totalMs = 5000;
+      const startTime = Date.now();
+      let lastSecond = 5;
+
+      // อัปเดต Progress Bar นุ่มนวลทุก 50ms
+      peekBarInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, totalMs - elapsed);
+        const pct = (remaining / totalMs) * 100;
+        barEl.style.width = `${pct}%`;
+
+        const secDisplay = Math.ceil(remaining / 1000);
+        if (secDisplay !== lastSecond && secDisplay > 0) {
+          lastSecond = secDisplay;
+          countNumEl.textContent = String(secDisplay);
+          playSound("tick");
+        }
+
+        if (remaining <= 0) {
+          clearInterval(peekBarInterval);
+          peekBarInterval = null;
+          countNumEl.textContent = "0";
+          barEl.style.width = "0%";
+
+          // พลิกคว่ำการ์ดที่ยังไม่จับคู่อัตโนมัติ
+          deckCards.forEach((card, idx) => {
+            if (!matchedPairIds.has(card.pairId)) {
+              const el = document.getElementById(`card_inner_${idx}`);
+              if (el) el.classList.remove("is-flipped");
+            }
+          });
+
+          playSound("flip");
+          isPreviewing = false;
+          setTimeout(() => {
+            banner.classList.add("hidden");
+          }, 350);
+          showToast("หมดเวลาแอบดูแล้ว! เริ่มจับคู่ได้เลย 🃏", "info");
+        }
+      }, 50);
+    }
+
+    // =========================================================================
+    // 8. กลไกคลิกเปิดการ์ดและตรวจการจับคู่
+    // =========================================================================
+    function handleCardClick(idx) {
+      if (isPreviewing || isChecking) return;
+      const card = deckCards[idx];
+      if (!card || matchedPairIds.has(card.pairId)) return;
+      if (flippedIndices.includes(idx)) return;
+
+      startTimerIfNeeded();
+
+      const el = document.getElementById(`card_inner_${idx}`);
+      if (!el) return;
+      el.classList.add("is-flipped");
+      playSound("flip");
+      flippedIndices.push(idx);
+
+      if (flippedIndices.length === 2) {
+        moves++;
+        isChecking = true;
+        updateStatsUI();
+
+        const [idx1, idx2] = flippedIndices;
+        const c1 = deckCards[idx1];
+        const c2 = deckCards[idx2];
+
+        if (c1.pairId === c2.pairId) {
+          // จับคู่ถูกต้อง!
+          combo++;
+          if (combo > maxCombo) maxCombo = combo;
+          const gained = 100 + (combo - 1) * 30;
+          score += gained;
+          matchedPairIds.add(c1.pairId);
+
+          const el1 = document.getElementById(`card_inner_${idx1}`);
+          const el2 = document.getElementById(`card_inner_${idx2}`);
+
+          setTimeout(() => {
+            if (el1) { el1.classList.add("is-matched", "just-matched"); }
+            if (el2) { el2.classList.add("is-matched", "just-matched"); }
+            playSound("match");
+            updateStatsUI();
+
+            // แสดงกล่องความรู้คู่ล่าสุด
+            const pairObj = activePairsList.find(p => p.id === c1.pairId);
+            if (pairObj) {
+              const box = document.getElementById("lastMatchFactBox");
+              box.classList.remove("hidden");
+              document.getElementById("lastMatchTitle").textContent =
+                `จับคู่สำเร็จ! +${gained} คะแนน ${combo > 1 ? `(คอมโบ x${combo} 🔥)` : ""}`;
+              document.getElementById("lastMatchDesc").innerHTML =
+                `<strong>${pairObj.icon} ${pairObj.term}</strong> — ${pairObj.def}`;
+            }
+
+            flippedIndices = [];
+            isChecking = false;
+
+            if (matchedPairIds.size === activePairsList.length) {
+              handleGameWin();
+            }
+          }, 300);
+        } else {
+          // จับคู่ผิด
+          combo = 0;
+          updateStatsUI();
+          const el1 = document.getElementById(`card_inner_${idx1}`);
+          const el2 = document.getElementById(`card_inner_${idx2}`);
+
+          setTimeout(() => {
+            playSound("mismatch");
+            if (el1) el1.classList.add("is-wrong");
+            if (el2) el2.classList.add("is-wrong");
+          }, 260);
+
+          setTimeout(() => {
+            if (el1) { el1.classList.remove("is-flipped", "is-wrong"); }
+            if (el2) { el2.classList.remove("is-flipped", "is-wrong"); }
+            flippedIndices = [];
+            isChecking = false;
+          }, 950);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. ชนะเกม + คำนวณดาว 1–3 ดวง + บันทึก localStorage + Confetti
+    // =========================================================================
+    function handleGameWin() {
+      clearAllTimers();
+      playSound("win");
+      launchConfetti();
+
+      const totalPairs = activePairsList.length;
+      // คำนวณดาวตามประสิทธิภาพจำนวนครั้งที่เปิด
+      let stars = 1;
+      if (moves <= totalPairs + 3) stars = 3;
+      else if (moves <= totalPairs * 2) stars = 2;
+
+      const starStr = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+      document.getElementById("resultStarsDisplay").textContent = starStr;
+      document.getElementById("resScore").textContent = score;
+      document.getElementById("resMoves").textContent = `${moves} ครั้ง`;
+      document.getElementById("resTime").textContent = formatTime(secondsElapsed);
+
+      // ตารางทบทวนทุกคู่ที่จับได้ในรอบนี้
+      document.getElementById("resultReviewTable").innerHTML = activePairsList.map(p => `
+        <div class="p-3 rounded-2xl bg-cream/80 border border-amber-200 flex items-start gap-3 text-sm">
+          <span class="text-xl shrink-0">${p.icon}</span>
+          <div>
+            <div class="font-heading font-bold text-primary">${p.term}</div>
+            <div class="text-ink/85">${p.def}</div>
+          </div>
+        </div>
+      `).join("");
+
+      // บันทึกลง localStorage
+      const sData = loadSeriesData();
+      sData.completed.game_matching = true;
+      sData.scores.game_matching = `${score} คะแนน (${stars}⭐)`;
+      saveSeriesData(sData);
+
+      setTimeout(() => {
+        const modal = document.getElementById("resultModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        showToast("บันทึกผลการเล่นเกมจับคู่ความจำเรียบร้อยแล้ว! 🏆", "success");
+      }, 450);
+    }
+
+    // พลุ Confetti บน Canvas
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      canvas.classList.remove("hidden");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext("2d");
+
+      const colors = ["#B45309", "#DC2626", "#D97706", "#F59E0B", "#10B981", "#FDE047"];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 2.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.18,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // =========================================================================
+    // 10. คู่มือทบทวนคำศัพท์ 12 คู่
+    // =========================================================================
+    function renderStudyGuide() {
+      document.getElementById("studyGuideList").innerHTML = MATCHING_POOL.map((p, idx) => `
+        <div class="p-3.5 rounded-2xl bg-cream/75 border border-amber-200 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-primary text-white font-heading font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+          <div class="text-sm space-y-0.5">
+            <div class="font-heading font-bold text-primary text-base">${p.icon} ${p.term}</div>
+            <div class="text-ink/90">${p.def}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 11. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // ตั้งค่าลิงก์นำทางจาก NAV_LINKS
+      document.getElementById("navPortalBtn").href = NAV_LINKS.portal;
+      document.getElementById("navBoardgameBtn").href = NAV_LINKS.game_boardgame;
+      document.getElementById("navJigsawBtn").href = NAV_LINKS.game_jigsaw;
+      document.getElementById("resultNextGameBtn").href = NAV_LINKS.game_jigsaw;
+
+      setupBanner();
+      renderStudyGuide();
+
+      // แสดงชื่อผู้เรียนถ้ามีใน localStorage
+      const uData = loadSeriesData();
+      if (uData.studentName.trim()) {
+        document.getElementById("navStudentText").textContent = `${uData.studentName}${uData.studentClass ? " (" + uData.studentClass + ")" : ""}`;
+        document.getElementById("navStudentPill").classList.remove("hidden");
+      }
+
+      // ปุ่มเปิด/ปิดเสียง
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        const icon = document.getElementById("soundToggleIcon");
+        const label = document.getElementById("soundToggleLabel");
+        if (soundEnabled) {
+          icon.className = "fa-solid fa-volume-high text-primary";
+          label.textContent = "เสียง: เปิด";
+          playSound("click");
+          showToast("เปิดเสียงเอฟเฟกต์แล้ว", "info");
+        } else {
+          icon.className = "fa-solid fa-volume-xmark text-gray-400";
+          label.textContent = "เสียง: ปิด";
+          showToast("ปิดเสียงเอฟเฟกต์แล้ว", "info");
+        }
+      });
+
+      // ปุ่มเลือกระดับความยาก
+      document.getElementById("levelNormalBtn").addEventListener("click", () => {
+        playSound("click");
+        initGame("normal");
+        showToast("เริ่มระดับปกติ (12 ใบ / 6 คู่)", "info");
+      });
+      document.getElementById("levelChallengeBtn").addEventListener("click", () => {
+        playSound("click");
+        initGame("challenge");
+        showToast("เริ่มระดับท้าทาย (16 ใบ / 8 คู่)", "info");
+      });
+
+      // ปุ่ม Peek All 5 วิ & เริ่มเกมใหม่
+      document.getElementById("peekAllBtn").addEventListener("click", handlePeekAll);
+      document.getElementById("restartGameBtn").addEventListener("click", () => {
+        playSound("click");
+        initGame(currentLevel);
+        showToast("สลับแผ่นป้ายและเริ่มเกมรอบใหม่แล้ว! 🃏", "info");
+      });
+
+      // ปุ่มใน Result Modal
+      document.getElementById("playAgainBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("resultModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+        initGame(currentLevel);
+      });
+      document.getElementById("switchChallengeBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("resultModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+        initGame("challenge");
+      });
+
+      // ปุ่มคู่มือทบทวนคำศัพท์
+      document.getElementById("openStudyGuideBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("studyGuideModal");
+        m.classList.remove("hidden"); m.classList.add("flex");
+      });
+      document.getElementById("closeStudyGuideBtn").addEventListener("click", () => {
+        playSound("click");
+        const m = document.getElementById("studyGuideModal");
+        m.classList.add("hidden"); m.classList.remove("flex");
+      });
+
+      // เริ่มเกมครั้งแรกที่ระดับปกติ
+      initGame("normal");
+    });
+  </script>
+</body>
+</html>
