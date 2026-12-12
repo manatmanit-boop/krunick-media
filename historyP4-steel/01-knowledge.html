@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ใบความรู้โต้ตอบ | ประวัติศาสตร์ ป.4 - พัฒนาการของมนุษย์ยุคโลหะ</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPrimary: '#16A34A',
+            brandSecondary: '#CA8A04',
+            brandAccent: '#0D9488',
+            brandBg: '#F0FDF4',
+            brandSurface: '#FFFFFF',
+            brandText: '#14532D'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #16A34A;
+      --secondary: #CA8A04;
+      --accent: #0D9488;
+      --bg: #F0FDF4;
+      --surface: #FFFFFF;
+      --text: #14532D;
+      --content-scale: 1;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .scalable-content {
+      font-size: calc(1rem * var(--content-scale));
+      line-height: 1.75;
+    }
+
+    .scalable-content h2 {
+      font-size: calc(1.5rem * var(--content-scale));
+    }
+
+    .scalable-content h3 {
+      font-size: calc(1.2rem * var(--content-scale));
+    }
+
+    /* Slide transitions */
+    .slide-panel {
+      display: none;
+      animation: slideFadeIn 0.35s ease-out;
+    }
+
+    .slide-panel.active {
+      display: block;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Click-to-reveal cards */
+    .reveal-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .reveal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -8px rgba(22, 163, 74, 0.2);
+    }
+
+    .reveal-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .reveal-card.revealed .reveal-body {
+      max-height: 400px;
+      opacity: 1;
+    }
+
+    .reveal-card.revealed .reveal-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Hero Banner Fallback Gradient */
+    .hero-fallback {
+      background: linear-gradient(135deg, #14532D 0%, #16A34A 52%, #0D9488 100%);
+    }
+
+    /* Slide Image Frame */
+    .slide-img-wrap {
+      position: relative;
+      cursor: zoom-in;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .slide-img-wrap:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -10px rgba(20, 83, 45, 0.28);
+    }
+
+    .slide-img-wrap:hover .zoom-hint {
+      opacity: 1;
+    }
+
+    .zoom-hint {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Toast animation */
+    .toast-enter {
+      animation: toastIn 0.3s ease-out forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Sticky Toolbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-green-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Series Tag -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brandPrimary text-white flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-landmark text-base"></i>
+        </div>
+        <div class="leading-tight">
+          <p class="font-heading font-bold text-sm sm:text-base text-brandText">ใบความรู้โต้ตอบ ประวัติศาสตร์ ป.4</p>
+          <p class="text-xs text-emerald-700">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาะเล๊าะ</p>
+        </div>
+      </div>
+
+      <!-- Controls: Font size, Sound, Quick Nav -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Font size controls -->
+        <div class="flex items-center bg-green-50 border border-green-200 rounded-xl p-0.5" role="group" aria-label="ปรับขนาดตัวอักษร">
+          <button id="btnFontDec" type="button" title="ลดขนาดตัวอักษร"
+            class="px-2.5 py-1 text-xs font-bold text-brandText hover:bg-green-200/70 rounded-lg transition">
+            A-
+          </button>
+          <button id="btnFontReset" type="button" title="ขนาดตัวอักษรปกติ"
+            class="px-2 py-1 text-xs font-bold text-brandPrimary hover:bg-green-200/70 rounded-lg transition">
+            A
+          </button>
+          <button id="btnFontInc" type="button" title="ขยายขนาดตัวอักษรเพื่อสอนหน้าห้อง"
+            class="px-2.5 py-1 text-xs font-bold text-brandText hover:bg-green-200/70 rounded-lg transition">
+            A+
+          </button>
+        </div>
+
+        <!-- Sound toggle -->
+        <button id="btnSoundToggle" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+          <span class="hidden sm:inline" id="soundLabel">เสียง: เปิด</span>
+        </button>
+
+        <!-- Help / Guide Modal trigger -->
+        <button id="btnHelpModal" type="button" title="วิธีใช้งานสไลด์"
+          class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-brandAccent hover:bg-teal-100 text-xs sm:text-sm font-semibold transition">
+          <i class="fa-solid fa-circle-question"></i>
+        </button>
+
+        <!-- Portal link -->
+        <a id="topNavPortal" href="index.html"
+          class="px-3 py-1.5 rounded-xl bg-brandPrimary text-white hover:bg-green-700 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Reading Progress Bar (0% - 100%) -->
+    <div class="bg-green-50 border-t border-green-100">
+      <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center gap-3">
+        <span class="text-xs font-semibold text-brandText whitespace-nowrap">
+          <i class="fa-solid fa-book-open-reader text-brandPrimary mr-1"></i>ความคืบหน้าการอ่าน
+        </span>
+        <div class="flex-1 h-2.5 bg-green-200/70 rounded-full overflow-hidden">
+          <div id="readingProgressBar" class="h-full bg-gradient-to-r from-brandPrimary via-brandAccent to-brandSecondary rounded-full transition-all duration-300" style="width: 14%;"></div>
+        </div>
+        <span id="readingProgressText" class="text-xs font-heading font-bold text-brandPrimary min-w-[44px] text-right">14%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="max-w-6xl w-full mx-auto px-4 pt-5">
+    <div id="heroBanner" class="relative rounded-3xl overflow-hidden shadow-lg hero-fallback min-h-[170px] sm:min-h-[205px] flex items-center">
+      <img id="bannerImage" alt="แบนเนอร์บทเรียนประวัติศาสตร์ ป.4" class="hidden absolute inset-0 w-full h-full object-cover" />
+      <div id="bannerOverlay" class="absolute inset-0 bg-gradient-to-r from-green-950/75 via-green-900/55 to-teal-900/45"></div>
+
+      <!-- Decorative SVG pattern for fallback -->
+      <svg class="absolute right-0 bottom-0 h-full w-64 opacity-15 pointer-events-none" viewBox="0 0 220 200" fill="none" aria-hidden="true">
+        <circle cx="170" cy="40" r="70" stroke="#FDE047" stroke-width="6" />
+        <circle cx="170" cy="40" r="46" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="8 8" />
+        <path d="M40 180 Q110 110 210 165" stroke="#A7F3D0" stroke-width="8" stroke-linecap="round" />
+      </svg>
+
+      <div class="relative z-10 p-6 sm:p-8 text-white max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-3 py-0.5 rounded-full bg-amber-400/95 text-green-950 text-xs font-heading font-bold shadow-sm">
+            วิชาประวัติศาสตร์ • ชั้น ป.4
+          </span>
+          <span class="px-3 py-0.5 rounded-full bg-white/20 backdrop-blur text-white text-xs font-semibold">
+            เว็บที่ 1/4 : ใบความรู้โต้ตอบ (Interactive Slide)
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-heading font-bold leading-snug drop-shadow-sm">
+          พัฒนาการของมนุษย์ยุคโลหะ
+        </h1>
+        <p class="mt-1.5 text-sm sm:text-base text-green-50/95">
+          เรียนรู้เทคโนโลยีโลหกรรม วัฒนธรรมบ้านเชียง แหล่งโบราณคดีสำคัญในไทย และการก้าวเข้าสู่สมัยประวัติศาสตร์
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Slide Deck Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1">
+    <!-- Slide Meta & Controls Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <span id="slideBadge" class="px-3.5 py-1 rounded-full bg-brandPrimary text-white text-sm font-heading font-bold shadow-sm">
+          สไลด์ 1 / 7
+        </span>
+        <span id="slideSubtitle" class="text-sm font-semibold text-emerald-800">
+          จุดประสงค์การเรียนรู้และรู้จักยุคโลหะ
+        </span>
+      </div>
+      <p class="text-xs text-emerald-700 hidden md:flex items-center gap-1.5">
+        <i class="fa-solid fa-keyboard"></i> กดลูกศร <kbd class="px-1.5 py-0.5 bg-white border border-green-300 rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-green-300 rounded">→</kbd> หรือคลิกที่ภาพเพื่อขยายเต็มจอ
+      </p>
+    </div>
+
+    <!-- Swipeable Deck Card -->
+    <div id="slideDeck" class="bg-brandSurface rounded-3xl shadow-xl border border-green-200/90 p-5 sm:p-8 min-h-[470px] relative scalable-content">
+
+      <!-- ==================== SLIDE 1 (รูปที่ 1) ==================== -->
+      <article class="slide-panel active" data-slide="0" data-title="จุดประสงค์การเรียนรู้และรู้จักยุคโลหะ">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-brandPrimary text-xs font-bold">
+              <i class="fa-solid fa-bullseye"></i> บทนำ &amp; จุดประสงค์การเรียนรู้
+            </div>
+            <h2 class="font-heading font-bold text-brandText">
+              ยุคโลหะ คืออะไร? ทำไมจึงสำคัญต่อมนุษย์ในดินแดนไทย
+            </h2>
+            <p class="text-green-950/90">
+              <strong>ยุคโลหะ</strong> คือ ช่วงเวลาที่มนุษย์ยุคก่อนประวัติศาสตร์รู้จักนำโลหะบางชนิดจากธรรมชาติ เช่น
+              <span class="font-bold text-brandSecondary">ทองแดง สำริด และเหล็ก</span> มาทำเป็นเครื่องมือเครื่องใช้ อาวุธ และเครื่องประดับในการดำรงชีวิต เริ่มขึ้นเมื่อประมาณ <strong>4,000 ปีมาแล้ว</strong>
+            </p>
+
+            <!-- Learning Objectives Box -->
+            <div class="bg-green-50 border border-green-200 rounded-2xl p-4 space-y-2">
+              <h3 class="font-heading font-bold text-brandPrimary flex items-center gap-2">
+                <i class="fa-solid fa-list-check"></i> จุดประสงค์การเรียนรู้
+              </h3>
+              <ul class="space-y-1.5 text-sm sm:text-base list-disc list-inside text-brandText">
+                <li>อธิบายลักษณะการดำรงชีวิตและพัฒนาการเครื่องมือของมนุษย์ยุคโลหะได้</li>
+                <li>ระบุแหล่งโบราณคดีสำคัญในดินแดนไทยที่พบหลักฐานยุคโลหะได้</li>
+                <li>เปรียบเทียบความแตกต่างระหว่างยุคหิน ยุคโลหะ และสมัยประวัติศาสตร์ได้</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Slide 1 Google Drive Image with Zoom & Fallback -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="slide-img-wrap w-full bg-gradient-to-br from-green-50 via-amber-50/70 to-teal-50 rounded-3xl p-3 border-2 border-green-200 shadow-md" data-zoom-slide="1">
+              <div class="relative rounded-2xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
+                <img id="slideImg1" alt="ภาพประกอบสไลด์ที่ 1: รู้จักยุคโลหะและการตั้งถิ่นฐาน" class="w-full h-full object-cover" />
+                <div class="zoom-hint absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-green-950/75 text-white text-xs font-heading font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i> คลิกขยาย
+                </div>
+              </div>
+              <p class="text-center text-xs text-emerald-800 mt-2.5 font-heading font-semibold">
+                ภาพประกอบที่ 1: มนุษย์ยุคโลหะเริ่มสร้างบ้านตั้งถิ่นฐานและรู้จักหลอมโลหะ
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-amber-50 border-l-4 border-brandSecondary rounded-r-2xl p-4 flex items-start gap-3">
+          <i class="fa-solid fa-lightbulb text-brandSecondary text-xl mt-0.5"></i>
+          <div>
+            <p class="font-heading font-bold text-amber-900 text-sm">ใจความสำคัญ (Key Takeaway)</p>
+            <p class="text-sm sm:text-base text-amber-950">
+              การเปลี่ยนจากเครื่องมือหินมาเป็น <strong>โลหะ (ทองแดง สำริด เหล็ก)</strong> ทำให้มนุษย์มีพัฒนาการทางสังคมมากขึ้น และเริ่มตั้งถิ่นฐานอยู่รวมกันเป็นชุมชนอย่างมั่นคง
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 2 (รูปที่ 2) ==================== -->
+      <article class="slide-panel" data-slide="1" data-title="พัฒนาการเครื่องมือและเทคโนโลยีโลหกรรม">
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-brandAccent text-xs font-bold">
+                <i class="fa-solid fa-hammer"></i> เทคโนโลยีของมนุษย์ยุคโลหะ
+              </span>
+              <h2 class="font-heading font-bold text-brandText">
+                จากหินสู่โลหะ: เครื่องมือปลายแหลมคมและเบ้าหลอม
+              </h2>
+              <p class="text-green-950/90">
+                มนุษย์ยุคโลหะพัฒนาเทคโนโลยีที่ซับซ้อนกว่ายุคหิน โดยเฉพาะการหลอมโลหะและการตีเหล็ก ซึ่งเป็นวิธีการที่ยากกว่าการกะเทาะหิน ทำให้ได้เครื่องมือที่แข็งแรงและมีปลายแหลมคม
+              </p>
+              <p class="text-xs text-brandPrimary font-semibold">
+                <i class="fa-solid fa-hand-pointer mr-1"></i>คลิกที่การ์ดด้านล่างเพื่อเปิดอ่านคำอธิบายเพิ่มเติม
+              </p>
+            </div>
+
+            <!-- Slide 2 Google Drive Image -->
+            <div class="lg:col-span-5">
+              <div class="slide-img-wrap w-full bg-gradient-to-br from-teal-50 to-green-50 rounded-3xl p-3 border-2 border-teal-200 shadow-md" data-zoom-slide="2">
+                <div class="relative rounded-2xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
+                  <img id="slideImg2" alt="ภาพประกอบสไลด์ที่ 2: เทคโนโลยีการหลอมโลหะและเครื่องมือยุคโลหะ" class="w-full h-full object-cover" />
+                  <div class="zoom-hint absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-green-950/75 text-white text-xs font-heading font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-magnifying-glass-plus"></i> คลิกขยาย
+                  </div>
+                </div>
+                <p class="text-center text-xs text-teal-900 mt-2 font-heading font-semibold">
+                  ภาพประกอบที่ 2: เบ้าหลอมโลหะและเครื่องมือปลายแหลมคมยุคโลหะ
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Click-to-Reveal Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Card 1 -->
+            <div class="reveal-card bg-white border-2 border-green-200 rounded-2xl p-4 shadow-sm" tabindex="0" role="button" aria-expanded="false">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-amber-100 text-brandSecondary flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                  </div>
+                  <h3 class="font-heading font-bold text-brandText">1. เบ้าหลอมโลหะ</h3>
+                </div>
+                <i class="fa-solid fa-chevron-down reveal-chevron text-brandPrimary transition-transform"></i>
+              </div>
+              <div class="reveal-body mt-3 pt-3 border-t border-green-100 text-sm text-green-950">
+                ใช้สำหรับหลอมโลหะเพื่อหล่อเป็นเครื่องมือเครื่องใช้รูปแบบต่าง ๆ มีการขุดพบหลักฐานสำคัญที่ <strong>บ้านเชียง จังหวัดอุดรธานี</strong>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="reveal-card bg-white border-2 border-green-200 rounded-2xl p-4 shadow-sm" tabindex="0" role="button" aria-expanded="false">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-teal-100 text-brandAccent flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-trowel"></i>
+                  </div>
+                  <h3 class="font-heading font-bold text-brandText">2. เครื่องมือปลายแหลมคม</h3>
+                </div>
+                <i class="fa-solid fa-chevron-down reveal-chevron text-brandPrimary transition-transform"></i>
+              </div>
+              <div class="reveal-body mt-3 pt-3 border-t border-green-100 text-sm text-green-950">
+                เช่น ขวาน หอกมีคม มีด้าม ลูกศร ใช้ <strong>หักร้างถางพง สร้างบ้าน ต่อเรือ ล่าสัตว์ จับปลา และต่อสู้กับศัตรู</strong> รวมถึงใช้ในการเพาะปลูกและเลี้ยงสัตว์
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="reveal-card bg-white border-2 border-green-200 rounded-2xl p-4 shadow-sm" tabindex="0" role="button" aria-expanded="false">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-green-100 text-brandPrimary flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-gem"></i>
+                  </div>
+                  <h3 class="font-heading font-bold text-brandText">3. ของมีค่าสู่ชีวิตประจำวัน</h3>
+                </div>
+                <i class="fa-solid fa-chevron-down reveal-chevron text-brandPrimary transition-transform"></i>
+              </div>
+              <div class="reveal-body mt-3 pt-3 border-t border-green-100 text-sm text-green-950">
+                ในระยะแรกโลหะเป็นสิ่งมีค่า อาจใช้เฉพาะคนบางกลุ่ม (เช่น กำไล เครื่องประดับ) ต่อมาจึงแพร่หลายจนกลายเป็นเครื่องมือเครื่องใช้ในชีวิตประจำวัน
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Takeaway -->
+          <div class="bg-amber-50 border-l-4 border-brandSecondary rounded-r-2xl p-4 flex items-start gap-3">
+            <i class="fa-solid fa-lightbulb text-brandSecondary text-xl mt-0.5"></i>
+            <div>
+              <p class="font-heading font-bold text-amber-900 text-sm">ใจความสำคัญ (Key Takeaway)</p>
+              <p class="text-sm sm:text-base text-amber-950">
+                เครื่องมือโลหะที่แหลมคมและแข็งแรงช่วยให้มนุษย์ <strong>ถางป่า สร้างบ้าน ต่อเรือ และทำเกษตรกรรม</strong> ได้มีประสิทธิภาพมากกว่ายุคหินมาก
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 3 (รูปที่ 3) ==================== -->
+      <article class="slide-panel" data-slide="2" data-title="วัฒนธรรมบ้านเชียง มรดกโลกแห่งยุคโลหะ">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Slide 3 Google Drive Image -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="slide-img-wrap w-full bg-gradient-to-b from-amber-50 to-green-50 border-2 border-amber-300 rounded-3xl p-3 shadow-md" data-zoom-slide="3">
+              <div class="relative rounded-2xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
+                <img id="slideImg3" alt="ภาพประกอบสไลด์ที่ 3: วัฒนธรรมบ้านเชียง จังหวัดอุดรธานี" class="w-full h-full object-cover" />
+                <div class="zoom-hint absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-green-950/75 text-white text-xs font-heading font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i> คลิกขยาย
+                </div>
+              </div>
+              <p class="text-center text-xs font-heading font-bold text-amber-900 mt-2.5">
+                ภาพประกอบที่ 3: วัฒนธรรมบ้านเชียงและภาชนะดินเผาลายเขียนสี (จ.อุดรธานี)
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+              <i class="fa-solid fa-star"></i> แหล่งโบราณคดีเด่น
+            </span>
+            <h2 class="font-heading font-bold text-brandText">
+              ชุมชนวัฒนธรรมบ้านเชียง จังหวัดอุดรธานี
+            </h2>
+            <p class="text-green-950/90">
+              <strong>บ้านเชียง</strong> เป็นชุมชนที่มีพัฒนาการต่อเนื่องมาตั้งแต่ยุคหินกลาง เพราะเป็นพื้นที่ที่มีความอุดมสมบูรณ์มาก และโดดเด่นที่สุดในยุคโลหะของดินแดนไทย
+            </p>
+
+            <!-- Click-to-reveal details -->
+            <div class="space-y-3">
+              <div class="reveal-card revealed bg-green-50 border border-green-300 rounded-2xl p-4" tabindex="0" role="button" aria-expanded="true">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-heading font-bold text-brandPrimary">จุดเด่นทางเทคโนโลยีและศิลปะ</h3>
+                  <i class="fa-solid fa-chevron-down reveal-chevron text-brandPrimary transition-transform"></i>
+                </div>
+                <div class="reveal-body mt-2 text-sm text-green-950">
+                  มีความสามารถด้าน <strong>เทคโนโลยีโลหกรรมระดับสูง</strong> ในการผลิตเครื่องสำริด (เครื่องใช้ อาวุธ เครื่องประดับ) รวมถึงผลิต <strong>เครื่องปั้นดินเผาลายเขียนสีแดงรูปก้นหอยบนพื้นผิวสีนวล</strong> ซึ่งเป็นเอกลักษณ์เฉพาะตัว
+                </div>
+              </div>
+
+              <div class="reveal-card bg-white border border-amber-300 rounded-2xl p-4" tabindex="0" role="button" aria-expanded="false">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-heading font-bold text-amber-900">ทำไมวัฒนธรรมบ้านเชียงจึงเสื่อมลง? (คลิกดูคำตอบ)</h3>
+                  <i class="fa-solid fa-chevron-down reveal-chevron text-amber-700 transition-transform"></i>
+                </div>
+                <div class="reveal-body mt-2 text-sm text-amber-950">
+                  เมื่อเข้าสู่ปลายยุคโลหะ วัฒนธรรมบ้านเชียงเริ่มเสื่อมลง อาจเนื่องจาก <strong>พื้นที่ลดความอุดมสมบูรณ์</strong> และ <strong>ขาดวัตถุดิบ</strong> ที่จะใช้ผลิตเครื่องมือโลหะชนิดใหม่
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-5 bg-amber-50 border-l-4 border-brandSecondary rounded-r-2xl p-4 flex items-start gap-3">
+          <i class="fa-solid fa-lightbulb text-brandSecondary text-xl mt-0.5"></i>
+          <div>
+            <p class="font-heading font-bold text-amber-900 text-sm">ใจความสำคัญ (Key Takeaway)</p>
+            <p class="text-sm sm:text-base text-amber-950">
+              บ้านเชียง จ.อุดรธานี โดดเด่นเรื่อง <strong>การหลอมสำริด เบ้าหลอมโลหะ</strong> และ <strong>ภาชนะดินเผาลายก้นหอยสีแดง</strong> บนพื้นสีนวล
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 4 (รูปที่ 4) ==================== -->
+      <article class="slide-panel" data-slide="3" data-title="แหล่งโบราณคดียุคโลหะสำคัญในดินแดนไทย">
+        <div class="space-y-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-100 text-brandPrimary text-xs font-bold mb-1">
+              <i class="fa-solid fa-map-location-dot"></i> แหล่งโบราณคดีสำคัญในไทย
+            </span>
+            <h2 class="font-heading font-bold text-brandText">
+              แหล่งขุดพบเครื่องมือเครื่องใช้ยุคโลหะในประเทศไทย
+            </h2>
+            <p class="text-sm text-emerald-800">ดูภาพประกอบด้านซ้ายและคลิกเลือกชื่อแหล่งโบราณคดีด้านขวา เพื่อสำรวจหลักฐานที่ค้นพบ</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Slide 4 Google Drive Image -->
+            <div class="lg:col-span-5">
+              <div class="slide-img-wrap w-full bg-gradient-to-b from-teal-50 to-green-50 border-2 border-green-300 rounded-3xl p-3 shadow-md" data-zoom-slide="4">
+                <div class="relative rounded-2xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
+                  <img id="slideImg4" alt="ภาพประกอบสไลด์ที่ 4: แผนที่และแหล่งโบราณคดียุคโลหะในประเทศไทย" class="w-full h-full object-cover" />
+                  <div class="zoom-hint absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-green-950/75 text-white text-xs font-heading font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-magnifying-glass-plus"></i> คลิกขยาย
+                  </div>
+                </div>
+                <p class="text-center text-xs font-heading font-semibold text-emerald-900 mt-2">
+                  ภาพประกอบที่ 4: แหล่งโบราณคดียุคโลหะสำคัญในดินแดนไทย
+                </p>
+              </div>
+            </div>
+
+            <!-- Site Selector Buttons + Active Info Panel -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex flex-wrap gap-2" id="siteButtons">
+                <button type="button" data-site="udon" class="site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brandPrimary text-white shadow-sm transition">
+                  1. บ้านเชียง (อุดรธานี)
+                </button>
+                <button type="button" data-site="khonkaen" class="site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-green-100 text-brandText hover:bg-green-200 transition">
+                  2. บ้านโนนนกทา (ขอนแก่น)
+                </button>
+                <button type="button" data-site="korat" class="site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-green-100 text-brandText hover:bg-green-200 transition">
+                  3. เนินอุโลก (นครราชสีมา)
+                </button>
+                <button type="button" data-site="kanchanaburi" class="site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-green-100 text-brandText hover:bg-green-200 transition">
+                  4. บ้านดอนตาเพชร (กาญจนบุรี)
+                </button>
+                <button type="button" data-site="surat" class="site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-green-100 text-brandText hover:bg-green-200 transition">
+                  5. เกาะสมุย (สุราษฎร์ธานี)
+                </button>
+              </div>
+
+              <!-- Dynamic Detail Card -->
+              <div id="siteDetailCard" class="bg-green-50 border-2 border-green-300 rounded-2xl p-5 space-y-2 transition-all">
+                <div class="flex items-center gap-2 text-brandPrimary">
+                  <i class="fa-solid fa-location-dot text-lg"></i>
+                  <h3 id="siteTitle" class="font-heading font-bold text-lg">บ้านเชียง จังหวัดอุดรธานี</h3>
+                </div>
+                <p id="siteArtifact" class="text-sm font-semibold text-amber-800 bg-amber-100/80 inline-block px-3 py-1 rounded-lg">
+                  หลักฐานสำคัญ: เบ้าหลอมโลหะ เครื่องสำริด เครื่องมือเหล็ก และภาชนะดินเผาลายเขียนสี
+                </p>
+                <p id="siteDesc" class="text-sm sm:text-base text-green-950">
+                  เป็นแหล่งโบราณคดีที่แสดงถึงเทคโนโลยีโลหกรรมระดับสูงในดินแดนไทย พบการหลอมโลหะและผลิตเครื่องใช้ อาวุธ และเครื่องประดับอย่างแพร่หลาย
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Takeaway -->
+          <div class="bg-amber-50 border-l-4 border-brandSecondary rounded-r-2xl p-4 flex items-start gap-3">
+            <i class="fa-solid fa-lightbulb text-brandSecondary text-xl mt-0.5"></i>
+            <div>
+              <p class="font-heading font-bold text-amber-900 text-sm">ใจความสำคัญ (Key Takeaway)</p>
+              <p class="text-sm sm:text-base text-amber-950">
+                นักโบราณคดีขุดพบหลักฐานยุคโลหะกระจายอยู่ทั่วทุกภูมิภาคของไทย โดยเฉพาะ <strong>บ้านดอนตาเพชร จ.กาญจนบุรี</strong> ที่พบพัฒนาการต่อเนื่องทั้งยุคหินและยุคโลหะ
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 5 (รูปที่ 5) ==================== -->
+      <article class="slide-panel" data-slide="4" data-title="เปรียบเทียบยุคหินกับยุคโลหะ และตารางสรุปเครื่องมือ">
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-brandAccent text-xs font-bold">
+                <i class="fa-solid fa-scale-balanced"></i> เปรียบเทียบพัฒนาการ
+              </span>
+              <h2 class="font-heading font-bold text-brandText">
+                เปรียบเทียบการตั้งถิ่นฐาน: ยุคหิน vs ยุคโลหะ
+              </h2>
+
+              <!-- Comparison Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-stone-50 border-2 border-stone-300 rounded-2xl p-3.5">
+                  <h3 class="font-heading font-bold text-stone-800 flex items-center gap-2 mb-1.5 text-base">
+                    <i class="fa-solid fa-mountain text-stone-600"></i> ยุคหิน
+                  </h3>
+                  <ul class="text-xs sm:text-sm space-y-1 text-stone-800 list-disc list-inside">
+                    <li>ตั้งถิ่นฐานแบบ <strong>เร่ร่อน</strong> ตามแหล่งอาหาร</li>
+                    <li>อาศัยอยู่ตาม <strong>ถ้ำและเพิงผา</strong></li>
+                    <li>ประดิษฐ์เครื่องมือจาก <strong>หิน</strong></li>
+                  </ul>
+                </div>
+
+                <div class="bg-green-50 border-2 border-brandPrimary rounded-2xl p-3.5">
+                  <h3 class="font-heading font-bold text-brandPrimary flex items-center gap-2 mb-1.5 text-base">
+                    <i class="fa-solid fa-house-chimney text-brandPrimary"></i> ยุคโลหะ
+                  </h3>
+                  <ul class="text-xs sm:text-sm space-y-1 text-brandText list-disc list-inside">
+                    <li><strong>เพาะปลูก เลี้ยงสัตว์ สร้างบ้าน</strong> เป็นชุมชน</li>
+                    <li>ใช้ <strong>ทองแดง สำริด เหล็ก</strong> ทำเครื่องมือ</li>
+                    <li>พัฒนาการทางสังคมสูงขึ้นมาก</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 5 Google Drive Image -->
+            <div class="lg:col-span-5">
+              <div class="slide-img-wrap w-full bg-gradient-to-br from-green-50 to-amber-50 border-2 border-green-300 rounded-3xl p-3 shadow-md" data-zoom-slide="5">
+                <div class="relative rounded-2xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
+                  <img id="slideImg5" alt="ภาพประกอบสไลด์ที่ 5: เปรียบเทียบพัฒนาการยุคหินกับยุคโลหะ" class="w-full h-full object-cover" />
+                  <div class="zoom-hint absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-green-950/75 text-white text-xs font-heading font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-magnifying-glass-plus"></i> คลิกขยาย
+                  </div>
+                </div>
+                <p class="text-center text-xs font-heading font-semibold text-emerald-900 mt-2">
+                  ภาพประกอบที่ 5: พัฒนาการเครื่องมือและการตั้งถิ่นฐานจากยุคหินสู่ยุคโลหะ
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Table -->
+          <div class="overflow-x-auto rounded-2xl border border-green-200 shadow-sm">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-brandPrimary text-white font-heading">
+                  <th class="p-3">เครื่องมือเครื่องใช้</th>
+                  <th class="p-3">ช่วงเวลา</th>
+                  <th class="p-3">แหล่งที่พบ</th>
+                  <th class="p-3">ลักษณะเครื่องมือ</th>
+                  <th class="p-3">การใช้ประโยชน์</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-green-100">
+                <tr>
+                  <td class="p-3 font-semibold text-brandText">ทำด้วยสำริดและเหล็ก</td>
+                  <td class="p-3 whitespace-nowrap">ประมาณ 4,000 ปีมาแล้ว</td>
+                  <td class="p-3">บ้านดอนตาเพชร (กาญจนบุรี), บ้านโนนนกทา (ขอนแก่น), บ้านเชียง (อุดรธานี)</td>
+                  <td class="p-3">ขวาน หอกมีคมและมีด้าม ลูกศร ภาชนะ และกำไล</td>
+                  <td class="p-3">การเพาะปลูก เลี้ยงสัตว์ เครื่องมือเครื่องใช้ และเครื่องประดับ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Key Takeaway -->
+          <div class="bg-amber-50 border-l-4 border-brandSecondary rounded-r-2xl p-4 flex items-start gap-3">
+            <i class="fa-solid fa-lightbulb text-brandSecondary text-xl mt-0.5"></i>
+            <div>
+              <p class="font-heading font-bold text-amber-900 text-sm">ใจความสำคัญ (Key Takeaway)</p>
+              <p class="text-sm sm:text-base text-amber-950">
+                การศึกษาพัฒนาการของมนุษย์ยุคก่อนประวัติศาสตร์ สามารถศึกษาได้จาก <strong>เครื่องมือเครื่องใช้ที่ทำจากหินและโลหะ</strong> ที่ขุดพบในแหล่งโบราณคดี
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 6 ==================== -->
+      <article class="slide-panel" data-slide="5" data-title="ก้าวสู่สมัยประวัติศาสตร์และประโยชน์ของการศึกษา">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+              <i class="fa-solid fa-scroll"></i> พัฒนาการขั้นต่อไป
+            </span>
+            <h2 class="font-heading font-bold text-brandText">
+              พัฒนาการของมนุษย์สมัยประวัติศาสตร์ในดินแดนไทย
+            </h2>
+            <p class="text-green-950/90">
+              หลังจากที่มนุษย์ตั้งถิ่นฐานเป็นชุมชนและหมู่บ้านอย่างมั่นคงแล้ว บางชุมชนได้พัฒนาเติบโตขึ้นเป็น
+              <strong class="text-brandPrimary">บ้านเมือง แคว้น และอาณาจักร</strong> พร้อมทั้งสร้างความเจริญสืบเนื่องมาจนถึงปัจจุบัน
+            </p>
+
+            <!-- Highlight: Invention of Writing -->
+            <div class="bg-teal-50 border-2 border-brandAccent rounded-2xl p-4 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-brandAccent text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-feather-pointed"></i>
+              </div>
+              <div>
+                <h3 class="font-heading font-bold text-teal-900">จุดเปลี่ยนสำคัญสู่ "สมัยประวัติศาสตร์"</h3>
+                <p class="text-sm text-teal-950">
+                  มนุษย์ในสมัยประวัติศาสตร์ <strong>รู้จักคิดประดิษฐ์ตัวอักษรขึ้นใช้</strong> ทำให้มีการจดบันทึกเรื่องราวเหตุการณ์ต่าง ๆ เป็นลายลักษณ์อักษร
+                </p>
+              </div>
+            </div>
+
+            <!-- Benefits Click-to-reveal -->
+            <div class="reveal-card bg-white border-2 border-green-200 rounded-2xl p-4" tabindex="0" role="button" aria-expanded="false">
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading font-bold text-brandPrimary">
+                  <i class="fa-solid fa-seedling mr-1"></i> ประโยชน์ของการศึกษาพัฒนาการของมนุษย์ (คลิกเปิดอ่าน)
+                </h3>
+                <i class="fa-solid fa-chevron-down reveal-chevron text-brandPrimary transition-transform"></i>
+              </div>
+              <div class="reveal-body mt-2.5 pt-2.5 border-t border-green-100 text-sm space-y-1.5 text-green-950">
+                <p><strong>ต่อตนเอง:</strong> เข้าใจความเป็นมาของมนุษย์ รู้เท่าทันและปรับตัวให้เข้ากับการเปลี่ยนแปลงได้อย่างเหมาะสม</p>
+                <p><strong>ต่อส่วนรวม:</strong> นำความรู้ไปเผยแพร่แก่ครอบครัวและชุมชน ให้เห็นคุณค่าของภูมิปัญญาและสิ่งประดิษฐ์จากอดีตสู่ปัจจุบัน</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline SVG: Timeline Evolution -->
+          <div class="lg:col-span-5">
+            <div class="bg-gradient-to-br from-green-50 to-amber-50 border border-green-200 rounded-3xl p-5">
+              <svg viewBox="0 0 300 240" class="w-full h-auto" role="img" aria-label="แผนภาพวิวัฒนาการจากชุมชนสู่บ้านเมือง แคว้น อาณาจักร และการใช้ตัวอักษร">
+                <rect width="300" height="240" rx="16" fill="#FFFFFF" />
+                <!-- Step 1 -->
+                <rect x="20" y="20" width="260" height="46" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+                <circle cx="46" cy="43" r="14" fill="#16A34A" />
+                <text x="46" y="48" text-anchor="middle" fill="#FFF" font-size="13" font-weight="bold">1</text>
+                <text x="72" y="40" fill="#14532D" font-size="13" font-weight="bold">ชุมชนและหมู่บ้าน (ยุคโลหะ)</text>
+                <text x="72" y="56" fill="#166534" font-size="11">เพาะปลูก เลี้ยงสัตว์ ใช้เครื่องมือโลหะ</text>
+
+                <!-- Arrow -->
+                <path d="M150 68 L150 86" stroke="#CA8A04" stroke-width="3" />
+                <polygon points="144,84 156,84 150,94" fill="#CA8A04" />
+
+                <!-- Step 2 -->
+                <rect x="20" y="96" width="260" height="46" rx="12" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2" />
+                <circle cx="46" cy="119" r="14" fill="#CA8A04" />
+                <text x="46" y="124" text-anchor="middle" fill="#FFF" font-size="13" font-weight="bold">2</text>
+                <text x="72" y="116" fill="#713F12" font-size="13" font-weight="bold">บ้านเมือง แคว้น และอาณาจักร</text>
+                <text x="72" y="132" fill="#854D0E" font-size="11">รวมกลุ่มใหญ่ขึ้น มีระบบการปกครองและวัฒนธรรม</text>
+
+                <!-- Arrow -->
+                <path d="M150 144 L150 162" stroke="#0D9488" stroke-width="3" />
+                <polygon points="144,160 156,160 150,170" fill="#0D9488" />
+
+                <!-- Step 3 -->
+                <rect x="20" y="172" width="260" height="48" rx="12" fill="#CCFBF1" stroke="#0D9488" stroke-width="2" />
+                <circle cx="46" cy="196" r="14" fill="#0D9488" />
+                <text x="46" y="201" text-anchor="middle" fill="#FFF" font-size="13" font-weight="bold">3</text>
+                <text x="72" y="192" fill="#134E4A" font-size="13" font-weight="bold">ประดิษฐ์ตัวอักษรขึ้นใช้</text>
+                <text x="72" y="209" fill="#115E59" font-size="11">ก้าวเข้าสู่ "สมัยประวัติศาสตร์" อย่างสมบูรณ์</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-5 bg-amber-50 border-l-4 border-brandSecondary rounded-r-2xl p-4 flex items-start gap-3">
+          <i class="fa-solid fa-lightbulb text-brandSecondary text-xl mt-0.5"></i>
+          <div>
+            <p class="font-heading font-bold text-amber-900 text-sm">ใจความสำคัญ (Key Takeaway)</p>
+            <p class="text-sm sm:text-base text-amber-950">
+              สมัยประวัติศาสตร์เริ่มต้นเมื่อมนุษย์พัฒนาชุมชนเป็น <strong>บ้านเมือง แคว้น อาณาจักร</strong> และ <strong>รู้จักคิดประดิษฐ์ตัวอักษรขึ้นใช้</strong>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 7 ==================== -->
+      <article class="slide-panel" data-slide="6" data-title="สรุปจำง่ายใน 1 นาที & กิจกรรมเช็กความเข้าใจ 3 ข้อ">
+        <div class="space-y-6">
+          <!-- 1-Minute Summary Box -->
+          <div class="bg-gradient-to-r from-green-50 via-emerald-50 to-amber-50 border-2 border-brandPrimary rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-9 h-9 rounded-xl bg-brandPrimary text-white flex items-center justify-center">
+                <i class="fa-solid fa-bolt"></i>
+              </span>
+              <h2 class="font-heading font-bold text-brandText">สรุป "จำง่ายใน 1 นาที"</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm sm:text-base">
+              <div class="bg-white/90 rounded-2xl p-3.5 border border-green-200">
+                <strong class="text-brandPrimary">1. ยุคโลหะ (~4,000 ปีมาแล้ว):</strong> ใช้ทองแดง สำริด เหล็ก ทำขวาน หอก กำไล ภาชนะ และตั้งถิ่นฐานเป็นชุมชน เพาะปลูก เลี้ยงสัตว์
+              </div>
+              <div class="bg-white/90 rounded-2xl p-3.5 border border-green-200">
+                <strong class="text-brandSecondary">2. บ้านเชียง จ.อุดรธานี:</strong> เด่นเรื่องเบ้าหลอมโลหะ เครื่องสำริด และภาชนะดินเผาลายก้นหอยสีแดงบนพื้นสีนวล
+              </div>
+              <div class="bg-white/90 rounded-2xl p-3.5 border border-green-200">
+                <strong class="text-brandAccent">3. แหล่งสำคัญอื่น ๆ:</strong> บ้านดอนตาเพชร (กาญจนบุรี-พบทั้งยุคหินและยุคโลหะ), บ้านโนนนกทา (ขอนแก่น), เนินอุโลก (นครราชสีมา), เกาะสมุย (สุราษฎร์ธานี)
+              </div>
+              <div class="bg-white/90 rounded-2xl p-3.5 border border-green-200">
+                <strong class="text-emerald-800">4. สมัยประวัติศาสตร์:</strong> พัฒนาจากชุมชนสู่บ้านเมือง แคว้น อาณาจักร และรู้จักประดิษฐ์ตัวอักษรขึ้นใช้
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Check 3 Questions -->
+          <div class="bg-white border-2 border-teal-200 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-heading font-bold text-brandAccent text-lg flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i> กิจกรรมเช็กความเข้าใจสั้น ๆ (3 ข้อ)
+              </h3>
+              <span id="quizScoreBadge" class="px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-heading font-bold">
+                ตอบแล้ว 0 / 3 ข้อ
+              </span>
+            </div>
+
+            <div id="quickQuizContainer" class="space-y-4">
+              <!-- Q1 -->
+              <div class="quiz-item bg-green-50/70 border border-green-200 rounded-2xl p-4" data-q="0" data-correct="0">
+                <p class="font-heading font-bold text-brandText mb-2.5">
+                  1. ข้อใดกล่าวถึงแหล่งโบราณคดี "บ้านดอนตาเพชร จังหวัดกาญจนบุรี" ได้ถูกต้อง?
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" data-opt="0" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ก. พบเครื่องมือเครื่องใช้ของมนุษย์ทั้งยุคหินและยุคโลหะ
+                  </button>
+                  <button type="button" data-opt="1" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ข. เป็นแหล่งเดียวในไทยที่พบศิลปะถ้ำ
+                  </button>
+                  <button type="button" data-opt="2" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ค. พบเครื่องมือหินที่เก่าแก่ที่สุดเพียงอย่างเดียว
+                  </button>
+                  <button type="button" data-opt="3" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ง. พบเฉพาะร่องรอยสมัยประวัติศาสตร์เท่านั้น
+                  </button>
+                </div>
+                <p class="quiz-feedback hidden mt-2.5 text-xs sm:text-sm font-semibold rounded-xl p-2.5"></p>
+              </div>
+
+              <!-- Q2 -->
+              <div class="quiz-item bg-green-50/70 border border-green-200 rounded-2xl p-4" data-q="1" data-correct="2">
+                <p class="font-heading font-bold text-brandText mb-2.5">
+                  2. เอกลักษณ์ของภาชนะดินเผาที่ขุดพบที่ "บ้านเชียง จังหวัดอุดรธานี" คือข้อใด?
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" data-opt="0" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ก. ลายตารางสีดำบนพื้นสีเขียว
+                  </button>
+                  <button type="button" data-opt="1" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ข. ภาชนะแกะสลักจากหินแกรนิต
+                  </button>
+                  <button type="button" data-opt="2" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ค. ลายเขียนสีแดงรูปก้นหอยบนพื้นผิวสีนวล
+                  </button>
+                  <button type="button" data-opt="3" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ง. กลองสำริดขนาดใหญ่
+                  </button>
+                </div>
+                <p class="quiz-feedback hidden mt-2.5 text-xs sm:text-sm font-semibold rounded-xl p-2.5"></p>
+              </div>
+
+              <!-- Q3 -->
+              <div class="quiz-item bg-green-50/70 border border-green-200 rounded-2xl p-4" data-q="2" data-correct="1">
+                <p class="font-heading font-bold text-brandText mb-2.5">
+                  3. สิ่งสำคัญที่แสดงว่ามนุษย์ในดินแดนไทยก้าวเข้าสู่ "สมัยประวัติศาสตร์" คือข้อใด?
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" data-opt="0" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ก. การอาศัยอยู่ตามถ้ำและเพิงผาแบบเร่ร่อน
+                  </button>
+                  <button type="button" data-opt="1" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ข. การพัฒนาเป็นบ้านเมือง แคว้น อาณาจักร และประดิษฐ์ตัวอักษรขึ้นใช้
+                  </button>
+                  <button type="button" data-opt="2" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ค. การกะเทาะหินเป็นเครื่องมือหยาบ ๆ
+                  </button>
+                  <button type="button" data-opt="3" class="quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition">
+                    ง. การเก็บของป่าและล่าสัตว์เพียงอย่างเดียว
+                  </button>
+                </div>
+                <p class="quiz-feedback hidden mt-2.5 text-xs sm:text-sm font-semibold rounded-xl p-2.5"></p>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btnResetQuiz" type="button" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-heading font-bold transition">
+                <i class="fa-solid fa-rotate-right mr-1"></i> ทำกิจกรรมเช็กความเข้าใจใหม่
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Slide Navigation Controls & Dots -->
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl p-3.5 border border-green-200 shadow-sm">
+      <button id="btnPrevSlide" type="button"
+        class="px-4 py-2.5 rounded-xl bg-green-100 hover:bg-green-200 text-brandText font-heading font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> ก่อนหน้า
+      </button>
+
+      <!-- Navigation Dots -->
+      <div id="slideDots" class="flex items-center gap-2" role="tablist" aria-label="เลือกสไลด์"></div>
+
+      <button id="btnNextSlide" type="button"
+        class="px-5 py-2.5 rounded-xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-sm shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+        ถัดไป <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- Series Bottom Navigation Bar -->
+    <nav aria-label="แถบนำทางชุดบทเรียน" class="mt-6 bg-gradient-to-r from-green-800 via-brandPrimary to-brandAccent rounded-3xl p-5 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="text-xs text-green-100 uppercase tracking-wider font-semibold">ชุดบทเรียนประวัติศาสตร์ ป.4 (edu_hist_u7xkz)</p>
+        <p class="font-heading font-bold text-base sm:text-lg">อ่านใบความรู้ครบแล้ว ไปฝึกทำแบบฝึกหัดกันต่อเลย!</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a id="bottomNavPortal" href="index.html"
+          class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-heading font-bold text-sm transition">
+          🏠 หน้าหลักบทเรียน
+        </a>
+        <a id="bottomNavWorksheet" href="02-worksheet.html"
+          class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-green-950 font-heading font-bold text-sm shadow-md transition">
+          แบบฝึกหัด &amp; พิมพ์ A4 ➡️
+        </a>
+      </div>
+    </nav>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-6 py-4 border-t border-green-200 bg-white/80 text-center text-xs text-emerald-800">
+    <p class="font-semibold">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาะเล๊าะ</p>
+    <p class="mt-0.5 text-emerald-700/80">รายวิชาประวัติศาสตร์ ระดับชั้นประถมศึกษาปีที่ 4 • รหัสชุดบทเรียน: edu_hist_u7xkz</p>
+  </footer>
+
+  <!-- Lightbox Modal for Enlarged Slide Image -->
+  <div id="imageLightbox" class="hidden fixed inset-0 z-50 bg-green-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="relative max-w-4xl w-full bg-white rounded-3xl p-3 sm:p-4 border-2 border-green-300 shadow-2xl space-y-3">
+      <button id="btnCloseLightbox" type="button" title="ปิดภาพขยาย"
+        class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-red-600 hover:bg-red-700 text-white font-heading font-bold shadow-lg flex items-center justify-center">
+        ✕
+      </button>
+      <img id="lightboxImg" alt="ภาพขยายประกอบบทเรียน" class="w-full max-h-[76vh] object-contain rounded-2xl bg-green-50" />
+      <p id="lightboxCaption" class="text-center text-sm font-heading font-bold text-brandText"></p>
+    </div>
+  </div>
+
+  <!-- Custom Help Modal (No alert/confirm/prompt) -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-green-950/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-green-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="helpModalTitle" class="font-heading font-bold text-lg text-brandPrimary flex items-center gap-2">
+          <i class="fa-solid fa-circle-info"></i> วิธีใช้งานใบความรู้โต้ตอบ
+        </h3>
+        <button id="btnCloseHelp" type="button" class="w-8 h-8 rounded-full bg-green-100 hover:bg-green-200 text-brandText flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ul class="text-sm space-y-2 text-green-950 list-disc list-inside">
+        <li>กดปุ่ม <strong>ก่อนหน้า / ถัดไป</strong>, คลิก <strong>จุดนำทาง</strong>, กดลูกศร <strong>← / →</strong> หรือ <strong>ปัดหน้าจอซ้าย-ขวา</strong> เพื่อเปลี่ยนสไลด์</li>
+        <li>คลิกที่ <strong>ภาพประกอบในสไลด์ 1–5</strong> เพื่อขยายดูภาพเต็มจอขณะสอนหน้าชั้นเรียน</li>
+        <li>คลิกการ์ดที่มีเครื่องหมายลูกศรลงเพื่อเปิดอ่านคำอธิบายเพิ่มเติม</li>
+        <li>ใช้ปุ่ม <strong>A- / A / A+</strong> ด้านบนเพื่อขยายตัวอักษรขณะสอนหน้าห้อง</li>
+        <li>ทำกิจกรรมเช็กความเข้าใจ 3 ข้อในสไลด์สุดท้ายเพื่อทบทวนความรู้</li>
+      </ul>
+      <div class="text-right">
+        <button id="btnOkHelp" type="button" class="px-5 py-2 rounded-xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-sm transition">
+          เข้าใจแล้ว เริ่มเรียนเลย!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-green-900 text-white text-sm font-heading font-semibold shadow-xl border border-green-400/40">
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SERIES CONFIGURATION (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_boardgame: "03-game-board.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // ลิงก์รูปภาพประกอบสไลด์ที่ 1 - 5 (แปลงลิงก์ Google Drive อัตโนมัติพร้อมสำรอง)
+    const SLIDE_IMAGE_URLS = {
+      1: {
+        url: "https://drive.google.com/file/d/1xCZm6xEyAOUWdiHn0GfvTYVoXgnzqPZz/view?usp=sharing",
+        caption: "ภาพประกอบที่ 1: มนุษย์ยุคโลหะเริ่มสร้างบ้านตั้งถิ่นฐานและรู้จักหลอมโลหะ"
+      },
+      2: {
+        url: "https://drive.google.com/file/d/1veLUqKjBAXoJ1Fyt1Xf1POE6kbAMByHM/view?usp=sharing",
+        caption: "ภาพประกอบที่ 2: เบ้าหลอมโลหะและเครื่องมือปลายแหลมคมยุคโลหะ"
+      },
+      3: {
+        url: "https://drive.google.com/file/d/12Dnhlb642WwbmIpPlY2OuRqGcww1pvrn/view?usp=sharing",
+        caption: "ภาพประกอบที่ 3: วัฒนธรรมบ้านเชียงและภาชนะดินเผาลายเขียนสี (จ.อุดรธานี)"
+      },
+      4: {
+        url: "https://drive.google.com/file/d/1VamedBuodnhdDRZ9VRerGoTzE04hj4ha/view?usp=sharing",
+        caption: "ภาพประกอบที่ 4: แหล่งโบราณคดียุคโลหะสำคัญในดินแดนไทย"
+      },
+      5: {
+        url: "https://drive.google.com/file/d/1IVd2CRkbvQ_iG-BDyf0HF2BDb-Ff0qjf/view?usp=sharing",
+        caption: "ภาพประกอบที่ 5: พัฒนาการเครื่องมือและการตั้งถิ่นฐานจากยุคหินสู่ยุคโลหะ"
+      }
+    };
+
+    const SERIES_ID = "edu_hist_u7xkz";
+    const STORAGE_KEY = `${SERIES_ID}_knowledge_v1`;
+    const PORTAL_STORAGE_KEY = `${SERIES_ID}_portal_progress_v1`;
+
+    // =========================================================================
+    // 2. GOOGLE DRIVE IMAGE RESOLVER WITH AUTOMATIC FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const p of patterns) {
+        const match = url.match(p);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function bindDriveImage(imgEl, rawUrl, width = 1400) {
+      if (!imgEl || !rawUrl || !rawUrl.trim()) return;
+      const trimmed = rawUrl.trim();
+      const driveId = extractGoogleDriveId(trimmed);
+      const primarySrc = driveId
+        ? `https://lh3.googleusercontent.com/d/${driveId}=w${width}`
+        : trimmed;
+      const backupSrc = driveId
+        ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w${width}`
+        : null;
+
+      let triedBackup = false;
+      imgEl.onerror = () => {
+        if (backupSrc && !triedBackup) {
+          triedBackup = true;
+          imgEl.src = backupSrc;
+        }
+      };
+      imgEl.src = primarySrc;
+    }
+
+    function initHeroBanner() {
+      const img = document.getElementById("bannerImage");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        img.classList.add("hidden");
+        return;
+      }
+      img.onload = () => img.classList.remove("hidden");
+      bindDriveImage(img, BANNER_IMAGE_URL, 2000);
+    }
+
+    function initSlideImages() {
+      Object.entries(SLIDE_IMAGE_URLS).forEach(([num, info]) => {
+        const imgEl = document.getElementById(`slideImg${num}`);
+        if (imgEl) {
+          bindDriveImage(imgEl, info.url, 1400);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API SOUND EFFECTS (No external audio files)
+    // =========================================================================
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration = 0.12, type = "sine", volume = 0.12, delay = 0) {
+        if (!enabled) return;
+        try {
+          const audioCtx = getContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) {}
+      }
+
+      return {
+        isEnabled: () => enabled,
+        setEnabled: (val) => { enabled = Boolean(val); },
+        click: () => playTone(520, 0.07, "triangle", 0.1),
+        slide: () => {
+          playTone(440, 0.08, "sine", 0.09, 0);
+          playTone(587.33, 0.1, "sine", 0.09, 0.05);
+        },
+        reveal: () => playTone(660, 0.1, "triangle", 0.1),
+        correct: () => {
+          playTone(523.25, 0.1, "sine", 0.12, 0);
+          playTone(659.25, 0.1, "sine", 0.12, 0.09);
+          playTone(783.99, 0.18, "sine", 0.14, 0.18);
+        },
+        wrong: () => {
+          playTone(260, 0.14, "sawtooth", 0.08, 0);
+          playTone(210, 0.18, "sawtooth", 0.08, 0.12);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 4. TOAST NOTIFICATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove("hidden", "toast-enter");
+      void box.offsetWidth;
+      box.classList.add("toast-enter");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 2400);
+    }
+
+    // =========================================================================
+    // 5. ARCHAEOLOGICAL SITES DATA (Slide 4)
+    // =========================================================================
+    const ARCHAEOLOGICAL_SITES = {
+      udon: {
+        title: "บ้านเชียง จังหวัดอุดรธานี",
+        artifact: "หลักฐานสำคัญ: เบ้าหลอมโลหะ เครื่องสำริด เครื่องมือเหล็ก และภาชนะดินเผาลายเขียนสี",
+        desc: "เป็นชุมชนวัฒนธรรมที่โดดเด่นเรื่องเทคโนโลยีโลหกรรมระดับสูงในการผลิตเครื่องสำริด และภาชนะดินเผาลายก้นหอยสีแดงบนพื้นผิวสีนวล"
+      },
+      khonkaen: {
+        title: "บ้านโนนนกทา จังหวัดขอนแก่น",
+        artifact: "หลักฐานสำคัญ: เครื่องมือเครื่องใช้ทำจากสำริดและเหล็ก ขวาน หอก ภาชนะ และกำไล",
+        desc: "เป็นแหล่งโบราณคดียุคโลหะสำคัญในภาคตะวันออกเฉียงเหนือ แสดงให้เห็นถึงการตั้งถิ่นฐานเป็นชุมชน การเพาะปลูก และการเลี้ยงสัตว์"
+      },
+      korat: {
+        title: "เนินอุโลก อำเภอโนนสูง จังหวัดนครราชสีมา",
+        artifact: "หลักฐานสำคัญ: เครื่องมือเหล็กมีบ้อง และเครื่องมือเครื่องใช้ทำด้วยเหล็ก",
+        desc: "สะท้อนให้เห็นว่ามนุษย์ยุคโลหะในบริเวณนี้พัฒนาเทคโนโลยีการประดิษฐ์เครื่องมือเหล็ก ซึ่งมีความซับซ้อนและทนทานกว่ายุคหิน"
+      },
+      kanchanaburi: {
+        title: "บ้านดอนตาเพชร จังหวัดกาญจนบุรี",
+        artifact: "หลักฐานสำคัญ: เครื่องมือเครื่องใช้ทำจากเหล็ก สำริด และหลักฐานต่อเนื่องจากยุคหิน",
+        desc: "เป็นแหล่งโบราณคดีสำคัญที่มีพัฒนาการต่อเนื่องตั้งแต่ยุคหินจนถึงยุคโลหะ จึงค้นพบเครื่องมือเครื่องใช้ของมนุษย์ทั้งสองยุค"
+      },
+      surat: {
+        title: "เกาะสมุย อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี",
+        artifact: "หลักฐานสำคัญ: กลองสำริด (กลองมโหระทึก)",
+        desc: "แสดงให้เห็นว่าวัฒนธรรมและเทคโนโลยีโลหะแพร่กระจายไปถึงภาคใต้ของดินแดนไทย และมีการติดต่อแลกเปลี่ยนระหว่างชุมชน"
+      }
+    };
+
+    // =========================================================================
+    // 6. MAIN APPLICATION STATE & INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Bind NAV_LINKS
+      document.getElementById("topNavPortal").href = NAV_LINKS.portal;
+      document.getElementById("bottomNavPortal").href = NAV_LINKS.portal;
+      document.getElementById("bottomNavWorksheet").href = NAV_LINKS.worksheet;
+
+      // Init Hero Banner & Slide Images
+      initHeroBanner();
+      initSlideImages();
+
+      // Slide elements
+      const slides = Array.from(document.querySelectorAll(".slide-panel"));
+      const totalSlides = slides.length;
+      const dotsContainer = document.getElementById("slideDots");
+      const slideBadge = document.getElementById("slideBadge");
+      const slideSubtitle = document.getElementById("slideSubtitle");
+      const progressBar = document.getElementById("readingProgressBar");
+      const progressText = document.getElementById("readingProgressText");
+      const btnPrev = document.getElementById("btnPrevSlide");
+      const btnNext = document.getElementById("btnNextSlide");
+
+      let currentSlide = 0;
+      let visitedSlides = new Set([0]);
+      let fontScale = 1;
+
+      // Load saved progress safely
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.visited)) {
+            parsed.visited.forEach((idx) => {
+              if (idx >= 0 && idx < totalSlides) visitedSlides.add(idx);
+            });
+          }
+          if (typeof parsed.currentSlide === "number" && parsed.currentSlide >= 0 && parsed.currentSlide < totalSlides) {
+            currentSlide = parsed.currentSlide;
+          }
+        }
+      } catch (_) {}
+
+      function saveProgress() {
+        const percent = Math.round((visitedSlides.size / totalSlides) * 100);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentSlide,
+            visited: Array.from(visitedSlides),
+            percent,
+            completed: percent === 100,
+            updatedAt: new Date().toISOString()
+          }));
+          if (percent === 100) {
+            const portalRaw = localStorage.getItem(PORTAL_STORAGE_KEY);
+            const portalState = portalRaw ? JSON.parse(portalRaw) : {};
+            portalState.knowledge = true;
+            localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(portalState));
+          }
+        } catch (_) {}
+      }
+
+      // Build navigation dots
+      function renderDots() {
+        dotsContainer.innerHTML = "";
+        for (let i = 0; i < totalSlides; i++) {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.setAttribute("aria-label", `ไปยังสไลด์ที่ ${i + 1}`);
+          const isActive = i === currentSlide;
+          const isVisited = visitedSlides.has(i);
+          dot.className = isActive
+            ? "w-7 h-3 rounded-full bg-brandPrimary transition-all"
+            : isVisited
+              ? "w-3 h-3 rounded-full bg-brandAccent/70 hover:bg-brandPrimary transition-all"
+              : "w-3 h-3 rounded-full bg-green-200 hover:bg-green-400 transition-all";
+          dot.addEventListener("click", () => goToSlide(i, true));
+          dotsContainer.appendChild(dot);
+        }
+      }
+
+      function updateProgressUI() {
+        const percent = Math.round((visitedSlides.size / totalSlides) * 100);
+        progressBar.style.width = `${percent}%`;
+        progressText.textContent = `${percent}%`;
+      }
+
+      function goToSlide(index, playSound = false) {
+        if (index < 0 || index >= totalSlides) return;
+        currentSlide = index;
+        visitedSlides.add(currentSlide);
+
+        slides.forEach((el, idx) => {
+          el.classList.toggle("active", idx === currentSlide);
+        });
+
+        const title = slides[currentSlide].getAttribute("data-title") || "";
+        slideBadge.textContent = `สไลด์ ${currentSlide + 1} / ${totalSlides}`;
+        slideSubtitle.textContent = title;
+
+        btnPrev.disabled = currentSlide === 0;
+        btnNext.disabled = currentSlide === totalSlides - 1;
+
+        renderDots();
+        updateProgressUI();
+        saveProgress();
+
+        if (playSound) SoundFX.slide();
+
+        if (visitedSlides.size === totalSlides && currentSlide === totalSlides - 1) {
+          showToast("เยี่ยมมาก! อ่านครบทุกสไลด์แล้ว (100%) ลองทำกิจกรรม 3 ข้อด้านล่างเลย");
+        }
+      }
+
+      btnPrev.addEventListener("click", () => goToSlide(currentSlide - 1, true));
+      btnNext.addEventListener("click", () => goToSlide(currentSlide + 1, true));
+
+      // Lightbox Zoom for Slide Images (Slides 1 - 5)
+      const lightbox = document.getElementById("imageLightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+
+      function closeLightbox() {
+        lightbox.classList.add("hidden");
+      }
+
+      document.querySelectorAll("[data-zoom-slide]").forEach((wrap) => {
+        wrap.addEventListener("click", () => {
+          const num = wrap.dataset.zoomSlide;
+          const info = SLIDE_IMAGE_URLS[num];
+          if (!info) return;
+          bindDriveImage(lightboxImg, info.url, 2000);
+          lightboxCaption.textContent = info.caption;
+          lightbox.classList.remove("hidden");
+          SoundFX.click();
+        });
+      });
+
+      document.getElementById("btnCloseLightbox").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      // Keyboard Left / Right Navigation
+      document.addEventListener("keydown", (e) => {
+        if (!lightbox.classList.contains("hidden")) {
+          if (e.key === "Escape") closeLightbox();
+          return;
+        }
+        const modalOpen = !document.getElementById("helpModal").classList.contains("hidden");
+        if (modalOpen) {
+          if (e.key === "Escape") closeHelpModal();
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          goToSlide(currentSlide + 1, true);
+        } else if (e.key === "ArrowLeft") {
+          goToSlide(currentSlide - 1, true);
+        }
+      });
+
+      // Touch Swipe Support
+      const deck = document.getElementById("slideDeck");
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      deck.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      deck.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(currentSlide + 1, true);
+          else goToSlide(currentSlide - 1, true);
+        }
+      }, { passive: true });
+
+      // Click-to-Reveal Cards
+      document.querySelectorAll(".reveal-card").forEach((card) => {
+        const toggleCard = () => {
+          const isOpen = card.classList.toggle("revealed");
+          card.setAttribute("aria-expanded", String(isOpen));
+          SoundFX.reveal();
+        };
+        card.addEventListener("click", toggleCard);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      // Interactive Site Buttons (Slide 4)
+      function selectSite(siteKey) {
+        const data = ARCHAEOLOGICAL_SITES[siteKey];
+        if (!data) return;
+        document.getElementById("siteTitle").textContent = data.title;
+        document.getElementById("siteArtifact").textContent = data.artifact;
+        document.getElementById("siteDesc").textContent = data.desc;
+
+        document.querySelectorAll(".site-btn").forEach((btn) => {
+          const active = btn.dataset.site === siteKey;
+          btn.className = active
+            ? "site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brandPrimary text-white shadow-sm transition"
+            : "site-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-green-100 text-brandText hover:bg-green-200 transition";
+        });
+        SoundFX.click();
+      }
+
+      document.querySelectorAll(".site-btn").forEach((el) => {
+        el.addEventListener("click", () => selectSite(el.dataset.site));
+      });
+
+      // Font Size Controls (Classroom Projection Friendly)
+      function applyFontScale(scale) {
+        fontScale = Math.min(1.4, Math.max(0.85, Number(scale.toFixed(2))));
+        document.documentElement.style.setProperty("--content-scale", fontScale);
+        showToast(`ขนาดตัวอักษร: ${Math.round(fontScale * 100)}%`);
+        SoundFX.click();
+      }
+
+      document.getElementById("btnFontDec").addEventListener("click", () => applyFontScale(fontScale - 0.1));
+      document.getElementById("btnFontReset").addEventListener("click", () => applyFontScale(1));
+      document.getElementById("btnFontInc").addEventListener("click", () => applyFontScale(fontScale + 0.1));
+
+      // Sound Toggle
+      const btnSound = document.getElementById("btnSoundToggle");
+      const soundIcon = document.getElementById("soundIcon");
+      const soundLabel = document.getElementById("soundLabel");
+
+      btnSound.addEventListener("click", () => {
+        const nextState = !SoundFX.isEnabled();
+        SoundFX.setEnabled(nextState);
+        soundIcon.className = nextState ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+        soundLabel.textContent = nextState ? "เสียง: เปิด" : "เสียง: ปิด";
+        showToast(nextState ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว");
+        if (nextState) SoundFX.click();
+      });
+
+      // Help Modal
+      const helpModal = document.getElementById("helpModal");
+      function openHelpModal() {
+        helpModal.classList.remove("hidden");
+        SoundFX.click();
+      }
+      function closeHelpModal() {
+        helpModal.classList.add("hidden");
+        SoundFX.click();
+      }
+      document.getElementById("btnHelpModal").addEventListener("click", openHelpModal);
+      document.getElementById("btnCloseHelp").addEventListener("click", closeHelpModal);
+      document.getElementById("btnOkHelp").addEventListener("click", closeHelpModal);
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) closeHelpModal();
+      });
+
+      // Quick Check Quiz (3 Questions on Slide 7)
+      const quizExplanations = [
+        "ถูกต้อง! บ้านดอนตาเพชร จ.กาญจนบุรี เป็นแหล่งโบราณคดีที่มีพัฒนาการต่อเนื่องตั้งแต่ยุคหินจนถึงยุคโลหะ",
+        "ถูกต้อง! ภาชนะดินเผาบ้านเชียงโดดเด่นด้วยลวดลายเขียนสีแดงรูปก้นหอยบนพื้นผิวสีนวล",
+        "ถูกต้อง! สมัยประวัติศาสตร์เริ่มต้นเมื่อชุมชนพัฒนาเป็นบ้านเมือง แคว้น อาณาจักร และรู้จักประดิษฐ์ตัวอักษรขึ้นใช้"
+      ];
+
+      const quizItems = Array.from(document.querySelectorAll(".quiz-item"));
+      const quizScoreBadge = document.getElementById("quizScoreBadge");
+      let answeredMap = {};
+
+      function updateQuizBadge() {
+        const answeredCount = Object.keys(answeredMap).length;
+        const correctCount = Object.values(answeredMap).filter(Boolean).length;
+        quizScoreBadge.textContent = `ตอบแล้ว ${answeredCount} / 3 ข้อ (ถูก ${correctCount})`;
+      }
+
+      quizItems.forEach((item) => {
+        const qIdx = Number(item.dataset.q);
+        const correctIdx = Number(item.dataset.correct);
+        const feedback = item.querySelector(".quiz-feedback");
+        const options = Array.from(item.querySelectorAll(".quiz-opt"));
+
+        options.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (answeredMap[qIdx] !== undefined) return;
+            const chosen = Number(btn.dataset.opt);
+            const isCorrect = chosen === correctIdx;
+            answeredMap[qIdx] = isCorrect;
+
+            options.forEach((optBtn) => {
+              optBtn.disabled = true;
+              const optVal = Number(optBtn.dataset.opt);
+              if (optVal === correctIdx) {
+                optBtn.classList.add("bg-green-100", "border-brandPrimary", "text-brandText", "font-bold");
+              } else if (optVal === chosen && !isCorrect) {
+                optBtn.classList.add("bg-red-50", "border-red-400", "text-red-800");
+              } else {
+                optBtn.classList.add("opacity-60");
+              }
+            });
+
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+              feedback.className = "quiz-feedback mt-2.5 text-xs sm:text-sm font-semibold rounded-xl p-2.5 bg-green-100 text-green-900";
+              feedback.textContent = `✅ ${quizExplanations[qIdx]}`;
+              SoundFX.correct();
+            } else {
+              feedback.className = "quiz-feedback mt-2.5 text-xs sm:text-sm font-semibold rounded-xl p-2.5 bg-amber-100 text-amber-950";
+              feedback.textContent = `💡 ยังไม่ถูกนะ! เฉลย: ${quizExplanations[qIdx].replace("ถูกต้อง! ", "")}`;
+              SoundFX.wrong();
+            }
+
+            updateQuizBadge();
+
+            if (Object.keys(answeredMap).length === 3) {
+              const totalCorrect = Object.values(answeredMap).filter(Boolean).length;
+              showToast(`สรุปกิจกรรมเช็กความเข้าใจ: ได้ ${totalCorrect} / 3 คะแนน!`);
+            }
+          });
+        });
+      });
+
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        answeredMap = {};
+        quizItems.forEach((item) => {
+          const feedback = item.querySelector(".quiz-feedback");
+          feedback.classList.add("hidden");
+          feedback.textContent = "";
+          item.querySelectorAll(".quiz-opt").forEach((btn) => {
+            btn.disabled = false;
+            btn.className = "quiz-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-green-200 hover:border-brandPrimary text-sm transition";
+          });
+        });
+        updateQuizBadge();
+        SoundFX.click();
+        showToast("รีเซ็ตกิจกรรมเช็กความเข้าใจแล้ว ลองทำใหม่อีกครั้งได้เลย");
+      });
+
+      // Initial Render
+      goToSlide(currentSlide, false);
+    });
+  </script>
+</body>
+</html>

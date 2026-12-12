@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บอร์ดเกม 28 ช่อง | ประวัติศาสตร์ ป.4 - พัฒนาการของมนุษย์ยุคโลหะ</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPrimary: '#16A34A',
+            brandSecondary: '#CA8A04',
+            brandAccent: '#0D9488',
+            brandBg: '#F0FDF4',
+            brandSurface: '#FFFFFF',
+            brandText: '#14532D'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #16A34A;
+      --secondary: #CA8A04;
+      --accent: #0D9488;
+      --bg: #F0FDF4;
+      --surface: #FFFFFF;
+      --text: #14532D;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .hero-fallback {
+      background: linear-gradient(135deg, #14532D 0%, #16A34A 52%, #0D9488 100%);
+    }
+
+    /* 10x6 Board Grid */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(64px, 1fr));
+      gap: 6px;
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      .board-grid {
+        grid-template-rows: repeat(6, minmax(52px, 1fr));
+        gap: 4px;
+      }
+    }
+
+    .board-tile {
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      border-width: 2px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+      min-height: 62px;
+    }
+
+    .board-tile.tile-active {
+      transform: scale(1.06);
+      z-index: 15;
+      box-shadow: 0 0 0 3px #CA8A04, 0 8px 16px rgba(20, 83, 45, 0.25);
+    }
+
+    .board-center {
+      grid-column: 2 / 10;
+      grid-row: 2 / 6;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F0FDF4 60%, #FEFCE8 100%);
+      border: 2px solid #86EFAC;
+      box-shadow: inset 0 2px 12px rgba(22, 163, 74, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .token-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-family: 'Mali', sans-serif;
+    }
+
+    @media (max-width: 640px) {
+      .token-dot {
+        width: 14px;
+        height: 14px;
+        font-size: 8px;
+      }
+    }
+
+    /* Dice Animation */
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-16deg) scale(1.12); }
+      50% { transform: rotate(16deg) scale(0.95); }
+      75% { transform: rotate(-10deg) scale(1.1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-rolling {
+      animation: diceShake 0.35s ease-in-out infinite;
+    }
+
+    /* Toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .toast-enter {
+      animation: toastIn 0.28s ease-out forwards;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-pop {
+      animation: modalPop 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-green-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-brandAccent text-white flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-dice text-lg"></i>
+        </div>
+        <div class="leading-tight">
+          <p class="font-heading font-bold text-sm sm:text-base text-brandText">บอร์ดเกม 28 ช่อง ประวัติศาสตร์ ป.4</p>
+          <p class="text-xs text-emerald-700">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาะเล๊าะ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btnOpenLessonTop" type="button"
+          class="px-3 py-1.5 rounded-xl bg-green-50 border border-green-300 text-brandPrimary hover:bg-green-100 text-xs sm:text-sm font-heading font-bold transition">
+          <i class="fa-solid fa-book-open mr-1"></i> ทบทวนบทเรียน
+        </button>
+
+        <button id="btnSoundToggle" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+          <span id="soundLabel" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+
+        <a id="topNavPortal" href="index.html"
+          class="px-3 py-1.5 rounded-xl bg-brandPrimary hover:bg-green-700 text-white text-xs sm:text-sm font-heading font-bold shadow-sm transition">
+          🏠 หน้าหลักบทเรียน
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: SETUP (#setup) -->
+    <!-- =================================================================== -->
+    <section id="setup" class="space-y-6">
+      <!-- Hero Banner -->
+      <div id="heroBanner" class="relative rounded-3xl overflow-hidden shadow-xl hero-fallback min-h-[175px] sm:min-h-[205px] flex items-center">
+        <img id="bannerImage" alt="แบนเนอร์บอร์ดเกม พัฒนาการของมนุษย์ยุคโลหะ ป.4" class="hidden absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-green-950/85 via-green-900/65 to-teal-900/55"></div>
+        <svg class="absolute right-0 bottom-0 h-full w-64 opacity-15 pointer-events-none" viewBox="0 0 220 200" fill="none" aria-hidden="true">
+          <circle cx="170" cy="40" r="70" stroke="#FDE047" stroke-width="6" />
+          <circle cx="170" cy="40" r="46" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="8 8" />
+          <path d="M30 180 Q110 110 215 165" stroke="#A7F3D0" stroke-width="8" stroke-linecap="round" />
+        </svg>
+
+        <div class="relative z-10 p-6 sm:p-8 text-white max-w-3xl space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-0.5 rounded-full bg-amber-400 text-green-950 text-xs font-heading font-bold">
+              วิชาประวัติศาสตร์ • ชั้น ป.4
+            </span>
+            <span class="px-3 py-0.5 rounded-full bg-white/20 backdrop-blur text-xs font-semibold">
+              เว็บที่ 3/4 : บอร์ดเกมเดินกระดาน 28 ช่อง เล่นเป็นทีม
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-heading font-bold drop-shadow-sm">
+            ผจญภัยเส้นทางยุคโลหะในดินแดนไทย
+          </h1>
+          <p class="text-sm sm:text-base text-green-50/95">
+            เรื่อง <strong>พัฒนาการของมนุษย์ยุคโลหะ</strong> • แข่งขันทอยลูกเต๋า ตอบคำถามสะสมเหรียญความรู้ทั้ง 4 หมวด สู่ "นครวัฒนธรรมยุคโลหะ"
+          </p>
+        </div>
+      </div>
+
+      <!-- Setup Panel + Legend -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Team Setup Card -->
+        <div class="lg:col-span-7 bg-brandSurface rounded-3xl border-2 border-green-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-green-100">
+            <h2 class="font-heading font-bold text-xl text-brandText flex items-center gap-2">
+              <i class="fa-solid fa-users text-brandPrimary"></i> ตั้งค่าทีมผู้เล่น (2 – 6 ทีม)
+            </h2>
+            <div class="flex items-center gap-1.5" id="teamCountButtons"></div>
+          </div>
+
+          <!-- Team Name & Color Inputs -->
+          <div id="teamInputsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Toggles: Timer 30s & Sound -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-green-100">
+            <label class="flex items-center justify-between gap-3 bg-green-50 border border-green-200 rounded-2xl p-3.5 cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-amber-100 text-brandSecondary flex items-center justify-center"><i class="fa-solid fa-stopwatch"></i></span>
+                <div>
+                  <p class="font-heading font-bold text-sm text-brandText">จับเวลาตอบ 30 วินาที</p>
+                  <p class="text-xs text-emerald-700">เพิ่มความตื่นเต้นในการแข่งขัน</p>
+                </div>
+              </div>
+              <input id="chkTimerEnabled" type="checkbox" checked class="w-5 h-5 accent-green-600" />
+            </label>
+
+            <label class="flex items-center justify-between gap-3 bg-green-50 border border-green-200 rounded-2xl p-3.5 cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-teal-100 text-brandAccent flex items-center justify-center"><i class="fa-solid fa-volume-high"></i></span>
+                <div>
+                  <p class="font-heading font-bold text-sm text-brandText">เสียงเอฟเฟกต์ในเกม</p>
+                  <p class="text-xs text-emerald-700">เสียงทอยเต๋า ก้าวเดิน ถูก/ผิด</p>
+                </div>
+              </div>
+              <input id="chkSoundSetup" type="checkbox" checked class="w-5 h-5 accent-green-600" />
+            </label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button id="btnOpenLessonSetup" type="button"
+              class="px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-heading font-bold text-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-book-open-reader"></i> ทบทวนบทเรียน 4 หมวด
+            </button>
+
+            <button id="btnStartGame" type="button"
+              class="flex-1 sm:flex-none px-8 py-3.5 rounded-2xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-base shadow-lg transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> เริ่มเกมเดินกระดานเลย!
+            </button>
+          </div>
+        </div>
+
+        <!-- Legend & Rules Card -->
+        <div class="lg:col-span-5 bg-brandSurface rounded-3xl border-2 border-green-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h2 class="font-heading font-bold text-lg text-brandText flex items-center gap-2">
+            <i class="fa-solid fa-map text-brandAccent"></i> สัญลักษณ์ช่องบนกระดาน (28 ช่อง)
+          </h2>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="text-lg">🔥</span>
+              <div><strong>หมวด 1 เทคโนโลยีโลหกรรม:</strong> ตอบถูก +10 คะแนน &amp; ได้เหรียญ 🔥 (ใช้ป้องกันช่องอุปสรรคได้!)</div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-red-50 border border-red-200">
+              <span class="text-lg">🏺</span>
+              <div><strong>หมวด 2 วัฒนธรรมบ้านเชียง:</strong> ตอบถูก +10 คะแนน &amp; ได้เหรียญ 🏺</div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-teal-50 border border-teal-200">
+              <span class="text-lg">🗺️</span>
+              <div><strong>หมวด 3 แหล่งโบราณคดีในไทย:</strong> ตอบถูก +10 คะแนน &amp; ได้เหรียญ 🗺️</div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-green-50 border border-green-200">
+              <span class="text-lg">🏡</span>
+              <div><strong>หมวด 4 วิถีชีวิตและการตั้งถิ่นฐาน:</strong> ตอบถูก +10 คะแนน &amp; ได้เหรียญ 🏡</div>
+            </div>
+            <hr class="border-green-100" />
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-yellow-50 border border-yellow-300">
+              <span class="text-lg">✨</span>
+              <div><strong>ช่องโบนัส (ค้นพบแร่โลหะบริสุทธิ์):</strong> เดินหน้าทันที +3 ช่อง</div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-rose-50 border border-rose-300">
+              <span class="text-lg">🌋</span>
+              <div><strong>ช่องอุปสรรค (เบ้าหลอมร้าว):</strong> ถอยหลัง -3 ช่อง (ถ้ามีเหรียญ 🔥 ป้องกันได้และรับ +5 คะแนน!)</div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-sky-50 border border-sky-200">
+              <span class="text-lg">📜</span>
+              <div><strong>ช่องความรู้เสริม (เกร็ดยุคโลหะ):</strong> อ่านเกร็ดความรู้รับ +5 คะแนน</div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-emerald-100 border border-emerald-400">
+              <span class="text-lg">🏆</span>
+              <div><strong>ช่องเส้นชัย (นครวัฒนธรรมยุคโลหะ):</strong> เข้าถึงก่อนรับโบนัส +20 คะแนน &amp; จบเกม (ทีมคะแนนรวมสูงสุดชนะ!)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: BOARD GAME (#game) -->
+    <!-- =================================================================== -->
+    <section id="game" class="hidden space-y-4">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- 10x6 Board Container -->
+        <div class="xl:col-span-9 bg-white rounded-3xl border-2 border-green-300 shadow-lg p-3 sm:p-4 overflow-x-auto">
+          <div id="boardGrid" class="board-grid min-w-[680px]">
+            <!-- Tiles 0..27 injected via JS -->
+            <!-- Center Hub -->
+            <div class="board-center text-center">
+              <div class="flex items-center gap-2 mb-1">
+                <span id="turnColorDot" class="w-4 h-4 rounded-full inline-block border border-white shadow"></span>
+                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">ตาเดินปัจจุบัน</span>
+              </div>
+              <h2 id="currentTeamName" class="font-heading font-bold text-xl sm:text-2xl text-brandText">ทีมที่ 1</h2>
+
+              <!-- Animated Dice -->
+              <div id="diceDisplay" class="my-2 text-6xl sm:text-7xl leading-none select-none text-brandPrimary drop-shadow">
+                ⚀
+              </div>
+
+              <button id="btnRollDice" type="button"
+                class="px-7 py-2.5 rounded-2xl bg-brandPrimary hover:bg-green-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-heading font-bold text-base shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-dice"></i> ทอยลูกเต๋า!
+              </button>
+
+              <p id="gameStatusLog" class="mt-2.5 text-xs sm:text-sm font-semibold text-emerald-800 bg-green-50 border border-green-200 rounded-xl px-3 py-1.5 max-w-md">
+                กดปุ่ม "ทอยลูกเต๋า!" เพื่อเริ่มเดินบนกระดานยุคโลหะ
+              </p>
+
+              <!-- Quick Exit Button -->
+              <button id="btnExitGame" type="button"
+                class="absolute top-3 right-3 px-2.5 py-1 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-heading font-bold transition">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากเกม
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar (#side): Team Scores, Stats & 4 Category Coins -->
+        <aside id="side" class="xl:col-span-3 bg-brandSurface rounded-3xl border-2 border-green-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-green-100">
+            <h3 class="font-heading font-bold text-base text-brandText flex items-center gap-1.5">
+              <i class="fa-solid fa-trophy text-brandSecondary"></i> ตารางคะแนนทีม
+            </h3>
+            <span id="roundBadge" class="px-2.5 py-0.5 rounded-full bg-green-100 text-brandPrimary text-xs font-heading font-bold">
+              รอบที่ 1
+            </span>
+          </div>
+
+          <div id="teamScoreList" class="space-y-2.5"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: RESULT (#result) -->
+    <!-- =================================================================== -->
+    <section id="result" class="hidden space-y-6">
+      <div class="bg-brandSurface rounded-3xl border-2 border-green-300 shadow-xl p-6 sm:p-8 text-center space-y-5">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-100 text-brandSecondary flex items-center justify-center text-4xl shadow-inner">
+          🏆
+        </div>
+        <div>
+          <span class="px-3.5 py-1 rounded-full bg-green-100 text-brandPrimary text-xs font-heading font-bold">
+            จบการแข่งขันบอร์ดเกมยุคโลหะแล้ว!
+          </span>
+          <h2 id="winnerBannerText" class="mt-2 font-heading font-bold text-2xl sm:text-4xl text-brandText">
+            ขอแสดงความยินดีกับผู้ชนะ!
+          </h2>
+          <p id="winnerSubText" class="text-sm sm:text-base text-emerald-700 mt-1">
+            สรุปอันดับคะแนนและเหรียญความรู้สะสมทั้ง 4 หมวด
+          </p>
+        </div>
+
+        <!-- Rankings List -->
+        <div id="resultRankingList" class="max-w-3xl mx-auto space-y-3 text-left"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button id="btnPlayAgain" type="button"
+            class="px-6 py-3 rounded-2xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i> เล่นใหม่อีกครั้ง
+          </button>
+          <a id="resultNextPosttest" href="04-posttest-cert.html"
+            class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-green-950 font-heading font-bold text-sm sm:text-base shadow-md transition">
+            ไปทำแบบทดสอบ &amp; รับเกียรติบัตร ➡️
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Series Bottom Navigation Bar -->
+    <nav aria-label="แถบนำทางชุดบทเรียน" class="bg-gradient-to-r from-green-800 via-brandPrimary to-brandAccent rounded-3xl p-5 text-white shadow-lg flex flex-col lg:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="text-xs text-green-100 font-semibold">ชุดบทเรียนประวัติศาสตร์ ป.4 (edu_hist_u7xkz)</p>
+        <p class="font-heading font-bold text-base sm:text-lg">สนุกกับบอร์ดเกมยุคโลหะแล้ว ไปทำแบบทดสอบรับเกียรติบัตรกันต่อเลย!</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a id="bottomNavPortal" href="index.html"
+          class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-heading font-bold text-sm transition">
+          🏠 หน้าหลักบทเรียน
+        </a>
+        <a id="bottomNavWorksheet" href="02-worksheet.html"
+          class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-heading font-bold text-sm transition">
+          ⬅️ แบบฝึกหัด &amp; พิมพ์ A4
+        </a>
+        <a id="bottomNavPosttest" href="04-posttest-cert.html"
+          class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-green-950 font-heading font-bold text-sm shadow-md transition">
+          แบบทดสอบ &amp; เกียรติบัตร ➡️
+        </a>
+      </div>
+    </nav>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-6 py-4 border-t border-green-200 bg-white/85 text-center text-xs text-emerald-800">
+    <p class="font-heading font-bold text-brandText">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร เสาะเล๊าะ</p>
+    <p class="mt-0.5 text-emerald-700/80">บอร์ดเกมเดินกระดาน 28 ช่อง • รหัสชุดบทเรียน: edu_hist_u7xkz</p>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: QUESTION MODAL (With 30s Timer) -->
+  <!-- ========================================================================= -->
+  <div id="questionModal" class="hidden fixed inset-0 z-50 bg-green-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-xl w-full p-6 border-2 border-green-300 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span id="qCatBadge" class="px-3.5 py-1 rounded-full text-xs font-heading font-bold bg-green-100 text-brandPrimary">
+          หมวดความรู้
+        </span>
+        <div id="qTimerBox" class="px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-heading font-bold text-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-stopwatch"></i> <span id="qTimerText">30</span> วินาที
+        </div>
+      </div>
+
+      <p id="qTeamPrompt" class="text-xs font-semibold text-emerald-700">คำถามสำหรับ: ทีมที่ 1</p>
+      <h3 id="qText" class="font-heading font-bold text-lg sm:text-xl text-brandText leading-snug"></h3>
+
+      <div id="qChoices" class="space-y-2.5"></div>
+
+      <div id="qExplainBox" class="hidden rounded-2xl p-4 text-sm space-y-1"></div>
+
+      <div id="qFooter" class="hidden text-right pt-1">
+        <button id="btnContinueTurn" type="button"
+          class="px-6 py-2.5 rounded-xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-sm shadow-sm transition">
+          ดำเนินการต่อ <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: SPECIAL TILE / FACT MODAL -->
+  <!-- ========================================================================= -->
+  <div id="eventModal" class="hidden fixed inset-0 z-50 bg-green-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 border-2 border-amber-300 shadow-2xl text-center space-y-4">
+      <div id="eventIcon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 flex items-center justify-center text-4xl">✨</div>
+      <h3 id="eventTitle" class="font-heading font-bold text-xl text-brandText">เหตุการณ์พิเศษ</h3>
+      <p id="eventDesc" class="text-sm sm:text-base text-green-950 leading-relaxed"></p>
+      <button id="btnCloseEvent" type="button"
+        class="px-6 py-2.5 rounded-xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-sm shadow-sm transition">
+        รับทราบ!
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: LESSON REVIEW MODAL (4 CATEGORIES) -->
+  <!-- ========================================================================= -->
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-green-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col border-2 border-green-300 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-green-50 border-b border-green-200 flex items-center justify-between">
+        <h3 class="font-heading font-bold text-lg text-brandPrimary flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i> สรุปทบทวนบทเรียน: พัฒนาการของมนุษย์ยุคโลหะ (4 หมวด)
+        </h3>
+        <button id="btnCloseLesson" type="button" class="w-8 h-8 rounded-full bg-white border border-green-200 hover:bg-green-100 text-brandText font-bold">✕</button>
+      </div>
+      <div id="lessonBody" class="p-6 overflow-y-auto space-y-4 text-sm sm:text-base"></div>
+      <div class="px-6 py-3 bg-green-50 border-t border-green-200 text-right">
+        <button id="btnOkLesson" type="button" class="px-5 py-2 rounded-xl bg-brandPrimary hover:bg-green-700 text-white font-heading font-bold text-sm">
+          พร้อมลงสนามแล้ว!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: EXIT CONFIRMATION MODAL (No confirm()) -->
+  <!-- ========================================================================= -->
+  <div id="exitModal" class="hidden fixed inset-0 z-50 bg-green-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 border-2 border-red-200 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="font-heading font-bold text-lg text-red-700">ยืนยันการออกจากเกม?</h3>
+          <p class="text-xs text-slate-600">คะแนนในรอบปัจจุบันจะถูกรีเซ็ตกลับไปหน้าตั้งค่าทีม</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCancelExit" type="button" class="px-4 py-2 rounded-xl bg-green-50 hover:bg-green-100 border border-green-200 text-brandText font-heading font-bold text-sm">
+          เล่นต่อ
+        </button>
+        <button id="btnConfirmExit" type="button" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-heading font-bold text-sm">
+          ใช่, ออกจากเกม
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-2xl bg-green-900 text-white text-sm font-heading font-semibold shadow-xl border border-green-400/40 text-center max-w-[90vw]">
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SERIES CONFIGURATION (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_boardgame: "03-game-board.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    const SERIES_ID = "edu_hist_u7xkz";
+    const GAME_STORAGE_KEY = `${SERIES_ID}_game_v1`;
+    const PORTAL_STORAGE_KEY = `${SERIES_ID}_portal_progress_v1`;
+
+    // =========================================================================
+    // 2. GOOGLE DRIVE BANNER RESOLVER WITH FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [/\/file\/d\/([a-zA-Z0-9_-]+)/, /[?&]id=([a-zA-Z0-9_-]+)/, /\/d\/([a-zA-Z0-9_-]+)/];
+      for (const p of patterns) {
+        const m = url.match(p);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function initHeroBanner() {
+      const img = document.getElementById("bannerImage");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        img.classList.add("hidden");
+        return;
+      }
+      const trimmed = BANNER_IMAGE_URL.trim();
+      const driveId = extractGoogleDriveId(trimmed);
+      const primarySrc = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : trimmed;
+      const backupSrc = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000` : null;
+      let triedBackup = false;
+      img.onload = () => img.classList.remove("hidden");
+      img.onerror = () => {
+        if (backupSrc && !triedBackup) {
+          triedBackup = true;
+          img.src = backupSrc;
+        } else {
+          img.classList.add("hidden");
+        }
+      };
+      img.src = primarySrc;
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API SOUND EFFECTS
+    // =========================================================================
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function play(freq, dur = 0.1, type = "sine", vol = 0.11, delay = 0) {
+        if (!enabled) return;
+        try {
+          const c = getCtx();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (_) {}
+      }
+      return {
+        isEnabled: () => enabled,
+        setEnabled: (v) => { enabled = Boolean(v); },
+        click: () => play(520, 0.06, "triangle", 0.09),
+        dice: () => {
+          play(320, 0.05, "square", 0.06, 0);
+          play(440, 0.05, "square", 0.06, 0.06);
+          play(560, 0.06, "square", 0.06, 0.12);
+        },
+        step: () => play(460, 0.05, "sine", 0.08),
+        correct: () => {
+          play(523.25, 0.09, "sine", 0.12, 0);
+          play(659.25, 0.09, "sine", 0.12, 0.08);
+          play(783.99, 0.16, "sine", 0.14, 0.16);
+        },
+        wrong: () => {
+          play(260, 0.12, "sawtooth", 0.08, 0);
+          play(195, 0.18, "sawtooth", 0.08, 0.1);
+        },
+        win: () => {
+          play(523.25, 0.1, "triangle", 0.13, 0);
+          play(659.25, 0.1, "triangle", 0.13, 0.1);
+          play(783.99, 0.1, "triangle", 0.13, 0.2);
+          play(1046.5, 0.28, "triangle", 0.15, 0.3);
+        }
+      };
+    })();
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden", "toast-enter");
+      void box.offsetWidth;
+      box.classList.add("toast-enter");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 2400);
+    }
+
+    // =========================================================================
+    // 4. KNOWLEDGE BANK: 4 CATEGORIES x 8 QUESTIONS = 32 QUESTIONS + FACTS + LESSON
+    // =========================================================================
+    const CATEGORIES = {
+      cat1: { id: "cat1", name: "เทคโนโลยีโลหกรรม", icon: "🔥", color: "#D97706", bg: "#FEF3C7", border: "#F59E0B" },
+      cat2: { id: "cat2", name: "วัฒนธรรมบ้านเชียง", icon: "🏺", color: "#B91C1C", bg: "#FEE2E2", border: "#F87171" },
+      cat3: { id: "cat3", name: "แหล่งโบราณคดีในไทย", icon: "🗺️", color: "#0D9488", bg: "#CCFBF1", border: "#2DD4BF" },
+      cat4: { id: "cat4", name: "วิถีชีวิตและการตั้งถิ่นฐาน", icon: "🏡", color: "#16A34A", bg: "#DCFCE7", border: "#4ADE80" }
+    };
+
+    const QUESTIONS = {
+      cat1: [
+        { q: "ยุคโลหะคือช่วงเวลาที่มนุษย์รู้จักนำวัสดุใดจากธรรมชาติมาทำเครื่องมือเครื่องใช้?", c: ["ทองแดง สำริด และเหล็ก", "หินกะเทาะและไม้ไผ่", "พลาสติกและแก้ว", "กระดาษและดินเหนียว"], a: 0, e: "มนุษย์ยุคโลหะรู้จักนำโลหะจากธรรมชาติ เช่น ทองแดง สำริด และเหล็ก มาทำเครื่องมือเครื่องใช้และเครื่องประดับ" },
+        { q: "อุปกรณ์ใดที่ใช้สำหรับหลอมโลหะเพื่อหล่อเป็นเครื่องมือเครื่องใช้รูปแบบต่าง ๆ?", c: ["เบ้าหลอมโลหะ", "ขวานหินกะเทาะ", "เครื่องทอผ้า", "ล้อเกวียน"], a: 0, e: "เบ้าหลอมโลหะใช้สำหรับหลอมโลหะให้เหลวก่อนเทลงแม่พิมพ์เพื่อทำเครื่องมือเครื่องใช้" },
+        { q: "ข้อใดกล่าวถูกต้องเกี่ยวกับการประดิษฐ์เครื่องมือเครื่องใช้จากเหล็ก?", c: ["มีวิธีการที่ยากและซับซ้อนกว่าในสมัยยุคหิน", "ทำได้ง่ายกว่าการกะเทาะหินมาก", "ไม่ต้องใช้ความร้อนในการหลอม", "ใช้ทำเฉพาะของเล่นเด็กเท่านั้น"], a: 0, e: "การประดิษฐ์เครื่องมือจากเหล็กต้องใช้เทคโนโลยีโลหกรรมและอุณหภูมิสูง ซึ่งยากกว่าสมัยยุคหิน" },
+        { q: "เครื่องมือโลหะที่มีปลายแหลมคมถูกนำไปใช้ประโยชน์ในด้านใด?", c: ["หักร้างถางพง สร้างบ้าน ต่อเรือ และล่าสัตว์", "เขียนหนังสือบนกระดาษ", "สร้างตึกสูงระฟ้า", "ผลิตกระแสไฟฟ้า"], a: 0, e: "เครื่องมือปลายแหลมคมช่วยหักร้างถางพง สร้างบ้าน ต่อเรือ ล่าสัตว์ จับปลา และต่อสู้กับศัตรู" },
+        { q: "เครื่องมือเครื่องใช้ยุคโลหะที่ขุดพบในดินแดนไทยมีลักษณะใด?", c: ["ขวาน หอกมีคม มีด้าม ลูกศร และกำไล", "หินกรวดกลมมนไม่มีคม", "มีดพลาสติกและจานกระเบื้อง", "ดาบเลเซอร์และโล่แก้ว"], a: 0, e: "หลักฐานยุคโลหะที่พบ ได้แก่ ขวาน หอกมีคมและมีด้าม ลูกศร ภาชนะ และกำไลที่ทำจากสำริดและเหล็ก" },
+        { q: "หลักฐานเครื่องมือเครื่องใช้โลหะที่ขุดพบในดินแดนไทยกำหนดอายุได้ประมาณกี่ปีมาแล้ว?", c: ["ประมาณ 4,000 ปีมาแล้ว", "ประมาณ 400 ปีมาแล้ว", "ประมาณ 100 ปีมาแล้ว", "ประมาณ 50 ปีมาแล้ว"], a: 0, e: "นักโบราณคดีกำหนดอายุเครื่องมือเครื่องใช้โลหะในดินแดนไทยไว้ประมาณ 4,000 ปีมาแล้ว" },
+        { q: "ในระยะแรกของยุคโลหะ การใช้โลหะมีลักษณะอย่างไร?", c: ["เป็นสิ่งมีค่า อาจใช้เฉพาะคนบางกลุ่มก่อนแล้วจึงแพร่หลาย", "ทุกคนมีใช้กันอย่างเหลือเฟือตั้งแต่แรก", "ห้ามนำมาทำเป็นเครื่องประดับ", "ใช้เฉพาะการทำอาหารเท่านั้น"], a: 0, e: "ในระยะแรกโลหะเป็นสิ่งมีค่า จึงอาจใช้เฉพาะคนกลุ่มใดกลุ่มหนึ่ง ต่อมาจึงแพร่หลายในชีวิตประจำวัน" },
+        { q: "การพัฒนาเครื่องมือจากหินมาเป็นโลหะส่งผลดีต่อมนุษย์อย่างไร?", c: ["เครื่องมือแข็งแรง คม ทนทาน และทำงานได้หลากหลายขึ้น", "ทำให้มนุษย์ต้องกลับไปอาศัยในถ้ำ", "ทำให้ล่าสัตว์และเพาะปลูกได้ยากขึ้น", "ทำให้ไม่ต้องสร้างที่อยู่อาศัย"], a: 0, e: "เครื่องมือโลหะแข็งแรงและคมกว่าหิน ช่วยให้มนุษย์ถางป่า สร้างบ้าน และเพาะปลูกได้มีประสิทธิภาพมากขึ้น" }
+      ],
+      cat2: [
+        { q: "ชุมชนวัฒนธรรมบ้านเชียงตั้งอยู่ในจังหวัดใดของประเทศไทย?", c: ["จังหวัดอุดรธานี", "จังหวัดกาญจนบุรี", "จังหวัดสุราษฎร์ธานี", "จังหวัดเชียงใหม่"], a: 0, e: "แหล่งโบราณคดีบ้านเชียงตั้งอยู่ที่อำเภอหนองหาน จังหวัดอุดรธานี" },
+        { q: "ภาชนะดินเผาบ้านเชียงมีลวดลายเอกลักษณ์เฉพาะตัวอย่างไร?", c: ["เขียนลวดลายก้นหอยสีแดงบนพื้นผิวสีนวล", "เขียนลายดอกไม้สีน้ำเงินบนพื้นสีดำ", "แกะสลักเป็นรูปสี่เหลี่ยมสีเขียว", "ไม่เขียนลวดลายใด ๆ เลย"], a: 0, e: "เครื่องปั้นดินเผาบ้านเชียงโดดเด่นด้วยการเขียนลายก้นหอยสีแดงบนพื้นผิวภาชนะสีนวล" },
+        { q: "ความโดดเด่นสำคัญที่สุดของชุมชนวัฒนธรรมบ้านเชียงในยุคโลหะคือข้อใด?", c: ["เทคโนโลยีโลหกรรมระดับสูงในการผลิตเครื่องสำริด", "การสร้างปราสาทหินขนาดใหญ่", "การต่อเรือกลไฟเดินสมุทร", "การประดิษฐ์แท่นพิมพ์หนังสือ"], a: 0, e: "บ้านเชียงโดดเด่นด้านเทคโนโลยีโลหกรรมระดับสูงในการผลิตเครื่องสำริดเป็นเครื่องใช้ อาวุธ และเครื่องประดับ" },
+        { q: "ชุมชนวัฒนธรรมบ้านเชียงมีพัฒนาการต่อเนื่องมาตั้งแต่ยุคใด?", c: ["ยุคหินกลาง", "สมัยสุโขทัย", "สมัยอยุธยา", "สมัยรัตนโกสินทร์"], a: 0, e: "บ้านเชียงมีพัฒนาการต่อเนื่องมาตั้งแต่ยุคหินกลาง เนื่องจากเป็นบริเวณที่มีความอุดมสมบูรณ์มาก" },
+        { q: "นอกจากเครื่องปั้นดินเผาแล้ว ที่บ้านเชียงยังขุดพบหลักฐานสำคัญใดที่ยืนยันการหลอมโลหะ?", c: ["เบ้าหลอมโลหะและเครื่องมือเหล็ก", "เหรียญกษาปณ์สมัยใหม่", "เครื่องจักรไอน้ำ", "ศิลาจารึกอักษรไทย"], a: 0, e: "ที่บ้านเชียงพบเบ้าหลอมโลหะ เครื่องสำริด และเครื่องมือเครื่องใช้ที่ทำด้วยเหล็ก" },
+        { q: "เหตุใดบริเวณบ้านเชียงจึงมีผู้คนตั้งถิ่นฐานต่อเนื่องยาวนาน?", c: ["เพราะเป็นพื้นที่ที่มีความอุดมสมบูรณ์มาก", "เพราะอยู่ติดทะเลน้ำลึก", "เพราะเป็นภูเขาไฟที่ดับแล้ว", "เพราะเป็นทะเลทรายที่แห้งแล้ง"], a: 0, e: "ความอุดมสมบูรณ์ของทรัพยากรธรรมชาติทำให้ชุมชนบ้านเชียงตั้งถิ่นฐานต่อเนื่องมาตั้งแต่ยุคหินกลาง" },
+        { q: "วัฒนธรรมบ้านเชียงเริ่มเสื่อมลงในช่วงเวลาใด?", c: ["เมื่อเข้าสู่ปลายยุคโลหะ", "ตั้งแต่เริ่มต้นยุคหินเก่า", "ในสมัยกรุงธนบุรี", "เมื่อ 10 ปีที่ผ่านมา"], a: 0, e: "วัฒนธรรมบ้านเชียงเริ่มเสื่อมลงเมื่อเข้าสู่ปลายยุคโลหะ" },
+        { q: "ข้อใดคือสาเหตุที่สันนิษฐานว่าทำให้วัฒนธรรมบ้านเชียงเสื่อมลง?", c: ["พื้นที่ลดความอุดมสมบูรณ์และขาดวัตถุดิบผลิตโลหะชนิดใหม่", "เกิดพายุหิมะตกหนักตลอดทั้งปี", "ผู้คนอพยพไปอยู่บนดวงจันทร์", "ไม่มีใครชอบใช้ภาชนะดินเผาแล้ว"], a: 0, e: "คาดว่าความอุดมสมบูรณ์ของพื้นที่ลดลงและขาดวัตถุดิบที่จะผลิตเครื่องมือโลหะชนิดใหม่" }
+      ],
+      cat3: [
+        { q: "แหล่งโบราณคดีบ้านดอนตาเพชรตั้งอยู่ในจังหวัดใด?", c: ["จังหวัดกาญจนบุรี", "จังหวัดอุดรธานี", "จังหวัดขอนแก่น", "จังหวัดนครราชสีมา"], a: 0, e: "บ้านดอนตาเพชรตั้งอยู่ในจังหวัดกาญจนบุรี เป็นแหล่งโบราณคดียุคโลหะสำคัญของภาคตะวันตก" },
+        { q: "ข้อใดกล่าวถึงแหล่งโบราณคดีบ้านดอนตาเพชรได้ถูกต้องที่สุด?", c: ["ขุดพบเครื่องมือเครื่องใช้ของมนุษย์ทั้งยุคหินและยุคโลหะ", "เป็นแหล่งเดียวในไทยที่พบศิลปะถ้ำ", "พบเฉพาะเครื่องมือหินเก่าแก่ที่สุดเพียงอย่างเดียว", "พบร่องรอยบ้านเรือนสมัยประวัติศาสตร์เท่านั้น"], a: 0, e: "บ้านดอนตาเพชรมีพัฒนาการต่อเนื่องตั้งแต่ยุคหินจนถึงยุคโลหะ จึงพบหลักฐานทั้งสองยุค" },
+        { q: "เครื่องมือเหล็กมีบ้องถูกขุดพบที่แหล่งโบราณคดีใด?", c: ["เนินอุโลก อำเภอโนนสูง จังหวัดนครราชสีมา", "เกาะสมุย จังหวัดสุราษฎร์ธานี", "บ้านเชียง จังหวัดอุดรธานี", "บ้านดอนตาเพชร จังหวัดกาญจนบุรี"], a: 0, e: "เครื่องมือเหล็กมีบ้องขุดพบที่เนินอุโลก อำเภอโนนสูง จังหวัดนครราชสีมา" },
+        { q: "กลองสำริดถูกขุดพบที่แหล่งโบราณคดีใดในภาคใต้ของประเทศไทย?", c: ["เกาะสมุย อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี", "บ้านโนนนกทา จังหวัดขอนแก่น", "บ้านเชียง จังหวัดอุดรธานี", "เนินอุโลก จังหวัดนครราชสีมา"], a: 0, e: "มีการขุดพบกลองสำริดที่เกาะสมุย อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี" },
+        { q: "แหล่งโบราณคดีบ้านโนนนกทาตั้งอยู่ในจังหวัดใด?", c: ["จังหวัดขอนแก่น", "จังหวัดสุราษฎร์ธานี", "จังหวัดกาญจนบุรี", "จังหวัดนราธิวาส"], a: 0, e: "บ้านโนนนกทา จังหวัดขอนแก่น เป็นแหล่งโบราณคดียุคโลหะสำคัญที่พบเครื่องมือสำริดและเหล็ก" },
+        { q: "การขุดพบเครื่องมือโลหะกระจายอยู่ในหลายจังหวัดทั่วประเทศไทยแสดงให้เห็นสิ่งใด?", c: ["มนุษย์ยุคโลหะตั้งถิ่นฐานกระจายอยู่ทั่วดินแดนไทย", "มนุษย์ยุคโลหะอาศัยอยู่เฉพาะภาคอีสานเท่านั้น", "ไม่มีมนุษย์อาศัยอยู่ในภาคใต้เลย", "เครื่องมือโลหะถูกนำเข้ามาในสมัยปัจจุบัน"], a: 0, e: "นักโบราณคดีพบหลักฐานยุคโลหะทั้งภาคอีสาน ภาคตะวันตก และภาคใต้ แสดงว่ามีการตั้งถิ่นฐานทั่วดินแดนไทย" },
+        { q: "ข้อใดจับคู่ 'แหล่งโบราณคดี' กับ 'จังหวัด' ได้ถูกต้อง?", c: ["บ้านโนนนกทา — จังหวัดขอนแก่น", "บ้านดอนตาเพชร — จังหวัดอุดรธานี", "บ้านเชียง — จังหวัดสุราษฎร์ธานี", "เกาะสมุย — จังหวัดนครราชสีมา"], a: 0, e: "บ้านโนนนกทาอยู่ที่ จ.ขอนแก่น, บ้านดอนตาเพชร จ.กาญจนบุรี, บ้านเชียง จ.อุดรธานี และเกาะสมุย จ.สุราษฎร์ธานี" },
+        { q: "หลักฐานเครื่องมือเหล็กถูกขุดพบที่ใดบ้างตามข้อมูลทางโบราณคดี?", c: ["บ้านเชียง บ้านดอนตาเพชร และอำเภอโนนสูง", "เฉพาะเกาะสมุยแห่งเดียว", "เฉพาะยอดดอยอินทนนท์", "ไม่เคยขุดพบเครื่องมือเหล็กในไทย"], a: 0, e: "พบเครื่องมือเครื่องใช้ทำด้วยเหล็กที่บ้านเชียง จ.อุดรธานี, บ้านดอนตาเพชร จ.กาญจนบุรี และ อ.โนนสูง จ.นครราชสีมา" }
+      ],
+      cat4: [
+        { q: "การตั้งถิ่นฐานของมนุษย์ยุคโลหะมีลักษณะอย่างไร?", c: ["สร้างบ้านอยู่รวมกันเป็นชุมชน รู้จักเพาะปลูกและเลี้ยงสัตว์", "เร่ร่อนตามถ้ำและเพิงผาตลอดเวลา", "อาศัยอยู่บนต้นไม้สูงเท่านั้น", "สร้างตึกคอนโดมิเนียมหลายชั้น"], a: 0, e: "มนุษย์ยุคโลหะเริ่มรู้จักเพาะปลูก เลี้ยงสัตว์ สร้างบ้าน และอยู่รวมกันเป็นชุมชนอย่างมั่นคง" },
+        { q: "เมื่อชุมชนยุคโลหะตั้งหลักแหล่งอย่างมั่นคงแล้ว ได้พัฒนาต่อไปเป็นสิ่งใดในสมัยประวัติศาสตร์?", c: ["บ้านเมือง แคว้น และอาณาจักร", "ค่ายพักแรมชั่วคราวในถ้ำ", "กลุ่มคนเร่ร่อนขนาดเล็ก", "สถานีอวกาศ"], a: 0, e: "ชุมชนที่มั่นคงได้พัฒนาเติบโตเป็นบ้านเมือง แคว้น และอาณาจักรในสมัยประวัติศาสตร์" },
+        { q: "สิ่งใดที่เป็นจุดแบ่งสำคัญระหว่างยุคโลหะ (ก่อนประวัติศาสตร์) กับสมัยประวัติศาสตร์?", c: ["การรู้จักคิดประดิษฐ์ตัวอักษรขึ้นใช้", "การรู้จักใช้ไฟหุงหาอาหาร", "การรู้จักจับปลาในแม่น้ำ", "การรู้จักทำขวานหิน"], a: 0, e: "มนุษย์ในสมัยประวัติศาสตร์รู้จักคิดประดิษฐ์ตัวอักษรขึ้นใช้ ทำให้มีการบันทึกเรื่องราวเป็นลายลักษณ์อักษร" },
+        { q: "เราสามารถศึกษาพัฒนาการของมนุษย์ยุคก่อนประวัติศาสตร์ (ยุคหินและยุคโลหะ) ได้จากสิ่งใด?", c: ["เครื่องมือเครื่องใช้ที่ทำจากหินและโลหะ", "หนังสือพิมพ์รายวันในยุคนั้น", "ภาพถ่ายจากกล้องดิจิทัล", "จดหมายเหตุที่เขียนด้วยดินสอ"], a: 0, e: "การศึกษาพัฒนาการมนุษย์ยุคก่อนประวัติศาสตร์ศึกษาได้จากหลักฐานเครื่องมือเครื่องใช้ที่ทำจากหินและโลหะ" },
+        { q: "ข้อใดคือความแตกต่างที่ชัดเจนระหว่าง 'ยุคหิน' กับ 'ยุคโลหะ'?", c: ["ยุคหินเร่ร่อนใช้เครื่องมือหิน ส่วนยุคโลหะตั้งชุมชนใช้สำริดและเหล็ก", "ยุคหินใช้เหล็ก ส่วนยุคโลหะใช้พลาสติก", "ยุคหินมีตัวอักษร ส่วนยุคโลหะไม่มี", "ทั้งสองยุคไม่มีความแตกต่างกันเลย"], a: 0, e: "ยุคหินตั้งถิ่นฐานแบบเร่ร่อนใช้เครื่องมือหิน ส่วนยุคโลหะตั้งเป็นชุมชนเพาะปลูกเลี้ยงสัตว์และใช้โลหะ" },
+        { q: "การศึกษาพัฒนาการของมนุษย์ในดินแดนไทยก่อให้เกิดประโยชน์ต่อตนเองอย่างไร?", c: ["เข้าใจความเป็นมา รู้เท่าทัน และปรับตัวต่อการเปลี่ยนแปลงได้ดี", "ทำให้ไม่ต้องเรียนหนังสืออีกต่อไป", "ทำให้สามารถย้อนเวลาได้จริง", "ไม่มีประโยชน์ต่อชีวิตประจำวัน"], a: 0, e: "ช่วยให้เข้าใจพัฒนาการด้านวัตถุและวัฒนธรรม รู้เท่าทัน และปรับตัวเข้ากับสิ่งต่าง ๆ ได้อย่างเหมาะสม" },
+        { q: "นักเรียนสามารถนำความรู้เรื่องพัฒนาการของมนุษย์ยุคโลหะไปใช้ประโยชน์ต่อส่วนรวมได้อย่างไร?", c: ["นำไปเผยแพร่ให้ครอบครัวและชุมชนเห็นคุณค่าภูมิปัญญาในอดีต", "เก็บความรู้ไว้คนเดียวไม่บอกใคร", "ทำลายแหล่งโบราณคดีในชุมชน", "นำโบราณวัตถุไปขายส่วนตัว"], a: 0, e: "สามารถนำไปเผยแพร่ให้สมาชิกในครอบครัวและชุมชนเข้าใจและร่วมกันอนุรักษ์มรดกทางวัฒนธรรม" },
+        { q: "ในยุคโลหะ มนุษย์นำโลหะมาทำเป็นสิ่งใดเพื่อแสดงความสวยงามและสถานะทางสังคม?", c: ["กำไลและเครื่องประดับจากสำริดและเหล็ก", "เสื้อกันฝนพลาสติก", "รองเท้าผ้าใบยาง", "แว่นตากันแดด"], a: 0, e: "นอกจากเครื่องมือทำมาหากินแล้ว มนุษย์ยุคโลหะยังนำสำริดและเหล็กมาทำกำไลและเครื่องประดับด้วย" }
+      ]
+    };
+
+    const FACTS = [
+      "เกร็ดความรู้: บ้านเชียง จังหวัดอุดรธานี ได้รับการขึ้นทะเบียนเป็นมรดกโลกจากองค์การยูเนสโก เพราะโดดเด่นเรื่องเครื่องสำริดและภาชนะดินเผาลายเขียนสีแดงก้นหอย!",
+      "เกร็ดความรู้: เครื่องมือเครื่องใช้โลหะที่ขุดพบในดินแดนไทยมีอายุเก่าแก่ประมาณ 4,000 ปีมาแล้ว!",
+      "เกร็ดความรู้: แหล่งโบราณคดีบ้านดอนตาเพชร จ.กาญจนบุรี เป็นแหล่งสำคัญที่พบหลักฐานพัฒนาการต่อเนื่องตั้งแต่ยุคหินจนถึงยุคโลหะ!",
+      "เกร็ดความรู้: นักโบราณคดีขุดพบ 'กลองสำริด' ที่เกาะสมุย จังหวัดสุราษฎร์ธานี แสดงให้เห็นว่าเทคโนโลยีโลหะแพร่กระจายไปถึงภาคใต้!",
+      "เกร็ดความรู้: ที่เนินอุโลก อำเภอโนนสูง จังหวัดนครราชสีมา มีการขุดพบ 'เครื่องมือเหล็กมีบ้อง' สำหรับสวมด้ามไม้ใช้งาน!",
+      "เกร็ดความรู้: ในระยะแรกของยุคโลหะ โลหะถือเป็นของมีค่าที่อาจใช้เฉพาะคนบางกลุ่ม ก่อนจะแพร่หลายสู่เครื่องมือในชีวิตประจำวัน!",
+      "เกร็ดความรู้: เครื่องมือโลหะที่มีปลายแหลมคมช่วยให้มนุษย์หักร้างถางพง สร้างบ้าน และต่อเรือได้ดีกว่ายุคหินมาก!",
+      "เกร็ดความรู้: หลังจากตั้งชุมชนมั่นคงในยุคโลหะ ชุมชนบางแห่งได้พัฒนาเป็นบ้านเมือง แคว้น อาณาจักร และประดิษฐ์ตัวอักษรเข้าสู่สมัยประวัติศาสตร์!"
+    ];
+
+    const LESSON = [
+      {
+        cat: "cat1",
+        title: "หมวด 1: เทคโนโลยีโลหกรรม",
+        points: [
+          "ยุคโลหะเริ่มประมาณ 4,000 ปีมาแล้ว มนุษย์รู้จักนำทองแดง สำริด และเหล็ก มาทำเครื่องมือ อาวุธ และเครื่องประดับ",
+          "ใช้เบ้าหลอมโลหะเพื่อหล่อเครื่องมือ เช่น ขวาน หอกมีคม ลูกศร ภาชนะ และกำไล",
+          "เครื่องมือปลายแหลมคมช่วยหักร้างถางพง สร้างบ้าน ต่อเรือ ล่าสัตว์ จับปลา และต่อสู้ศัตรู"
+        ]
+      },
+      {
+        cat: "cat2",
+        title: "หมวด 2: วัฒนธรรมบ้านเชียง (จ.อุดรธานี)",
+        points: [
+          "พัฒนาการต่อเนื่องมาตั้งแต่ยุคหินกลาง เพราะพื้นที่อุดมสมบูรณ์มาก",
+          "โดดเด่นด้านเทคโนโลยีโลหกรรมระดับสูงผลิตเครื่องสำริด พบเบ้าหลอมโลหะและเครื่องมือเหล็ก",
+          "เอกลักษณ์คือภาชนะดินเผาลายเขียนสีแดงรูปก้นหอยบนพื้นผิวสีนวล เสื่อมลงปลายยุคโลหะเพราะพื้นที่ลดความอุดมสมบูรณ์และขาดวัตถุดิบ"
+        ]
+      },
+      {
+        cat: "cat3",
+        title: "หมวด 3: แหล่งโบราณคดียุคโลหะในไทย",
+        points: [
+          "บ้านเชียง (จ.อุดรธานี): เบ้าหลอมโลหะ เครื่องสำริด เครื่องมือเหล็ก ภาชนะลายเขียนสี",
+          "บ้านดอนตาเพชร (จ.กาญจนบุรี): พบเครื่องมือเครื่องใช้ทั้งยุคหินและยุคโลหะต่อเนื่องกัน",
+          "บ้านโนนนกทา (จ.ขอนแก่น): เครื่องมือสำริดและเหล็ก | เนินอุโลก อ.โนนสูง (จ.นครราชสีมา): เครื่องมือเหล็กมีบ้อง | เกาะสมุย (จ.สุราษฎร์ธานี): กลองสำริด"
+        ]
+      },
+      {
+        cat: "cat4",
+        title: "หมวด 4: วิถีชีวิต การตั้งถิ่นฐาน และสมัยประวัติศาสตร์",
+        points: [
+          "เปลี่ยนจากการเร่ร่อนตามถ้ำเพิงผา (ยุคหิน) มาสู่การเพาะปลูก เลี้ยงสัตว์ สร้างบ้านอยู่รวมกันเป็นชุมชน",
+          "ต่อมาชุมชนพัฒนาเป็นบ้านเมือง แคว้น อาณาจักร และรู้จักประดิษฐ์ตัวอักษรเข้าสู่สมัยประวัติศาสตร์",
+          "การศึกษาพัฒนาการของมนุษย์ช่วยให้เข้าใจอดีต ปรับตัวต่อการเปลี่ยนแปลง และเผยแพร่คุณค่าภูมิปัญญาแก่ชุมชน"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 5. 28-TILE BOARD LAYOUT (10x6 CSS GRID PERIMETER: 0..27)
+    // =========================================================================
+    function getTileGridPos(index) {
+      if (index <= 9) return { col: index + 1, row: 1 };           // Top: 0..9
+      if (index <= 13) return { col: 10, row: index - 8 };         // Right: 10..13 (rows 2..5)
+      if (index <= 23) return { col: 24 - index, row: 6 };         // Bottom: 14..23 (cols 10..1)
+      return { col: 1, row: 29 - index };                          // Left: 24..27 (rows 5..2)
+    }
+
+    const BOARD_TILES = [
+      { type: "start", label: "จุดเริ่มต้น", icon: "🚩" },
+      { type: "cat1", label: "โลหกรรม", icon: "🔥" },
+      { type: "cat2", label: "บ้านเชียง", icon: "🏺" },
+      { type: "cat3", label: "โบราณคดี", icon: "🗺️" },
+      { type: "bonus", label: "พบแร่โลหะ +3", icon: "✨" },
+      { type: "cat4", label: "ชุมชน", icon: "🏡" },
+      { type: "cat1", label: "โลหกรรม", icon: "🔥" },
+      { type: "cat2", label: "บ้านเชียง", icon: "🏺" },
+      { type: "obstacle", label: "เบ้าหลอมร้าว -3", icon: "🌋" },
+      { type: "cat3", label: "โบราณคดี", icon: "🗺️" },
+      { type: "cat4", label: "ชุมชน", icon: "🏡" },
+      { type: "fact", label: "เกร็ดความรู้", icon: "📜" },
+      { type: "cat1", label: "โลหกรรม", icon: "🔥" },
+      { type: "cat2", label: "บ้านเชียง", icon: "🏺" },
+      { type: "cat3", label: "โบราณคดี", icon: "🗺️" },
+      { type: "bonus", label: "พบแร่โลหะ +3", icon: "✨" },
+      { type: "cat4", label: "ชุมชน", icon: "🏡" },
+      { type: "cat1", label: "โลหกรรม", icon: "🔥" },
+      { type: "obstacle", label: "ขาดแร่โลหะ -3", icon: "🌋" },
+      { type: "cat2", label: "บ้านเชียง", icon: "🏺" },
+      { type: "fact", label: "เกร็ดความรู้", icon: "📜" },
+      { type: "cat3", label: "โบราณคดี", icon: "🗺️" },
+      { type: "bonus", label: "พบแร่โลหะ +3", icon: "✨" },
+      { type: "cat4", label: "ชุมชน", icon: "🏡" },
+      { type: "cat1", label: "โลหกรรม", icon: "🔥" },
+      { type: "obstacle", label: "เบ้าหลอมร้าว -3", icon: "🌋" },
+      { type: "cat2", label: "บ้านเชียง", icon: "🏺" },
+      { type: "finish", label: "นครยุคโลหะ", icon: "🏆" }
+    ];
+
+    const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    const DEFAULT_TEAM_COLORS = ["#16A34A", "#CA8A04", "#0D9488", "#DC2626", "#2563EB", "#9333EA"];
+    const DEFAULT_TEAM_NAMES = ["ทีมบ้านเชียง", "ทีมดอนตาเพชร", "ทีมโนนนกทา", "ทีมเนินอุโลก", "ทีมเกาะสมุย", "ทีมสำริดทอง"];
+
+    // =========================================================================
+    // 6. GAME STATE
+    // =========================================================================
+    let teamCount = 2;
+    let teams = [];
+    let currentTeamIdx = 0;
+    let roundNumber = 1;
+    let timerEnabled = true;
+    let isRolling = false;
+    let questionTimer = null;
+    let timeLeft = 30;
+    let questionPools = {};
+    let factIdx = 0;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function resetQuestionPools() {
+      questionPools = {
+        cat1: shuffleArray(QUESTIONS.cat1),
+        cat2: shuffleArray(QUESTIONS.cat2),
+        cat3: shuffleArray(QUESTIONS.cat3),
+        cat4: shuffleArray(QUESTIONS.cat4)
+      };
+    }
+
+    function drawQuestion(catId) {
+      if (!questionPools[catId] || questionPools[catId].length === 0) {
+        questionPools[catId] = shuffleArray(QUESTIONS[catId]);
+      }
+      return questionPools[catId].pop();
+    }
+
+    // =========================================================================
+    // 7. SETUP UI RENDERING
+    // =========================================================================
+    function renderTeamCountButtons() {
+      const container = document.getElementById("teamCountButtons");
+      container.innerHTML = [2, 3, 4, 5, 6].map((n) => `
+        <button type="button" data-count="${n}"
+          class="w-9 h-9 rounded-xl font-heading font-bold text-sm transition ${
+            teamCount === n
+              ? "bg-brandPrimary text-white shadow-sm"
+              : "bg-green-50 text-brandText border border-green-200 hover:bg-green-100"
+          }">
+          ${n}
+        </button>
+      `).join("");
+
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          teamCount = Number(btn.dataset.count);
+          SoundFX.click();
+          renderTeamCountButtons();
+          renderTeamInputs();
+        });
+      });
+    }
+
+    function renderTeamInputs() {
+      const grid = document.getElementById("teamInputsGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < teamCount; i++) {
+        const div = document.createElement("div");
+        div.className = "flex items-center gap-2 bg-green-50/70 border border-green-200 rounded-2xl p-2.5";
+        div.innerHTML = `
+          <input type="color" id="teamColor-${i}" value="${DEFAULT_TEAM_COLORS[i]}"
+            class="w-9 h-9 rounded-xl border border-green-300 cursor-pointer shrink-0 bg-white p-0.5" title="เลือกสีประจำทีม" />
+          <input type="text" id="teamName-${i}" value="${DEFAULT_TEAM_NAMES[i]}" maxlength="22"
+            placeholder="ชื่อทีมที่ ${i + 1}"
+            class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-green-200 focus:border-brandPrimary focus:outline-none text-sm font-heading font-bold text-brandText" />
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    // =========================================================================
+    // 8. BOARD & SIDEBAR RENDERING
+    // =========================================================================
+    function getTileStyleClasses(type) {
+      switch (type) {
+        case "start": return "bg-emerald-100 border-emerald-500 text-emerald-950";
+        case "finish": return "bg-amber-200 border-amber-500 text-amber-950";
+        case "bonus": return "bg-yellow-50 border-yellow-400 text-yellow-950";
+        case "obstacle": return "bg-rose-50 border-rose-400 text-rose-950";
+        case "fact": return "bg-sky-50 border-sky-400 text-sky-950";
+        case "cat1": return "bg-amber-50 border-amber-400 text-amber-950";
+        case "cat2": return "bg-red-50 border-red-300 text-red-950";
+        case "cat3": return "bg-teal-50 border-teal-400 text-teal-950";
+        case "cat4": return "bg-green-50 border-green-400 text-green-950";
+        default: return "bg-white border-green-200";
+      }
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById("boardGrid");
+      // Remove existing tiles but keep center hub
+      grid.querySelectorAll(".board-tile").forEach((el) => el.remove());
+
+      BOARD_TILES.forEach((tile, idx) => {
+        const pos = getTileGridPos(idx);
+        const div = document.createElement("div");
+        div.id = `tile-${idx}`;
+        div.className = `board-tile ${getTileStyleClasses(tile.type)}`;
+        div.style.gridColumn = pos.col;
+        div.style.gridRow = pos.row;
+
+        const tokensHere = teams
+          .map((t, tIdx) => t.pos === idx ? `<span class="token-dot" style="background:${t.color}" title="${t.name}">${tIdx + 1}</span>` : "")
+          .join("");
+
+        div.innerHTML = `
+          <div class="w-full flex items-center justify-between text-[10px] font-bold opacity-75 leading-none">
+            <span>${idx}</span>
+            <span>${tile.icon}</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] font-heading font-bold text-center leading-tight line-clamp-1">${tile.label}</div>
+          <div class="flex flex-wrap items-center justify-center gap-0.5 min-h-[18px]">${tokensHere}</div>
+        `;
+        grid.appendChild(div);
+      });
+
+      // Highlight current team's tile
+      const activeTeam = teams[currentTeamIdx];
+      if (activeTeam) {
+        const activeTile = document.getElementById(`tile-${activeTeam.pos}`);
+        if (activeTile) activeTile.classList.add("tile-active");
+      }
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("teamScoreList");
+      document.getElementById("roundBadge").textContent = `รอบที่ ${roundNumber}`;
+
+      list.innerHTML = teams.map((t, idx) => {
+        const isCurrent = idx === currentTeamIdx;
+        const coinsHtml = ["cat1", "cat2", "cat3", "cat4"].map((cid) => `
+          <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-[11px] font-bold ${
+            t.coins[cid] > 0 ? "bg-amber-100 text-amber-950 border border-amber-300" : "bg-slate-100 text-slate-400"
+          }" title="${CATEGORIES[cid].name}">
+            ${CATEGORIES[cid].icon}${t.coins[cid]}
+          </span>
+        `).join("");
+
+        return `
+          <div class="rounded-2xl p-3 border-2 transition ${
+            isCurrent ? "bg-green-50 border-brandPrimary shadow-sm" : "bg-white border-green-100"
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="token-dot shrink-0" style="background:${t.color}">${idx + 1}</span>
+                <span class="font-heading font-bold text-sm text-brandText truncate">${t.name}</span>
+              </div>
+              <span class="font-heading font-bold text-base text-brandPrimary shrink-0">${t.score} คะแนน</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] text-emerald-700">
+              <span>ช่องที่ ${t.pos}/27</span>
+              <span>ถูก ${t.correct} | ผิด ${t.wrong}</span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap gap-1">${coinsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      const curr = teams[currentTeamIdx];
+      if (curr) {
+        document.getElementById("currentTeamName").textContent = curr.name;
+        document.getElementById("turnColorDot").style.background = curr.color;
+      }
+    }
+
+    // =========================================================================
+    // 9. GAMEPLAY FLOW: ROLL -> STEP -> TILE ACTION -> NEXT TURN
+    // =========================================================================
+    function startGame() {
+      teams = [];
+      for (let i = 0; i < teamCount; i++) {
+        const nameVal = (document.getElementById(`teamName-${i}`)?.value || "").trim() || DEFAULT_TEAM_NAMES[i];
+        const colorVal = document.getElementById(`teamColor-${i}`)?.value || DEFAULT_TEAM_COLORS[i];
+        teams.push({
+          name: nameVal,
+          color: colorVal,
+          pos: 0,
+          score: 0,
+          correct: 0,
+          wrong: 0,
+          coins: { cat1: 0, cat2: 0, cat3: 0, cat4: 0 }
+        });
+      }
+
+      timerEnabled = document.getElementById("chkTimerEnabled").checked;
+      const soundSetup = document.getElementById("chkSoundSetup").checked;
+      SoundFX.setEnabled(soundSetup);
+      syncSoundHeaderUI();
+
+      currentTeamIdx = 0;
+      roundNumber = 1;
+      isRolling = false;
+      resetQuestionPools();
+
+      document.getElementById("setup").classList.add("hidden");
+      document.getElementById("result").classList.add("hidden");
+      document.getElementById("game").classList.remove("hidden");
+
+      renderBoard();
+      renderSidebar();
+      document.getElementById("btnRollDice").disabled = false;
+      document.getElementById("gameStatusLog").textContent = `ตาของ ${teams[0].name} กดปุ่ม "ทอยลูกเต๋า!" เพื่อเริ่มเดิน`;
+      SoundFX.correct();
+    }
+
+    function nextTurn() {
+      currentTeamIdx = (currentTeamIdx + 1) % teams.length;
+      if (currentTeamIdx === 0) roundNumber++;
+      isRolling = false;
+      document.getElementById("btnRollDice").disabled = false;
+      renderBoard();
+      renderSidebar();
+      document.getElementById("gameStatusLog").textContent = `ตาของ ${teams[currentTeamIdx].name} กดทอยลูกเต๋าได้เลย!`;
+    }
+
+    function rollDice() {
+      if (isRolling) return;
+      isRolling = true;
+      const btnRoll = document.getElementById("btnRollDice");
+      const diceEl = document.getElementById("diceDisplay");
+      btnRoll.disabled = true;
+      diceEl.classList.add("dice-rolling");
+      SoundFX.dice();
+
+      let ticks = 0;
+      const anim = setInterval(() => {
+        diceEl.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(anim);
+          diceEl.classList.remove("dice-rolling");
+          const rolled = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = DICE_FACES[rolled - 1];
+          document.getElementById("gameStatusLog").textContent = `${teams[currentTeamIdx].name} ทอยได้ ${rolled} แต้ม! กำลังเดิน...`;
+          stepTeamForward(rolled);
+        }
+      }, 65);
+    }
+
+    function stepTeamForward(steps) {
+      const team = teams[currentTeamIdx];
+      let remaining = steps;
+
+      const walker = setInterval(() => {
+        if (remaining > 0 && team.pos < 27) {
+          team.pos++;
+          remaining--;
+          SoundFX.step();
+          renderBoard();
+          renderSidebar();
+        } else {
+          clearInterval(walker);
+          handleTileLanding(team.pos);
+        }
+      }, 240);
+    }
+
+    function handleTileLanding(tileIdx) {
+      const tile = BOARD_TILES[tileIdx];
+      const team = teams[currentTeamIdx];
+
+      if (tile.type === "finish") {
+        team.score += 20;
+        SoundFX.win();
+        showEventModal("🏆", "เข้าสู่เส้นชัย: นครวัฒนธรรมยุคโลหะ!",
+          `${team.name} เดินทางมาถึงเส้นชัยเป็นทีมแรก รับโบนัส +20 คะแนน และจบการแข่งขัน!`,
+          () => finishGame());
+        return;
+      }
+
+      if (tile.type === "bonus") {
+        const newPos = Math.min(27, team.pos + 3);
+        team.pos = newPos;
+        SoundFX.correct();
+        renderBoard();
+        renderSidebar();
+        if (newPos === 27) {
+          team.score += 20;
+          showEventModal("✨", "ค้นพบแร่โลหะบริสุทธิ์! (+3 ช่องถึงเส้นชัย)",
+            `${team.name} เดินหน้า +3 ช่องเข้าสู่ "นครวัฒนธรรมยุคโลหะ" รับโบนัส +20 คะแนนและจบเกม!`,
+            () => finishGame());
+        } else {
+          showEventModal("✨", "ช่องโบนัส: ค้นพบแร่โลหะบริสุทธิ์!",
+            `${team.name} พบแหล่งแร่ทองแดงและเหล็กคุณภาพดี เดินหน้าพิเศษ +3 ช่อง ไปอยู่ที่ช่องที่ ${newPos} (จบตาโดยไม่เกิดเหตุการณ์ซ้อน)`,
+            () => nextTurn());
+        }
+        return;
+      }
+
+      if (tile.type === "obstacle") {
+        if (team.coins.cat1 > 0) {
+          team.score += 5;
+          SoundFX.correct();
+          renderSidebar();
+          showEventModal("🛡️", "ใช้เหรียญเทคโนโลยีโลหกรรมป้องกันสำเร็จ!",
+            `${team.name} ตกช่องอุปสรรค "${tile.label}" แต่มีเหรียญ 🔥 หมวดที่ 1 ช่วยซ่อมแซมได้! ไม่ต้องถอยหลัง และได้รับโบนัส +5 คะแนน`,
+            () => nextTurn());
+        } else {
+          const newPos = Math.max(0, team.pos - 3);
+          team.pos = newPos;
+          SoundFX.wrong();
+          renderBoard();
+          renderSidebar();
+          showEventModal("🌋", `ช่องอุปสรรค: ${tile.label}`,
+            `${team.name} ยังไม่มีเหรียญ 🔥 หมวดที่ 1 ป้องกัน จึงต้องถอยหลัง -3 ช่อง กลับไปอยู่ที่ช่องที่ ${newPos}`,
+            () => nextTurn());
+        }
+        return;
+      }
+
+      if (tile.type === "fact") {
+        const factText = FACTS[factIdx % FACTS.length];
+        factIdx++;
+        team.score += 5;
+        SoundFX.correct();
+        renderSidebar();
+        showEventModal("📜", "ช่องความรู้เสริม (+5 คะแนน)",
+          `${factText}\n\n${team.name} ได้รับ +5 คะแนน!`,
+          () => nextTurn());
+        return;
+      }
+
+      if (tile.type.startsWith("cat")) {
+        openQuestionModal(tile.type);
+        return;
+      }
+
+      nextTurn();
+    }
+
+    // =========================================================================
+    // 10. QUESTION MODAL + 30s TIMER
+    // =========================================================================
+    function openQuestionModal(catId) {
+      const cat = CATEGORIES[catId];
+      const qObj = drawQuestion(catId);
+      const team = teams[currentTeamIdx];
+
+      const modal = document.getElementById("questionModal");
+      const badge = document.getElementById("qCatBadge");
+      const timerBox = document.getElementById("qTimerBox");
+      const timerText = document.getElementById("qTimerText");
+      const choicesEl = document.getElementById("qChoices");
+      const explainBox = document.getElementById("qExplainBox");
+      const footer = document.getElementById("qFooter");
+
+      badge.textContent = `${cat.icon} ${cat.name}`;
+      badge.style.background = cat.bg;
+      badge.style.color = cat.color;
+      document.getElementById("qTeamPrompt").textContent = `คำถามสำหรับ: ${team.name} (ตอบถูก +10 คะแนน + เหรียญ ${cat.icon})`;
+      document.getElementById("qText").textContent = qObj.q;
+
+      explainBox.classList.add("hidden");
+      footer.classList.add("hidden");
+
+      // Shuffle choices while tracking correct answer
+      const mapped = qObj.c.map((text, idx) => ({ text, isCorrect: idx === qObj.a }));
+      const shuffled = shuffleArray(mapped);
+      const labels = ["ก.", "ข.", "ค.", "ง."];
+      let answered = false;
+
+      choicesEl.innerHTML = shuffled.map((item, i) => `
+        <button type="button" data-correct="${item.isCorrect}"
+          class="q-choice-btn w-full text-left px-4 py-3 rounded-2xl bg-green-50/70 hover:bg-green-100 border-2 border-green-200 hover:border-brandPrimary font-semibold text-sm sm:text-base text-brandText transition">
+          <span class="font-heading font-bold text-brandPrimary mr-2">${labels[i]}</span>${item.text}
+        </button>
+      `).join("");
+
+      function finishQuestion(isCorrect, timedOut = false) {
+        if (answered) return;
+        answered = true;
+        clearInterval(questionTimer);
+
+        choicesEl.querySelectorAll(".q-choice-btn").forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.correct === "true") {
+            b.classList.add("bg-green-600", "text-white", "border-green-600");
+          } else {
+            b.classList.add("opacity-60");
+          }
+        });
+
+        explainBox.classList.remove("hidden");
+        if (isCorrect) {
+          team.score += 10;
+          team.correct++;
+          team.coins[catId]++;
+          SoundFX.correct();
+          explainBox.className = "rounded-2xl p-4 text-sm space-y-1 bg-green-100 border border-green-300 text-green-950";
+          explainBox.innerHTML = `<p class="font-heading font-bold text-brandPrimary">✅ ถูกต้อง! รับ +10 คะแนน และเหรียญ ${cat.icon} ${cat.name}</p><p>${qObj.e}</p>`;
+        } else {
+          team.wrong++;
+          team.pos = Math.max(0, team.pos - 1);
+          SoundFX.wrong();
+          explainBox.className = "rounded-2xl p-4 text-sm space-y-1 bg-red-50 border border-red-200 text-red-900";
+          explainBox.innerHTML = `<p class="font-heading font-bold text-red-700">${timedOut ? "⏰ หมดเวลา!" : "❌ ยังไม่ถูกต้อง!"} ถอยหลัง 1 ช่อง</p><p>${qObj.e}</p>`;
+        }
+
+        renderBoard();
+        renderSidebar();
+        footer.classList.remove("hidden");
+      }
+
+      choicesEl.querySelectorAll(".q-choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ok = btn.dataset.correct === "true";
+          if (!ok) btn.classList.add("bg-red-600", "text-white", "border-red-600");
+          finishQuestion(ok, false);
+        });
+      });
+
+      // Start 30s Timer if enabled
+      clearInterval(questionTimer);
+      if (timerEnabled) {
+        timerBox.classList.remove("hidden");
+        timeLeft = 30;
+        timerText.textContent = timeLeft;
+        questionTimer = setInterval(() => {
+          timeLeft--;
+          timerText.textContent = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(questionTimer);
+            finishQuestion(false, true);
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 11. EVENT MODAL & FINISH GAME
+    // =========================================================================
+    let eventCallback = null;
+    function showEventModal(icon, title, desc, onClose) {
+      document.getElementById("eventIcon").textContent = icon;
+      document.getElementById("eventTitle").textContent = title;
+      document.getElementById("eventDesc").textContent = desc;
+      eventCallback = onClose;
+      document.getElementById("eventModal").classList.remove("hidden");
+    }
+
+    function finishGame() {
+      document.getElementById("game").classList.add("hidden");
+      document.getElementById("result").classList.remove("hidden");
+
+      const sorted = [...teams].sort((a, b) => b.score - a.score || b.pos - a.pos);
+      const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣"];
+
+      document.getElementById("winnerBannerText").textContent = `🎉 แชมป์ยุคโลหะ: ${sorted[0].name} (${sorted[0].score} คะแนน)`;
+
+      const listEl = document.getElementById("resultRankingList");
+      listEl.innerHTML = sorted.map((t, idx) => {
+        const coinsHtml = ["cat1", "cat2", "cat3", "cat4"].map((cid) => `
+          <span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">
+            ${CATEGORIES[cid].icon} ${t.coins[cid]}
+          </span>
+        `).join("");
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border-2 ${
+            idx === 0 ? "bg-amber-50 border-amber-400 shadow-md" : "bg-green-50/50 border-green-200"
+          }">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${medals[idx] || idx + 1}</span>
+              <span class="w-4 h-4 rounded-full border border-white shadow" style="background:${t.color}"></span>
+              <div>
+                <p class="font-heading font-bold text-base sm:text-lg text-brandText">${t.name}</p>
+                <p class="text-xs text-emerald-700">ตอบถูก ${t.correct} ข้อ • ตอบผิด ${t.wrong} ข้อ • ช่องที่ ${t.pos}/27</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <span class="font-heading font-bold text-xl text-brandPrimary">${t.score} คะแนน</span>
+              <div class="flex flex-wrap gap-1">${coinsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Save progress to localStorage
+      try {
+        localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify({
+          completed: true,
+          winner: sorted[0].name,
+          topScore: sorted[0].score,
+          updatedAt: new Date().toISOString()
+        }));
+        const portalRaw = localStorage.getItem(PORTAL_STORAGE_KEY);
+        const portalState = portalRaw ? JSON.parse(portalRaw) : {};
+        portalState.game_boardgame = true;
+        localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(portalState));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 12. LESSON REVIEW MODAL & INITIALIZATION
+    // =========================================================================
+    function renderLessonModalContent() {
+      const body = document.getElementById("lessonBody");
+      body.innerHTML = LESSON.map((item) => {
+        const cat = CATEGORIES[item.cat];
+        return `
+          <div class="rounded-2xl p-4 border-2" style="background:${cat.bg}55; border-color:${cat.border}">
+            <h4 class="font-heading font-bold text-base mb-2 flex items-center gap-2" style="color:${cat.color}">
+              <span>${cat.icon}</span> ${item.title}
+            </h4>
+            <ul class="list-disc list-inside space-y-1 text-green-950 text-sm">
+              ${item.points.map((p) => `<li>${p}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncSoundHeaderUI() {
+      const on = SoundFX.isEnabled();
+      document.getElementById("soundIcon").className = on ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+      document.getElementById("soundLabel").textContent = on ? "เสียง: เปิด" : "เสียง: ปิด";
+      const chk = document.getElementById("chkSoundSetup");
+      if (chk) chk.checked = on;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initHeroBanner();
+
+      // Bind NAV_LINKS
+      document.getElementById("topNavPortal").href = NAV_LINKS.portal;
+      document.getElementById("bottomNavPortal").href = NAV_LINKS.portal;
+      document.getElementById("bottomNavWorksheet").href = NAV_LINKS.worksheet;
+      document.getElementById("bottomNavPosttest").href = NAV_LINKS.posttest;
+      document.getElementById("resultNextPosttest").href = NAV_LINKS.posttest;
+
+      renderTeamCountButtons();
+      renderTeamInputs();
+      renderLessonModalContent();
+
+      // Start & Dice buttons
+      document.getElementById("btnStartGame").addEventListener("click", startGame);
+      document.getElementById("btnRollDice").addEventListener("click", rollDice);
+
+      // Continue after question
+      document.getElementById("btnContinueTurn").addEventListener("click", () => {
+        document.getElementById("questionModal").classList.add("hidden");
+        SoundFX.click();
+        nextTurn();
+      });
+
+      // Close event modal
+      document.getElementById("btnCloseEvent").addEventListener("click", () => {
+        document.getElementById("eventModal").classList.add("hidden");
+        SoundFX.click();
+        if (typeof eventCallback === "function") {
+          const cb = eventCallback;
+          eventCallback = null;
+          cb();
+        }
+      });
+
+      // Lesson review modal triggers
+      const lessonModal = document.getElementById("lessonModal");
+      const openLesson = () => { lessonModal.classList.remove("hidden"); SoundFX.click(); };
+      const closeLesson = () => { lessonModal.classList.add("hidden"); SoundFX.click(); };
+      document.getElementById("btnOpenLessonTop").addEventListener("click", openLesson);
+      document.getElementById("btnOpenLessonSetup").addEventListener("click", openLesson);
+      document.getElementById("btnCloseLesson").addEventListener("click", closeLesson);
+      document.getElementById("btnOkLesson").addEventListener("click", closeLesson);
+      lessonModal.addEventListener("click", (e) => { if (e.target === lessonModal) closeLesson(); });
+
+      // Exit confirmation modal
+      const exitModal = document.getElementById("exitModal");
+      document.getElementById("btnExitGame").addEventListener("click", () => {
+        exitModal.classList.remove("hidden");
+        SoundFX.click();
+      });
+      document.getElementById("btnCancelExit").addEventListener("click", () => {
+        exitModal.classList.add("hidden");
+        SoundFX.click();
+      });
+      document.getElementById("btnConfirmExit").addEventListener("click", () => {
+        clearInterval(questionTimer);
+        exitModal.classList.add("hidden");
+        document.getElementById("game").classList.add("hidden");
+        document.getElementById("setup").classList.remove("hidden");
+        SoundFX.click();
+        showToast("ออกจากเกมและกลับสู่หน้าตั้งค่าแล้ว");
+      });
+
+      // Play Again
+      document.getElementById("btnPlayAgain").addEventListener("click", () => {
+        document.getElementById("result").classList.add("hidden");
+        document.getElementById("setup").classList.remove("hidden");
+        SoundFX.click();
+      });
+
+      // Sound Toggle
+      document.getElementById("btnSoundToggle").addEventListener("click", () => {
+        SoundFX.setEnabled(!SoundFX.isEnabled());
+        syncSoundHeaderUI();
+        showToast(SoundFX.isEnabled() ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว");
+        if (SoundFX.isEnabled()) SoundFX.click();
+      });
+
+      document.getElementById("chkSoundSetup").addEventListener("change", (e) => {
+        SoundFX.setEnabled(e.target.checked);
+        syncSoundHeaderUI();
+      });
+    });
+  </script>
+</body>
+</html>
