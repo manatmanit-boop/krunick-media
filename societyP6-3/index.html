@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ความสัมพันธ์ทางเศรษฐกิจ ป.6 | ศูนย์รวมบทเรียน (Learning Series Portal)</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind Configuration สำหรับธีม คราม-ฟ้าไซเบอร์ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#06B6D4',
+            accent: '#8B5CF6',
+            bgbase: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            mali: ['Mali', 'cursive', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #8B5CF6;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button, .btn-mali {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* พื้นหลังลวดลายตารางไซเบอร์ */
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* แอนิเมชัน Shimmer สำหรับแถบความคืบหน้า */
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .progress-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: shimmer 2.2s infinite;
+    }
+
+    /* การ์ด 3D Lift & Cyber Glow */
+    .lesson-card-3d {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      transform-style: preserve-3d;
+    }
+    .lesson-card-3d:hover {
+      transform: translateY(-8px) scale(1.015);
+      box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.22), 0 0 0 2px rgba(6, 182, 212, 0.45);
+      border-color: #06B6D4;
+    }
+
+    /* แอนิเมชันลอยตัวสำหรับ SVG วงจรเศรษฐกิจ */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.5s linear infinite;
+    }
+
+    /* Modal Animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Toast Animation */
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- ==================== 1. Sticky Top Navigation Bar (Glassmorphism) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-indigo-100/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- โลโก้ Inline SVG + ชื่อบทเรียนย่อ -->
+      <a href="index.html" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-accent to-secondary p-0.5 shadow-md group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="18" cy="18" r="14" stroke="#4F46E5" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <circle cx="18" cy="8" r="4" fill="#06B6D4"/>
+              <circle cx="9.5" cy="23" r="4" fill="#8B5CF6"/>
+              <circle cx="26.5" cy="23" r="4" fill="#4F46E5"/>
+              <path d="M18 12V18M18 18L13 21M18 18L23 21" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-base sm:text-lg text-ink group-hover:text-primary transition-colors">
+            ความสัมพันธ์ทางเศรษฐกิจ ป.6
+          </div>
+          <div class="text-xs text-slate-500 hidden sm:block">
+            ศูนย์รวมบทเรียน • รหัสชุด edu_soc_euy72
+          </div>
+        </div>
+      </a>
+
+      <!-- ปุ่มเครื่องมือด้านขวา -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- ปุ่มผังสาระการเรียนรู้ -->
+        <button id="btn-open-mindmap" type="button"
+          class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200/80 transition-all active:scale-95">
+          <i class="fa-solid fa-diagram-project text-secondary"></i>
+          <span>ผังสาระการเรียนรู้</span>
+        </button>
+
+        <!-- ปุ่มเปิด/ปิดเสียงเอฟเฟกต์ -->
+        <button id="btn-sound-toggle" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs sm:text-sm border border-slate-200 transition-all active:scale-95"
+          title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="sound-label" class="hidden md:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาหลัก ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- ==================== 2. Hero Banner หัวบทเรียน ==================== -->
+    <section class="relative rounded-3xl overflow-hidden shadow-xl border border-indigo-100 bg-gradient-to-br from-[#4F46E5] via-[#8B5CF6] to-[#06B6D4] text-white">
+      <!-- ภาพแบนเนอร์จาก BANNER_IMAGE_URL (ซ่อนไว้หากว่างหรือโหลดไม่ขึ้น) -->
+      <div id="custom-banner-wrapper" class="hidden absolute inset-0 z-0">
+        <img id="custom-banner-img" alt="แบนเนอร์บทเรียน ความสัมพันธ์ทางเศรษฐกิจ ป.6" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-indigo-950/75 to-slate-900/60"></div>
+      </div>
+
+      <!-- ลวดลายไซเบอร์ Fallback -->
+      <div id="fallback-banner-bg" class="absolute inset-0 z-0 cyber-grid">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-300/25 blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-900/35 blur-3xl"></div>
+      </div>
+
+      <!-- เนื้อหาใน Hero Banner -->
+      <div class="relative z-10 p-6 sm:p-8 lg:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- ฝั่งซ้าย: ข้อมูลบทเรียน -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- ป้ายแท็ก -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white/20 backdrop-blur-md border border-white/30">
+                <i class="fa-solid fa-book-open text-cyan-200"></i>
+                สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-cyan-400/25 backdrop-blur-md border border-cyan-200/40">
+                <i class="fa-solid fa-bullseye text-yellow-200"></i>
+                ตัวชี้วัด ส 3.2 ป.6/1
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-indigo-950/35 backdrop-blur-md border border-white/20">
+                หน่วยการเรียนรู้ที่ 3
+              </span>
+            </div>
+
+            <!-- หัวข้อใหญ่ -->
+            <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight drop-shadow-sm leading-tight">
+              ความสัมพันธ์ทางเศรษฐกิจ
+            </h1>
+
+            <p class="text-indigo-50/95 text-sm sm:text-base max-w-2xl leading-relaxed">
+              เรียนรู้บทบาทและการพึ่งพาอาศัยกันระหว่างผู้ผลิต (หน่วยธุรกิจ) ผู้บริโภค (หน่วยครัวเรือน) ธนาคาร และรัฐบาล พร้อมเข้าใจความสำคัญของภาษีและสิทธิที่พึงรู้ ผ่านสื่อโต้ตอบและเกมการศึกษาครบชุด
+            </p>
+
+            <!-- ข้อมูลสถานศึกษาและผู้สอน -->
+            <div class="flex flex-wrap items-center gap-3 pt-1 text-xs sm:text-sm">
+              <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25">
+                <i class="fa-solid fa-school text-cyan-200"></i>
+                <span>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</span>
+              </div>
+              <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25">
+                <i class="fa-solid fa-chalkboard-user text-yellow-200"></i>
+                <span>ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ฝั่งขวา: ภาพประกอบ Inline SVG วงจรความสัมพันธ์ทางเศรษฐกิจ -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-md bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/25 shadow-lg animate-float">
+              <svg viewBox="0 0 380 250" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพวงจรความสัมพันธ์ทางเศรษฐกิจระหว่างหน่วยรัฐบาล หน่วยธุรกิจ หน่วยครัวเรือน และธนาคาร">
+                <defs>
+                  <marker id="arrowCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#67E8F9"/>
+                  </marker>
+                  <marker id="arrowYellow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#FDE047"/>
+                  </marker>
+                </defs>
+
+                <!-- เส้นเชื่อมวงจรเคลื่อนไหว -->
+                <!-- ธุรกิจ <-> ครัวเรือน -->
+                <path d="M 105 118 L 275 118" stroke="#67E8F9" stroke-width="2.5" class="flow-line" marker-end="url(#arrowCyan)"/>
+                <path d="M 275 134 L 105 134" stroke="#FDE047" stroke-width="2.5" class="flow-line" marker-end="url(#arrowYellow)"/>
+                <text x="190" y="112" text-anchor="middle" fill="#ECFEFF" font-size="10" font-family="Sarabun">สินค้าและบริการ / ค่าตอบแทน</text>
+                <text x="190" y="148" text-anchor="middle" fill="#FEF9C3" font-size="10" font-family="Sarabun">ปัจจัยการผลิต / ค่าใช้จ่าย</text>
+
+                <!-- รัฐบาล <-> ธุรกิจ & ครัวเรือน -->
+                <path d="M 140 42 Q 70 42 66 86" stroke="#67E8F9" stroke-width="2" fill="none" class="flow-line" marker-end="url(#arrowCyan)"/>
+                <path d="M 240 42 Q 310 42 314 86" stroke="#67E8F9" stroke-width="2" fill="none" class="flow-line" marker-end="url(#arrowCyan)"/>
+                <text x="86" y="45" fill="#E0F2FE" font-size="9.5" font-family="Sarabun">ภาษี / สวัสดิการ</text>
+                <text x="294" y="45" text-anchor="end" fill="#E0F2FE" font-size="9.5" font-family="Sarabun">ภาษี / บริการรัฐ</text>
+
+                <!-- ธนาคาร <-> ธุรกิจ & ครัวเรือน -->
+                <path d="M 140 208 Q 70 208 66 164" stroke="#FDE047" stroke-width="2" fill="none" class="flow-line" marker-end="url(#arrowYellow)"/>
+                <path d="M 314 164 Q 310 208 240 208" stroke="#FDE047" stroke-width="2" fill="none" class="flow-line" marker-end="url(#arrowYellow)"/>
+                <text x="82" y="216" fill="#FEF9C3" font-size="9.5" font-family="Sarabun">เงินกู้ / ดอกเบี้ย</text>
+                <text x="298" y="216" text-anchor="end" fill="#FEF9C3" font-size="9.5" font-family="Sarabun">การออม / ดอกเบี้ย</text>
+
+                <!-- โหนด 1: หน่วยรัฐบาล (บน) -->
+                <g transform="translate(140, 14)">
+                  <rect width="100" height="46" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+                  <text x="50" y="22" text-anchor="middle" fill="#4F46E5" font-size="12" font-weight="700" font-family="Mali">🏛️ รัฐบาล</text>
+                  <text x="50" y="37" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Sarabun">เก็บภาษี พัฒนาประเทศ</text>
+                </g>
+
+                <!-- โหนด 2: หน่วยธุรกิจ / ผู้ผลิต (ซ้าย) -->
+                <g transform="translate(12, 95)">
+                  <rect width="94" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+                  <text x="47" y="25" text-anchor="middle" fill="#7C3AED" font-size="12" font-weight="700" font-family="Mali">🏭 ผู้ผลิต</text>
+                  <text x="47" y="40" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Sarabun">(หน่วยธุรกิจ)</text>
+                  <text x="47" y="51" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="Sarabun">ผลิตสินค้า-บริการ</text>
+                </g>
+
+                <!-- โหนด 3: หน่วยครัวเรือน / ผู้บริโภค (ขวา) -->
+                <g transform="translate(274, 95)">
+                  <rect width="94" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+                  <text x="47" y="25" text-anchor="middle" fill="#0891B2" font-size="12" font-weight="700" font-family="Mali">🏠 ผู้บริโภค</text>
+                  <text x="47" y="40" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Sarabun">(หน่วยครัวเรือน)</text>
+                  <text x="47" y="51" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="Sarabun">เจ้าของปัจจัยการผลิต</text>
+                </g>
+
+                <!-- โหนด 4: ธนาคาร (ล่าง) -->
+                <g transform="translate(140, 186)">
+                  <rect width="100" height="46" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+                  <text x="50" y="22" text-anchor="middle" fill="#0284C7" font-size="12" font-weight="700" font-family="Mali">🏦 ธนาคาร</text>
+                  <text x="50" y="37" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Sarabun">รับฝากออม-ให้กู้ลงทุน</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- กล่องจุดประสงค์การเรียนรู้ 4 ข้อ (Grid 2x2 บนจอใหญ่) -->
+        <div class="mt-7 pt-6 border-t border-white/20">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+              <i class="fa-solid fa-star text-yellow-300 text-sm"></i>
+            </span>
+            <h2 class="font-heading text-lg sm:text-xl font-bold text-white">จุดประสงค์การเรียนรู้</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20">
+              <span class="shrink-0 w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-heading font-bold text-sm flex items-center justify-center shadow">1</span>
+              <p class="text-xs sm:text-sm text-white/95 leading-relaxed">
+                อธิบายบทบาทหน้าที่ของหน่วยเศรษฐกิจ (หน่วยครัวเรือน หน่วยธุรกิจ หน่วยรัฐบาล) และธนาคารที่มีต่อระบบเศรษฐกิจได้
+              </p>
+            </div>
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20">
+              <span class="shrink-0 w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-heading font-bold text-sm flex items-center justify-center shadow">2</span>
+              <p class="text-xs sm:text-sm text-white/95 leading-relaxed">
+                วิเคราะห์ความสัมพันธ์และการพึ่งพาอาศัยกันระหว่างผู้ผลิต ผู้บริโภค ธนาคาร และรัฐบาล ผ่านการหารายได้ รายจ่าย การออม และการลงทุนได้
+              </p>
+            </div>
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20">
+              <span class="shrink-0 w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-heading font-bold text-sm flex items-center justify-center shadow">3</span>
+              <p class="text-xs sm:text-sm text-white/95 leading-relaxed">
+                อธิบายความหมายและความสำคัญของภาษีที่มีต่อการพัฒนาประเทศและพัฒนาคุณภาพชีวิตของประชาชนได้
+              </p>
+            </div>
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20">
+              <span class="shrink-0 w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-heading font-bold text-sm flex items-center justify-center shadow">4</span>
+              <p class="text-xs sm:text-sm text-white/95 leading-relaxed">
+                ตระหนักถึงความสำคัญของการมีส่วนร่วมในระบบเศรษฐกิจ รวมถึงสิทธิของผู้บริโภคและสิทธิของผู้ใช้แรงงานได้
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. แถบต้อนรับผู้เรียนและคำแนะนำลำดับการเรียนรู้ ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- การ์ดต้อนรับผู้เรียน + ตั้งชื่อ -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border border-indigo-100 flex flex-col justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-2xl shadow-md">
+            <i class="fa-solid fa-user-astronaut"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold uppercase tracking-wider text-secondary">ยินดีต้อนรับสู่ห้องเรียนออนไลน์</p>
+            <h2 class="font-heading text-xl font-bold text-ink truncate mt-0.5">
+              สวัสดี, <span id="student-name-display" class="text-primary">นักเรียนคนเก่ง</span> 👋
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              ตั้งชื่อของคุณเพื่อบันทึกความคืบหน้าและเตรียมพร้อมรับเกียรติบัตรหลังเรียนจบ
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end">
+          <button id="btn-edit-name" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all active:scale-95">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>ตั้งชื่อ / แก้ไขชื่อนักเรียน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบขั้นตอนแนะนำลำดับการเรียนรู้ 4 ขั้นตอน -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-md border border-indigo-100">
+        <div class="flex items-center gap-2 mb-4">
+          <i class="fa-solid fa-route text-accent text-lg"></i>
+          <h2 class="font-heading text-lg font-bold text-ink">คำแนะนำลำดับการเรียนรู้ (4 ขั้นตอน)</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-center">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-primary text-white font-heading font-bold flex items-center justify-center shadow-sm">1</div>
+            <div class="font-heading text-xs sm:text-sm font-bold text-ink">ศึกษาใบความรู้</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">สไลด์โต้ตอบ ป.6</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-cyan-50/70 border border-cyan-100 text-center">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-secondary text-white font-heading font-bold flex items-center justify-center shadow-sm">2</div>
+            <div class="font-heading text-xs sm:text-sm font-bold text-ink">ทำแบบฝึกหัด</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">ฝึกคิด & พิมพ์ A4</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-violet-50/70 border border-violet-100 text-center">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-accent text-white font-heading font-bold flex items-center justify-center shadow-sm">3</div>
+            <div class="font-heading text-xs sm:text-sm font-bold text-ink">เล่นเกมทบทวน</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">สนุกครบทั้ง 5 เกม</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-center">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-amber-500 text-white font-heading font-bold flex items-center justify-center shadow-sm">4</div>
+            <div class="font-heading text-xs sm:text-sm font-bold text-ink">ทำแบบทดสอบ</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">รับเกียรติบัตรออนไลน์</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. แถบความคืบหน้าภาพรวม (Overall Progress Bar) ==================== -->
+    <section class="bg-white rounded-3xl p-6 shadow-md border border-indigo-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center shadow">
+            <i class="fa-solid fa-chart-line text-lg"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg sm:text-xl font-bold text-ink">ความคืบหน้าภาพรวมชุดบทเรียน</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              เรียนสำเร็จแล้ว <span id="progress-count-text" class="font-bold text-primary">0 / 8 บทเรียน</span>
+              (<span id="progress-percent-text" class="font-bold text-secondary">0%</span>)
+            </p>
+          </div>
+        </div>
+
+        <button id="btn-reset-progress" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs sm:text-sm border border-rose-200 transition-all active:scale-95">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>รีเซ็ตความคืบหน้า</span>
+        </button>
+      </div>
+
+      <!-- แถบ Progress Bar พร้อม Shimmer -->
+      <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden p-1 border border-slate-200/80">
+        <div id="overall-progress-bar"
+          class="relative h-full rounded-full bg-gradient-to-r from-primary via-accent to-secondary transition-all duration-700 ease-out progress-shimmer"
+          style="width: 0%;">
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. การ์ดเมนูบทเรียน 3D ครบทั้ง 8 เว็บ ==================== -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-secondary">Learning Modules • 8 Web Apps</span>
+          <h2 class="font-heading text-2xl sm:text-3xl font-bold text-ink mt-0.5">
+            เลือกบทเรียนและกิจกรรมที่ต้องการเรียนรู้
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">
+          กดปุ่ม <strong class="text-primary">"เข้าสู่บทเรียน"</strong> หรือสลับสถานะ <strong class="text-emerald-600">"เรียนแล้ว ✅"</strong> ได้ทันที
+        </p>
+      </div>
+
+      <!-- Grid การ์ด 8 เว็บแอป -->
+      <div id="lessons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Render ผ่าน JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 6. ส่วนท้าย (Footer) ==================== -->
+  <footer class="mt-12 bg-slate-900 text-slate-300 border-t border-indigo-900/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+        <div class="space-y-1">
+          <div class="font-heading font-bold text-white text-base sm:text-lg">
+            ชุดบทเรียนอิเล็กทรอนิกส์ วิชาสังคมศึกษา ศาสนา และวัฒนธรรม ป.6 • เรื่อง ความสัมพันธ์ทางเศรษฐกิจ
+          </div>
+          <div class="text-xs sm:text-sm text-slate-400">
+            โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 | ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ | รหัสชุดบทเรียน: <span class="text-cyan-400 font-mono">edu_soc_euy72</span>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-cyan-300">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>มาตรฐาน ส 3.2 ป.6/1</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== Custom Modal: ผังสาระการเรียนรู้ ==================== -->
+  <div id="modal-mindmap" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-indigo-100">
+      <div class="sticky top-0 bg-gradient-to-r from-primary via-accent to-secondary text-white px-6 py-4 flex items-center justify-between rounded-t-3xl">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-diagram-project text-xl"></i>
+          <h3 class="font-heading text-lg sm:text-xl font-bold">ผังสาระการเรียนรู้: ความสัมพันธ์ทางเศรษฐกิจ</h3>
+        </div>
+        <button id="btn-close-mindmap" type="button" aria-label="ปิดหน้าต่าง"
+          class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <p class="text-sm text-slate-600 bg-indigo-50/70 border border-indigo-100 p-3.5 rounded-2xl">
+          <strong>สาระสำคัญ:</strong> ผู้ผลิต ผู้บริโภค ธนาคาร และรัฐบาล มีความสัมพันธ์และพึ่งพาอาศัยกันทางเศรษฐกิจ ช่วยให้ประเทศชาติพัฒนา โดยรัฐมีรายได้หลักมาจากภาษีที่เรียกเก็บจากประชาชน
+        </p>
+
+        <!-- 3 หน่วยเศรษฐกิจ -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200/80">
+            <div class="font-heading font-bold text-cyan-800 text-base mb-1">🏠 หน่วยครัวเรือน</div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              เป็นเจ้าของปัจจัยการผลิต (ที่ดิน ทุน แรงงาน ผู้ประกอบการ) ทำหน้าที่เป็น<strong>ผู้บริโภค</strong> ซื้อสินค้า-บริการ ออมเงิน และเสียภาษี
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200/80">
+            <div class="font-heading font-bold text-violet-800 text-base mb-1">🏭 หน่วยธุรกิจ</div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              รวบรวมปัจจัยการผลิตเพื่อผลิตสินค้าและบริการจำหน่ายให้ผู้บริโภค แสวงหากำไร กู้ยืมเงินลงทุน และเสียภาษีให้รัฐบาล
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80">
+            <div class="font-heading font-bold text-indigo-800 text-base mb-1">🏛️ หน่วยรัฐบาล</div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              จัดหาสินค้าและบริการสาธารณะ (ถนน โรงเรียน โรงพยาบาล ไฟฟ้า น้ำประปา) และบริหารเศรษฐกิจโดยเก็บภาษีจากประชาชน
+            </p>
+          </div>
+        </div>
+
+        <!-- ธนาคาร & ภาษี -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80">
+            <div class="font-heading font-bold text-sky-800 text-base mb-1">🏦 บทบาทของธนาคาร</div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              เป็นตัวกลางทางการเงิน รับฝากเงินออมจากหน่วยครัวเรือน (จ่ายดอกเบี้ยเงินฝาก) และปล่อยสินเชื่อให้หน่วยธุรกิจลงทุน (รับดอกเบี้ยเงินกู้)
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+            <div class="font-heading font-bold text-amber-800 text-base mb-1">💰 ภาษีและสิทธิที่พึงรู้</div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              ภาษีคือเงินที่รัฐบังคับเรียกเก็บเพื่อพัฒนาประเทศและคุณภาพชีวิตประชาชน ควบคู่กับการคุ้มครอง<strong>สิทธิผู้บริโภค</strong>และ<strong>สิทธิผู้ใช้แรงงาน</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Custom Modal: ตั้งชื่อนักเรียน ==================== -->
+  <div id="modal-name" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-indigo-100">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-primary flex items-center justify-center text-xl">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">ตั้งชื่อนักเรียน</h3>
+          <p class="text-xs text-slate-500">บันทึกไว้ใช้งานร่วมกันทั้งชุดบทเรียน ป.6</p>
+        </div>
+      </div>
+
+      <form id="form-student-name" class="space-y-4">
+        <div>
+          <label for="input-student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อ-นามสกุล หรือชื่อเล่น</label>
+          <input id="input-student-name" type="text" maxlength="50" placeholder="เช่น ด.ช. อานัส ใจดี"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-primary focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition-all">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btn-cancel-name" type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+            ยกเลิก
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+            บันทึกชื่อ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Custom Modal: ยืนยันการรีเซ็ตความคืบหน้า ==================== -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">ยืนยันการรีเซ็ตความคืบหน้า?</h3>
+          <p class="text-xs text-slate-500">การดำเนินการนี้จะล้างสถานะ "เรียนแล้ว" ทั้ง 8 บทเรียน</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">
+        คุณต้องการล้างข้อมูลความคืบหน้าทั้งหมดของชุดบทเรียน <strong>ความสัมพันธ์ทางเศรษฐกิจ ป.6</strong> ใช่หรือไม่? (ชื่อนักเรียนจะยังคงอยู่)
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+          ยกเลิก
+        </button>
+        <button id="btn-confirm-reset" type="button"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+          ยืนยันรีเซ็ต
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Toast Notification Container ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== JavaScript หลัก ==================== -->
+  <script>
+    // =========================================================================
+    // 1. การตั้งค่าแบนเนอร์และลิงก์เชื่อมหน้าเว็บ (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // อัตลักษณ์ชุดบทเรียนร่วม
+    const SERIES_ID = "edu_soc_euy72";
+    const STORAGE_KEY_PROGRESS = `${SERIES_ID}_progress`;
+    const STORAGE_KEY_STUDENT = `${SERIES_ID}_student_name`;
+    const STORAGE_KEY_SOUND = `${SERIES_ID}_sound_enabled`;
+
+    // ข้อมูลการ์ดบทเรียนครบทั้ง 8 เว็บ
+    const LESSON_MODULES = [
+      {
+        id: "knowledge",
+        stepLabel: "เว็บ 1 • ใบความรู้",
+        title: "เว็บ 1: ใบความรู้: สไลด์โต้ตอบ",
+        emoji: "📚",
+        desc: "ศึกษาหน่วยเศรษฐกิจ 3 ประเภท วงจรความสัมพันธ์ 12 ขั้นตอน และความสำคัญของภาษี",
+        url: NAV_LINKS.knowledge,
+        accentBar: "from-indigo-500 to-blue-500",
+        badgeBg: "bg-indigo-50 text-indigo-700 border-indigo-200"
+      },
+      {
+        id: "worksheet",
+        stepLabel: "เว็บ 2 • แบบฝึกหัด",
+        title: "เว็บ 2: แบบฝึกหัด & พิมพ์ A4",
+        emoji: "✍️",
+        desc: "ฝึกวิเคราะห์บทบาทผู้ผลิต ผู้บริโภค ธนาคาร รัฐบาล พร้อมใบงานพิมพ์ A4",
+        url: NAV_LINKS.worksheet,
+        accentBar: "from-cyan-500 to-teal-500",
+        badgeBg: "bg-cyan-50 text-cyan-700 border-cyan-200"
+      },
+      {
+        id: "game_bingo",
+        stepLabel: "เว็บ 3.1 • เกมทบทวน",
+        title: "เว็บ 3.1: เกม Bingo เปิดป้ายคำถาม",
+        emoji: "🎯",
+        desc: "สนุกกับเกมบิงโกคำศัพท์และสถานการณ์ทางเศรษฐกิจ พิชิตแถวบิงโก",
+        url: NAV_LINKS.game_bingo,
+        accentBar: "from-violet-500 to-purple-500",
+        badgeBg: "bg-violet-50 text-violet-700 border-violet-200"
+      },
+      {
+        id: "game_boardgame",
+        stepLabel: "เว็บ 3.2 • เกมทบทวน",
+        title: "เว็บ 3.2: บอร์ดเกมเดินกระดาน 28 ช่อง",
+        emoji: "🎲",
+        desc: "ทอยลูกเต๋าเดินกระดานผจญภัย 28 ช่อง สะสมความรู้และเงินออม",
+        url: NAV_LINKS.game_boardgame,
+        accentBar: "from-fuchsia-500 to-pink-500",
+        badgeBg: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200"
+      },
+      {
+        id: "game_matching",
+        stepLabel: "เว็บ 3.3 • เกมทบทวน",
+        title: "เว็บ 3.3: เกมเปิดป้ายจับคู่",
+        emoji: "🃏",
+        desc: "ฝึกความจำจับคู่หน่วยเศรษฐกิจ ปัจจัยการผลิต และผลตอบแทน",
+        url: NAV_LINKS.game_matching,
+        accentBar: "from-sky-500 to-indigo-500",
+        badgeBg: "bg-sky-50 text-sky-700 border-sky-200"
+      },
+      {
+        id: "game_jigsaw",
+        stepLabel: "เว็บ 3.4 • เกมทบทวน",
+        title: "เว็บ 3.4: เกมต่อจิ๊กซอว์ความรู้",
+        emoji: "🧩",
+        desc: "ต่อจิ๊กซอว์แผนผังความสัมพันธ์ทางเศรษฐกิจให้สมบูรณ์ครบถ้วน",
+        url: NAV_LINKS.game_jigsaw,
+        accentBar: "from-emerald-500 to-cyan-500",
+        badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200"
+      },
+      {
+        id: "game_snakes",
+        stepLabel: "เว็บ 3.5 • เกมทบทวน",
+        title: "เว็บ 3.5: เกมบันไดงูตอบคำถาม",
+        emoji: "🐍",
+        desc: "ตอบคำถามพิชิตบันไดลัด หลีกเลี่ยงหัวงู สู่เส้นชัยนักเศรษฐศาสตร์น้อย",
+        url: NAV_LINKS.game_snakes,
+        accentBar: "from-teal-500 to-indigo-500",
+        badgeBg: "bg-teal-50 text-teal-700 border-teal-200"
+      },
+      {
+        id: "posttest",
+        stepLabel: "เว็บ 4 • ประเมินผล",
+        title: "เว็บ 4: แบบทดสอบ & เกียรติบัตร",
+        emoji: "🏆",
+        desc: "ทำแบบทดสอบหลังเรียนวัดความเข้าใจ และรับเกียรติบัตรออนไลน์",
+        url: NAV_LINKS.posttest,
+        accentBar: "from-amber-500 to-orange-500",
+        badgeBg: "bg-amber-50 text-amber-800 border-amber-200"
+      }
+    ];
+
+    // =========================================================================
+    // 2. ฟังก์ชันแปลงลิงก์ Google Drive อัตโนมัติสำหรับแบนเนอร์
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const matchFile = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchFile && matchFile[1]) return matchFile[1];
+      const matchQuery = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchQuery && matchQuery[1]) return matchQuery[1];
+      return null;
+    }
+
+    function initBannerImage() {
+      const wrapper = document.getElementById("custom-banner-wrapper");
+      const img = document.getElementById("custom-banner-img");
+      const fallbackBg = document.getElementById("fallback-banner-bg");
+
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrapper.classList.add("hidden");
+        fallbackBg.classList.remove("hidden");
+        return;
+      }
+
+      const trimmedUrl = BANNER_IMAGE_URL.trim();
+      const driveId = extractGoogleDriveId(trimmedUrl);
+      const primaryUrl = driveId
+        ? `https://lh3.googleusercontent.com/d/${driveId}=w2000`
+        : trimmedUrl;
+      const thumbnailFallbackUrl = driveId
+        ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000`
+        : null;
+
+      let triedThumbnail = false;
+
+      img.onload = function () {
+        wrapper.classList.remove("hidden");
+        fallbackBg.classList.add("hidden");
+      };
+
+      img.onerror = function () {
+        if (thumbnailFallbackUrl && !triedThumbnail) {
+          triedThumbnail = true;
+          img.src = thumbnailFallbackUrl;
+        } else {
+          wrapper.classList.add("hidden");
+          fallbackBg.classList.remove("hidden");
+        }
+      };
+
+      img.src = primaryUrl;
+    }
+
+    // =========================================================================
+    // 3. ระบบเสียงเอฟเฟกต์ Web Audio API (ไม่ใช้ไฟล์เสียงภายนอก)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPreference() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (saved !== null) {
+          soundEnabled = saved === "true";
+        }
+      } catch (e) {
+        soundEnabled = true;
+      }
+      updateSoundButtonUI();
+    }
+
+    function updateSoundButtonUI() {
+      const icon = document.getElementById("sound-icon");
+      const label = document.getElementById("sound-label");
+      if (soundEnabled) {
+        icon.className = "fa-solid fa-volume-high text-primary";
+        label.textContent = "เสียง: เปิด";
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        label.textContent = "เสียง: ปิด";
+      }
+    }
+
+    function playTone(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === "success") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "modal") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "reset") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (err) {
+        // ป้องกันข้อผิดพลาดหากเบราว์เซอร์บล็อก AudioContext
+      }
+    }
+
+    // =========================================================================
+    // 4. ระบบ Toast Notification (แทน alert)
+    // =========================================================================
+    function showToast(message, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-slate-900 text-white border-indigo-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300",
+        danger: "bg-rose-600 text-white border-rose-400"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        info: "fa-circle-info",
+        warning: "fa-triangle-exclamation",
+        danger: "fa-trash-can"
+      };
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${styles[variant] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[variant] || icons.info} text-base shrink-0"></i>
+        <span class="leading-snug">${message}</span>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 5. ระบบจัดการความคืบหน้า (localStorage) & ชื่อนักเรียน
+    // =========================================================================
+    function getProgressMap() {
+      const progress = {};
+      LESSON_MODULES.forEach(m => { progress[m.id] = false; });
+
+      try {
+        // อ่านจากคีย์รวม edu_soc_euy72_progress
+        const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            LESSON_MODULES.forEach(m => {
+              if (parsed[m.id] === true) progress[m.id] = true;
+            });
+          }
+        }
+        // ตรวจสอบคีย์ย่อยแต่ละโมดูลเพื่อความเข้ากันได้กับเว็บลูก
+        LESSON_MODULES.forEach(m => {
+          const subVal = localStorage.getItem(`${SERIES_ID}_${m.id}_completed`);
+          if (subVal === "true" || subVal === "1") {
+            progress[m.id] = true;
+          }
+        });
+      } catch (e) {
+        // หาก localStorage ใช้งานไม่ได้ ให้ใช้ค่าเริ่มต้น
+      }
+      return progress;
+    }
+
+    function saveProgressMap(progress) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+        LESSON_MODULES.forEach(m => {
+          if (progress[m.id]) {
+            localStorage.setItem(`${SERIES_ID}_${m.id}_completed`, "true");
+          } else {
+            localStorage.removeItem(`${SERIES_ID}_${m.id}_completed`);
+          }
+        });
+      } catch (e) {
+        showToast("ไม่สามารถบันทึกข้อมูลลงเครื่องได้ในขณะนี้", "warning");
+      }
+    }
+
+    function loadStudentName() {
+      const display = document.getElementById("student-name-display");
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_STUDENT);
+        if (saved && saved.trim()) {
+          display.textContent = saved.trim();
+        } else {
+          display.textContent = "นักเรียนคนเก่ง";
+        }
+      } catch (e) {
+        display.textContent = "นักเรียนคนเก่ง";
+      }
+    }
+
+    // =========================================================================
+    // 6. การแสดงผล Progress Bar และการ์ด 8 บทเรียน
+    // =========================================================================
+    function renderPortal() {
+      const progress = getProgressMap();
+      const total = LESSON_MODULES.length;
+      const completedCount = LESSON_MODULES.filter(m => progress[m.id]).length;
+      const percent = Math.round((completedCount / total) * 100);
+
+      // อัปเดตแถบความคืบหน้า
+      document.getElementById("progress-count-text").textContent = `${completedCount} / ${total} บทเรียน`;
+      document.getElementById("progress-percent-text").textContent = `${percent}%`;
+      document.getElementById("overall-progress-bar").style.width = `${percent}%`;
+
+      // สร้างการ์ด 8 บทเรียน
+      const grid = document.getElementById("lessons-grid");
+      grid.innerHTML = "";
+
+      LESSON_MODULES.forEach((mod) => {
+        const isDone = Boolean(progress[mod.id]);
+        const card = document.createElement("article");
+        card.className = "lesson-card-3d bg-white rounded-3xl border border-indigo-100/90 shadow-md overflow-hidden flex flex-col justify-between";
+
+        card.innerHTML = `
+          <div>
+            <!-- แถบสีแยกหมวดหมู่ด้านบน -->
+            <div class="h-2 w-full bg-gradient-to-r ${mod.accentBar}"></div>
+
+            <div class="p-5 space-y-3">
+              <!-- แถวบน: ไอคอน + ป้ายสถานะ -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center text-2xl shadow-sm">
+                  <span role="img" aria-hidden="true">${mod.emoji}</span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  isDone
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-slate-100 text-slate-500 border-slate-200"
+                }">
+                  ${isDone ? "เรียนแล้ว ✅" : "ยังไม่เริ่ม"}
+                </span>
+              </div>
+
+              <!-- ป้ายลำดับ -->
+              <div>
+                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${mod.badgeBg}">
+                  ${mod.stepLabel}
+                </span>
+                <h3 class="font-heading text-base font-bold text-ink mt-2 leading-snug">
+                  ${mod.title}
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                  ${mod.desc}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ปุ่มควบคุมด้านล่าง -->
+          <div class="px-5 pb-5 pt-2 flex flex-col gap-2">
+            <a href="${mod.url}"
+              class="btn-mali w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-sm transition-all active:scale-95"
+              data-enter-id="${mod.id}">
+              <span>เข้าสู่บทเรียน</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+            <button type="button" data-toggle-id="${mod.id}"
+              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${
+                isDone
+                  ? "bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700 border-emerald-200"
+                  : "bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-primary border-slate-200"
+              }">
+              <i class="fa-solid ${isDone ? "fa-rotate-left" : "fa-check"}"></i>
+              <span>${isDone ? "ทำเครื่องหมายว่ายังไม่เริ่ม" : "ทำเครื่องหมายว่าเรียนแล้ว"}</span>
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      // ผูก Event ปุ่มสลับสถานะ
+      grid.querySelectorAll("[data-toggle-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-id");
+          const current = getProgressMap();
+          current[id] = !current[id];
+          saveProgressMap(current);
+          playTone(current[id] ? "success" : "click");
+          renderPortal();
+
+          const mod = LESSON_MODULES.find(m => m.id === id);
+          if (current[id]) {
+            showToast(`บันทึก "${mod.title}" เป็นเรียนแล้ว ✅`, "success");
+          } else {
+            showToast(`เปลี่ยนสถานะ "${mod.title}" เป็นยังไม่เริ่ม`, "info");
+          }
+        });
+      });
+
+      // ผูก Event เสียงคลิกเมื่อกดเข้าสู่บทเรียน
+      grid.querySelectorAll("[data-enter-id]").forEach(link => {
+        link.addEventListener("click", () => {
+          playTone("click");
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. การควบคุม Custom Modals และปุ่มต่างๆ
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      playTone("modal");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      playTone("click");
+    }
+
+    function initEvents() {
+      // ปุ่มเปิด/ปิดเสียง
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try {
+          localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled));
+        } catch (e) {}
+        updateSoundButtonUI();
+        if (soundEnabled) playTone("success");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว 🔊" : "ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      });
+
+      // Modal ผังสาระการเรียนรู้
+      document.getElementById("btn-open-mindmap").addEventListener("click", () => openModal("modal-mindmap"));
+      document.getElementById("btn-close-mindmap").addEventListener("click", () => closeModal("modal-mindmap"));
+      document.getElementById("modal-mindmap").addEventListener("click", (e) => {
+        if (e.target.id === "modal-mindmap") closeModal("modal-mindmap");
+      });
+
+      // Modal ตั้งชื่อนักเรียน
+      document.getElementById("btn-edit-name").addEventListener("click", () => {
+        const input = document.getElementById("input-student-name");
+        try {
+          input.value = localStorage.getItem(STORAGE_KEY_STUDENT) || "";
+        } catch (e) {
+          input.value = "";
+        }
+        openModal("modal-name");
+        setTimeout(() => input.focus(), 100);
+      });
+      document.getElementById("btn-cancel-name").addEventListener("click", () => closeModal("modal-name"));
+      document.getElementById("modal-name").addEventListener("click", (e) => {
+        if (e.target.id === "modal-name") closeModal("modal-name");
+      });
+      document.getElementById("form-student-name").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById("input-student-name").value.trim();
+        try {
+          if (nameVal) {
+            localStorage.setItem(STORAGE_KEY_STUDENT, nameVal);
+          } else {
+            localStorage.removeItem(STORAGE_KEY_STUDENT);
+          }
+        } catch (err) {}
+        loadStudentName();
+        document.getElementById("modal-name").classList.add("hidden");
+        playTone("success");
+        showToast(nameVal ? `บันทึกชื่อ "${nameVal}" เรียบร้อยแล้ว!` : "รีเซ็ตชื่อนักเรียนเป็นค่าเริ่มต้นแล้ว", "success");
+      });
+
+      // Modal รีเซ็ตความคืบหน้า
+      document.getElementById("btn-reset-progress").addEventListener("click", () => openModal("modal-reset"));
+      document.getElementById("btn-cancel-reset").addEventListener("click", () => closeModal("modal-reset"));
+      document.getElementById("modal-reset").addEventListener("click", (e) => {
+        if (e.target.id === "modal-reset") closeModal("modal-reset");
+      });
+      document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+        const emptyProgress = {};
+        LESSON_MODULES.forEach(m => { emptyProgress[m.id] = false; });
+        saveProgressMap(emptyProgress);
+        document.getElementById("modal-reset").classList.add("hidden");
+        playTone("reset");
+        renderPortal();
+        showToast("รีเซ็ตความคืบหน้าทั้ง 8 บทเรียนเรียบร้อยแล้ว", "danger");
+      });
+
+      // ปิด Modal ด้วยปุ่ม ESC
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          ["modal-mindmap", "modal-name", "modal-reset"].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el.classList.contains("hidden")) {
+              el.classList.add("hidden");
+            }
+          });
+        }
+      });
+    }
+
+    // เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จ
+    window.addEventListener("DOMContentLoaded", () => {
+      initBannerImage();
+      loadSoundPreference();
+      loadStudentName();
+      renderPortal();
+      initEvents();
+    });
+  </script>
+</body>
+</html>

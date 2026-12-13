@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบหลังเรียน &amp; เกียรติบัตรออนไลน์: ความสัมพันธ์ทางเศรษฐกิจ ป.6 | เว็บ 4</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind Configuration ธีม คราม-ฟ้าไซเบอร์ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#06B6D4',
+            accent: '#8B5CF6',
+            bgbase: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            mali: ['Mali', 'cursive', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #8B5CF6;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button, .btn-mali {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* แอนิเมชัน Modal & Toast */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.26s ease-out forwards;
+    }
+
+    /* สไตล์กรอบเกียรติบัตร A4 แนวนอนบนหน้าจอ */
+    .cert-outer-frame {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 50%, #EEF2FF 100%);
+      border: 6px solid #4F46E5;
+      box-shadow: 0 20px 45px -12px rgba(79, 70, 229, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cert-inner-frame {
+      border: 2.5px solid #D97706;
+      outline: 2px solid #06B6D4;
+      outline-offset: -8px;
+      position: relative;
+    }
+
+    /* พื้นที่เป้าหมายสำหรับพิมพ์เกียรติบัตรเฉพาะจุด */
+    #print-cert-target {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body > *:not(#print-cert-target) {
+        display: none !important;
+      }
+      #print-cert-target {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- Canvas สำหรับพลุ Confetti เมื่อสอบผ่านเกณฑ์ 70% -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50 hidden"></canvas>
+
+  <!-- ==================== 1. Sticky Top Navigation Bar ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ซ้าย: ปุ่มกลับหน้าหลัก + ชื่อเว็บ -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a id="nav-top-portal" href="index.html"
+          class="btn-mali inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+        </a>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm sm:text-base text-ink">
+            🏆 เว็บ 4: แบบทดสอบหลังเรียน &amp; เกียรติบัตร
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-500">
+            ความสัมพันธ์ทางเศรษฐกิจ ป.6 • รหัส edu_soc_euy72
+          </div>
+        </div>
+      </div>
+
+      <!-- ขวา: นาฬิกาจับเวลา (แสดงขณะสอบ) + ปุ่มเกมบันไดงู + ปุ่มเสียง -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- นาฬิกาจับเวลาถอยหลัง 10:00 -->
+        <div id="top-timer-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-primary font-heading font-bold text-xs sm:text-sm">
+          <i class="fa-solid fa-stopwatch text-secondary"></i>
+          <span id="top-timer-text">10:00</span>
+        </div>
+
+        <a id="nav-top-snakes" href="03-game-snakes.html"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition-all">
+          <span>⬅️ เกมบันไดงูตอบคำถาม</span>
+        </a>
+
+        <button id="btn-sound-toggle" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs border border-slate-200 transition-all active:scale-95">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="sound-label" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาหลัก ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== 2. Hero Banner ==================== -->
+    <section class="relative rounded-3xl overflow-hidden shadow-lg border border-indigo-100 bg-gradient-to-r from-[#4F46E5] via-[#8B5CF6] to-[#06B6D4] text-white">
+      <div id="custom-banner-wrapper" class="hidden absolute inset-0 z-0">
+        <img id="custom-banner-img" alt="แบนเนอร์แบบทดสอบหลังเรียน ความสัมพันธ์ทางเศรษฐกิจ ป.6" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-indigo-950/75 to-slate-900/60"></div>
+      </div>
+      <div id="fallback-banner-bg" class="absolute inset-0 z-0 cyber-grid"></div>
+
+      <div class="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30">
+              🏆 สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/25 backdrop-blur-sm border border-cyan-200/40">
+              ตัวชี้วัด ส 3.2 ป.6/1
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/30 backdrop-blur-sm border border-amber-200/50">
+              เกณฑ์ผ่าน 70% รับเกียรติบัตรออนไลน์
+            </span>
+          </div>
+          <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+            แบบทดสอบหลังเรียน &amp; เกียรติบัตรออนไลน์: ความสัมพันธ์ทางเศรษฐกิจ
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100">
+            โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. หน้าจอที่ 1: หน้าลงทะเบียนก่อนสอบ ==================== -->
+    <section id="screen-register" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- ฟอร์มลงทะเบียน -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-indigo-100 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-primary flex items-center justify-center text-xl border border-indigo-100">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-xl font-bold text-ink">ลงทะเบียนผู้เข้าสอบ</h2>
+            <p class="text-xs sm:text-sm text-slate-500">กรอกข้อมูลให้ครบถ้วนเพื่อใช้แสดงบนเกียรติบัตรออนไลน์</p>
+          </div>
+        </div>
+
+        <form id="form-register" class="space-y-4">
+          <div>
+            <label for="reg-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+              ชื่อ-นามสกุล <span class="text-rose-500">*</span>
+            </label>
+            <input id="reg-name" type="text" required maxlength="60" placeholder="เช่น เด็กชายอานัส ใจดี"
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-primary focus:ring-2 focus:ring-indigo-100 outline-none text-sm sm:text-base transition-all">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                ชั้น <span class="text-rose-500">*</span>
+              </label>
+              <input id="reg-class" type="text" required maxlength="20" value="ป.6" placeholder="เช่น ป.6/1"
+                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-primary focus:ring-2 focus:ring-indigo-100 outline-none text-sm sm:text-base transition-all">
+            </div>
+            <div>
+              <label for="reg-no" class="block text-sm font-bold text-slate-700 mb-1.5">
+                เลขที่ <span class="text-rose-500">*</span>
+              </label>
+              <input id="reg-no" type="text" required maxlength="10" placeholder="เช่น 12"
+                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-primary focus:ring-2 focus:ring-indigo-100 outline-none text-sm sm:text-base transition-all">
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-heading font-bold text-lg shadow-lg transition-all active:scale-[0.99]">
+            🚀 เริ่มทำแบบทดสอบหลังเรียน (10 ข้อ)
+          </button>
+        </form>
+      </div>
+
+      <!-- กติกาการสอบ -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-indigo-100 space-y-4">
+        <h2 class="font-heading text-xl font-bold text-ink flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-list text-secondary"></i>
+          <span>กติกาและเกณฑ์การผ่าน</span>
+        </h2>
+
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-heading font-bold shrink-0">10</span>
+            <div><strong>จำนวนข้อสอบ:</strong> ปรนัย 4 ตัวเลือก จำนวน 10 ข้อ (สุ่มลำดับข้อและตัวเลือกทุกครั้ง)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-cyan-50/70 border border-cyan-100 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-secondary text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-clock"></i></span>
+            <div><strong>เวลาในการทำข้อสอบ:</strong> 10 นาที (แจ้งเตือนเมื่อเหลือ 1 นาที และส่งคำตอบอัตโนมัติเมื่อครบเวลา)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-heading font-bold shrink-0">70%</span>
+            <div><strong>เกณฑ์การผ่าน:</strong> ต้องได้คะแนนตั้งแต่ <strong>7 / 10 คะแนน (70%) ขึ้นไป</strong> เพื่อรับเกียรติบัตรออนไลน์ PDF A4 แนวนอน</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-rotate-right"></i></span>
+            <div><strong>การสอบซ่อม:</strong> หากยังไม่ผ่านเกณฑ์ สามารถอ่านเฉลยละเอียดและกดทำแบบทดสอบซ่อมใหม่ได้ทันที</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. หน้าจอที่ 2: หน้าทำข้อสอบ ==================== -->
+    <section id="screen-quiz" class="hidden space-y-5">
+      <!-- แถบ Progress & Question Navigator 1-10 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-indigo-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-heading font-bold text-ink">
+            ผู้เข้าสอบ: <span id="quiz-student-label" class="text-primary"></span>
+          </div>
+          <div class="font-bold text-slate-600">
+            ตอบแล้ว <span id="quiz-answered-count" class="text-emerald-600">0</span> / 10 ข้อ
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-primary via-accent to-secondary transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Question Navigator 1-10 -->
+        <div id="question-navigator" class="flex flex-wrap items-center justify-center gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- การ์ดโจทย์คำถามปัจจุบัน -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border border-indigo-100 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="quiz-q-badge" class="px-3.5 py-1 rounded-full bg-indigo-50 text-primary font-heading font-bold text-sm border border-indigo-200">
+            ข้อที่ 1 / 10
+          </span>
+          <span id="quiz-q-topic" class="px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 text-xs font-bold border border-cyan-200">
+            หมวดหมู่
+          </span>
+        </div>
+
+        <h2 id="quiz-q-text" class="font-heading text-xl sm:text-2xl font-bold text-ink leading-relaxed"></h2>
+
+        <div id="quiz-choices-container" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- ปุ่มควบคุมข้อก่อนหน้า / ข้อถัดไป / ส่งคำตอบ -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-prev-q" type="button"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-ink font-semibold text-sm transition-all">
+            <i class="fa-solid fa-arrow-left mr-1"></i> ข้อก่อนหน้า
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-next-q" type="button"
+              class="px-5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all">
+              ข้อถัดไป <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+            <button id="btn-submit-quiz" type="button"
+              class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md transition-all active:scale-95">
+              ✅ ส่งคำตอบตรวจคะแนน
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. หน้าจอที่ 3: สรุปผลคะแนน + เฉลยละเอียด + เกียรติบัตรออนไลน์ ==================== -->
+    <section id="screen-result" class="hidden space-y-6">
+      <!-- การ์ดสรุปผลคะแนน -->
+      <div id="result-hero-card" class="rounded-3xl p-6 sm:p-8 text-white shadow-xl text-center space-y-4">
+        <div id="result-icon" class="text-5xl">🏆</div>
+        <h2 id="result-status-title" class="font-heading text-2xl sm:text-4xl font-bold">ยินดีด้วย! คุณสอบผ่านเกณฑ์แล้ว 🎉</h2>
+        <p id="result-status-sub" class="text-sm sm:text-base opacity-95"></p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto pt-2">
+          <div class="p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25">
+            <div class="text-xs opacity-85">คะแนนที่ได้</div>
+            <div id="res-score-text" class="font-heading text-2xl sm:text-3xl font-bold">0 / 10</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25">
+            <div class="text-xs opacity-85">ร้อยละ</div>
+            <div id="res-percent-text" class="font-heading text-2xl sm:text-3xl font-bold">0%</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25">
+            <div class="text-xs opacity-85">เวลาที่ใช้</div>
+            <div id="res-time-text" class="font-heading text-2xl sm:text-3xl font-bold">00:00</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-scroll-cert" type="button"
+            class="hidden px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-heading font-bold text-sm sm:text-base shadow-lg transition-all active:scale-95">
+            🏆 ดูและพิมพ์เกียรติบัตรออนไลน์
+          </button>
+          <button id="btn-retake-quiz" type="button"
+            class="px-6 py-3 rounded-2xl bg-white text-primary hover:bg-indigo-50 font-heading font-bold text-sm sm:text-base shadow-lg transition-all active:scale-95">
+            🔄 ทำแบบทดสอบซ่อมใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- ส่วนแสดงเกียรติบัตรออนไลน์ PDF A4 แนวนอน (แสดงเมื่อผ่าน >= 70%) -->
+      <section id="certificate-section" class="hidden bg-white rounded-3xl p-5 sm:p-7 shadow-xl border border-indigo-100 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 mb-1">
+              เกียรติบัตรออนไลน์ • PDF A4 แนวนอน
+            </span>
+            <h3 class="font-heading text-xl sm:text-2xl font-bold text-ink">เกียรติบัตรรับรองผลการเรียนรู้</h3>
+          </div>
+
+          <!-- ปุ่มพิมพ์/ดาวน์โหลด 3 ทางเลือก (รองรับ Google Sites 100%) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-cert-print" type="button"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-heading font-bold text-xs sm:text-sm shadow transition-all active:scale-95">
+              🖨️ สั่งพิมพ์ทันที
+            </button>
+            <button id="btn-cert-newtab" type="button"
+              class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-heading font-bold text-xs sm:text-sm shadow transition-all active:scale-95">
+              ↗️ เปิดแท็บใหม่พิมพ์
+            </button>
+            <button id="btn-cert-download" type="button"
+              class="px-4 py-2.5 rounded-xl bg-primary hover:opacity-95 text-white font-heading font-bold text-xs sm:text-sm shadow transition-all active:scale-95">
+              ⬇️ ดาวน์โหลดเกียรติบัตร (.html)
+            </button>
+          </div>
+        </div>
+
+        <!-- ตัวอย่างเกียรติบัตรบนหน้าจอ -->
+        <div id="cert-preview-wrapper" class="overflow-x-auto pb-2">
+          <!-- Render เกียรติบัตรผ่าน JS -->
+        </div>
+      </section>
+
+      <!-- รายการเฉลยละเอียดครบทั้ง 10 ข้อ -->
+      <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-100 space-y-4">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-primary text-xl"></i>
+          <h3 class="font-heading text-xl font-bold text-ink">เฉลยละเอียดและคำอธิบายเหตุผล (ครบทั้ง 10 ข้อ)</h3>
+        </div>
+        <div id="review-list" class="space-y-4"></div>
+      </section>
+    </section>
+
+    <!-- ==================== 6. แถบปุ่มนำทางท้ายหน้าเว็บ ==================== -->
+    <section class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a id="nav-bottom-snakes" href="03-game-snakes.html"
+        class="btn-mali w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all active:scale-95">
+        <span>⬅️ เกมบันไดงูตอบคำถาม</span>
+      </a>
+
+      <div class="text-xs text-slate-500 text-center">
+        ชุดบทเรียนอิเล็กทรอนิกส์ รหัส <span class="font-mono text-primary font-bold">edu_soc_euy72</span> • ป.6
+      </div>
+
+      <a id="nav-bottom-portal" href="index.html"
+        class="btn-mali w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+        <span>🏠 หน้าหลักบทเรียน</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- ==================== Custom Modal: ยืนยันการส่งคำตอบเมื่อยังทำไม่ครบ ==================== -->
+  <div id="modal-confirm-submit" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-amber-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">ยังทำข้อสอบไม่ครบทุกข้อ</h3>
+          <p class="text-xs text-slate-500" id="confirm-unanswered-sub">เหลือข้อที่ยังไม่ได้ตอบ</p>
+        </div>
+      </div>
+      <p id="confirm-unanswered-text" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-submit" type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">
+          กลับไปทำต่อ
+        </button>
+        <button id="btn-force-submit" type="button"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow">
+          ยืนยันส่งคำตอบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- พื้นที่เป้าหมายสำหรับ window.print() เกียรติบัตร -->
+  <div id="print-cert-target"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== JavaScript หลัก ==================== -->
+  <script>
+    // =========================================================================
+    // 1. การตั้งค่าแบนเนอร์และลิงก์เชื่อมหน้าเว็บ (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    const SERIES_ID = "edu_soc_euy72";
+    const SERIES_STORAGE_KEY = "edu_soc_euy72_progress";
+    const STORAGE_KEY_STUDENT = `${SERIES_ID}_student_name`;
+    const STORAGE_KEY_SOUND = `${SERIES_ID}_sound_enabled`;
+
+    // =========================================================================
+    // 2. คลังข้อสอบหลังเรียนครบทั้ง 10 ข้อ (สังคมศึกษา ป.6 ส 3.2 ป.6/1)
+    // =========================================================================
+    const POSTTEST_BANK = [
+      {
+        id: "q1",
+        topic: "หน่วยเศรษฐกิจ",
+        q: "หน่วยเศรษฐกิจใดทำหน้าที่เป็นทั้ง 'เจ้าของปัจจัยการผลิต' และ 'ผู้บริโภค' ในระบบเศรษฐกิจ?",
+        choices: [
+          "หน่วยครัวเรือน",
+          "หน่วยธุรกิจ",
+          "หน่วยรัฐบาล",
+          "ธนาคารพาณิชย์"
+        ],
+        answer: 0,
+        explanation: "หน่วยครัวเรือนเป็นเจ้าของที่ดิน ทุน แรงงาน ผู้ประกอบการ ที่นำไปให้หน่วยธุรกิจใช้ และทำหน้าที่ซื้อสินค้า-บริการมาบริโภค"
+      },
+      {
+        id: "q2",
+        topic: "หน่วยเศรษฐกิจ",
+        q: "เป้าหมายสำคัญที่สุดในการดำเนินงานของ 'หน่วยธุรกิจ' คือข้อใด?",
+        choices: [
+          "การแสวงหากำไรสูงสุดจากการจำหน่ายสินค้าและบริการ",
+          "การจัดหาบริการสาธารณะฟรีให้แก่ประชาชนทุกคน",
+          "การบังคับจัดเก็บภาษีเงินได้จากหน่วยครัวเรือน",
+          "การรับฝากเงินออมและกำหนดนโยบายการเงินของประเทศ"
+        ],
+        answer: 0,
+        explanation: "หน่วยธุรกิจรวบรวมปัจจัยการผลิตมาผลิตสินค้าและบริการจำหน่าย โดยมีเป้าหมายสำคัญคือการแสวงหากำไรสูงสุด"
+      },
+      {
+        id: "q3",
+        topic: "ปัจจัยการผลิตและผลตอบแทน",
+        q: "ข้อใดจับคู่ 'ปัจจัยการผลิต' กับ 'ผลตอบแทน' ได้ถูกต้องทั้งหมด?",
+        choices: [
+          "ที่ดิน → ค่าเช่า และ แรงงาน → ค่าจ้าง",
+          "ที่ดิน → กำไร และ ทุน → ค่าจ้าง",
+          "แรงงาน → ดอกเบี้ย และ ผู้ประกอบการ → ค่าเช่า",
+          "ทุน → ค่าเช่า และ ผู้ประกอบการ → ดอกเบี้ย"
+        ],
+        answer: 0,
+        explanation: "ผลตอบแทนปัจจัยการผลิต 4 ประเภท ได้แก่ ที่ดิน→ค่าเช่า, แรงงาน→ค่าจ้าง, ทุน→ดอกเบี้ย และผู้ประกอบการ→กำไร"
+      },
+      {
+        id: "q4",
+        topic: "ปัจจัยการผลิตและผลตอบแทน",
+        q: "คุณแม่ของต้นกล้าเปิดร้านขายขนมไทย โดยวางแผนการผลิต บริหารเงินทุน และรับความเสี่ยงด้วยตนเอง ผลตอบแทนที่คุณแม่ได้รับจากการเป็นผู้ประกอบการคือข้อใด?",
+        choices: [
+          "กำไร",
+          "ค่าเช่า",
+          "ดอกเบี้ยเงินฝาก",
+          "ภาษี"
+        ],
+        answer: 0,
+        explanation: "ผู้ประกอบการที่รวบรวมปัจจัยการผลิตมาบริหารจัดการธุรกิจจะได้รับผลตอบแทนเป็น 'กำไร'"
+      },
+      {
+        id: "q5",
+        topic: "วงจรความสัมพันธ์และธนาคาร",
+        q: "เมื่อหน่วยครัวเรือนนำเงินส่วนที่เหลือจากการใช้จ่ายไปฝากออมไว้กับธนาคาร จะได้รับผลตอบแทนในรูปแบบใด?",
+        choices: [
+          "ดอกเบี้ยเงินฝาก",
+          "ดอกเบี้ยเงินกู้",
+          "ค่าเช่าที่ดิน",
+          "เงินปันผลภาษี"
+        ],
+        answer: 0,
+        explanation: "ในวงจรเศรษฐกิจ (เส้นทางหมายเลข 6) ธนาคารจ่าย 'ดอกเบี้ยเงินฝาก' ให้แก่หน่วยครัวเรือนที่นำเงินมาฝากออม"
+      },
+      {
+        id: "q6",
+        topic: "วงจรความสัมพันธ์และธนาคาร",
+        q: "ธนาคารมีบทบาทเชื่อมโยงระหว่างหน่วยครัวเรือนกับหน่วยธุรกิจในระบบเศรษฐกิจอย่างไร?",
+        choices: [
+          "นำเงินฝากออมจากหน่วยครัวเรือนไปปล่อยสินเชื่อให้หน่วยธุรกิจกู้ยืมเพื่อลงทุน",
+          "นำสินค้าจากหน่วยธุรกิจไปแจกฟรีให้หน่วยครัวเรือน",
+          "เก็บภาษีจากหน่วยครัวเรือนเพื่อนำไปจ่ายเป็นค่าจ้างให้หน่วยธุรกิจ",
+          "ซื้อปัจจัยการผลิตทั้งหมดจากหน่วยครัวเรือนมาเก็บไว้เอง"
+        ],
+        answer: 0,
+        explanation: "ธนาคารเป็นตัวกลางทางการเงิน รับฝากเงินออมจากหน่วยครัวเรือนและปล่อยสินเชื่อเพื่อการลงทุนแก่หน่วยธุรกิจ โดยได้รับดอกเบี้ยเงินกู้"
+      },
+      {
+        id: "q7",
+        topic: "ภาษีและบริการสาธารณะ",
+        q: "ข้อใดให้ความหมายของคำว่า 'ภาษี' ได้ถูกต้องที่สุด?",
+        choices: [
+          "เงินที่รัฐบาลบังคับเรียกเก็บจากประชาชนและธุรกิจที่มีรายได้ เพื่อนำไปพัฒนาประเทศ",
+          "เงินที่ประชาชนบริจาคให้มูลนิธิตามความสมัครใจ",
+          "เงินที่หน่วยธุรกิจจ่ายเป็นค่าตอบแทนให้แก่พนักงานในโรงงาน",
+          "เงินออมที่หน่วยครัวเรือนนำไปฝากไว้กับสถาบันการเงิน"
+        ],
+        answer: 0,
+        explanation: "ภาษีคือเงินที่รัฐบาลบังคับเรียกเก็บจากประชาชนและหน่วยธุรกิจตามกฎหมาย เพื่อนำไปพัฒนาประเทศและคุณภาพชีวิตของประชาชน"
+      },
+      {
+        id: "q8",
+        topic: "ภาษีและบริการสาธารณะ",
+        q: "บริการใดต่อไปนี้เป็น 'สินค้าและบริการสาธารณะ' ที่หน่วยรัฐบาลจัดทำขึ้นจากเงินภาษีเพื่อประโยชน์ของส่วนรวม?",
+        choices: [
+          "การสร้างถนน โรงเรียน โรงพยาบาล ไฟฟ้าสาธารณะ และน้ำประปา",
+          "การเปิดร้านขายเสื้อผ้าแฟชั่นในห้างสรรพสินค้า",
+          "การเปิดร้านขายของชำ (โชห่วย) ประจำหมู่บ้าน",
+          "การผลิตและจำหน่ายรถยนต์ส่วนบุคคลของเอกชน"
+        ],
+        answer: 0,
+        explanation: "หน่วยรัฐบาลนำเงินภาษีไปจัดหาบริการสาธารณะที่จำเป็นต่อส่วนรวม เช่น ถนน โรงเรียน โรงพยาบาล ไฟฟ้า และน้ำประปา"
+      },
+      {
+        id: "q9",
+        topic: "ความสัมพันธ์ทางเศรษฐกิจ",
+        q: "หากประชาชนและหน่วยธุรกิจในประเทศร่วมกันเสียภาษีอย่างถูกต้องตามกฎหมาย จะส่งผลดีต่อระบบเศรษฐกิจอย่างไร?",
+        choices: [
+          "รัฐบาลมีงบประมาณเพียงพอในการพัฒนาโครงสร้างพื้นฐานและสวัสดิการสังคม",
+          "หน่วยครัวเรือนไม่ต้องซื้อสินค้าและบริการจากหน่วยธุรกิจอีกต่อไป",
+          "ธนาคารพาณิชย์จะยกเลิกการรับฝากเงินออมทั้งหมด",
+          "หน่วยธุรกิจไม่ต้องจ่ายค่าจ้างให้แก่แรงงาน"
+        ],
+        answer: 0,
+        explanation: "เงินภาษีเป็นรายได้หลักของรัฐ เมื่อจัดเก็บได้อย่างทั่วถึง รัฐบาลจะมีงบประมาณกลับมาพัฒนาประเทศและดูแลประชาชนได้ดียิ่งขึ้น"
+      },
+      {
+        id: "q10",
+        topic: "สกุลเงินอาเซียน",
+        q: "ข้อใดจับคู่ 'ประเทศสมาชิกอาเซียน' กับ 'สกุลเงิน' ได้ถูกต้องทั้งหมด?",
+        choices: [
+          "มาเลเซีย – ริงกิต และ เวียดนาม – ดอง",
+          "ลาว – รูเปียห์ และ อินโดนีเซีย – กีบ",
+          "ไทย – เปโซ และ ฟิลิปปินส์ – บาท",
+          "กัมพูชา – จัต และ เมียนมา – เรียล"
+        ],
+        answer: 0,
+        explanation: "มาเลเซียใช้ 'ริงกิต', เวียดนามใช้ 'ดอง', ลาวใช้ 'กีบ', อินโดนีเซียใช้ 'รูเปียห์', ไทยใช้ 'บาท', ฟิลิปปินส์ใช้ 'เปโซ', กัมพูชาใช้ 'เรียล' และเมียนมาใช้ 'จัต'"
+      }
+    ];
+
+    // =========================================================================
+    // 3. สถานะของระบบสอบ
+    // =========================================================================
+    const TOTAL_TIME_SECONDS = 600; // 10 นาที
+    let studentInfo = { name: "", className: "ป.6", no: "" };
+    let activeQuestions = []; // ข้อสอบที่สุ่มลำดับและสุ่มตัวเลือกแล้ว
+    let userAnswers = {};     // { qIndex: chosenChoiceIdx }
+    let currentQIdx = 0;
+    let remainingSeconds = TOTAL_TIME_SECONDS;
+    let timerInterval = null;
+    let warnedOneMinute = false;
+    let lastScore = 0;
+    let lastPercent = 0;
+
+    // =========================================================================
+    // 4. แปลงลิงก์ Google Drive อัตโนมัติสำหรับแบนเนอร์
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return null;
+    }
+
+    function initBannerImage() {
+      const wrapper = document.getElementById("custom-banner-wrapper");
+      const img = document.getElementById("custom-banner-img");
+      const fallback = document.getElementById("fallback-banner-bg");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrapper.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
+      const thumb = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+      let triedThumb = false;
+      img.onload = () => { wrapper.classList.remove("hidden"); fallback.classList.add("hidden"); };
+      img.onerror = () => {
+        if (thumb && !triedThumb) { triedThumb = true; img.src = thumb; }
+        else { wrapper.classList.add("hidden"); fallback.classList.remove("hidden"); }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 5. ระบบเสียง Web Audio API & Toast Notification
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPref() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (s !== null) soundEnabled = s === "true";
+      } catch (e) {}
+      updateSoundUI();
+    }
+
+    function updateSoundUI() {
+      document.getElementById("sound-icon").className = soundEnabled
+        ? "fa-solid fa-volume-high text-primary"
+        : "fa-solid fa-volume-xmark text-slate-400";
+      document.getElementById("sound-label").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    }
+
+    function playSound(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click" || type === "select") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(700, now + 0.06);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "warn") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(660, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === "pass") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.55);
+        } else if (type === "fail") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.28);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-slate-900 text-white border-indigo-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300",
+        danger: "bg-rose-600 text-white border-rose-400"
+      };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${styles[variant] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${variant === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 6. localStorage: ซิงก์ข้อมูลผู้เรียนและบันทึก progress.posttest = true
+    // =========================================================================
+    function readSeriesStorage() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveSeriesStorage(updates) {
+      try {
+        const data = readSeriesStorage();
+        const merged = Object.assign({}, data, updates);
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(merged));
+        if (updates.studentName !== undefined) {
+          localStorage.setItem(STORAGE_KEY_STUDENT, updates.studentName);
+          localStorage.setItem(`${SERIES_ID}_student`, updates.studentName);
+        }
+        if (updates.posttest === true) {
+          localStorage.setItem(`${SERIES_ID}_posttest_completed`, "true");
+        }
+      } catch (e) {}
+    }
+
+    function preloadRegistrationForm() {
+      const data = readSeriesStorage();
+      let name = data.studentName || "";
+      if (!name) {
+        try {
+          name = localStorage.getItem(STORAGE_KEY_STUDENT) || localStorage.getItem(`${SERIES_ID}_student`) || "";
+        } catch (e) {}
+      }
+      document.getElementById("reg-name").value = name.trim();
+      document.getElementById("reg-class").value = (data.studentClass || "ป.6").trim();
+      document.getElementById("reg-no").value = (data.studentNo || "").trim();
+    }
+
+    // =========================================================================
+    // 7. Fisher-Yates Shuffle & เริ่มทำข้อสอบ
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startQuizSession() {
+      // สลับลำดับข้อสอบ 10 ข้อ และสลับลำดับตัวเลือก 4 ตัวเลือก
+      activeQuestions = shuffleArray(POSTTEST_BANK).map(item => {
+        const mappedChoices = item.choices.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.answer
+        }));
+        const shuffledChoices = shuffleArray(mappedChoices);
+        return {
+          id: item.id,
+          topic: item.topic,
+          q: item.q,
+          choices: shuffledChoices,
+          correctIdx: shuffledChoices.findIndex(c => c.isCorrect),
+          explanation: item.explanation
+        };
+      });
+
+      userAnswers = {};
+      currentQIdx = 0;
+      remainingSeconds = TOTAL_TIME_SECONDS;
+      warnedOneMinute = false;
+
+      document.getElementById("quiz-student-label").textContent =
+        `${studentInfo.name} (ชั้น ${studentInfo.className} เลขที่ ${studentInfo.no})`;
+
+      showScreen("screen-quiz");
+      startQuizTimer();
+      renderCurrentQuestion();
+      playSound("click");
+      showToast("เริ่มทำแบบทดสอบหลังเรียนแล้ว! สู้ๆ นะครับ ⏱️", "info");
+    }
+
+    function startQuizTimer() {
+      stopQuizTimer();
+      const badge = document.getElementById("top-timer-badge");
+      const text = document.getElementById("top-timer-text");
+      badge.classList.remove("hidden", "bg-rose-100", "text-rose-700", "border-rose-300");
+      badge.classList.add("inline-flex", "bg-indigo-50", "text-primary", "border-indigo-200");
+      text.textContent = formatTime(remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        text.textContent = formatTime(Math.max(0, remainingSeconds));
+
+        if (remainingSeconds === 60 && !warnedOneMinute) {
+          warnedOneMinute = true;
+          badge.classList.remove("bg-indigo-50", "text-primary", "border-indigo-200");
+          badge.classList.add("bg-rose-100", "text-rose-700", "border-rose-300");
+          playSound("warn");
+          showToast("⏰ เหลือเวลาทำข้อสอบอีก 1 นาที! รีบตรวจสอบคำตอบนะ", "warning");
+        }
+
+        if (remainingSeconds <= 0) {
+          stopQuizTimer();
+          showToast("⏰ หมดเวลาทำข้อสอบแล้ว! ระบบส่งคำตอบให้อัตโนมัติ", "danger");
+          submitQuizNow();
+        }
+      }, 1000);
+    }
+
+    function stopQuizTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const badge = document.getElementById("top-timer-badge");
+      badge.classList.add("hidden");
+      badge.classList.remove("inline-flex");
+    }
+
+    // =========================================================================
+    // 8. เรนเดอร์ข้อสอบและ Question Navigator
+    // =========================================================================
+    function renderNavigator() {
+      const nav = document.getElementById("question-navigator");
+      nav.innerHTML = "";
+      activeQuestions.forEach((_, idx) => {
+        const isCurrent = idx === currentQIdx;
+        const isAnswered = userAnswers[idx] !== undefined;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = idx + 1;
+        btn.className = `w-9 h-9 rounded-xl font-heading font-bold text-sm border-2 transition-all ${
+          isCurrent
+            ? "bg-primary text-white border-primary shadow scale-105"
+            : isAnswered
+              ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100"
+              : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-indigo-50"
+        }`;
+        btn.addEventListener("click", () => {
+          currentQIdx = idx;
+          playSound("click");
+          renderCurrentQuestion();
+        });
+        nav.appendChild(btn);
+      });
+
+      const answeredCount = Object.keys(userAnswers).length;
+      document.getElementById("quiz-answered-count").textContent = answeredCount;
+      document.getElementById("quiz-progress-bar").style.width = `${(answeredCount / activeQuestions.length) * 100}%`;
+    }
+
+    function renderCurrentQuestion() {
+      const qObj = activeQuestions[currentQIdx];
+      document.getElementById("quiz-q-badge").textContent = `ข้อที่ ${currentQIdx + 1} / ${activeQuestions.length}`;
+      document.getElementById("quiz-q-topic").textContent = `หมวด: ${qObj.topic}`;
+      document.getElementById("quiz-q-text").textContent = `${currentQIdx + 1}. ${qObj.q}`;
+
+      const wrap = document.getElementById("quiz-choices-container");
+      wrap.innerHTML = "";
+
+      qObj.choices.forEach((choice, cIdx) => {
+        const isSelected = userAnswers[currentQIdx] === cIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `text-left p-4 rounded-2xl border-2 font-medium text-sm sm:text-base transition-all flex items-center gap-3 active:scale-[0.99] ${
+          isSelected
+            ? "bg-indigo-50 border-primary text-primary font-bold shadow-sm"
+            : "bg-slate-50 hover:bg-indigo-50/50 border-slate-200 text-ink"
+        }`;
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl font-heading font-bold text-sm flex items-center justify-center shrink-0 ${
+            isSelected ? "bg-primary text-white" : "bg-white border border-slate-300 text-slate-600"
+          }">${String.fromCharCode(3585 + cIdx)}</span>
+          <span class="leading-snug">${choice.text}</span>
+        `;
+        btn.addEventListener("click", () => {
+          userAnswers[currentQIdx] = cIdx;
+          playSound("select");
+          renderCurrentQuestion();
+        });
+        wrap.appendChild(btn);
+      });
+
+      document.getElementById("btn-prev-q").disabled = currentQIdx === 0;
+      document.getElementById("btn-next-q").disabled = currentQIdx === activeQuestions.length - 1;
+      renderNavigator();
+    }
+
+    // =========================================================================
+    // 9. ตรวจคะแนน แสดงผล เฉลยละเอียด และออกเกียรติบัตรออนไลน์
+    // =========================================================================
+    function requestSubmitQuiz() {
+      const unanswered = [];
+      for (let i = 0; i < activeQuestions.length; i++) {
+        if (userAnswers[i] === undefined) unanswered.push(i + 1);
+      }
+
+      if (unanswered.length > 0) {
+        document.getElementById("confirm-unanswered-sub").textContent = `ยังไม่ได้ตอบ ${unanswered.length} ข้อ`;
+        document.getElementById("confirm-unanswered-text").textContent =
+          `คุณยังไม่ได้ตอบข้อที่ ${unanswered.join(", ")} ต้องการยืนยันส่งคำตอบเลยหรือไม่?`;
+        document.getElementById("modal-confirm-submit").classList.remove("hidden");
+        playSound("click");
+      } else {
+        submitQuizNow();
+      }
+    }
+
+    function submitQuizNow() {
+      stopQuizTimer();
+      document.getElementById("modal-confirm-submit").classList.add("hidden");
+
+      const usedSec = TOTAL_TIME_SECONDS - Math.max(0, remainingSeconds);
+      let score = 0;
+      activeQuestions.forEach((qObj, idx) => {
+        if (userAnswers[idx] === qObj.correctIdx) score++;
+      });
+
+      const percent = Math.round((score / activeQuestions.length) * 100);
+      const passed = percent >= 70;
+      lastScore = score;
+      lastPercent = percent;
+
+      // อัปเดตการ์ดสรุปผล
+      const heroCard = document.getElementById("result-hero-card");
+      const iconEl = document.getElementById("result-icon");
+      const titleEl = document.getElementById("result-status-title");
+      const subEl = document.getElementById("result-status-sub");
+      const scrollCertBtn = document.getElementById("btn-scroll-cert");
+      const certSection = document.getElementById("certificate-section");
+
+      document.getElementById("res-score-text").textContent = `${score} / ${activeQuestions.length}`;
+      document.getElementById("res-percent-text").textContent = `${percent}%`;
+      document.getElementById("res-time-text").textContent = formatTime(usedSec);
+
+      if (passed) {
+        heroCard.className = "rounded-3xl p-6 sm:p-8 text-white shadow-xl text-center space-y-4 bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-600";
+        iconEl.textContent = "🏆";
+        titleEl.textContent = "ยินดีด้วย! คุณสอบผ่านเกณฑ์ 70% แล้ว 🎉";
+        subEl.textContent = `${studentInfo.name} ผ่านการทดสอบหลังเรียนเรื่อง ความสัมพันธ์ทางเศรษฐกิจ และได้รับเกียรติบัตรออนไลน์!`;
+        scrollCertBtn.classList.remove("hidden");
+        certSection.classList.remove("hidden");
+
+        saveSeriesStorage({
+          posttest: true,
+          posttestScore: score,
+          posttestPercent: percent
+        });
+        renderCertificate();
+        playSound("pass");
+        launchConfetti();
+        showToast("บันทึกสถานะสอบผ่านเว็บ 4 ลงในชุดบทเรียนเรียบร้อยแล้ว ✅", "success");
+      } else {
+        heroCard.className = "rounded-3xl p-6 sm:p-8 text-white shadow-xl text-center space-y-4 bg-gradient-to-br from-rose-500 via-pink-600 to-indigo-700";
+        iconEl.textContent = "💪";
+        titleEl.textContent = "ยังไม่ผ่านเกณฑ์ 70% ลองทบทวนแล้วสอบใหม่นะ!";
+        subEl.textContent = "อ่านเฉลยละเอียดด้านล่างเพื่อทบทวนความเข้าใจ แล้วกดปุ่ม 'ทำแบบทดสอบซ่อมใหม่' เพื่อรับเกียรติบัตรได้เลย";
+        scrollCertBtn.classList.add("hidden");
+        certSection.classList.add("hidden");
+        playSound("fail");
+      }
+
+      renderDetailedReview();
+      showScreen("screen-result");
+    }
+
+    function renderDetailedReview() {
+      const list = document.getElementById("review-list");
+      list.innerHTML = activeQuestions.map((qObj, idx) => {
+        const chosenIdx = userAnswers[idx];
+        const isCorrect = chosenIdx === qObj.correctIdx;
+        const chosenText = chosenIdx !== undefined ? qObj.choices[chosenIdx].text : "(ไม่ได้ตอบ)";
+        const correctText = qObj.choices[qObj.correctIdx].text;
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border-2 space-y-2 ${
+            isCorrect ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"
+          }">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="font-heading font-bold text-sm sm:text-base text-ink">
+                ${idx + 1}. ${qObj.q}
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${
+                isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+              }">
+                ${isCorrect ? "✓ ถูกต้อง (+1)" : "✕ ไม่ถูกต้อง (0)"}
+              </span>
+            </div>
+            <div class="text-xs sm:text-sm space-y-1">
+              <div>
+                <span class="font-semibold text-slate-600">คำตอบที่คุณเลือก:</span>
+                <span class="font-bold ${isCorrect ? 'text-emerald-800' : 'text-rose-700'}">${chosenText}</span>
+              </div>
+              ${!isCorrect ? `
+                <div>
+                  <span class="font-semibold text-slate-600">คำตอบที่ถูกต้อง:</span>
+                  <span class="font-bold text-emerald-700">${correctText}</span>
+                </div>
+              ` : ""}
+              <div class="pt-1 text-slate-700 bg-white/80 p-2.5 rounded-xl border border-slate-200/80">
+                <strong>💡 คำอธิบายเหตุผล:</strong> ${qObj.explanation}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 10. ระบบออกเกียรติบัตรออนไลน์ PDF A4 แนวนอน (วันที่ พ.ศ. ภาษาไทยอัตโนมัติ)
+    // =========================================================================
+    function getThaiDateString() {
+      const months = [
+        "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+        "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+      ];
+      const now = new Date();
+      const d = now.getDate();
+      const m = months[now.getMonth()];
+      const y = now.getFullYear() + 543;
+      return `วันที่ ${d} ${m} พ.ศ. ${y}`;
+    }
+
+    function buildCertificateHtml() {
+      const thaiDate = getThaiDateString();
+      return `
+        <div class="cert-outer-frame" style="width:100%; max-width:980px; min-height:640px; margin:0 auto; padding:18px; border-radius:16px; box-sizing:border-box; font-family:'Sarabun',sans-serif; color:#0F172A; background:linear-gradient(135deg,#FFFFFF 0%,#F8FAFC 55%,#EEF2FF 100%); border:6px solid #4F46E5; position:relative;">
+          <div class="cert-inner-frame" style="border:2.5px solid #D97706; outline:2px solid #06B6D4; outline-offset:-8px; border-radius:10px; padding:30px 40px; min-height:592px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; text-align:center; position:relative; box-sizing:border-box;">
+
+            <!-- มุมตกแต่ง SVG สีทอง-คราม -->
+            <svg width="56" height="56" viewBox="0 0 56 56" style="position:absolute; top:12px; left:12px;" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 52 V12 Q4 4 12 4 H52" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="4" fill="#06B6D4"/>
+            </svg>
+            <svg width="56" height="56" viewBox="0 0 56 56" style="position:absolute; top:12px; right:12px; transform:scaleX(-1);" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 52 V12 Q4 4 12 4 H52" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="4" fill="#06B6D4"/>
+            </svg>
+            <svg width="56" height="56" viewBox="0 0 56 56" style="position:absolute; bottom:12px; left:12px; transform:scaleY(-1);" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 52 V12 Q4 4 12 4 H52" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="4" fill="#06B6D4"/>
+            </svg>
+            <svg width="56" height="56" viewBox="0 0 56 56" style="position:absolute; bottom:12px; right:12px; transform:scale(-1,-1);" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 52 V12 Q4 4 12 4 H52" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="4" fill="#06B6D4"/>
+            </svg>
+
+            <!-- ส่วนหัว: ตราสัญลักษณ์ Inline SVG + ชื่อโรงเรียน -->
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+              <svg width="68" height="68" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="40" cy="36" r="28" fill="#4F46E5" stroke="#F59E0B" stroke-width="4"/>
+                <circle cx="40" cy="36" r="21" fill="#FFFFFF" stroke="#06B6D4" stroke-width="2"/>
+                <polygon points="40,21 44.5,30.5 55,32 47.5,39.2 49.2,49.5 40,44.6 30.8,49.5 32.5,39.2 25,32 35.5,30.5" fill="#F59E0B"/>
+                <path d="M26 58 L20 75 L34 68 L40 75 L46 68 L60 75 L54 58" fill="#4F46E5"/>
+              </svg>
+              <div style="font-family:'Mali',sans-serif; font-size:21px; font-weight:700; color:#1E1B4B;">
+                โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223
+              </div>
+              <div style="font-size:15px; font-weight:600; color:#475569; letter-spacing:0.5px;">
+                เกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า
+              </div>
+            </div>
+
+            <!-- ชื่อผู้เรียนและรายละเอียด -->
+            <div style="margin:10px 0; width:100%;">
+              <div style="font-family:'Mali',sans-serif; font-size:32px; font-weight:700; color:#4F46E5; padding:6px 24px; display:inline-block; border-bottom:2px dashed #06B6D4;">
+                ${studentInfo.name}
+              </div>
+              <div style="font-size:14.5px; color:#475569; margin-top:6px;">
+                ชั้น ${studentInfo.className} &nbsp; เลขที่ ${studentInfo.no}
+              </div>
+
+              <div style="font-size:17px; color:#0F172A; margin-top:14px; line-height:1.65;">
+                ได้ผ่านการทดสอบหลังเรียน วิชา <strong>สังคมศึกษา ศาสนา และวัฒนธรรม</strong> ระดับชั้นประถมศึกษาปีที่ 6<br>
+                เรื่อง <strong style="color:#4F46E5;">ความสัมพันธ์ทางเศรษฐกิจ</strong> (ตัวชี้วัด ส 3.2 ป.6/1)
+              </div>
+
+              <div style="display:inline-block; margin-top:12px; padding:6px 22px; border-radius:999px; background:#EEF2FF; border:1.5px solid #4F46E5; color:#3730A3; font-family:'Mali',sans-serif; font-weight:700; font-size:16px;">
+                ผลการประเมิน: ${lastScore} / 10 คะแนน (ร้อยละ ${lastPercent}) — ผ่านเกณฑ์ดีเยี่ยม
+              </div>
+            </div>
+
+            <!-- วันที่และช่องลงนาม -->
+            <div style="width:100%; margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="font-size:15px; color:#334155;">
+                ให้ไว้ ณ ${thaiDate}
+              </div>
+              <div style="text-align:center; margin-top:4px;">
+                <div style="font-family:'Mali',sans-serif; font-size:16px; font-weight:700; color:#0F172A;">
+                  (ครูมูนีร  เสาะเล๊าะ)
+                </div>
+                <div style="font-size:13.5px; color:#475569;">
+                  ครูผู้สอน วิชาสังคมศึกษา ศาสนา และวัฒนธรรม
+                </div>
+                <div style="font-size:12px; color:#64748B;">
+                  โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCertificate() {
+      const html = buildCertificateHtml();
+      document.getElementById("cert-preview-wrapper").innerHTML = html;
+      document.getElementById("print-cert-target").innerHTML = html;
+    }
+
+    function buildStandaloneCertDoc(certHtml) {
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>เกียรติบัตรออนไลน์ - ${studentInfo.name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 landscape; margin: 8mm; }
+    body { margin: 0; padding: 12px; background: #F1F5F9; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+    @media print {
+      body { padding: 0; background: #FFFFFF; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>${certHtml}</body>
+</html>`;
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      canvas.classList.remove("hidden");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#4F46E5", "#06B6D4", "#8B5CF6", "#F59E0B", "#10B981", "#EC4899"];
+      const particles = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 170) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function showScreen(id) {
+      ["screen-register", "screen-quiz", "screen-result"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 11. ผูก Event ทั้งหมดและเริ่มต้นระบบ
+    // =========================================================================
+    function initEvents() {
+      // ตั้งค่าลิงก์จาก NAV_LINKS
+      document.getElementById("nav-top-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-top-snakes").href = NAV_LINKS.game_snakes;
+      document.getElementById("nav-bottom-snakes").href = NAV_LINKS.game_snakes;
+      document.getElementById("nav-bottom-portal").href = NAV_LINKS.portal;
+
+      // ฟอร์มลงทะเบียนก่อนสอบ
+      document.getElementById("form-register").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const className = document.getElementById("reg-class").value.trim() || "ป.6";
+        const no = document.getElementById("reg-no").value.trim() || "-";
+
+        if (!name) {
+          showToast("กรุณากรอกชื่อ-นามสกุลก่อนเริ่มทำแบบทดสอบ", "warning");
+          return;
+        }
+
+        studentInfo = { name, className, no };
+        saveSeriesStorage({
+          studentName: name,
+          studentClass: className,
+          studentNo: no
+        });
+        startQuizSession();
+      });
+
+      // ปุ่มควบคุมหน้าข้อสอบ
+      document.getElementById("btn-prev-q").addEventListener("click", () => {
+        if (currentQIdx > 0) {
+          currentQIdx--;
+          playSound("click");
+          renderCurrentQuestion();
+        }
+      });
+      document.getElementById("btn-next-q").addEventListener("click", () => {
+        if (currentQIdx < activeQuestions.length - 1) {
+          currentQIdx++;
+          playSound("click");
+          renderCurrentQuestion();
+        }
+      });
+      document.getElementById("btn-submit-quiz").addEventListener("click", requestSubmitQuiz);
+
+      // Modal ยืนยันส่งคำตอบ
+      document.getElementById("btn-cancel-submit").addEventListener("click", () => {
+        document.getElementById("modal-confirm-submit").classList.add("hidden");
+        playSound("click");
+      });
+      document.getElementById("btn-force-submit").addEventListener("click", submitQuizNow);
+
+      // ปุ่มหน้าสรุปผล
+      document.getElementById("btn-retake-quiz").addEventListener("click", () => {
+        startQuizSession();
+      });
+      document.getElementById("btn-scroll-cert").addEventListener("click", () => {
+        document.getElementById("certificate-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        playSound("click");
+      });
+
+      // ปุ่มพิมพ์และดาวน์โหลดเกียรติบัตร 3 ทางเลือก
+      document.getElementById("btn-cert-print").addEventListener("click", () => {
+        try {
+          renderCertificate();
+          window.print();
+        } catch (e) {
+          showToast("ไม่สามารถเปิดหน้าต่างพิมพ์ได้ กรุณาลองใช้ปุ่ม 'เปิดแท็บใหม่พิมพ์'", "warning");
+        }
+      });
+      document.getElementById("btn-cert-newtab").addEventListener("click", () => {
+        try {
+          const fullHtml = buildStandaloneCertDoc(buildCertificateHtml());
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const win = window.open(url, "_blank");
+          if (win) {
+            win.addEventListener("load", () => { try { win.print(); } catch (err) {} });
+          } else {
+            showToast("เบราว์เซอร์บล็อกป๊อปอัป กรุณาใช้ปุ่มดาวน์โหลดเกียรติบัตร (.html)", "warning");
+          }
+        } catch (e) {
+          showToast("เกิดข้อผิดพลาดในการเปิดแท็บพิมพ์ใหม่", "warning");
+        }
+      });
+      document.getElementById("btn-cert-download").addEventListener("click", () => {
+        try {
+          const fullHtml = buildStandaloneCertDoc(buildCertificateHtml());
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `เกียรติบัตร-ความสัมพันธ์ทางเศรษฐกิจ-ป6-${studentInfo.name}.html`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast("ดาวน์โหลดเกียรติบัตร (.html) เรียบร้อยแล้ว!", "success");
+        } catch (e) {
+          showToast("ไม่สามารถดาวน์โหลดไฟล์ได้ในขณะนี้", "warning");
+        }
+      });
+
+      // ปุ่มเสียง
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled)); } catch (e) {}
+        updateSoundUI();
+        if (soundEnabled) playSound("pass");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว 🔊" : "ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBannerImage();
+      loadSoundPref();
+      preloadRegistrationForm();
+      initEvents();
+    });
+  </script>
+</body>
+</html>

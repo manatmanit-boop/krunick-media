@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกม Bingo เปิดป้ายคำถาม 30 คำ: ความสัมพันธ์ทางเศรษฐกิจ ป.6 | เว็บ 3.1</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind Configuration ธีม คราม-ฟ้าไซเบอร์ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#06B6D4',
+            accent: '#8B5CF6',
+            bgbase: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            mali: ['Mali', 'cursive', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #8B5CF6;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button, .btn-mali {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* พื้นหลังลวดลายตารางไซเบอร์ */
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* แอนิเมชันป้าย Bingo 3D */
+    .bingo-tile {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .bingo-tile:not(.locked):hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 14px 26px -8px rgba(79, 70, 229, 0.25), 0 0 0 2px rgba(6, 182, 212, 0.45);
+      border-color: #06B6D4;
+    }
+    .bingo-tile.locked {
+      opacity: 0.68;
+      cursor: not-allowed;
+      background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+    }
+
+    /* แอนิเมชัน Modal & Toast */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.26s ease-out forwards;
+    }
+
+    /* สไตล์กระดาษ A4 ในพรีวิว Print Studio */
+    .a4-preview-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 13mm 14mm;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      border-radius: 8px;
+      color: #0F172A;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* พื้นที่เป้าหมายสำหรับการพิมพ์จริง */
+    #print-render-target {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+      body > *:not(#print-render-target) {
+        display: none !important;
+      }
+      #print-render-target {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-family: 'Sarabun', sans-serif !important;
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- ==================== 1. Sticky Top Navigation Bar ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ซ้าย: ปุ่มกลับหน้าหลัก + ชื่อเกม -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a id="nav-top-portal" href="index.html"
+          class="btn-mali inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+        </a>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm sm:text-base text-ink">
+            เว็บ 3.1: เกม Bingo เปิดป้ายคำถาม 30 คำ
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-500">
+            ความสัมพันธ์ทางเศรษฐกิจ ป.6 • รหัส edu_soc_euy72
+          </div>
+        </div>
+      </div>
+
+      <!-- ขวา: ปุ่ม Print Studio + ปุ่มประวัติ + ปุ่มเสียง -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-open-history-top" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-semibold text-xs sm:text-sm border border-cyan-200 transition-all active:scale-95">
+          <i class="fa-solid fa-clock-rotate-left text-secondary"></i>
+          <span class="hidden md:inline">ประวัติที่เปิด</span>
+          <span id="top-history-count" class="px-1.5 py-0.5 rounded-md bg-white text-cyan-700 text-xs font-bold">0</span>
+        </button>
+
+        <button id="btn-open-print-top" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">Print Studio (A4)</span>
+          <span class="sm:hidden">พิมพ์ A4</span>
+        </button>
+
+        <button id="btn-sound-toggle" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs border border-slate-200 transition-all active:scale-95">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="sound-label" class="hidden lg:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาหลัก ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== 2. Hero Banner ==================== -->
+    <section class="relative rounded-3xl overflow-hidden shadow-lg border border-indigo-100 bg-gradient-to-r from-[#4F46E5] via-[#8B5CF6] to-[#06B6D4] text-white">
+      <div id="custom-banner-wrapper" class="hidden absolute inset-0 z-0">
+        <img id="custom-banner-img" alt="แบนเนอร์เกม Bingo ความสัมพันธ์ทางเศรษฐกิจ ป.6" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-indigo-950/75 to-slate-900/60"></div>
+      </div>
+      <div id="fallback-banner-bg" class="absolute inset-0 z-0 cyber-grid"></div>
+
+      <div class="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30">
+              🎯 สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/25 backdrop-blur-sm border border-cyan-200/40">
+              ตัวชี้วัด ส 3.2 ป.6/1
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-950/35 backdrop-blur-sm border border-white/20">
+              คลังคำศัพท์ 30 คำ
+            </span>
+          </div>
+          <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+            เกม Bingo เปิดป้ายคำถาม: ความสัมพันธ์ทางเศรษฐกิจ
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100">
+            โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร เสาะเล๊าะ
+          </p>
+        </div>
+
+        <!-- ภาพประกอบ Inline SVG การ์ด Bingo ย่อ -->
+        <div class="hidden sm:flex items-center gap-3 bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/25">
+          <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="4" width="56" height="56" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+            <rect x="10" y="10" width="12" height="12" rx="3" fill="#4F46E5"/>
+            <rect x="26" y="10" width="12" height="12" rx="3" fill="#E0E7FF"/>
+            <rect x="42" y="10" width="12" height="12" rx="3" fill="#06B6D4"/>
+            <rect x="10" y="26" width="12" height="12" rx="3" fill="#E0E7FF"/>
+            <rect x="26" y="26" width="12" height="12" rx="3" fill="#F59E0B"/>
+            <rect x="42" y="26" width="12" height="12" rx="3" fill="#E0E7FF"/>
+            <rect x="10" y="42" width="12" height="12" rx="3" fill="#8B5CF6"/>
+            <rect x="26" y="42" width="12" height="12" rx="3" fill="#E0E7FF"/>
+            <rect x="42" y="42" width="12" height="12" rx="3" fill="#4F46E5"/>
+          </svg>
+          <div class="text-xs leading-relaxed">
+            <div class="font-heading font-bold text-sm text-yellow-200">วิธีเล่นในห้องเรียน</div>
+            <div>1. นักเรียนเขียน 24 คำลงตาราง 5×5</div>
+            <div>2. ครูเปิดป้ายคำถาม &amp; เฉลยทีละใบ</div>
+            <div>3. ใครเรียงครบ 5 ช่องก่อน = BINGO!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. แถบสลับขั้นตอน (Step 1: หน้าเตรียมคำศัพท์ / Step 2: กระดานเปิดป้าย) ==================== -->
+    <div class="bg-white rounded-2xl p-2 shadow-sm border border-indigo-100 flex flex-col sm:flex-row gap-2">
+      <button id="btn-step-1" type="button"
+        class="flex-1 py-3 px-4 rounded-xl font-heading font-bold text-sm sm:text-base transition-all bg-primary text-white shadow">
+        📋 ขั้นตอนที่ 1: เตรียมกระดานคำศัพท์ (30 คำ ก-ฮ)
+      </button>
+      <button id="btn-step-2" type="button"
+        class="flex-1 py-3 px-4 rounded-xl font-heading font-bold text-sm sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50">
+        🎯 ขั้นตอนที่ 2: กระดานสุ่มเปิดป้ายคำถาม (1–30)
+      </button>
+    </div>
+
+    <!-- ==================== ขั้นตอนที่ 1: หน้าเตรียมกระดานคำศัพท์ 30 คำ ==================== -->
+    <section id="view-step-1" class="space-y-5">
+      <!-- แถบเครื่องมือหน้าเตรียมคำศัพท์ -->
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-heading text-xl font-bold text-ink">
+            คำศัพท์ความสัมพันธ์ทางเศรษฐกิจ 30 คำ (เรียงตามพยัญชนะไทย ก–ฮ)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            ให้นักเรียนเลือก 24 คำจากรายการด้านล่างเขียนลงในตาราง Bingo 5×5 (เว้นช่องกลางไว้เป็น ★ FREE ★)
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-print-vocab" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+            🖨️ พิมพ์หน้าคำศัพท์
+          </button>
+          <button id="btn-print-blank-grid" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-semibold text-xs sm:text-sm border border-cyan-200 transition-all active:scale-95">
+            📋 พิมพ์ตาราง Bingo เปล่า 5×5 (ช่องกลาง ★ FREE ★)
+          </button>
+          <button id="btn-start-game" type="button"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-bold text-sm shadow-md transition-all active:scale-95">
+            ▶ เริ่มเล่นเกมเปิดป้าย
+          </button>
+        </div>
+      </div>
+
+      <!-- กริดการ์ดคำศัพท์ 30 คำ -->
+      <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <!-- Render ผ่าน JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ขั้นตอนที่ 2: กระดานสุ่มเปิดป้าย 1-30 ==================== -->
+    <section id="view-step-2" class="hidden space-y-5">
+      <!-- แถบสถานะและควบคุมกระดานเกม -->
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-xl shadow">
+              <i class="fa-solid fa-table-cells"></i>
+            </div>
+            <div>
+              <h2 class="font-heading text-lg sm:text-xl font-bold text-ink">
+                กระดานสุ่มเปิดป้ายคำถาม (1–30)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                เปิดแล้ว <span id="opened-counter" class="font-bold text-primary text-base">0 / 30 ป้าย</span>
+                • คลิกป้ายเพื่อแสดงคำถามและเฉลย
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-back-vocab" type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 transition-all">
+              📋 ดูหน้าคำศัพท์
+            </button>
+            <button id="btn-open-history-board" type="button"
+              class="px-3.5 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-semibold text-xs sm:text-sm border border-cyan-200 transition-all">
+              <i class="fa-solid fa-list-check mr-1"></i> ประวัติคำตอบ
+            </button>
+            <button id="btn-mark-complete" type="button"
+              class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs sm:text-sm border border-emerald-200 transition-all">
+              ✅ บันทึกว่าเรียนแล้ว
+            </button>
+            <button id="btn-new-game" type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs sm:text-sm border border-rose-200 transition-all">
+              <i class="fa-solid fa-shuffle mr-1"></i> สุ่มเริ่มเกมใหม่
+            </button>
+          </div>
+        </div>
+
+        <!-- แถบความคืบหน้าการเปิดป้าย -->
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+          <div id="board-progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-primary via-accent to-secondary transition-all duration-500"
+            style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- กระดานป้าย 30 ป้าย -->
+      <div id="bingo-board-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3">
+        <!-- Render ผ่าน JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. แถบปุ่มนำทางท้ายหน้าเว็บ ==================== -->
+    <section class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
+        <a id="nav-bottom-portal" href="index.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm border border-slate-200 transition-all active:scale-95">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+        <a id="nav-bottom-worksheet" href="02-worksheet.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>⬅️ แบบฝึกหัด &amp; พิมพ์ A4</span>
+        </a>
+      </div>
+
+      <a id="nav-bottom-boardgame" href="03-game-board.html"
+        class="btn-mali w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+        <span>บอร์ดเกมเดินกระดาน 28 ช่อง ➡️</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- ==================== Modal 1: คำถาม - เฉลย (2 มุมมอง) ==================== -->
+  <div id="modal-question" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-indigo-200">
+      <!-- ส่วนหัว Modal -->
+      <div class="bg-gradient-to-r from-primary via-accent to-secondary text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span id="q-modal-number" class="px-3 py-1 rounded-xl bg-white/20 font-heading font-bold text-lg">ป้ายที่ 1</span>
+          <span id="q-modal-category" class="px-3 py-1 rounded-full bg-cyan-400/30 text-xs font-bold border border-white/30">หมวดหมู่</span>
+        </div>
+        <button id="btn-close-q-modal" type="button" aria-label="ปิดหน้าต่างชั่วคราว"
+          class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- มุมมองที่ 1: คำถาม -->
+        <div id="q-view-question" class="space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold">
+            <span>💡 คำใบ้:</span>
+            <span id="q-modal-hint"></span>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-indigo-50/70 border-2 border-indigo-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-primary mb-2">คำถามประจำป้ายนี้</div>
+            <p id="q-modal-text" class="font-heading text-xl sm:text-2xl font-bold text-ink leading-relaxed"></p>
+          </div>
+
+          <div class="flex justify-center pt-2">
+            <button id="btn-reveal-answer" type="button"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-bold text-base sm:text-lg shadow-lg transition-all active:scale-95">
+              🔍 เฉลยคำตอบ
+            </button>
+          </div>
+        </div>
+
+        <!-- มุมมองที่ 2: เฉลยคำตอบ -->
+        <div id="q-view-answer" class="hidden space-y-5">
+          <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-center shadow-lg">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-100 mb-1">คำตอบที่ถูกต้อง</div>
+            <div id="q-modal-word" class="font-heading text-3xl sm:text-4xl font-bold tracking-wide drop-shadow"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="font-heading font-bold text-sm text-primary">
+              <i class="fa-solid fa-book-open mr-1"></i> คำอธิบายความรู้:
+            </div>
+            <p id="q-modal-explanation" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+            <div id="q-modal-ref" class="text-xs text-slate-500 pt-1 border-t border-slate-200"></div>
+          </div>
+
+          <div class="flex justify-center pt-1">
+            <button id="btn-lock-tile" type="button"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg transition-all active:scale-95">
+              ✅ ปิดป้ายนี้ (ล็อกถาวร)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: ประวัติคำตอบที่เปิดไปแล้ว ==================== -->
+  <div id="modal-history" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-indigo-100">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="font-heading font-bold text-lg flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i>
+          <span>ประวัติคำตอบที่เปิดไปแล้ว (ล่าสุดอยู่บนสุด)</span>
+        </div>
+        <button id="btn-close-history" type="button"
+          class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="history-list" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: ยืนยันเริ่มเกมใหม่ ==================== -->
+  <div id="modal-confirm-new" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-shuffle"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">ยืนยันสุ่มเริ่มเกมใหม่?</h3>
+          <p class="text-xs text-slate-500">ป้ายทั้งหมดจะถูกปิดและสลับตำแหน่งใหม่</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">
+        คุณต้องการล้างประวัติการเปิดป้ายรอบปัจจุบัน และสุ่มตำแหน่งคำถามทั้ง 30 ป้ายใหม่ด้วยระบบ Fisher-Yates Shuffle ใช่หรือไม่?
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-new" type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">
+          ยกเลิก
+        </button>
+        <button id="btn-confirm-new" type="button"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow">
+          ยืนยันเริ่มใหม่
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 4: Print Studio 4 เอกสาร 3 ทางเลือก ==================== -->
+  <div id="modal-print-studio" class="hidden fixed inset-0 z-50 flex flex-col bg-slate-900/80 backdrop-blur-sm">
+    <!-- แถบเครื่องมือหลัก -->
+    <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3">
+      <div class="font-heading font-bold text-base sm:text-lg flex items-center gap-2">
+        <i class="fa-solid fa-print text-cyan-400"></i>
+        <span>Print Studio: เอกสารเกม Bingo (A4)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-ps-print-now" type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow">
+          🖨️ สั่งพิมพ์ทันที
+        </button>
+        <button id="btn-ps-new-tab" type="button"
+          class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs sm:text-sm shadow">
+          ↗️ เปิดแท็บใหม่พิมพ์
+        </button>
+        <button id="btn-ps-download" type="button"
+          class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs sm:text-sm shadow">
+          ⬇️ ดาวน์โหลด (.html)
+        </button>
+        <button id="btn-ps-close" type="button" aria-label="ปิด Print Studio"
+          class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบเลือก 4 เอกสาร -->
+    <div class="bg-white border-b border-indigo-200 px-4 sm:px-6 py-3 flex flex-wrap gap-2">
+      <button type="button" data-doc="vocab" class="ps-doc-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-primary text-white border-primary">
+        1. ใบคำศัพท์ 30 คำ (3 คอลัมน์)
+      </button>
+      <button type="button" data-doc="blank" class="ps-doc-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 text-slate-600 border-slate-200">
+        2. ตาราง Bingo เปล่า 5×5 (★ FREE ★)
+      </button>
+      <button type="button" data-doc="board" class="ps-doc-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 text-slate-600 border-slate-200">
+        3. กระดานป้าย 1–30 พร้อมคำใบ้
+      </button>
+      <button type="button" data-doc="teacher" class="ps-doc-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 text-slate-600 border-slate-200">
+        4. คู่มือครู (ป้าย + คำใบ้ + คำถาม + เฉลย)
+      </button>
+    </div>
+
+    <!-- พื้นที่พรีวิว A4 -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-200">
+      <div id="ps-preview-container"></div>
+    </div>
+  </div>
+
+  <!-- พื้นที่เป้าหมายสำหรับ window.print() -->
+  <div id="print-render-target"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== JavaScript หลัก ==================== -->
+  <script>
+    // =========================================================================
+    // 1. การตั้งค่าแบนเนอร์และลิงก์เชื่อมหน้าเว็บ (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    const SERIES_ID = "edu_soc_euy72";
+    const STORAGE_KEY_PROGRESS = `${SERIES_ID}_progress`;
+    const STORAGE_KEY_SOUND = `${SERIES_ID}_sound_enabled`;
+
+    // =========================================================================
+    // 2. คลังข้อมูล bingoData ครบทั้ง 30 คำ (ความสัมพันธ์ทางเศรษฐกิจ ป.6)
+    // =========================================================================
+    const bingoData = [
+      {
+        word: "ระบบเศรษฐกิจ",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "การรวมกลุ่มทำกิจกรรมผลิต-บริโภค",
+        question: "การรวมกลุ่มกันของคนในสังคมเพื่อดำเนินกิจกรรมทางเศรษฐกิจ เช่น การผลิต การบริโภค การแลกเปลี่ยน และการกระจาย เรียกว่าอะไร?",
+        explanation: "ระบบเศรษฐกิจคือกลไกและโครงสร้างที่กลุ่มคนในสังคมร่วมกันดำเนินกิจกรรมทางเศรษฐกิจเพื่อให้เกิดการผลิตและบริโภคอย่างเป็นระบบ",
+        ref: "สาระเศรษฐศาสตร์ ป.6 หน่วยที่ 3"
+      },
+      {
+        word: "หน่วยเศรษฐกิจ",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "ผู้ดำเนินกิจกรรมทางเศรษฐกิจ 3 ประเภท",
+        question: "ผู้ดำเนินกิจกรรมทางเศรษฐกิจซึ่งแบ่งออกเป็น 3 ประเภท ได้แก่ หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล เรียกรวมกันว่าอะไร?",
+        explanation: "หน่วยเศรษฐกิจหมายถึงบุคคลหรือองค์กรที่ทำหน้าที่ผลิต บริโภค แลกเปลี่ยน หรือบริหารจัดการทางเศรษฐกิจ",
+        ref: "สาระเศรษฐศาสตร์ ป.6 หน่วยที่ 3"
+      },
+      {
+        word: "หน่วยครัวเรือน",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "เจ้าของปัจจัยการผลิตและผู้บริโภค",
+        question: "หน่วยเศรษฐกิจที่เป็นบุคคลคนเดียวหรือกลุ่มบุคคลในครอบครัวเดียวกัน ทำหน้าที่เป็นทั้งเจ้าของปัจจัยการผลิตและผู้บริโภคคือหน่วยใด?",
+        explanation: "หน่วยครัวเรือนนำปัจจัยการผลิตไปขายให้หน่วยธุรกิจเพื่อหารายได้ แล้วนำรายได้มาซื้อสินค้า-บริการ ออมเงิน และเสียภาษี",
+        ref: "สาระเศรษฐศาสตร์ ป.6 หน่วยที่ 3"
+      },
+      {
+        word: "หน่วยธุรกิจ",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "ผู้ผลิตสินค้า-บริการ หวังกำไรสูงสุด",
+        question: "หน่วยเศรษฐกิจที่รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการจำหน่ายให้ผู้บริโภค โดยมีเป้าหมายแสวงหากำไรสูงสุดคือหน่วยใด?",
+        explanation: "หน่วยธุรกิจอาจมีขนาดเล็กอย่างร้านขายของชำ ไปจนถึงโรงงานขนาดใหญ่และสถาบันการเงิน มีหน้าที่เสียภาษีให้รัฐบาลด้วย",
+        ref: "สาระเศรษฐศาสตร์ ป.6 หน่วยที่ 3"
+      },
+      {
+        word: "หน่วยรัฐบาล",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "องค์กรรัฐจัดหาบริการสาธารณะ",
+        question: "องค์กรของรัฐที่ทำหน้าที่จัดหาสินค้าและบริการสาธารณะ บริหารเศรษฐกิจ และจัดเก็บภาษีเพื่อพัฒนาประเทศเรียกว่าหน่วยใด?",
+        explanation: "หน่วยรัฐบาลไม่แสวงหากำไร แต่ทำหน้าที่ดูแลส่วนรวม เช่น สร้างถนน โรงเรียน โรงพยาบาล ไฟฟ้า และน้ำประปา",
+        ref: "สาระเศรษฐศาสตร์ ป.6 หน่วยที่ 3"
+      },
+      {
+        word: "ปัจจัยการผลิต",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "ทรัพยากร 4 อย่างที่ใช้สร้างสินค้า",
+        question: "ทรัพยากรพื้นฐาน 4 ประเภท ได้แก่ ที่ดิน ทุน แรงงาน และผู้ประกอบการ ที่หน่วยครัวเรือนส่งให้หน่วยธุรกิจนำไปผลิตสินค้าเรียกว่าอะไร?",
+        explanation: "ปัจจัยการผลิตเป็นองค์ประกอบจำเป็นในการผลิตสินค้าและบริการทุกชนิด โดยมีหน่วยครัวเรือนเป็นเจ้าของ",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 1"
+      },
+      {
+        word: "ที่ดิน",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "ทรัพยากรธรรมชาติและพื้นที่ตั้งร้าน",
+        question: "ปัจจัยการผลิตที่รวมถึงพื้นดิน ทรัพยากรธรรมชาติ แร่ธาตุ ป่าไม้ และแหล่งน้ำ ซึ่งได้รับผลตอบแทนเป็นค่าเช่าคืออะไร?",
+        explanation: "ในทางเศรษฐศาสตร์ 'ที่ดิน' หมายรวมถึงพื้นดินและทรัพยากรธรรมชาติทั้งหมดที่นำมาใช้ในการผลิต",
+        ref: "ปัจจัยการผลิต 4 ประเภท"
+      },
+      {
+        word: "ทุน",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "เครื่องจักร อุปกรณ์ อาคาร เงินลงทุน",
+        question: "ปัจจัยการผลิตที่มนุษย์สร้างขึ้นเพื่อช่วยในการผลิต เช่น เครื่องจักร เครื่องมือ โรงงาน และเงินทุน เรียกว่าอะไร?",
+        explanation: "ทุนช่วยให้การผลิตสินค้าและบริการมีประสิทธิภาพมากขึ้น โดยเจ้าของทุนจะได้รับผลตอบแทนเป็นดอกเบี้ย",
+        ref: "ปัจจัยการผลิต 4 ประเภท"
+      },
+      {
+        word: "แรงงาน",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "กำลังกายและสติปัญญาในการทำงาน",
+        question: "ปัจจัยการผลิตที่ใช้กำลังกาย กำลังความคิด และความสามารถของมนุษย์ในการผลิตสินค้าและบริการเรียกว่าอะไร?",
+        explanation: "แรงงานเป็นปัจจัยสำคัญที่ขับเคลื่อนการผลิต โดยผู้ขายแรงงานจะได้รับผลตอบแทนเป็นค่าจ้างหรือเงินเดือน",
+        ref: "ปัจจัยการผลิต 4 ประเภท"
+      },
+      {
+        word: "ผู้ประกอบการ",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "ผู้รวบรวมและบริหารจัดการธุรกิจ",
+        question: "ผู้ที่ทำหน้าที่รวบรวมที่ดิน ทุน และแรงงานมาบริหารจัดการผลิตสินค้าและบริการ พร้อมรับความเสี่ยงทางธุรกิจเรียกว่าอะไร?",
+        explanation: "ผู้ประกอบการเป็นผู้ตัดสินใจวางแผนการผลิตและการตลาด โดยมีผลตอบแทนจากการดำเนินงานคือกำไร",
+        ref: "ปัจจัยการผลิต 4 ประเภท"
+      },
+      {
+        word: "ค่าเช่า",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "ผลตอบแทนของปัจจัย 'ที่ดิน'",
+        question: "ผลตอบแทนที่เจ้าของที่ดินได้รับจากการให้หน่วยธุรกิจนำที่ดินหรือพื้นที่ไปใช้ประโยชน์ในการผลิตเรียกว่าอะไร?",
+        explanation: "ค่าเช่า (Rent) เป็นค่าตอบแทนปัจจัยการผลิตประเภทที่ดินที่หน่วยธุรกิจจ่ายให้หน่วยครัวเรือน",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 2"
+      },
+      {
+        word: "ค่าจ้าง",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "ผลตอบแทนของปัจจัย 'แรงงาน'",
+        question: "ผลตอบแทนที่ผู้ทำงานหรือเจ้าของแรงงานได้รับจากการทำงานให้หน่วยธุรกิจ เช่น เงินเดือนหรือค่าแรงรายวันเรียกว่าอะไร?",
+        explanation: "ค่าจ้าง (Wage) เป็นค่าตอบแทนของแรงงาน ซึ่งเป็นรายได้หลักของหน่วยครัวเรือนในการนำไปใช้จ่ายบริโภค",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 2"
+      },
+      {
+        word: "ดอกเบี้ย",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "ผลตอบแทนของปัจจัย 'ทุน'",
+        question: "ผลตอบแทนของปัจจัยการผลิตประเภท 'ทุน' ที่เจ้าของทุนได้รับจากการนำเงินทุนไปใช้ในการผลิตเรียกว่าอะไร?",
+        explanation: "ดอกเบี้ย (Interest) เป็นค่าตอบแทนจากการใช้ทุน ทั้งในรูปดอกเบี้ยเงินฝากและดอกเบี้ยเงินกู้",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 2"
+      },
+      {
+        word: "กำไร",
+        category: "ปัจจัยการผลิตและค่าตอบแทน",
+        hint: "เป้าหมายสูงสุดของหน่วยธุรกิจ",
+        question: "ผลตอบแทนของผู้ประกอบการที่เป็นส่วนต่างเมื่อรายรับจากการขายสินค้าและบริการมากกว่าต้นทุนการผลิตเรียกว่าอะไร?",
+        explanation: "กำไร (Profit) คือเป้าหมายสำคัญที่สุดของหน่วยธุรกิจและเป็นค่าตอบแทนของผู้ประกอบการ",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 2"
+      },
+      {
+        word: "ผู้ผลิต",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "ผู้สร้างสินค้าและบริการออกจำหน่าย",
+        question: "บุคคลหรือองค์กรที่นำปัจจัยการผลิตมาแปรรูปหรือจัดทำเป็นสินค้าและบริการเพื่อตอบสนองความต้องการของตลาดเรียกว่าอะไร?",
+        explanation: "ผู้ผลิตหลักในระบบเศรษฐกิจคือหน่วยธุรกิจ ซึ่งมีความสัมพันธ์โดยตรงกับผู้บริโภคผ่านการซื้อขาย",
+        ref: "ความสัมพันธ์ทางเศรษฐกิจ ป.6"
+      },
+      {
+        word: "ผู้บริโภค",
+        category: "หน่วยเศรษฐกิจ",
+        hint: "ผู้ซื้อสินค้าและบริการมาอุปโภคบริโภค",
+        question: "บุคคลที่นำรายได้ไปซื้อสินค้าและบริการมาใช้ประโยชน์เพื่อตอบสนองความต้องการในการดำรงชีวิตเรียกว่าอะไร?",
+        explanation: "หน่วยครัวเรือนทำหน้าที่เป็นผู้บริโภคหลัก โดยจ่ายค่าใช้จ่ายในการซื้อสินค้าและบริการให้แก่ผู้ผลิต",
+        ref: "ความสัมพันธ์ทางเศรษฐกิจ ป.6"
+      },
+      {
+        word: "ธนาคาร",
+        category: "การเงินและการธนาคาร",
+        hint: "ตัวกลางรับฝากเงินออมและปล่อยกู้",
+        question: "สถาบันการเงินที่ทำหน้าที่เป็นตัวกลางรับฝากเงินออมจากหน่วยครัวเรือน และปล่อยสินเชื่อให้หน่วยธุรกิจนำไปลงทุนเรียกว่าอะไร?",
+        explanation: "ธนาคารช่วยให้เงินออมในระบบเศรษฐกิจหมุนเวียนไปสู่การลงทุน ทำให้เกิดการจ้างงานและการผลิตเพิ่มขึ้น",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 5-8"
+      },
+      {
+        word: "การออม",
+        category: "การเงินและการธนาคาร",
+        hint: "เก็บเงินส่วนที่เหลือจากการใช้จ่าย",
+        question: "การที่หน่วยครัวเรือนกันเงินส่วนที่เหลือจากการซื้อสินค้าและบริการนำไปฝากเก็บไว้กับธนาคารเรียกว่าอะไร?",
+        explanation: "การออมสร้างความมั่นคงให้ครอบครัวและเป็นแหล่งเงินทุนสำคัญที่ธนาคารนำไปปล่อยกู้เพื่อพัฒนาเศรษฐกิจ",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 5"
+      },
+      {
+        word: "ดอกเบี้ยเงินฝาก",
+        category: "การเงินและการธนาคาร",
+        hint: "ผลตอบแทนที่ธนาคารจ่ายให้ผู้ฝากออม",
+        question: "ผลตอบแทนที่ธนาคารจ่ายให้แก่หน่วยครัวเรือนหรือผู้ที่นำเงินออมมาฝากไว้กับธนาคารเรียกว่าอะไร?",
+        explanation: "ดอกเบี้ยเงินฝากเป็นแรงจูงใจให้ประชาชนเก็บออมเงินกับธนาคารอย่างสม่ำเสมอ",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 6"
+      },
+      {
+        word: "การลงทุน",
+        category: "การเงินและการธนาคาร",
+        hint: "นำเงินทุนซื้อเครื่องจักรขยายกิจการ",
+        question: "การที่หน่วยธุรกิจนำเงินทุนหรือสินเชื่อจากธนาคารไปซื้อปัจจัยการผลิต เครื่องจักร หรือขยายกิจการเพื่อผลิตสินค้าเรียกว่าอะไร?",
+        explanation: "การลงทุนทำให้เกิดการผลิตสินค้าและบริการเพิ่มขึ้น รวมถึงสร้างงานและรายได้ให้หน่วยครัวเรือน",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 7"
+      },
+      {
+        word: "สินเชื่อ",
+        category: "การเงินและการธนาคาร",
+        hint: "เงินกู้ที่ธนาคารปล่อยให้หน่วยธุรกิจ",
+        question: "เงินกู้ยืมที่ธนาคารอนุมัติให้แก่หน่วยธุรกิจหรือประชาชนเพื่อนำไปใช้ในการลงทุนหรือประกอบกิจการเรียกว่าอะไร?",
+        explanation: "ธนาคารนำเงินฝากของประชาชนมาปล่อยเป็นสินเชื่อเพื่อการลงทุน โดยเรียกเก็บดอกเบี้ยเงินกู้เป็นผลตอบแทน",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 7"
+      },
+      {
+        word: "ดอกเบี้ยเงินกู้",
+        category: "การเงินและการธนาคาร",
+        hint: "ค่าตอบแทนที่ผู้กู้จ่ายคืนธนาคาร",
+        question: "ค่าตอบแทนที่หน่วยธุรกิจต้องจ่ายให้แก่ธนาคารเมื่อกู้ยืมเงินไปลงทุนเรียกว่าอะไร?",
+        explanation: "ดอกเบี้ยเงินกู้คือรายได้สำคัญของธนาคาร ซึ่งโดยทั่วไปจะมีอัตราสูงกว่าดอกเบี้ยเงินฝาก",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 8"
+      },
+      {
+        word: "ภาษี",
+        category: "ภาษีและภาครัฐ",
+        hint: "เงินที่รัฐบังคับเก็บเพื่อพัฒนาประเทศ",
+        question: "เงินที่รัฐบาลบังคับเรียกเก็บจากประชาชนและหน่วยธุรกิจที่มีรายได้ เพื่อนำไปใช้จ่ายพัฒนาประเทศเรียกว่าอะไร?",
+        explanation: "ภาษีเป็นรายได้หลักของรัฐบาลในการสร้างถนน โรงเรียน โรงพยาบาล และพัฒนาคุณภาพชีวิตของประชาชน",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 9-10"
+      },
+      {
+        word: "การใช้จ่ายของรัฐบาล",
+        category: "ภาษีและภาครัฐ",
+        hint: "รัฐนำเงินภาษีกลับมาพัฒนาส่วนรวม",
+        question: "การที่รัฐบาลนำเงินที่ได้จากการจัดเก็บภาษีไปจัดทำงบประมาณสร้างสาธารณูปโภคและสวัสดิการให้ประชาชนเรียกว่าอะไร?",
+        explanation: "การใช้จ่ายของรัฐบาลช่วยกระจายรายได้และสร้างโครงสร้างพื้นฐานที่เอื้อต่อทั้งหน่วยครัวเรือนและหน่วยธุรกิจ",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 11-12"
+      },
+      {
+        word: "บริการสาธารณะ",
+        category: "ภาษีและภาครัฐ",
+        hint: "ถนน โรงเรียน โรงพยาบาล ไฟฟ้า ประปา",
+        question: "สินค้าและบริการที่รัฐบาลจัดหาให้ประชาชนใช้ร่วมกันโดยไม่หวังกำไร เช่น การศึกษา สาธารณสุข และระบบคมนาคมเรียกว่าอะไร?",
+        explanation: "บริการสาธารณะเป็นสิ่งจำเป็นพื้นฐานที่ช่วยให้ประชาชนทุกคนมีคุณภาพชีวิตที่ดีอย่างทั่วถึง",
+        ref: "บทบาทของหน่วยรัฐบาล ป.6"
+      },
+      {
+        word: "สินค้าและบริการ",
+        category: "สิทธิและการค้า",
+        hint: "สิ่งที่หน่วยธุรกิจผลิตขายให้ครัวเรือน",
+        question: "สิ่งของที่จับต้องได้ (เช่น อาหาร เสื้อผ้า) และการอำนวยความสะดวก (เช่น การตัดผม การขนส่ง) ที่หน่วยธุรกิจจำหน่ายให้ผู้บริโภคเรียกว่าอะไร?",
+        explanation: "หน่วยธุรกิจผลิตสินค้าและบริการเพื่อตอบสนองความต้องการของหน่วยครัวเรือนและสร้างรายได้ให้กิจการ",
+        ref: "แผนผังความสัมพันธ์ หมายเลข 3"
+      },
+      {
+        word: "โชห่วย",
+        category: "สิทธิและการค้า",
+        hint: "ร้านขายของชำขนาดเล็กในชุมชน",
+        question: "คำภาษาจีนฮกเกี้ยนที่ใช้เรียกร้านขายของชำขนาดเล็กในชุมชน ซึ่งมักดำเนินกิจการแบบครอบครัวคือคำว่าอะไร?",
+        explanation: "ร้านโชห่วยเป็นตัวอย่างหน่วยธุรกิจขนาดเล็กในชุมชนที่ใกล้ชิดกับผู้บริโภค แม้ปัจจุบันจะมีคู่แข่งเป็นร้านสะดวกซื้อขนาดใหญ่",
+        ref: "เสริมความรู้ หน่วยที่ 3 ป.6"
+      },
+      {
+        word: "สิทธิผู้บริโภค",
+        category: "สิทธิและการค้า",
+        hint: "สิทธิที่ผู้ซื้อพึงได้รับการคุ้มครอง",
+        question: "สิทธิขั้นพื้นฐานที่กฎหมายคุ้มครองผู้ซื้อสินค้าและบริการ เช่น สิทธิที่จะได้รับข่าวสารที่ถูกต้องและปลอดภัยจากการใช้สินค้าเรียกว่าอะไร?",
+        explanation: "การเรียนรู้สิทธิผู้บริโภคช่วยให้เราป้องกันตนเองจากการถูกเอารัดเอาเปรียบในการซื้อสินค้าและบริการ",
+        ref: "ผังสาระการเรียนรู้ หน่วยที่ 3"
+      },
+      {
+        word: "สิทธิผู้ใช้แรงงาน",
+        category: "สิทธิและการค้า",
+        hint: "สิทธิคุ้มครองคนทำงาน ค่าจ้าง วันหยุด",
+        question: "สิทธิที่กฎหมายคุ้มครองลูกจ้างหรือผู้ทำงานให้ได้รับค่าจ้างที่เป็นธรรม มีเวลาพักผ่อน และมีความปลอดภัยในการทำงานเรียกว่าอะไร?",
+        explanation: "การเข้าใจสิทธิผู้ใช้แรงงานช่วยป้องกันไม่ให้ลูกจ้างถูกละเมิดสิทธิและสร้างความเป็นธรรมในระบบเศรษฐกิจ",
+        ref: "ผังสาระการเรียนรู้ หน่วยที่ 3"
+      },
+      {
+        word: "ระบบเศรษฐกิจแบบทุนนิยม",
+        category: "สิทธิและการค้า",
+        hint: "เสรีนิยม เอกชนมีบทบาท รัฐแทรกแซงน้อย",
+        question: "ระบบเศรษฐกิจแบบเสรีนิยมที่เอกชนมีเสรีภาพในการผลิตและแข่งขัน ส่วนหน่วยรัฐบาลจะมีบทบาทดำเนินกิจกรรมทางเศรษฐกิจเพียงบางส่วนเรียกว่าอะไร?",
+        explanation: "ในระบบเศรษฐกิจแบบทุนนิยมหรือเสรีนิยม กลไกราคาและภาคเอกชนมีบทบาทสำคัญในการขับเคลื่อนเศรษฐกิจ",
+        ref: "บทบาทของหน่วยรัฐบาล ป.6"
+      }
+    ];
+
+    // =========================================================================
+    // 3. สถานะเกมและฟังก์ชันแปลงลิงก์แบนเนอร์ Google Drive
+    // =========================================================================
+    let shuffledBoard = []; // อาร์เรย์ 30 ป้ายที่สุ่มลำดับแล้ว
+    let openedIndices = new Set(); // ดัชนีป้าย (0..29) ที่ถูกล็อกถาวรแล้ว
+    let historyRecords = []; // [{ tileNo, word, category, hint }] ล่าสุดอยู่บนสุด
+    let activeTileIdx = null;
+    let currentPrintDoc = "vocab"; // vocab | blank | board | teacher
+
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return null;
+    }
+
+    function initBannerImage() {
+      const wrapper = document.getElementById("custom-banner-wrapper");
+      const img = document.getElementById("custom-banner-img");
+      const fallback = document.getElementById("fallback-banner-bg");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrapper.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
+      const thumb = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+      let triedThumb = false;
+      img.onload = () => { wrapper.classList.remove("hidden"); fallback.classList.add("hidden"); };
+      img.onerror = () => {
+        if (thumb && !triedThumb) { triedThumb = true; img.src = thumb; }
+        else { wrapper.classList.add("hidden"); fallback.classList.remove("hidden"); }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 4. ระบบเสียง Web Audio API & Toast Notification
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPref() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (s !== null) soundEnabled = s === "true";
+      } catch (e) {}
+      updateSoundUI();
+    }
+
+    function updateSoundUI() {
+      document.getElementById("sound-icon").className = soundEnabled
+        ? "fa-solid fa-volume-high text-primary"
+        : "fa-solid fa-volume-xmark text-slate-400";
+      document.getElementById("sound-label").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    }
+
+    function playSound(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "start") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.08);
+          osc.frequency.setValueAtTime(659.25, now + 0.16);
+          osc.frequency.setValueAtTime(880, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now); osc.stop(now + 0.42);
+        } else if (type === "open") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === "reveal") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === "lock") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-slate-900 text-white border-indigo-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300"
+      };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${styles[variant] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${variant === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 5. บันทึกความคืบหน้าลง localStorage (edu_soc_euy72_progress)
+    // =========================================================================
+    function markBingoCompleted(silent = false) {
+      try {
+        let progress = {};
+        const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") progress = parsed;
+        }
+        progress.game_bingo = true;
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+        localStorage.setItem(`${SERIES_ID}_game_bingo_completed`, "true");
+        if (!silent) {
+          showToast("บันทึกสถานะ 'เกม Bingo เปิดป้ายคำถาม — เรียนแล้ว ✅' เรียบร้อย!", "success");
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 6. Fisher-Yates Shuffle & การแสดงผลขั้นตอนที่ 1 และ 2
+    // =========================================================================
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getSortedVocab() {
+      return bingoData.slice().sort((a, b) => a.word.localeCompare(b.word, "th"));
+    }
+
+    function getCategoryBadgeClass(cat) {
+      const map = {
+        "หน่วยเศรษฐกิจ": "bg-indigo-50 text-indigo-700 border-indigo-200",
+        "ปัจจัยการผลิตและค่าตอบแทน": "bg-cyan-50 text-cyan-700 border-cyan-200",
+        "การเงินและการธนาคาร": "bg-sky-50 text-sky-700 border-sky-200",
+        "ภาษีและภาครัฐ": "bg-violet-50 text-violet-700 border-violet-200",
+        "สิทธิและการค้า": "bg-amber-50 text-amber-800 border-amber-200"
+      };
+      return map[cat] || "bg-slate-50 text-slate-700 border-slate-200";
+    }
+
+    function renderStep1Vocab() {
+      const sorted = getSortedVocab();
+      const grid = document.getElementById("vocab-grid");
+      grid.innerHTML = sorted.map((item, idx) => `
+        <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm hover:border-secondary hover:shadow-md transition-all flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-primary font-heading font-bold text-xs flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getCategoryBadgeClass(item.category)}">
+              ${item.category}
+            </span>
+          </div>
+          <div class="font-heading font-bold text-base text-ink">${item.word}</div>
+          <div class="text-xs text-slate-500">💡 ${item.hint}</div>
+        </div>
+      `).join("");
+    }
+
+    function startNewBingoRound(showNotice = true) {
+      shuffledBoard = fisherYatesShuffle(bingoData);
+      openedIndices = new Set();
+      historyRecords = [];
+      activeTileIdx = null;
+      renderStep2Board();
+      if (showNotice) {
+        playSound("start");
+        showToast("สุ่มลำดับป้ายคำถามใหม่ครบทั้ง 30 ป้ายแล้ว!", "success");
+      }
+    }
+
+    function renderStep2Board() {
+      const grid = document.getElementById("bingo-board-grid");
+      grid.innerHTML = "";
+
+      shuffledBoard.forEach((item, idx) => {
+        const isLocked = openedIndices.has(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+        btn.className = `bingo-tile text-left p-3.5 rounded-2xl border-2 flex flex-col justify-between gap-2 min-h-[120px] ${
+          isLocked
+            ? "locked border-slate-300"
+            : "bg-white border-indigo-100 shadow-sm cursor-pointer"
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1 w-full">
+            <span class="w-8 h-8 rounded-xl font-heading font-bold text-sm flex items-center justify-center ${
+              isLocked ? "bg-slate-300 text-slate-600" : "bg-gradient-to-br from-primary to-secondary text-white shadow-sm"
+            }">
+              ${idx + 1}
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              isLocked ? "bg-emerald-100 text-emerald-700" : "bg-indigo-50 text-primary"
+            }">
+              ${isLocked ? "เปิดแล้ว ✅" : "คลิกเปิด"}
+            </span>
+          </div>
+          <div>
+            ${isLocked
+              ? `<div class="font-heading font-bold text-sm text-emerald-800">${item.word}</div>
+                 <div class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${item.category}</div>`
+              : `<div class="text-[11px] font-bold text-secondary mb-0.5">${item.category}</div>
+                 <div class="text-xs text-slate-600 leading-snug">💡 ${item.hint}</div>`
+            }
+          </div>
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener("click", () => openQuestionModal(idx));
+        }
+        grid.appendChild(btn);
+      });
+
+      // อัปเดตตัวนับและแถบความคืบหน้า
+      const count = openedIndices.size;
+      const pct = Math.round((count / shuffledBoard.length) * 100);
+      document.getElementById("opened-counter").textContent = `${count} / ${shuffledBoard.length} ป้าย`;
+      document.getElementById("top-history-count").textContent = count;
+      document.getElementById("board-progress-bar").style.width = `${pct}%`;
+
+      if (count === shuffledBoard.length && shuffledBoard.length > 0) {
+        markBingoCompleted(false);
+      }
+    }
+
+    function switchStep(stepNo) {
+      const v1 = document.getElementById("view-step-1");
+      const v2 = document.getElementById("view-step-2");
+      const b1 = document.getElementById("btn-step-1");
+      const b2 = document.getElementById("btn-step-2");
+
+      if (stepNo === 1) {
+        v1.classList.remove("hidden");
+        v2.classList.add("hidden");
+        b1.className = "flex-1 py-3 px-4 rounded-xl font-heading font-bold text-sm sm:text-base transition-all bg-primary text-white shadow";
+        b2.className = "flex-1 py-3 px-4 rounded-xl font-heading font-bold text-sm sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50";
+      } else {
+        v1.classList.add("hidden");
+        v2.classList.remove("hidden");
+        b2.className = "flex-1 py-3 px-4 rounded-xl font-heading font-bold text-sm sm:text-base transition-all bg-primary text-white shadow";
+        b1.className = "flex-1 py-3 px-4 rounded-xl font-heading font-bold text-sm sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50";
+        if (shuffledBoard.length === 0) startNewBingoRound(false);
+      }
+    }
+
+    // =========================================================================
+    // 7. Modal คำถาม-เฉลย (2 มุมมอง) & History Modal
+    // =========================================================================
+    function openQuestionModal(idx) {
+      activeTileIdx = idx;
+      const item = shuffledBoard[idx];
+      document.getElementById("q-modal-number").textContent = `ป้ายที่ ${idx + 1}`;
+      document.getElementById("q-modal-category").textContent = item.category;
+      document.getElementById("q-modal-hint").textContent = item.hint;
+      document.getElementById("q-modal-text").textContent = item.question;
+      document.getElementById("q-modal-word").textContent = item.word;
+      document.getElementById("q-modal-explanation").textContent = item.explanation;
+      document.getElementById("q-modal-ref").textContent = `อ้างอิง: ${item.ref}`;
+
+      document.getElementById("q-view-question").classList.remove("hidden");
+      document.getElementById("q-view-answer").classList.add("hidden");
+      document.getElementById("modal-question").classList.remove("hidden");
+      playSound("open");
+    }
+
+    function openHistoryModal() {
+      const list = document.getElementById("history-list");
+      if (historyRecords.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">ยังไม่มีป้ายที่ถูกเปิดในรอบนี้</div>`;
+      } else {
+        list.innerHTML = historyRecords.map((rec, i) => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-primary text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">
+                #${rec.tileNo}
+              </span>
+              <div>
+                <div class="font-heading font-bold text-base text-ink">${rec.word}</div>
+                <div class="text-xs text-slate-500">${rec.category} • 💡 ${rec.hint}</div>
+              </div>
+            </div>
+            ${i === 0 ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold shrink-0">ล่าสุด</span>` : ""}
+          </div>
+        `).join("");
+      }
+      document.getElementById("modal-history").classList.remove("hidden");
+      playSound("click");
+    }
+
+    // =========================================================================
+    // 8. Print Studio 4 เอกสาร 3 ทางเลือก
+    // =========================================================================
+    function buildPrintDocHtml(docType) {
+      const headerBase = (subtitle) => `
+        <div style="border-bottom:2px solid #1E293B; padding-bottom:8px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <div style="font-size:12px; color:#475569;">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร เสาะเล๊าะ</div>
+            <div style="font-size:18px; font-weight:700; color:#0F172A;">เกม Bingo: ความสัมพันธ์ทางเศรษฐกิจ (ป.6)</div>
+            <div style="font-size:13.5px; font-weight:600; color:#4F46E5;">${subtitle}</div>
+          </div>
+          <div style="font-size:12px; color:#334155; text-align:right;">วิชาสังคมศึกษาฯ<br>ตัวชี้วัด ส 3.2 ป.6/1</div>
+        </div>
+      `;
+
+      if (docType === "vocab") {
+        const sorted = getSortedVocab();
+        return `
+          ${headerBase("เอกสารที่ 1: ใบคำศัพท์ 30 คำ (เรียงตามตัวอักษรไทย ก-ฮ)")}
+          <div style="font-size:12.5px; margin-bottom:10px; color:#334155;">คำชี้แจง: ให้นักเรียนเลือก 24 คำจากรายการด้านล่างเขียนลงในตาราง Bingo 5×5 ของตนเอง</div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+            ${sorted.map((item, idx) => `
+              <div style="border:1px solid #94A3B8; border-radius:6px; padding:6px 8px; break-inside:avoid;">
+                <div style="font-weight:700; font-size:13.5px;">${idx + 1}. ${item.word}</div>
+                <div style="font-size:11px; color:#475569;">${item.category}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (docType === "blank") {
+        const letters = ["B", "I", "N", "G", "O"];
+        let rowsHtml = "";
+        for (let r = 0; r < 5; r++) {
+          rowsHtml += "<tr>";
+          for (let c = 0; c < 5; c++) {
+            const isFree = r === 2 && c === 2;
+            rowsHtml += isFree
+              ? `<td style="border:2px solid #0F172A; height:86px; text-align:center; background:#EEF2FF; font-weight:700; font-size:16px; color:#4F46E5;">★ FREE ★</td>`
+              : `<td style="border:2px solid #0F172A; height:86px; text-align:center;">&nbsp;</td>`;
+          }
+          rowsHtml += "</tr>";
+        }
+        return `
+          ${headerBase("เอกสารที่ 2: ตาราง Bingo เปล่า 5×5 สำหรับนักเรียน")}
+          <div style="margin-bottom:12px; font-size:13.5px;">
+            <strong>ชื่อ-นามสกุล:</strong> ......................................................................
+            <strong>ชั้น:</strong> ป.6/........
+            <strong>เลขที่:</strong> ...........
+          </div>
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:14px;">
+            <thead>
+              <tr>
+                ${letters.map(l => `<th style="border:2px solid #0F172A; background:#4F46E5; color:#FFFFFF; font-size:22px; padding:8px;">${l}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="border:1px dashed #475569; border-radius:8px; padding:10px; font-size:12.5px; background:#F8FAFC;">
+            <strong>วิธีเล่น:</strong> 1) เลือกคำศัพท์ 24 คำจากใบคำศัพท์เขียนลงในช่องว่างให้ครบ (ช่องกลาง ★ FREE ★ ได้ฟรี)
+            2) ฟังคำถามจากครูและกากบาททับคำตอบที่ตรงกับในตารางของตนเอง
+            3) เมื่อกากบาทเรียงครบ 5 ช่องในแนวตั้ง แนวนอน หรือแนวทแยง ให้ตะโกนว่า <strong>"BINGO!"</strong>
+          </div>
+        `;
+      }
+
+      if (docType === "board") {
+        const board = shuffledBoard.length ? shuffledBoard : bingoData;
+        return `
+          ${headerBase("เอกสารที่ 3: กระดานป้ายคำถาม 1–30 พร้อมคำใบ้ (ตามลำดับสุ่มปัจจุบัน)")}
+          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
+            ${board.map((item, idx) => `
+              <div style="border:1.5px solid #4F46E5; border-radius:8px; padding:8px; min-height:74px; break-inside:avoid;">
+                <div style="font-weight:700; font-size:14px; color:#4F46E5;">ป้ายที่ ${idx + 1}</div>
+                <div style="font-size:11.5px; color:#0F172A; margin-top:4px;">💡 ${item.hint}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      // คู่มือครูแบบตาราง
+      const board = shuffledBoard.length ? shuffledBoard : bingoData;
+      return `
+        ${headerBase("เอกสารที่ 4: คู่มือครูและเฉลยเกม Bingo (ตามลำดับสุ่มปัจจุบัน)")}
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr style="background:#EEF2FF;">
+              <th style="border:1px solid #94A3B8; padding:6px; width:8%;">ป้ายที่</th>
+              <th style="border:1px solid #94A3B8; padding:6px; width:20%;">คำใบ้</th>
+              <th style="border:1px solid #94A3B8; padding:6px; width:48%;">คำถาม</th>
+              <th style="border:1px solid #94A3B8; padding:6px; width:24%;">เฉลย</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${board.map((item, idx) => `
+              <tr style="break-inside:avoid;">
+                <td style="border:1px solid #94A3B8; padding:5px; text-align:center; font-weight:700;">${idx + 1}</td>
+                <td style="border:1px solid #94A3B8; padding:5px;">${item.hint}</td>
+                <td style="border:1px solid #94A3B8; padding:5px;">${item.question}</td>
+                <td style="border:1px solid #94A3B8; padding:5px; font-weight:700; color:#047857;">${item.word}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderPrintStudioPreview() {
+      const html = buildPrintDocHtml(currentPrintDoc);
+      document.getElementById("ps-preview-container").innerHTML = `<div class="a4-preview-sheet">${html}</div>`;
+      document.getElementById("print-render-target").innerHTML = html;
+
+      document.querySelectorAll(".ps-doc-tab").forEach(btn => {
+        const active = btn.getAttribute("data-doc") === currentPrintDoc;
+        btn.className = `ps-doc-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+          active ? "bg-primary text-white border-primary shadow-sm" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50"
+        }`;
+      });
+    }
+
+    function openPrintStudio(docType = "vocab") {
+      currentPrintDoc = docType;
+      document.getElementById("modal-print-studio").classList.remove("hidden");
+      renderPrintStudioPreview();
+      playSound("click");
+    }
+
+    function buildStandaloneHtml(bodyHtml) {
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>เอกสารเกม Bingo ความสัมพันธ์ทางเศรษฐกิจ ป.6</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 12mm 14mm; }
+    body { font-family: 'Sarabun', sans-serif; color: #0F172A; font-size: 13px; line-height: 1.45; margin: 0; padding: 12px; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+    }
+
+    // =========================================================================
+    // 9. ผูก Event ทั้งหมดและเริ่มต้นระบบ
+    // =========================================================================
+    function initEvents() {
+      // ลิงก์นำทางจาก NAV_LINKS
+      document.getElementById("nav-top-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-worksheet").href = NAV_LINKS.worksheet;
+      document.getElementById("nav-bottom-boardgame").href = NAV_LINKS.game_boardgame;
+
+      // สลับขั้นตอนที่ 1 และ 2
+      document.getElementById("btn-step-1").addEventListener("click", () => { playSound("click"); switchStep(1); });
+      document.getElementById("btn-step-2").addEventListener("click", () => { playSound("click"); switchStep(2); });
+      document.getElementById("btn-back-vocab").addEventListener("click", () => { playSound("click"); switchStep(1); });
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        if (shuffledBoard.length === 0) startNewBingoRound(true);
+        else playSound("start");
+        switchStep(2);
+      });
+
+      // ปุ่มใน Modal คำถาม-เฉลย
+      document.getElementById("btn-close-q-modal").addEventListener("click", () => {
+        document.getElementById("modal-question").classList.add("hidden");
+        playSound("click");
+      });
+      document.getElementById("btn-reveal-answer").addEventListener("click", () => {
+        document.getElementById("q-view-question").classList.add("hidden");
+        document.getElementById("q-view-answer").classList.remove("hidden");
+        playSound("reveal");
+      });
+      document.getElementById("btn-lock-tile").addEventListener("click", () => {
+        if (activeTileIdx !== null && !openedIndices.has(activeTileIdx)) {
+          openedIndices.add(activeTileIdx);
+          const item = shuffledBoard[activeTileIdx];
+          historyRecords.unshift({
+            tileNo: activeTileIdx + 1,
+            word: item.word,
+            category: item.category,
+            hint: item.hint
+          });
+          playSound("lock");
+          renderStep2Board();
+          showToast(`ปิดและล็อกป้ายที่ ${activeTileIdx + 1} (${item.word}) แล้ว`, "info");
+        }
+        document.getElementById("modal-question").classList.add("hidden");
+      });
+
+      // ประวัติคำตอบ
+      document.getElementById("btn-open-history-top").addEventListener("click", openHistoryModal);
+      document.getElementById("btn-open-history-board").addEventListener("click", openHistoryModal);
+      document.getElementById("btn-close-history").addEventListener("click", () => {
+        document.getElementById("modal-history").classList.add("hidden");
+        playSound("click");
+      });
+
+      // บันทึกว่าเรียนแล้ว
+      document.getElementById("btn-mark-complete").addEventListener("click", () => {
+        playSound("reveal");
+        markBingoCompleted(false);
+      });
+
+      // Modal ยืนยันเริ่มเกมใหม่
+      document.getElementById("btn-new-game").addEventListener("click", () => {
+        document.getElementById("modal-confirm-new").classList.remove("hidden");
+        playSound("click");
+      });
+      document.getElementById("btn-cancel-new").addEventListener("click", () => {
+        document.getElementById("modal-confirm-new").classList.add("hidden");
+        playSound("click");
+      });
+      document.getElementById("btn-confirm-new").addEventListener("click", () => {
+        document.getElementById("modal-confirm-new").classList.add("hidden");
+        startNewBingoRound(true);
+      });
+
+      // Print Studio
+      document.getElementById("btn-open-print-top").addEventListener("click", () => openPrintStudio("vocab"));
+      document.getElementById("btn-print-vocab").addEventListener("click", () => openPrintStudio("vocab"));
+      document.getElementById("btn-print-blank-grid").addEventListener("click", () => openPrintStudio("blank"));
+      document.getElementById("btn-ps-close").addEventListener("click", () => {
+        document.getElementById("modal-print-studio").classList.add("hidden");
+        playSound("click");
+      });
+      document.querySelectorAll(".ps-doc-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentPrintDoc = btn.getAttribute("data-doc");
+          playSound("click");
+          renderPrintStudioPreview();
+        });
+      });
+
+      // ปุ่มพิมพ์ 3 ทางเลือก
+      document.getElementById("btn-ps-print-now").addEventListener("click", () => {
+        try {
+          document.getElementById("print-render-target").innerHTML = buildPrintDocHtml(currentPrintDoc);
+          window.print();
+        } catch (e) {
+          showToast("ไม่สามารถสั่งพิมพ์ได้ กรุณาลองใช้ปุ่ม 'เปิดแท็บใหม่พิมพ์'", "warning");
+        }
+      });
+      document.getElementById("btn-ps-new-tab").addEventListener("click", () => {
+        try {
+          const fullHtml = buildStandaloneHtml(buildPrintDocHtml(currentPrintDoc));
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const win = window.open(url, "_blank");
+          if (win) {
+            win.addEventListener("load", () => { try { win.print(); } catch (err) {} });
+          } else {
+            showToast("เบราว์เซอร์บล็อกป๊อปอัป กรุณาใช้ปุ่มดาวน์โหลด (.html)", "warning");
+          }
+        } catch (e) {
+          showToast("เกิดข้อผิดพลาดในการเปิดแท็บพิมพ์ใหม่", "warning");
+        }
+      });
+      document.getElementById("btn-ps-download").addEventListener("click", () => {
+        try {
+          const fullHtml = buildStandaloneHtml(buildPrintDocHtml(currentPrintDoc));
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `bingo-ความสัมพันธ์ทางเศรษฐกิจ-ป6-${currentPrintDoc}.html`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast("ดาวน์โหลดไฟล์เอกสาร .html เรียบร้อยแล้ว!", "success");
+        } catch (e) {
+          showToast("ไม่สามารถดาวน์โหลดไฟล์ได้ในขณะนี้", "warning");
+        }
+      });
+
+      // ปุ่มเปิด/ปิดเสียง
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled)); } catch (e) {}
+        updateSoundUI();
+        if (soundEnabled) playSound("reveal");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว 🔊" : "ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBannerImage();
+      loadSoundPref();
+      renderStep1Vocab();
+      startNewBingoRound(false);
+      initEvents();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมบันไดงูตอบคำถาม: ความสัมพันธ์ทางเศรษฐกิจ ป.6 | เว็บ 3.5</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind Configuration ธีม คราม-ฟ้าไซเบอร์ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#06B6D4',
+            accent: '#8B5CF6',
+            bgbase: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            mali: ['Mali', 'cursive', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #8B5CF6;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button, .btn-mali {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* กระดานบันไดงู 5x5 อัตราส่วน 1:1 */
+    .snakes-board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .snakes-grid-5x5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      width: 100%;
+      height: 100%;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 3px solid #4F46E5;
+      box-shadow: 0 14px 30px -10px rgba(79, 70, 229, 0.28);
+      background: #FFFFFF;
+    }
+
+    .board-cell {
+      position: relative;
+      border: 1px solid rgba(79, 70, 229, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      user-select: none;
+    }
+
+    /* ตัวหมากผู้เล่นบนกระดาน */
+    .player-token {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 3px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%);
+      transition: left 0.36s cubic-bezier(0.34, 1.4, 0.64, 1), top 0.36s cubic-bezier(0.34, 1.4, 0.64, 1), transform 0.25s ease;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    @media (max-width: 480px) {
+      .player-token {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        border-width: 2px;
+      }
+    }
+
+    .player-token.active-turn {
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.9), 0 8px 18px rgba(15, 23, 42, 0.4);
+      z-index: 35;
+    }
+
+    /* ลูกเต๋า 3D แอนิเมชัน */
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.14); }
+      50% { transform: rotate(18deg) scale(0.94); }
+      75% { transform: rotate(-12deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceRoll 0.2s linear infinite;
+    }
+
+    /* Modal & Toast Animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.26s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- Canvas สำหรับพลุ Confetti เมื่อชนะเกม -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50 hidden"></canvas>
+
+  <!-- ==================== 1. Sticky Top Navigation Bar (Glassmorphism) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ซ้าย: ปุ่มกลับหน้าหลัก + ชื่อเกม -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a id="nav-top-portal" href="index.html"
+          class="btn-mali inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+        </a>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm sm:text-base text-ink">
+            🐍 เว็บ 3.5: เกมบันไดงูตอบคำถาม
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-500">
+            ความสัมพันธ์ทางเศรษฐกิจ ป.6 • รหัส edu_soc_euy72
+          </div>
+        </div>
+      </div>
+
+      <!-- ขวา: ปุ่มสรุปความรู้ + ปุ่มเสียง -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-open-summary" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-semibold text-xs sm:text-sm border border-cyan-200 transition-all active:scale-95">
+          <span>📖</span>
+          <span class="hidden sm:inline">สรุปความรู้</span>
+        </button>
+
+        <button id="btn-sound-toggle" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs border border-slate-200 transition-all active:scale-95">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="sound-label" class="hidden md:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาหลัก ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== 2. หน้าตั้งค่าเกม (Setup Panel) ==================== -->
+    <section id="setup-panel" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative rounded-3xl overflow-hidden shadow-lg border border-indigo-100 bg-gradient-to-r from-[#4F46E5] via-[#8B5CF6] to-[#06B6D4] text-white">
+        <div id="custom-banner-wrapper" class="hidden absolute inset-0 z-0">
+          <img id="custom-banner-img" alt="แบนเนอร์เกมบันไดงูตอบคำถาม ความสัมพันธ์ทางเศรษฐกิจ ป.6" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-indigo-950/75 to-slate-900/60"></div>
+        </div>
+        <div id="fallback-banner-bg" class="absolute inset-0 z-0 cyber-grid"></div>
+
+        <div class="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30">
+                🐍 สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/25 backdrop-blur-sm border border-cyan-200/40">
+                ตัวชี้วัด ส 3.2 ป.6/1
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-950/35 backdrop-blur-sm border border-white/20">
+                25 ช่อง • 24 คำถาม
+              </span>
+            </div>
+            <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+              เกมบันไดงูตอบคำถาม: ความสัมพันธ์ทางเศรษฐกิจ
+            </h1>
+            <p class="text-xs sm:text-sm text-indigo-100">
+              โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร เสาะเล๊าะ
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-open-summary-hero" type="button"
+              class="px-4 py-3 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-bold text-sm border border-white/30 transition-all active:scale-95">
+              📖 อ่านสรุปความรู้ก่อนเล่น
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตั้งค่าโหมดและกติกา -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- ฝั่งซ้าย: เลือกโหมด + ชื่อผู้เล่น/ทีม + ไอคอน -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-indigo-100 space-y-5">
+          <div>
+            <h2 class="font-heading text-xl font-bold text-ink">เลือกโหมดการเล่นและตั้งค่าตัวหมาก</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เลือกเล่นคนเดียวเพื่อฝึกฝน หรือแข่ง 2 ทีมในห้องเรียน</p>
+          </div>
+
+          <!-- ปุ่มสลับโหมด 1 คน / 2 ทีม -->
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-mode-solo" type="button"
+              class="py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base border-2 transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50">
+              🧑 เล่นเดี่ยว (1 คน)
+            </button>
+            <button id="btn-mode-versus" type="button"
+              class="py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base border-2 transition-all bg-primary text-white border-primary shadow-md">
+              👥 แข่ง 2 ทีม
+            </button>
+          </div>
+
+          <!-- ตั้งค่าผู้เล่น 1 และ 2 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- ทีมที่ 1 -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#4F46E5] text-white text-xs font-bold flex items-center justify-center">1</span>
+                <span class="font-heading font-bold text-sm text-primary">ผู้เล่น / ทีมที่ 1</span>
+              </div>
+              <input id="input-p1-name" type="text" value="ทีมนักออม" maxlength="20" placeholder="ชื่อทีมที่ 1"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-indigo-200 focus:border-primary outline-none text-sm font-semibold">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 mb-1.5">เลือกไอคอนตัวหมาก:</div>
+                <div id="p1-icon-picker" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- ทีมที่ 2 -->
+            <div id="setup-p2-box" class="p-4 rounded-2xl bg-cyan-50/70 border-2 border-cyan-200 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#06B6D4] text-white text-xs font-bold flex items-center justify-center">2</span>
+                <span class="font-heading font-bold text-sm text-cyan-800">ทีมที่ 2</span>
+              </div>
+              <input id="input-p2-name" type="text" value="ทีมนักลงทุน" maxlength="20" placeholder="ชื่อทีมที่ 2"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-cyan-200 focus:border-secondary outline-none text-sm font-semibold">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500 mb-1.5">เลือกไอคอนตัวหมาก:</div>
+                <div id="p2-icon-picker" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-start-game" type="button"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-heading font-bold text-lg shadow-lg transition-all active:scale-[0.99]">
+            ▶ เริ่มเกมบันไดงู
+          </button>
+        </div>
+
+        <!-- ฝั่งขวา: คำอธิบายสัญลักษณ์และกติกา (Legend) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-indigo-100 space-y-4">
+          <h2 class="font-heading text-xl font-bold text-ink flex items-center gap-2">
+            <i class="fa-solid fa-compass text-secondary"></i>
+            <span>กติกาและสัญลักษณ์บนกระดาน</span>
+          </h2>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+              <span class="text-2xl leading-none">🪜</span>
+              <div>
+                <div class="font-heading font-bold text-emerald-900">โคนบันได (บันไดการออมและการลงทุน)</div>
+                <p class="text-emerald-800/90 mt-0.5">ตอบคำถามถูก → ได้ปีนขึ้นยอดบันไดทันที! ตอบผิด → อยู่ที่เดิม</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3">
+              <span class="text-2xl leading-none">🐍</span>
+              <div>
+                <div class="font-heading font-bold text-rose-900">หัวงู (กับดักเศรษฐกิจ / เลี่ยงภาษี)</div>
+                <p class="text-rose-800/90 mt-0.5">ตอบคำถามถูก → ป้องกันตัวได้ไม่ตกงู! ตอบผิด → ไถลลงไปหางงู</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+              <span class="text-2xl leading-none">⭐</span>
+              <div>
+                <div class="font-heading font-bold text-amber-900">ช่องดาวโบนัส (ดอกเบี้ยเงินฝาก)</div>
+                <p class="text-amber-800/90 mt-0.5">ตอบคำถามถูก → เดินหน้าเพิ่ม +1 ช่อง พร้อมคะแนนโบนัส!</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-start gap-3">
+              <span class="text-2xl leading-none">🏆</span>
+              <div>
+                <div class="font-heading font-bold text-primary">ช่อง 25 เส้นชัย (เศรษฐกิจมั่นคง)</div>
+                <p class="text-slate-700 mt-0.5">ใครเดินถึงช่อง 25 ก่อนเป็นผู้ชนะทันที! (หากทอยเกิน 25 จะลงช่อง 25 พอดี)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. หน้ากระดานเกม (Game Panel) ==================== -->
+    <section id="game-panel" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- ฝั่งซ้าย: กระดาน 5x5 + SVG บันได/งู + ตัวหมาก -->
+        <div class="lg:col-span-7 xl:col-span-8 bg-white rounded-3xl p-4 sm:p-6 shadow-xl border border-indigo-100">
+          <div class="snakes-board-wrap">
+            <!-- กระดาน 25 ช่อง -->
+            <div id="snakes-grid" class="snakes-grid-5x5"></div>
+
+            <!-- Inline SVG วาดบันได 4 จุด & งู 4 จุด (viewBox 500x500) -->
+            <svg id="snakes-ladders-svg" viewBox="0 0 500 500"
+              class="absolute inset-0 w-full h-full pointer-events-none z-20"
+              xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+
+            <!-- ชั้นวางตัวหมากผู้เล่น -->
+            <div id="tokens-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา: แผงควบคุมเกม (Game Control Panel) -->
+        <aside class="lg:col-span-5 xl:col-span-4 space-y-4">
+          <!-- การ์ดผู้เล่น/ทีม -->
+          <div class="bg-white rounded-3xl p-4 shadow-md border border-indigo-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heading font-bold text-base text-ink flex items-center gap-2">
+                <i class="fa-solid fa-users text-primary"></i>
+                <span>สถานะผู้เล่น</span>
+              </h3>
+              <span id="turn-badge" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-primary shadow-sm">
+                ตาของ...
+              </span>
+            </div>
+            <div id="players-status-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- กล่องลูกเต๋า 3D และปุ่มทอย -->
+          <div class="bg-gradient-to-br from-indigo-50 via-white to-cyan-50 rounded-3xl p-5 shadow-md border-2 border-indigo-100 text-center space-y-3">
+            <div id="dice-face" class="text-7xl leading-none text-primary select-none drop-shadow">⚀</div>
+            <button id="btn-roll-dice" type="button"
+              class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 disabled:opacity-50 text-white font-heading font-bold text-lg shadow-lg transition-all active:scale-95">
+              🎲 ทอยลูกเต๋า
+            </button>
+            <p id="dice-status-text" class="text-xs sm:text-sm text-slate-600 font-medium">
+              กดปุ่ม "ทอยลูกเต๋า" เพื่อเริ่มเดินหมาก
+            </p>
+          </div>
+
+          <!-- บันทึกเหตุการณ์ล่าสุด (Activity Log) -->
+          <div class="bg-white rounded-3xl p-4 shadow-md border border-indigo-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heading font-bold text-sm text-ink flex items-center gap-1.5">
+                <i class="fa-solid fa-scroll text-secondary"></i>
+                <span>บันทึกเหตุการณ์ล่าสุด</span>
+              </h3>
+              <button id="btn-request-restart" type="button"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-200 transition-all">
+                🔄 เริ่มเกมใหม่
+              </button>
+            </div>
+            <div id="activity-log" class="space-y-1.5 text-xs text-slate-600">
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">ยินดีต้อนรับสู่เกมบันไดงูความสัมพันธ์ทางเศรษฐกิจ!</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. แถบปุ่มนำทางท้ายหน้าเว็บ ==================== -->
+    <section class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
+        <a id="nav-bottom-jigsaw" href="03-game-jigsaw.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>⬅️ เกมต่อจิ๊กซอว์ความรู้</span>
+        </a>
+        <a id="nav-bottom-portal" href="index.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm border border-slate-200 transition-all active:scale-95">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+      </div>
+
+      <a id="nav-bottom-posttest" href="04-posttest-cert.html"
+        class="btn-mali w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+        <span>แบบทดสอบ &amp; เกียรติบัตร ➡️</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- ==================== Modal 1: คำถามประจำช่องพิเศษ ==================== -->
+  <div id="modal-quiz" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-indigo-200">
+      <div id="quiz-header" class="bg-primary text-white px-6 py-4 flex items-center gap-3">
+        <span id="quiz-event-icon" class="text-3xl">🪜</span>
+        <div>
+          <div id="quiz-event-badge" class="font-heading font-bold text-base sm:text-lg">เจอบันได!</div>
+          <div id="quiz-player-label" class="text-xs text-white/85">ตาของทีม...</div>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p id="quiz-question-text" class="font-heading text-lg sm:text-xl font-bold text-ink leading-relaxed"></p>
+        <div id="quiz-choices-wrap" class="grid grid-cols-1 gap-2.5"></div>
+
+        <!-- กล่องเฉลยและปุ่มดำเนินการต่อ -->
+        <div id="quiz-feedback-box" class="hidden p-4 rounded-2xl border space-y-2">
+          <div id="quiz-fb-title" class="font-heading font-bold text-base"></div>
+          <p id="quiz-fb-explain" class="text-sm leading-relaxed"></p>
+          <div class="pt-2 flex justify-end">
+            <button id="btn-quiz-continue" type="button"
+              class="px-6 py-2.5 rounded-xl bg-primary hover:opacity-95 text-white font-bold text-sm shadow">
+              ดำเนินการต่อ ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: สรุปความรู้ 4 หัวข้อหลัก ==================== -->
+  <div id="modal-summary" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-indigo-100">
+      <div class="bg-gradient-to-r from-primary via-accent to-secondary text-white px-6 py-4 flex items-center justify-between">
+        <div class="font-heading font-bold text-lg flex items-center gap-2">
+          <span>📖</span>
+          <span>สรุปความรู้ 4 หัวข้อหลัก: ความสัมพันธ์ทางเศรษฐกิจ ป.6</span>
+        </div>
+        <button id="btn-close-summary" type="button" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+          <div class="font-heading font-bold text-base text-primary">1. 🏠 หน่วยเศรษฐกิจและปัจจัยการผลิต</div>
+          <ul class="list-disc list-inside text-slate-700 space-y-1">
+            <li><strong>หน่วยครัวเรือน:</strong> เจ้าของปัจจัยการผลิตและผู้บริโภค</li>
+            <li><strong>หน่วยธุรกิจ:</strong> ผู้ผลิตสินค้า-บริการ หวังกำไรสูงสุด</li>
+            <li><strong>หน่วยรัฐบาล:</strong> จัดหาบริการสาธารณะและเก็บภาษี</li>
+            <li><strong>ค่าตอบแทน 4 ปัจจัย:</strong> ที่ดิน→ค่าเช่า, ทุน→ดอกเบี้ย, แรงงาน→ค่าจ้าง, ผู้ประกอบการ→กำไร</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-cyan-50 border border-cyan-200 space-y-1.5">
+          <div class="font-heading font-bold text-base text-cyan-800">2. 🔄 วงจรความสัมพันธ์และธนาคาร</div>
+          <ul class="list-disc list-inside text-slate-700 space-y-1">
+            <li>ครัวเรือนขายปัจจัยผลิตให้ธุรกิจ → นำเงินซื้อสินค้า-บริการ</li>
+            <li>เงินออมที่เหลือฝากไว้กับ<strong>ธนาคาร</strong> ได้รับ<strong>ดอกเบี้ยเงินฝาก</strong></li>
+            <li>ธนาคารปล่อยสินเชื่อให้ธุรกิจลงทุน → ธุรกิจจ่าย<strong>ดอกเบี้ยเงินกู้</strong>คืนธนาคาร</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 space-y-1.5">
+          <div class="font-heading font-bold text-base text-violet-800">3. 🏛️ ภาษีและสิทธิที่พึงรู้</div>
+          <ul class="list-disc list-inside text-slate-700 space-y-1">
+            <li><strong>ภาษี:</strong> เงินที่รัฐบังคับเรียกเก็บเพื่อสร้างถนน โรงเรียน โรงพยาบาล ไฟฟ้า น้ำประปา</li>
+            <li><strong>สิทธิผู้บริโภค:</strong> คุ้มครองผู้ซื้อให้ปลอดภัยและได้รับข้อมูลถูกต้อง</li>
+            <li><strong>สิทธิผู้ใช้แรงงาน:</strong> คุ้มครองค่าจ้างที่เป็นธรรม วันหยุด และความปลอดภัย</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+          <div class="font-heading font-bold text-base text-amber-800">4. 🌏 สกุลเงินประเทศสมาชิกอาเซียน</div>
+          <p class="text-slate-700 leading-relaxed">
+            ไทย (<strong>บาท</strong>) • มาเลเซีย (<strong>ริงกิต</strong>) • สิงคโปร์ (<strong>ดอลลาร์สิงคโปร์</strong>) • อินโดนีเซีย (<strong>รูเปียห์</strong>) • เวียดนาม (<strong>ดอง</strong>) • ลาว (<strong>กีบ</strong>) • กัมพูชา (<strong>เรียล</strong>) • ฟิลิปปินส์ (<strong>เปโซ</strong>) • เมียนมา (<strong>จัต</strong>) • บรูไน (<strong>ดอลลาร์บรูไน</strong>)
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: ยืนยันเริ่มเกมใหม่ ==================== -->
+  <div id="modal-confirm-restart" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-rotate-right"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">ยืนยันเริ่มเกมใหม่?</h3>
+          <p class="text-xs text-slate-500">ตำแหน่งหมากและคะแนนรอบปัจจุบันจะถูกล้าง</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">คุณต้องการกลับไปหน้าตั้งค่าเพื่อเริ่มเกมบันไดงูรอบใหม่ใช่หรือไม่?</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-restart" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">ยกเลิก</button>
+        <button id="btn-confirm-restart" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow">ยืนยันเริ่มใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 4: Victory Modal (ผู้ชนะถึงช่อง 25) ==================== -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-indigo-200 text-center">
+      <div class="bg-gradient-to-r from-primary via-accent to-secondary text-white px-6 py-6 space-y-2">
+        <div class="text-5xl">🏆</div>
+        <h2 class="font-heading text-2xl sm:text-3xl font-bold">ยินดีด้วย! ถึงเส้นชัยช่อง 25 แล้ว 🎉</h2>
+        <p id="victory-winner-text" class="font-heading text-lg text-yellow-200 font-bold"></p>
+        <p class="text-xs text-indigo-100">
+          บันทึกสถานะ <strong>"เว็บ 3.5: เกมบันไดงูตอบคำถาม — เรียนแล้ว ✅"</strong> ลงในชุดบทเรียนเรียบร้อยแล้ว
+        </p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="victory-stats" class="space-y-2.5 text-left"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <button id="btn-victory-replay" type="button"
+            class="px-5 py-2.5 rounded-xl bg-primary hover:opacity-95 text-white font-heading font-bold text-sm shadow">
+            🔄 เล่นอีกครั้ง
+          </button>
+          <a id="nav-victory-posttest" href="04-posttest-cert.html"
+            class="btn-mali px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-bold text-sm shadow">
+            ไปทำแบบทดสอบ &amp; รับเกียรติบัตร ➡️
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== JavaScript หลัก ==================== -->
+  <script>
+    // =========================================================================
+    // 1. อัตลักษณ์ชุดบทเรียนร่วม & ลิงก์เชื่อมหน้าเว็บ (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const SERIES_ID = "edu_soc_euy72";
+    const SERIES_STORAGE_KEY = "edu_soc_euy72_progress";
+    const BANNER_IMAGE_URL = "";
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    const STORAGE_KEY_SOUND = `${SERIES_ID}_sound_enabled`;
+
+    // =========================================================================
+    // 2. ข้อมูลบันได 4 จุด, งู 4 จุด, ช่องดาว 4 ช่อง และคลังคำถาม 24 ข้อ
+    // =========================================================================
+    const LADDERS = [
+      { from: 3, to: 12, label: "ออมเงินรับดอกเบี้ย" },
+      { from: 7, to: 16, label: "ลงทุนขยายกิจการ" },
+      { from: 11, to: 20, label: "จ่ายภาษีพัฒนาชาติ" },
+      { from: 14, to: 23, label: "รู้เท่าทันสิทธิผู้บริโภค" }
+    ];
+
+    const SNAKES = [
+      { from: 13, to: 4, label: "ใช้จ่ายฟุ่มเฟือย" },
+      { from: 18, to: 8, label: "กู้ยืมนอกระบบ" },
+      { from: 22, to: 10, label: "ละเมิดสิทธิแรงงาน" },
+      { from: 24, to: 15, label: "หลีกเลี่ยงภาษี" }
+    ];
+
+    const STAR_TILES = [5, 9, 17, 21];
+    const TOKEN_ICONS = ["🚀", "🏦", "🪙", "🏪", "🛡️", "⚡"];
+    const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    const QUESTION_BANK = [
+      {
+        q: "1. การรวมกลุ่มกันเพื่อดำเนินกิจกรรมทางเศรษฐกิจ เช่น การผลิต การบริโภค การแลกเปลี่ยน และการกระจาย เรียกว่าอะไร?",
+        choices: ["ระบบเศรษฐกิจ", "ตลาดเสรี", "สถาบันการเงิน", "งบประมาณแผ่นดิน"],
+        answer: 0,
+        explanation: "ระบบเศรษฐกิจคือการรวมกลุ่มกันดำเนินกิจกรรมทางเศรษฐกิจโดยมีหน่วยเศรษฐกิจ 3 ประเภทเป็นผู้ขับเคลื่อน"
+      },
+      {
+        q: "2. หน่วยเศรษฐกิจใดที่ทำหน้าที่เป็นทั้ง 'เจ้าของปัจจัยการผลิต' และ 'ผู้บริโภค'?",
+        choices: ["หน่วยธุรกิจ", "หน่วยครัวเรือน", "หน่วยรัฐบาล", "ธนาคารกลาง"],
+        answer: 1,
+        explanation: "หน่วยครัวเรือนเป็นเจ้าของที่ดิน ทุน แรงงาน ผู้ประกอบการ และเป็นผู้ซื้อสินค้า-บริการมาบริโภค"
+      },
+      {
+        q: "3. เป้าหมายสำคัญที่สุดในการดำเนินงานของหน่วยธุรกิจคือข้อใด?",
+        choices: ["การแจกสินค้าฟรีให้ประชาชน", "การจัดเก็บภาษีเงินได้", "การแสวงหากำไรสูงสุด", "การควบคุมราคาสินค้าในตลาด"],
+        answer: 2,
+        explanation: "หน่วยธุรกิจรวบรวมปัจจัยการผลิตเพื่อผลิตสินค้าและบริการจำหน่ายโดยมีเป้าหมายคือการแสวงหากำไรสูงสุด"
+      },
+      {
+        q: "4. ข้อใดคือบทบาทสำคัญของหน่วยรัฐบาลในระบบเศรษฐกิจ?",
+        choices: ["ผลิตสินค้าแฟชั่นแข่งขันกับเอกชน", "จัดหาสินค้าและบริการสาธารณะและเก็บภาษี", "ปล่อยสินเชื่อดอกเบี้ยสูงให้ครัวเรือน", "เป็นผู้บริโภคเพียงอย่างเดียว"],
+        answer: 1,
+        explanation: "หน่วยรัฐบาลจัดหาบริการสาธารณะ เช่น ถนน โรงเรียน โรงพยาบาล ไฟฟ้า น้ำประปา และเก็บภาษีเพื่อพัฒนาประเทศ"
+      },
+      {
+        q: "5. ปัจจัยการผลิต 4 ประเภททางเศรษฐศาสตร์ ได้แก่ข้อใด?",
+        choices: ["ที่ดิน ทุน แรงงาน ผู้ประกอบการ", "เงินสด ธนาคาร ภาษี กำไร", "ผู้ผลิต ผู้บริโภค ตลาด รัฐบาล", "ค่าเช่า ค่าจ้าง ดอกเบี้ย กำไร"],
+        answer: 0,
+        explanation: "ปัจจัยการผลิตทั้ง 4 ประเภท ได้แก่ ที่ดิน ทุน แรงงาน และผู้ประกอบการ"
+      },
+      {
+        q: "6. ผลตอบแทนของปัจจัยการผลิตประเภท 'ที่ดิน' คือข้อใด?",
+        choices: ["ค่าจ้าง", "ดอกเบี้ย", "ค่าเช่า", "กำไร"],
+        answer: 2,
+        explanation: "เจ้าของที่ดินจะได้รับผลตอบแทนจากการให้เช่าที่ดินเป็น 'ค่าเช่า' (Rent)"
+      },
+      {
+        q: "7. ผลตอบแทนของปัจจัยการผลิตประเภท 'ทุน' และ 'แรงงาน' ตามลำดับคือข้อใด?",
+        choices: ["กำไร และ ค่าเช่า", "ดอกเบี้ย และ ค่าจ้าง", "ค่าเช่า และ กำไร", "ค่าจ้าง และ ดอกเบี้ย"],
+        answer: 1,
+        explanation: "ทุนได้รับผลตอบแทนเป็น 'ดอกเบี้ย' ส่วนแรงงานได้รับผลตอบแทนเป็น 'ค่าจ้าง' หรือเงินเดือน"
+      },
+      {
+        q: "8. ผู้ประกอบการที่รวบรวมปัจจัยการผลิตมาบริหารจัดการธุรกิจจะได้รับผลตอบแทนในรูปใด?",
+        choices: ["ค่าเช่า", "ภาษี", "ค่าจ้าง", "กำไร"],
+        answer: 3,
+        explanation: "ผู้ประกอบการเป็นผู้บริหารและรับความเสี่ยงทางธุรกิจ จึงได้รับผลตอบแทนเป็น 'กำไร'"
+      },
+      {
+        q: "9. ในแผนผังความสัมพันธ์ทางเศรษฐกิจ หมายเลข 1 หน่วยครัวเรือนส่งสิ่งใดให้หน่วยธุรกิจ?",
+        choices: ["ปัจจัยการผลิต", "สินค้าและบริการ", "ดอกเบี้ยเงินกู้", "เงินภาษี"],
+        answer: 0,
+        explanation: "เส้นทางหมายเลข 1 หน่วยครัวเรือนให้ปัจจัยการผลิตแก่หน่วยธุรกิจเพื่อนำไปผลิตสินค้าและบริการ"
+      },
+      {
+        q: "10. ในแผนผังความสัมพันธ์ทางเศรษฐกิจ หมายเลข 3 หน่วยธุรกิจส่งสิ่งใดให้หน่วยครัวเรือน?",
+        choices: ["ปัจจัยการผลิต", "สินค้าและบริการ", "ดอกเบี้ยเงินฝาก", "บริการสาธารณะ"],
+        answer: 1,
+        explanation: "เส้นทางหมายเลข 3 หน่วยธุรกิจผลิตสินค้าและบริการจำหน่ายให้แก่หน่วยครัวเรือน"
+      },
+      {
+        q: "11. หน่วยครัวเรือนนำเงินส่วนที่เหลือจากการซื้อสินค้าและบริการไปทำสิ่งใดกับธนาคาร?",
+        choices: ["กู้ยืมเงินเพื่อลงทุน", "เสียภาษีเงินได้", "ฝากออมเงิน", "จ่ายดอกเบี้ยเงินกู้"],
+        answer: 2,
+        explanation: "เส้นทางหมายเลข 5 หน่วยครัวเรือนจะออมเงินส่วนที่เหลือจากการใช้จ่ายแล้วนำไปฝากไว้กับธนาคาร"
+      },
+      {
+        q: "12. เมื่อหน่วยครัวเรือนฝากเงินออมไว้กับธนาคาร จะได้รับผลตอบแทนใดจากธนาคาร?",
+        choices: ["ดอกเบี้ยเงินฝาก", "ดอกเบี้ยเงินกู้", "ค่าเช่าที่ดิน", "กำไรจากยอดขาย"],
+        answer: 0,
+        explanation: "เส้นทางหมายเลข 6 ธนาคารจ่าย 'ดอกเบี้ยเงินฝาก' ให้แก่หน่วยครัวเรือนเป็นค่าตอบแทนการออม"
+      },
+      {
+        q: "13. ธนาคารนำเงินฝากจากประชาชนไปดำเนินการอย่างไรต่อในระบบเศรษฐกิจ?",
+        choices: ["เก็บไว้ในตู้เซฟโดยไม่นำออกใช้", "ปล่อยสินเชื่อเพื่อการลงทุนแก่หน่วยธุรกิจ", "นำไปซื้อสินค้าอุปโภคบริโภคแจกฟรี", "นำไปจ่ายเป็นค่าจ้างให้หน่วยครัวเรือน"],
+        answer: 1,
+        explanation: "เส้นทางหมายเลข 7 ธนาคารปล่อยสินเชื่อเพื่อการลงทุนแก่หน่วยธุรกิจเพื่อขยายกิจการและสร้างงาน"
+      },
+      {
+        q: "14. เมื่อหน่วยธุรกิจกู้ยืมเงินจากธนาคารไปลงทุน หน่วยธุรกิจต้องจ่ายสิ่งใดคืนให้ธนาคาร?",
+        choices: ["ดอกเบี้ยเงินฝาก", "ค่าเช่า", "ดอกเบี้ยเงินกู้", "เงินปันผล"],
+        answer: 2,
+        explanation: "เส้นทางหมายเลข 8 หน่วยธุรกิจจ่าย 'ดอกเบี้ยเงินกู้' ให้แก่ธนาคารเป็นค่าตอบแทน"
+      },
+      {
+        q: "15. ข้อใดให้ความหมายของ 'ภาษี' ได้ถูกต้องที่สุด?",
+        choices: ["เงินบริจาคตามความสมัครใจ", "เงินที่รัฐบาลบังคับเรียกเก็บจากประชาชนเพื่อพัฒนาประเทศ", "เงินออมที่ฝากไว้กับธนาคารพาณิชย์", "เงินกำไรของหน่วยธุรกิจ"],
+        answer: 1,
+        explanation: "ภาษีคือเงินที่รัฐบาลบังคับเรียกเก็บจากผู้มีรายได้ เพื่อนำไปใช้จ่ายพัฒนาประเทศและคุณภาพชีวิตประชาชน"
+      },
+      {
+        q: "16. ข้อใดเป็นตัวอย่างการนำเงินภาษีไปใช้จ่ายเพื่อสาธารณประโยชน์ของรัฐบาล?",
+        choices: ["สร้างถนน โรงเรียน โรงพยาบาล และไฟฟ้าสาธารณะ", "ซื้อรถยนต์ส่วนตัวให้เจ้าของโรงงาน", "จ่ายดอกเบี้ยเงินฝากให้ลูกค้าธนาคาร", "แจกเงินกำไรให้ร้านขายของชำ"],
+        answer: 0,
+        explanation: "รัฐบาลนำเงินภาษีไปสร้างโครงสร้างพื้นฐาน โรงเรียน โรงพยาบาล และดูแลสาธารณภัยเพื่อส่วนรวม"
+      },
+      {
+        q: "17. ใครบ้างที่มีหน้าที่เสียภาษีให้แก่หน่วยรัฐบาลตามกฎหมาย?",
+        choices: ["หน่วยธุรกิจเท่านั้น", "หน่วยครัวเรือนเท่านั้น", "ทั้งหน่วยครัวเรือนและหน่วยธุรกิจที่มีรายได้", "ธนาคารพาณิชย์เท่านั้น"],
+        answer: 2,
+        explanation: "เส้นทางหมายเลข 9 และ 10 ทั้งหน่วยธุรกิจและหน่วยครัวเรือนที่มีรายได้ต่างมีหน้าที่เสียภาษีให้รัฐบาล"
+      },
+      {
+        q: "18. ร้านขายของชำขนาดเล็กในชุมชนที่เรียกกันว่า 'โชห่วย' จัดเป็นหน่วยเศรษฐกิจประเภทใด?",
+        choices: ["หน่วยรัฐบาล", "หน่วยธุรกิจ", "ธนาคารพาณิชย์", "องค์กรไม่แสวงหากำไร"],
+        answer: 1,
+        explanation: "ร้านขายของชำ (โชห่วย) เป็นหน่วยธุรกิจขนาดเล็กที่จำหน่ายสินค้าให้ผู้บริโภคในชุมชน"
+      },
+      {
+        q: "19. การเรียนรู้เกี่ยวกับ 'สิทธิผู้บริโภค' มีประโยชน์อย่างไร?",
+        choices: ["ช่วยป้องกันไม่ให้ถูกเอารัดเอาเปรียบเมื่อซื้อสินค้าและบริการ", "ทำให้สามารถซื้อสินค้าได้โดยไม่ต้องจ่ายเงิน", "ทำให้ไม่ต้องเสียภาษีให้รัฐบาล", "ทำให้เป็นผู้ผลิตสินค้าได้ทันที"],
+        answer: 0,
+        explanation: "ความรู้เรื่องสิทธิผู้บริโภคช่วยให้เราได้รับการคุ้มครองด้านความปลอดภัยและข้อมูลที่ถูกต้องจากการซื้อสินค้า"
+      },
+      {
+        q: "20. 'สิทธิของผู้ใช้แรงงาน' มุ่งคุ้มครองเรื่องใดเป็นสำคัญ?",
+        choices: ["สิทธิ์ในการกำหนดราคาสินค้าในตลาด", "ค่าจ้างที่เป็นธรรม วันหยุด และความปลอดภัยในการทำงาน", "สิทธิ์ในการเก็บภาษีจากประชาชน", "สิทธิ์ในการกู้เงินโดยไม่เสียดอกเบี้ย"],
+        answer: 1,
+        explanation: "สิทธิผู้ใช้แรงงานช่วยคุ้มครองลูกจ้างให้ได้รับค่าจ้างเป็นธรรม สวัสดิการ และสภาพแวดล้อมการทำงานที่ปลอดภัย"
+      },
+      {
+        q: "21. สกุลเงินของประเทศมาเลเซียและสิงคโปร์ในกลุ่มอาเซียนคือข้อใดตามลำดับ?",
+        choices: ["ริงกิต และ ดอลลาร์สิงคโปร์", "ดอง และ เปโซ", "กีบ และ จัต", "รูเปียห์ และ เรียล"],
+        answer: 0,
+        explanation: "มาเลเซียใช้สกุลเงิน 'ริงกิต' และสิงคโปร์ใช้สกุลเงิน 'ดอลลาร์สิงคโปร์'"
+      },
+      {
+        q: "22. สกุลเงิน 'ดอง' และ 'รูเปียห์' เป็นสกุลเงินของประเทศใดในอาเซียนตามลำดับ?",
+        choices: ["ไทย และ ลาว", "เวียดนาม และ อินโดนีเซีย", "ฟิลิปปินส์ และ เมียนมา", "กัมพูชา และ บรูไน"],
+        answer: 1,
+        explanation: "เวียดนามใช้สกุลเงิน 'ดอง' และอินโดนีเซียใช้สกุลเงิน 'รูเปียห์'"
+      },
+      {
+        q: "23. ประเทศลาว กัมพูชา และเมียนมา ใช้สกุลเงินใดตามลำดับ?",
+        choices: ["กีบ เรียล จัต", "เปโซ บาท ริงกิต", "ดอง กีบ เปโซ", "เรียล ดอง จัต"],
+        answer: 0,
+        explanation: "ลาวใช้ 'กีบ', กัมพูชาใช้ 'เรียล' และเมียนมาใช้ 'จัต'"
+      },
+      {
+        q: "24. สกุลเงิน 'เปโซ' และ 'ดอลลาร์บรูไน' เป็นสกุลเงินของประเทศใดในอาเซียนตามลำดับ?",
+        choices: ["ฟิลิปปินส์ และ บรูไนดารุสซาลาม", "สิงคโปร์ และ มาเลเซีย", "อินโดนีเซีย และ เวียดนาม", "กัมพูชา และ ไทย"],
+        answer: 0,
+        explanation: "ฟิลิปปินส์ใช้สกุลเงิน 'เปโซ' และบรูไนดารุสซาลามใช้สกุลเงิน 'ดอลลาร์บรูไน'"
+      }
+    ];
+
+    // =========================================================================
+    // 3. สถานะเกม
+    // =========================================================================
+    let gameMode = "versus"; // "solo" | "versus"
+    let p1Icon = "🚀";
+    let p2Icon = "🏦";
+    let players = [];
+    let currentPlayerIdx = 0;
+    let isBusy = false;
+    let questionDeck = [];
+    let pendingAction = null;
+    let activityLogs = [];
+
+    // =========================================================================
+    // 4. แปลงลิงก์ Google Drive อัตโนมัติสำหรับแบนเนอร์
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return null;
+    }
+
+    function initBannerImage() {
+      const wrapper = document.getElementById("custom-banner-wrapper");
+      const img = document.getElementById("custom-banner-img");
+      const fallback = document.getElementById("fallback-banner-bg");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrapper.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
+      const thumb = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+      let triedThumb = false;
+      img.onload = () => { wrapper.classList.remove("hidden"); fallback.classList.add("hidden"); };
+      img.onerror = () => {
+        if (thumb && !triedThumb) { triedThumb = true; img.src = thumb; }
+        else { wrapper.classList.add("hidden"); fallback.classList.remove("hidden"); }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 5. ระบบเสียง Web Audio API & Toast Notification
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPref() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (s !== null) soundEnabled = s === "true";
+      } catch (e) {}
+      updateSoundUI();
+    }
+
+    function updateSoundUI() {
+      document.getElementById("sound-icon").className = soundEnabled
+        ? "fa-solid fa-volume-high text-primary"
+        : "fa-solid fa-volume-xmark text-slate-400";
+      document.getElementById("sound-label").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    }
+
+    function playSound(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click" || type === "step") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(type === "step" ? 440 : 540, now);
+          osc.frequency.exponentialRampToValueAtTime(type === "step" ? 640 : 700, now + 0.06);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "roll") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(220 + Math.random() * 260, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === "ladder") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(392, now);
+          osc.frequency.setValueAtTime(523.25, now + 0.08);
+          osc.frequency.setValueAtTime(659.25, now + 0.16);
+          osc.frequency.setValueAtTime(880, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now); osc.stop(now + 0.38);
+        } else if (type === "snake") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.38);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now); osc.stop(now + 0.4);
+        } else if (type === "win") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.55);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-slate-900 text-white border-indigo-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300"
+      };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${styles[variant] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${variant === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. localStorage: อ่านชื่อผู้เรียน & บันทึกสถานะ game_snakes = true
+    // =========================================================================
+    function preloadStudentName() {
+      try {
+        const saved = localStorage.getItem("edu_soc_euy72_student") || localStorage.getItem("edu_soc_euy72_student_name");
+        if (saved && saved.trim()) {
+          document.getElementById("input-p1-name").value = saved.trim();
+        }
+      } catch (e) {}
+    }
+
+    function markSnakesCompleted() {
+      try {
+        let progress = {};
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") progress = parsed;
+        }
+        progress.game_snakes = true;
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(progress));
+        localStorage.setItem(`${SERIES_ID}_game_snakes_completed`, "true");
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. คำนวณพิกัดกระดาน 5x5 แบบงูเลื้อย (Boustrophedon 1..25)
+    // =========================================================================
+    function getCellRowCol(tileNum) {
+      const zeroBased = tileNum - 1;
+      const rowFromBottom = Math.floor(zeroBased / 5); // 0..4
+      const row = 4 - rowFromBottom;                   // 4 (ล่างสุด) .. 0 (บนสุด)
+      const colInRow = zeroBased % 5;
+      const col = rowFromBottom % 2 === 0 ? colInRow : 4 - colInRow;
+      return { row, col };
+    }
+
+    function getTileCenterSVG(tileNum) {
+      const { row, col } = getCellRowCol(tileNum);
+      return { x: col * 100 + 50, y: row * 100 + 50 };
+    }
+
+    function getTileCenterPercent(tileNum) {
+      const { row, col } = getCellRowCol(tileNum);
+      return { leftPct: col * 20 + 10, topPct: row * 20 + 10 };
+    }
+
+    // =========================================================================
+    // 8. เรนเดอร์กระดาน 25 ช่อง + Inline SVG บันได 4 จุด & งู 4 จุด
+    // =========================================================================
+    function renderBoardGrid() {
+      const grid = document.getElementById("snakes-grid");
+      grid.innerHTML = "";
+
+      // เรียงช่องตาม DOM (row 0..4, col 0..4)
+      for (let r = 0; r < 5; r++) {
+        const rowFromBottom = 4 - r;
+        for (let c = 0; c < 5; c++) {
+          const colInRow = rowFromBottom % 2 === 0 ? c : 4 - c;
+          const num = rowFromBottom * 5 + colInRow + 1;
+
+          const isStart = num === 1;
+          const isFinish = num === 25;
+          const ladder = LADDERS.find(l => l.from === num);
+          const snake = SNAKES.find(s => s.from === num);
+          const isStar = STAR_TILES.includes(num);
+
+          let bgClass = (r + c) % 2 === 0 ? "bg-indigo-50/45" : "bg-white";
+          let badgeHtml = "";
+
+          if (isStart) {
+            bgClass = "bg-gradient-to-br from-emerald-100 to-teal-100";
+            badgeHtml = `<span class="text-[10px] sm:text-xs font-heading font-bold text-emerald-800">🚀 เริ่มต้น</span>`;
+          } else if (isFinish) {
+            bgClass = "bg-gradient-to-br from-amber-200 via-yellow-100 to-orange-200";
+            badgeHtml = `<span class="text-[10px] sm:text-xs font-heading font-bold text-amber-900">🏆 เส้นชัย</span>`;
+          } else if (ladder) {
+            bgClass = "bg-emerald-50/90";
+            badgeHtml = `<span class="text-[10px] font-bold text-emerald-700 leading-tight">🪜→${ladder.to}</span>`;
+          } else if (snake) {
+            bgClass = "bg-rose-50/90";
+            badgeHtml = `<span class="text-[10px] font-bold text-rose-700 leading-tight">🐍→${snake.to}</span>`;
+          } else if (isStar) {
+            bgClass = "bg-amber-50/90";
+            badgeHtml = `<span class="text-[10px] sm:text-xs font-bold text-amber-600">⭐ +1</span>`;
+          }
+
+          const cell = document.createElement("div");
+          cell.className = `board-cell ${bgClass}`;
+          cell.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-heading font-bold text-xs sm:text-sm ${isFinish ? 'text-amber-900' : 'text-indigo-950/75'}">${num}</span>
+              ${badgeHtml}
+            </div>
+          `;
+          grid.appendChild(cell);
+        }
+      }
+
+      renderSnakesAndLaddersSVG();
+    }
+
+    function renderSnakesAndLaddersSVG() {
+      const svg = document.getElementById("snakes-ladders-svg");
+      let markup = "";
+
+      // วาดบันได 4 จุด (สีเขียวอมฟ้า/ทอง มีขั้นบันไดชัดเจน)
+      LADDERS.forEach(lad => {
+        const p1 = getTileCenterSVG(lad.from);
+        const p2 = getTileCenterSVG(lad.to);
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy);
+        const ux = -dy / len;
+        const uy = dx / len;
+        const railOffset = 10;
+
+        const r1x1 = p1.x + ux * railOffset, r1y1 = p1.y + uy * railOffset;
+        const r1x2 = p2.x + ux * railOffset, r1y2 = p2.y + uy * railOffset;
+        const r2x1 = p1.x - ux * railOffset, r2y1 = p1.y - uy * railOffset;
+        const r2x2 = p2.x - ux * railOffset, r2y2 = p2.y - uy * railOffset;
+
+        // ราวบันได 2 ข้าง
+        markup += `
+          <g opacity="0.88">
+            <line x1="${r1x1}" y1="${r1y1}" x2="${r1x2}" y2="${r1y2}" stroke="#0D9488" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="${r2x1}" y1="${r2y1}" x2="${r2x2}" y2="${r2y2}" stroke="#0D9488" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="${r1x1}" y1="${r1y1}" x2="${r1x2}" y2="${r1y2}" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+            <line x1="${r2x1}" y1="${r2y1}" x2="${r2x2}" y2="${r2y2}" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+        `;
+
+        // ขั้นบันได
+        const steps = Math.max(4, Math.floor(len / 26));
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const sx1 = r1x1 + (r1x2 - r1x1) * t;
+          const sy1 = r1y1 + (r1y2 - r1y1) * t;
+          const sx2 = r2x1 + (r2x2 - r2x1) * t;
+          const sy2 = r2y1 + (r2y2 - r2y1) * t;
+          markup += `<line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>`;
+        }
+        markup += `</g>`;
+      });
+
+      // วาดงู 4 จุด (เส้นโค้ง Bezier มีหัวงู ตา ลิ้น และลวดลาย)
+      const snakeColors = [
+        { body: "#E11D48", stripe: "#FDA4AF" },
+        { body: "#9333EA", stripe: "#D8B4FE" },
+        { body: "#EA580C", stripe: "#FED7AA" },
+        { body: "#DC2626", stripe: "#FCA5A5" }
+      ];
+
+      SNAKES.forEach((snk, idx) => {
+        const head = getTileCenterSVG(snk.from);
+        const tail = getTileCenterSVG(snk.to);
+        const midX = (head.x + tail.x) / 2;
+        const midY = (head.y + tail.y) / 2;
+        const dx = tail.x - head.x;
+        const dy = tail.y - head.y;
+        const len = Math.hypot(dx, dy);
+        const nx = (-dy / len) * 34;
+        const ny = (dx / len) * 34;
+
+        const c1x = head.x + dx * 0.3 + nx;
+        const c1y = head.y + dy * 0.3 + ny;
+        const c2x = head.x + dx * 0.7 - nx;
+        const c2y = head.y + dy * 0.7 - ny;
+        const pal = snakeColors[idx % snakeColors.length];
+
+        markup += `
+          <g opacity="0.9">
+            <path d="M ${head.x} ${head.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tail.x} ${tail.y}"
+              fill="none" stroke="${pal.body}" stroke-width="11" stroke-linecap="round"/>
+            <path d="M ${head.x} ${head.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tail.x} ${tail.y}"
+              fill="none" stroke="${pal.stripe}" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/>
+            <!-- หัวงู ตา และลิ้น -->
+            <circle cx="${head.x}" cy="${head.y}" r="11" fill="${pal.body}" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="${head.x - 3.5}" cy="${head.y - 2.5}" r="2.2" fill="#FFFFFF"/>
+            <circle cx="${head.x + 3.5}" cy="${head.y - 2.5}" r="2.2" fill="#FFFFFF"/>
+            <circle cx="${head.x - 3.5}" cy="${head.y - 2.5}" r="1" fill="#0F172A"/>
+            <circle cx="${head.x + 3.5}" cy="${head.y - 2.5}" r="1" fill="#0F172A"/>
+            <path d="M ${head.x} ${head.y + 10} L ${head.x - 3} ${head.y + 16} M ${head.x} ${head.y + 10} L ${head.x + 3} ${head.y + 16}"
+              stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = markup;
+    }
+
+    // =========================================================================
+    // 9. เรนเดอร์ตัวหมากและแผงควบคุมด้านข้าง
+    // =========================================================================
+    function renderTokens() {
+      const layer = document.getElementById("tokens-layer");
+      const sameTile = players.length === 2 && players[0].pos === players[1].pos;
+
+      players.forEach((p, idx) => {
+        let tokenEl = document.getElementById(`token-p-${p.id}`);
+        if (!tokenEl) {
+          tokenEl = document.createElement("div");
+          tokenEl.id = `token-p-${p.id}`;
+          layer.appendChild(tokenEl);
+        }
+        const { leftPct, topPct } = getTileCenterPercent(p.pos);
+        const offsetX = sameTile ? (idx === 0 ? -3.2 : 3.2) : 0;
+        const offsetY = sameTile ? (idx === 0 ? -2.2 : 2.2) : 0;
+
+        tokenEl.className = `player-token ${idx === currentPlayerIdx ? "active-turn" : ""}`;
+        tokenEl.style.backgroundColor = p.color;
+        tokenEl.style.left = `${leftPct + offsetX}%`;
+        tokenEl.style.top = `${topPct + offsetY}%`;
+        tokenEl.textContent = p.icon;
+      });
+    }
+
+    function renderSideStatus() {
+      const cur = players[currentPlayerIdx];
+      const badge = document.getElementById("turn-badge");
+      badge.textContent = `ตาของ: ${cur.name}`;
+      badge.style.backgroundColor = cur.color;
+
+      const list = document.getElementById("players-status-list");
+      list.innerHTML = players.map((p, idx) => `
+        <div class="p-3 rounded-2xl border-2 transition-all ${
+          idx === currentPlayerIdx ? "bg-indigo-50/80 border-primary shadow-sm" : "bg-slate-50 border-slate-200"
+        }">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-full text-white flex items-center justify-center text-base shrink-0 shadow-sm" style="background:${p.color}">${p.icon}</span>
+              <span class="font-heading font-bold text-sm text-ink truncate">${p.name}</span>
+            </div>
+            <span class="font-heading font-bold text-sm text-primary shrink-0">ช่อง ${p.pos} / 25</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+            <span>ตอบถูก <strong class="text-emerald-600">${p.correct}</strong> • ผิด <strong class="text-rose-600">${p.wrong}</strong></span>
+            <span class="font-heading font-bold text-secondary">${p.score} คะแนน</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addLog(text) {
+      activityLogs.unshift(text);
+      if (activityLogs.length > 5) activityLogs.pop();
+      const logEl = document.getElementById("activity-log");
+      logEl.innerHTML = activityLogs.map((item, i) => `
+        <div class="p-2 rounded-xl border ${i === 0 ? 'bg-indigo-50 border-indigo-200 text-ink font-semibold' : 'bg-slate-50 border-slate-100 text-slate-600'}">
+          ${item}
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 10. กลไกทอยลูกเต๋า เดินทีละช่อง และคำถามประจำช่องพิเศษ
+    // =========================================================================
+    function handleRollDice() {
+      if (isBusy) return;
+      isBusy = true;
+      const rollBtn = document.getElementById("btn-roll-dice");
+      const diceEl = document.getElementById("dice-face");
+      const statusEl = document.getElementById("dice-status-text");
+      rollBtn.disabled = true;
+      diceEl.classList.add("dice-rolling");
+      statusEl.textContent = "กำลังทอยลูกเต๋า...";
+
+      let ticks = 0;
+      const rollInt = setInterval(() => {
+        diceEl.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
+        playSound("roll");
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(rollInt);
+          diceEl.classList.remove("dice-rolling");
+          const steps = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = DICE_FACES[steps - 1];
+          const p = players[currentPlayerIdx];
+          statusEl.textContent = `${p.name} ทอยได้ ${steps} แต้ม! กำลังเดิน...`;
+          addLog(`🎲 ${p.name} ทอยได้ ${steps} แต้ม`);
+          stepPlayerForward(steps, true);
+        }
+      }, 75);
+    }
+
+    function stepPlayerForward(steps, checkSpecialAfter = true) {
+      const p = players[currentPlayerIdx];
+      let remaining = steps;
+
+      const stepInt = setInterval(() => {
+        if (p.pos < 25) {
+          p.pos++;
+          playSound("step");
+          renderTokens();
+          renderSideStatus();
+        }
+        remaining--;
+
+        if (remaining <= 0 || p.pos >= 25) {
+          clearInterval(stepInt);
+          if (p.pos >= 25) {
+            setTimeout(() => handleVictory(p), 350);
+          } else if (checkSpecialAfter) {
+            setTimeout(() => evaluateLandingTile(p), 300);
+          } else {
+            nextTurn();
+          }
+        }
+      }, 280);
+    }
+
+    function evaluateLandingTile(player) {
+      const ladder = LADDERS.find(l => l.from === player.pos);
+      if (ladder) {
+        openQuizModal("ladder", ladder);
+        return;
+      }
+
+      const snake = SNAKES.find(s => s.from === player.pos);
+      if (snake) {
+        openQuizModal("snake", snake);
+        return;
+      }
+
+      if (STAR_TILES.includes(player.pos)) {
+        openQuizModal("star", { from: player.pos });
+        return;
+      }
+
+      nextTurn();
+    }
+
+    function nextTurn() {
+      currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+      isBusy = false;
+      document.getElementById("btn-roll-dice").disabled = false;
+      document.getElementById("dice-status-text").textContent = `ตาของ ${players[currentPlayerIdx].name} — กดทอยลูกเต๋าได้เลย!`;
+      renderTokens();
+      renderSideStatus();
+    }
+
+    // =========================================================================
+    // 11. ระบบสุ่มคำถามไม่ซ้ำ (24 ข้อ) & Modal คำถาม
+    // =========================================================================
+    function drawNextQuestion() {
+      if (questionDeck.length === 0) {
+        questionDeck = QUESTION_BANK.map((_, i) => i);
+        for (let i = questionDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [questionDeck[i], questionDeck[j]] = [questionDeck[j], questionDeck[i]];
+        }
+      }
+      return QUESTION_BANK[questionDeck.pop()];
+    }
+
+    function openQuizModal(eventType, meta) {
+      const p = players[currentPlayerIdx];
+      const qObj = drawNextQuestion();
+
+      // สลับลำดับตัวเลือก
+      const shuffledChoices = qObj.choices.map((text, idx) => ({ text, isCorrect: idx === qObj.answer }));
+      for (let i = shuffledChoices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledChoices[i], shuffledChoices[j]] = [shuffledChoices[j], shuffledChoices[i]];
+      }
+
+      const header = document.getElementById("quiz-header");
+      const iconEl = document.getElementById("quiz-event-icon");
+      const badgeEl = document.getElementById("quiz-event-badge");
+
+      if (eventType === "ladder") {
+        header.className = "bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-4 flex items-center gap-3";
+        iconEl.textContent = "🪜";
+        badgeEl.textContent = `เจอบันได (${meta.label})! ตอบถูกเพื่อปีนขึ้นช่อง ${meta.to}`;
+      } else if (eventType === "snake") {
+        header.className = "bg-gradient-to-r from-rose-500 to-pink-600 text-white px-6 py-4 flex items-center gap-3";
+        iconEl.textContent = "🐍";
+        badgeEl.textContent = `เจอหัวงู (${meta.label})! ตอบถูกเพื่อป้องกันไม่ไถลลงช่อง ${meta.to}`;
+      } else {
+        header.className = "bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-4 flex items-center gap-3";
+        iconEl.textContent = "⭐";
+        badgeEl.textContent = `ช่องดาวโบนัส! ตอบถูกเดินหน้าเพิ่ม +1 ช่อง`;
+      }
+
+      document.getElementById("quiz-player-label").textContent = `ตาของ ${p.name} (ช่อง ${p.pos})`;
+      document.getElementById("quiz-question-text").textContent = qObj.q;
+      document.getElementById("quiz-feedback-box").classList.add("hidden");
+
+      const wrap = document.getElementById("quiz-choices-wrap");
+      wrap.innerHTML = "";
+      let answered = false;
+
+      shuffledChoices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-choice-btn text-left px-4 py-3 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 font-semibold text-sm sm:text-base text-ink transition-all active:scale-[0.99]";
+        btn.innerHTML = `<span class="font-heading font-bold text-primary mr-2">${String.fromCharCode(3585 + idx)}.</span> ${choice.text}`;
+        btn.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          handleQuizAnswer(choice.isCorrect, qObj, eventType, meta, shuffledChoices, idx);
+        });
+        wrap.appendChild(btn);
+      });
+
+      document.getElementById("modal-quiz").classList.remove("hidden");
+    }
+
+    function handleQuizAnswer(isCorrect, qObj, eventType, meta, shuffledChoices, chosenIdx) {
+      const p = players[currentPlayerIdx];
+      const btns = document.querySelectorAll(".quiz-choice-btn");
+      btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (shuffledChoices[idx].isCorrect) {
+          b.className = "quiz-choice-btn text-left px-4 py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-sm sm:text-base text-emerald-900";
+        } else if (idx === chosenIdx && !isCorrect) {
+          b.className = "quiz-choice-btn text-left px-4 py-3 rounded-2xl bg-rose-50 border-2 border-rose-400 font-semibold text-sm sm:text-base text-rose-900";
+        }
+      });
+
+      const fbBox = document.getElementById("quiz-feedback-box");
+      const fbTitle = document.getElementById("quiz-fb-title");
+      const fbExplain = document.getElementById("quiz-fb-explain");
+      fbBox.classList.remove("hidden");
+
+      if (isCorrect) {
+        p.correct++;
+        p.score += 10;
+        playSound("correct");
+        fbBox.className = "p-4 rounded-2xl border bg-emerald-50 border-emerald-300 text-emerald-900 space-y-2";
+        fbExplain.textContent = qObj.explanation;
+
+        if (eventType === "ladder") {
+          fbTitle.textContent = `✅ ถูกต้อง! (+10 คะแนน) ได้ปีนบันไดขึ้นไปยังช่อง ${meta.to}!`;
+          pendingAction = () => {
+            p.pos = meta.to;
+            playSound("ladder");
+            renderTokens();
+            renderSideStatus();
+            addLog(`🪜 ${p.name} ตอบถูก! ปีนบันไดขึ้นช่อง ${meta.to}`);
+            setTimeout(() => nextTurn(), 450);
+          };
+        } else if (eventType === "snake") {
+          fbTitle.textContent = `✅ ถูกต้อง! (+10 คะแนน) ป้องกันหัวงูสำเร็จ ไม่ต้องไถลลง!`;
+          pendingAction = () => {
+            addLog(`🛡️ ${p.name} ตอบถูก! ป้องกันหัวงูที่ช่อง ${p.pos} ได้สำเร็จ`);
+            nextTurn();
+          };
+        } else {
+          fbTitle.textContent = `✅ ถูกต้อง! (+10 คะแนน) รับโบนัสเดินหน้าเพิ่ม +1 ช่อง!`;
+          pendingAction = () => {
+            addLog(`⭐ ${p.name} ตอบถูกช่องดาว! เดินหน้าเพิ่ม +1 ช่อง`);
+            stepPlayerForward(1, false);
+          };
+        }
+      } else {
+        p.wrong++;
+        playSound("wrong");
+        fbBox.className = "p-4 rounded-2xl border bg-rose-50 border-rose-300 text-rose-900 space-y-2";
+        fbExplain.textContent = qObj.explanation;
+
+        if (eventType === "ladder") {
+          fbTitle.textContent = `❌ ยังไม่ถูกนะ — พลาดโอกาสปีนบันได อยู่ที่ช่อง ${p.pos} ตามเดิม`;
+          pendingAction = () => {
+            addLog(`❌ ${p.name} ตอบผิดที่โคนบันได อยู่ที่ช่อง ${p.pos}`);
+            nextTurn();
+          };
+        } else if (eventType === "snake") {
+          fbTitle.textContent = `❌ ยังไม่ถูกนะ — ถูกงูฉกไถลลงไปยังช่อง ${meta.to}!`;
+          pendingAction = () => {
+            p.pos = meta.to;
+            playSound("snake");
+            renderTokens();
+            renderSideStatus();
+            addLog(`🐍 ${p.name} ตอบผิด! ไถลลงหางงูไปช่อง ${meta.to}`);
+            setTimeout(() => nextTurn(), 450);
+          };
+        } else {
+          fbTitle.textContent = `❌ ยังไม่ถูกนะ — ไม่ได้รับโบนัสเดินเพิ่ม`;
+          pendingAction = () => {
+            addLog(`❌ ${p.name} ตอบผิดที่ช่องดาว อยู่ที่ช่อง ${p.pos}`);
+            nextTurn();
+          };
+        }
+      }
+
+      renderSideStatus();
+    }
+
+    // =========================================================================
+    // 12. Victory Modal & Confetti
+    // =========================================================================
+    function handleVictory(winner) {
+      markSnakesCompleted();
+      playSound("win");
+      launchConfetti();
+      addLog(`🏆 ${winner.name} เข้าเส้นชัยช่อง 25 เป็นผู้ชนะ!`);
+
+      document.getElementById("victory-winner-text").textContent = `ผู้ชนะ: ${winner.icon} ${winner.name} (${winner.score} คะแนน)`;
+      document.getElementById("victory-stats").innerHTML = players.map(p => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-sm">
+          <div class="flex items-center gap-2 font-heading font-bold text-ink">
+            <span class="w-7 h-7 rounded-full text-white flex items-center justify-center text-sm" style="background:${p.color}">${p.icon}</span>
+            <span>${p.name}</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600">
+            ช่อง ${p.pos} • ถูก ${p.correct} / ผิด ${p.wrong} • <strong class="text-primary">${p.score} คะแนน</strong>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("modal-victory").classList.remove("hidden");
+      showToast("บันทึกความสำเร็จเกมบันไดงูลงในชุดบทเรียนแล้ว ✅", "success");
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      canvas.classList.remove("hidden");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#4F46E5", "#06B6D4", "#8B5CF6", "#F59E0B", "#10B981", "#EC4899"];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 160) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 13. Setup UI & เริ่มต้นเกม
+    // =========================================================================
+    function renderIconPickers() {
+      const p1Wrap = document.getElementById("p1-icon-picker");
+      const p2Wrap = document.getElementById("p2-icon-picker");
+
+      p1Wrap.innerHTML = TOKEN_ICONS.map(ic => `
+        <button type="button" onclick="selectIcon(1, '${ic}')"
+          class="w-9 h-9 rounded-xl text-lg flex items-center justify-center border-2 transition-all ${
+            p1Icon === ic ? "bg-primary border-primary scale-105 shadow" : "bg-white border-indigo-200 hover:bg-indigo-50"
+          }">${ic}</button>
+      `).join("");
+
+      p2Wrap.innerHTML = TOKEN_ICONS.map(ic => `
+        <button type="button" onclick="selectIcon(2, '${ic}')"
+          class="w-9 h-9 rounded-xl text-lg flex items-center justify-center border-2 transition-all ${
+            p2Icon === ic ? "bg-secondary border-secondary scale-105 shadow" : "bg-white border-cyan-200 hover:bg-cyan-50"
+          }">${ic}</button>
+      `).join("");
+    }
+
+    window.selectIcon = function (playerNo, icon) {
+      if (playerNo === 1) p1Icon = icon;
+      else p2Icon = icon;
+      playSound("click");
+      renderIconPickers();
+    };
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      const btnSolo = document.getElementById("btn-mode-solo");
+      const btnVersus = document.getElementById("btn-mode-versus");
+      const p2Box = document.getElementById("setup-p2-box");
+
+      if (mode === "solo") {
+        btnSolo.className = "py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base border-2 transition-all bg-primary text-white border-primary shadow-md";
+        btnVersus.className = "py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base border-2 transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50";
+        p2Box.classList.add("opacity-40", "pointer-events-none");
+      } else {
+        btnVersus.className = "py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base border-2 transition-all bg-primary text-white border-primary shadow-md";
+        btnSolo.className = "py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base border-2 transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50";
+        p2Box.classList.remove("opacity-40", "pointer-events-none");
+      }
+    }
+
+    function startSnakesGame() {
+      const n1 = document.getElementById("input-p1-name").value.trim() || "ทีมนักออม";
+      const n2 = document.getElementById("input-p2-name").value.trim() || "ทีมนักลงทุน";
+
+      players = [
+        { id: 1, name: n1, color: "#4F46E5", icon: p1Icon, pos: 1, score: 0, correct: 0, wrong: 0 }
+      ];
+      if (gameMode === "versus") {
+        players.push({ id: 2, name: n2, color: "#06B6D4", icon: p2Icon, pos: 1, score: 0, correct: 0, wrong: 0 });
+      }
+
+      currentPlayerIdx = 0;
+      isBusy = false;
+      questionDeck = [];
+      activityLogs = [];
+      document.getElementById("tokens-layer").innerHTML = "";
+      document.getElementById("btn-roll-dice").disabled = false;
+      document.getElementById("dice-face").textContent = "⚀";
+      document.getElementById("dice-status-text").textContent = `ตาของ ${players[0].name} — กดทอยลูกเต๋าได้เลย!`;
+      document.getElementById("modal-victory").classList.add("hidden");
+
+      document.getElementById("setup-panel").classList.add("hidden");
+      document.getElementById("game-panel").classList.remove("hidden");
+
+      renderBoardGrid();
+      renderTokens();
+      renderSideStatus();
+      addLog("🚀 เริ่มเกมบันไดงูความสัมพันธ์ทางเศรษฐกิจ!");
+      playSound("ladder");
+    }
+
+    function initEvents() {
+      // ลิงก์นำทางจาก NAV_LINKS
+      document.getElementById("nav-top-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-jigsaw").href = NAV_LINKS.game_jigsaw;
+      document.getElementById("nav-bottom-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-posttest").href = NAV_LINKS.posttest;
+      document.getElementById("nav-victory-posttest").href = NAV_LINKS.posttest;
+
+      // โหมดเล่น
+      document.getElementById("btn-mode-solo").addEventListener("click", () => { playSound("click"); setGameMode("solo"); });
+      document.getElementById("btn-mode-versus").addEventListener("click", () => { playSound("click"); setGameMode("versus"); });
+      document.getElementById("btn-start-game").addEventListener("click", startSnakesGame);
+
+      // ทอยลูกเต๋า
+      document.getElementById("btn-roll-dice").addEventListener("click", handleRollDice);
+
+      // ปุ่มดำเนินการต่อหลังตอบคำถาม
+      document.getElementById("btn-quiz-continue").addEventListener("click", () => {
+        document.getElementById("modal-quiz").classList.add("hidden");
+        playSound("click");
+        if (pendingAction) {
+          const fn = pendingAction;
+          pendingAction = null;
+          fn();
+        }
+      });
+
+      // Modal สรุปความรู้
+      const openSummary = () => {
+        document.getElementById("modal-summary").classList.remove("hidden");
+        playSound("click");
+      };
+      document.getElementById("btn-open-summary").addEventListener("click", openSummary);
+      document.getElementById("btn-open-summary-hero").addEventListener("click", openSummary);
+      document.getElementById("btn-close-summary").addEventListener("click", () => {
+        document.getElementById("modal-summary").classList.add("hidden");
+        playSound("click");
+      });
+
+      // Modal ยืนยันเริ่มเกมใหม่
+      document.getElementById("btn-request-restart").addEventListener("click", () => {
+        document.getElementById("modal-confirm-restart").classList.remove("hidden");
+        playSound("click");
+      });
+      document.getElementById("btn-cancel-restart").addEventListener("click", () => {
+        document.getElementById("modal-confirm-restart").classList.add("hidden");
+        playSound("click");
+      });
+      document.getElementById("btn-confirm-restart").addEventListener("click", () => {
+        document.getElementById("modal-confirm-restart").classList.add("hidden");
+        document.getElementById("game-panel").classList.add("hidden");
+        document.getElementById("setup-panel").classList.remove("hidden");
+        playSound("click");
+      });
+
+      // เล่นอีกครั้งจากหน้า Victory
+      document.getElementById("btn-victory-replay").addEventListener("click", () => {
+        startSnakesGame();
+      });
+
+      // ปุ่มเสียง
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled)); } catch (e) {}
+        updateSoundUI();
+        if (soundEnabled) playSound("correct");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว 🔊" : "ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBannerImage();
+      loadSoundPref();
+      preloadStudentName();
+      renderIconPickers();
+      setGameMode("versus");
+      initEvents();
+    });
+  </script>
+</body>
+</html>

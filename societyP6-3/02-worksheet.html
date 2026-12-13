@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบฝึกหัด &amp; ใบงาน A4: ความสัมพันธ์ทางเศรษฐกิจ ป.6 | เว็บ 2</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind Configuration ธีม คราม-ฟ้าไซเบอร์ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#06B6D4',
+            accent: '#8B5CF6',
+            bgbase: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            mali: ['Mali', 'cursive', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #8B5CF6;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button, .btn-mali {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* แท็บตอนแบบฝึกหัด */
+    .part-panel {
+      display: none;
+    }
+    .part-panel.active {
+      display: block;
+      animation: fadeSlide 0.28s ease-out forwards;
+    }
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Drag & Drop ไฮไลต์ */
+    .drop-zone.drag-over {
+      border-color: #06B6D4 !important;
+      background-color: #ECFEFF !important;
+      transform: scale(1.01);
+    }
+
+    /* Toast Animation */
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    /* สไตล์กระดาษ A4 ในพรีวิว Print Studio */
+    .a4-preview-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 14mm 15mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      border-radius: 6px;
+      color: #0F172A;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .ws-part-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ws-page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* พื้นที่พิมพ์เฉพาะ #print-render-target */
+    #print-render-target {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 15mm;
+      }
+      body > *:not(#print-render-target) {
+        display: none !important;
+      }
+      #print-render-target {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-family: 'Sarabun', sans-serif !important;
+        font-size: 13.5px !important;
+        line-height: 1.5 !important;
+      }
+      .ws-part-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .ws-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- ==================== 1. Sticky Top Bar ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ซ้าย: ปุ่มกลับหน้าหลัก + ชื่อเว็บ -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a id="nav-top-portal" href="index.html"
+          class="btn-mali inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+        </a>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm sm:text-base text-ink">
+            เว็บ 2: แบบฝึกหัด &amp; พิมพ์ A4
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-500">
+            ความสัมพันธ์ทางเศรษฐกิจ ป.6 • เต็ม 25 คะแนน
+          </div>
+        </div>
+      </div>
+
+      <!-- ขวา: คะแนนรวม + ปุ่ม Print Studio + ปุ่มเสียง -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-bold text-primary">
+          <i class="fa-solid fa-star text-amber-500"></i>
+          <span>คะแนน: <span id="top-total-score">0</span> / 25</span>
+        </div>
+
+        <button id="btn-open-print-top" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">Print Studio (A4)</span>
+          <span class="sm:hidden">พิมพ์ A4</span>
+        </button>
+
+        <button id="btn-sound-toggle" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs border border-slate-200 transition-all active:scale-95">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="sound-label" class="hidden md:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาหลัก ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== 2. Hero Banner ==================== -->
+    <section class="relative rounded-3xl overflow-hidden shadow-lg border border-indigo-100 bg-gradient-to-r from-[#4F46E5] via-[#8B5CF6] to-[#06B6D4] text-white">
+      <div id="custom-banner-wrapper" class="hidden absolute inset-0 z-0">
+        <img id="custom-banner-img" alt="แบนเนอร์แบบฝึกหัด ความสัมพันธ์ทางเศรษฐกิจ ป.6" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-indigo-950/75 to-slate-900/60"></div>
+      </div>
+      <div id="fallback-banner-bg" class="absolute inset-0 z-0 cyber-grid"></div>
+
+      <div class="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30">
+              ✍️ สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/25 backdrop-blur-sm border border-cyan-200/40">
+              ตัวชี้วัด ส 3.2 ป.6/1
+            </span>
+          </div>
+          <h1 class="font-heading text-2xl sm:text-3xl font-bold tracking-tight">
+            แบบฝึกหัดระหว่างเรียน &amp; ใบงาน PDF A4: ความสัมพันธ์ทางเศรษฐกิจ
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100">
+            โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-open-print-hero" type="button"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-primary hover:bg-indigo-50 font-bold text-sm shadow-lg transition-all active:scale-95">
+            <i class="fa-solid fa-print text-secondary text-base"></i>
+            <span>เปิด Print Studio (พิมพ์ใบงาน A4)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ข้อมูลผู้เรียน & สรุปคะแนน ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- กรอกข้อมูลผู้เรียนสำหรับหัวใบงาน A4 -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-md border border-indigo-100">
+        <div class="flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-id-card text-primary text-lg"></i>
+          <h2 class="font-heading text-base sm:text-lg font-bold text-ink">ข้อมูลผู้เรียน (บันทึกอัตโนมัติสำหรับหัวใบงาน A4)</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label for="input-student-name" class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล</label>
+            <input id="input-student-name" type="text" placeholder="เช่น ด.ช. อานัส ใจดี"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+          </div>
+          <div class="sm:col-span-3">
+            <label for="input-student-class" class="block text-xs font-semibold text-slate-600 mb-1">ชั้น</label>
+            <input id="input-student-class" type="text" placeholder="ป.6/1"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+          </div>
+          <div class="sm:col-span-3">
+            <label for="input-student-no" class="block text-xs font-semibold text-slate-600 mb-1">เลขที่</label>
+            <input id="input-student-no" type="text" placeholder="12"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+          </div>
+        </div>
+      </div>
+
+      <!-- สรุปคะแนนรายตอนและปุ่มตรวจทั้งหมด -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">คะแนนรวมแบบฝึกหัดทั้ง 5 ตอน</div>
+            <div class="font-heading text-2xl font-bold text-primary">
+              <span id="summary-total-score">0</span> <span class="text-base text-slate-400">/ 25 คะแนน</span>
+            </div>
+          </div>
+          <button id="btn-check-all" type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-semibold text-xs sm:text-sm shadow transition-all active:scale-95">
+            <i class="fa-solid fa-check-double"></i>
+            <span>ตรวจทุกตอน</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1.5 text-center text-xs">
+          <div class="p-2 rounded-xl bg-indigo-50 border border-indigo-100">
+            <div class="text-[10px] text-slate-500">ตอน 1</div>
+            <div id="score-badge-part1" class="font-heading font-bold text-primary">0/5</div>
+          </div>
+          <div class="p-2 rounded-xl bg-cyan-50 border border-cyan-100">
+            <div class="text-[10px] text-slate-500">ตอน 2</div>
+            <div id="score-badge-part2" class="font-heading font-bold text-cyan-700">0/5</div>
+          </div>
+          <div class="p-2 rounded-xl bg-violet-50 border border-violet-100">
+            <div class="text-[10px] text-slate-500">ตอน 3</div>
+            <div id="score-badge-part3" class="font-heading font-bold text-violet-700">0/5</div>
+          </div>
+          <div class="p-2 rounded-xl bg-sky-50 border border-sky-100">
+            <div class="text-[10px] text-slate-500">ตอน 4</div>
+            <div id="score-badge-part4" class="font-heading font-bold text-sky-700">0/5</div>
+          </div>
+          <div class="p-2 rounded-xl bg-amber-50 border border-amber-100">
+            <div class="text-[10px] text-slate-500">ตอน 5</div>
+            <div id="score-badge-part5" class="font-heading font-bold text-amber-700">0/5</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. แท็บเลือกตอนแบบฝึกหัดทั้ง 5 ตอน ==================== -->
+    <nav aria-label="เลือกตอนแบบฝึกหัด" class="bg-white rounded-2xl p-2 shadow-sm border border-indigo-100 flex flex-wrap gap-1.5">
+      <button type="button" data-tab="part1" class="tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-primary text-white shadow">
+        1. ตอบคำถามสั้น
+      </button>
+      <button type="button" data-tab="part2" class="tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 text-slate-600 hover:bg-indigo-50">
+        2. วิเคราะห์สถานการณ์
+      </button>
+      <button type="button" data-tab="part3" class="tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 text-slate-600 hover:bg-indigo-50">
+        3. ถูก - ผิด
+      </button>
+      <button type="button" data-tab="part4" class="tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 text-slate-600 hover:bg-indigo-50">
+        4. เติมคำในช่องว่าง
+      </button>
+      <button type="button" data-tab="part5" class="tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 text-slate-600 hover:bg-indigo-50">
+        5. โยงเส้นจับคู่
+      </button>
+    </nav>
+
+    <!-- ==================== 5. เนื้อหาแบบฝึกหัดทั้ง 5 ตอน ==================== -->
+
+    <!-- ตอนที่ 1: แบบตอบคำถามสั้น -->
+    <section id="panel-part1" class="part-panel active bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-100 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-50 text-primary text-xs font-bold border border-indigo-200 mb-1">ตอนที่ 1 • 5 คะแนน</span>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">แบบตอบคำถามสั้น (Short Answer)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">พิมพ์คำตอบให้ถูกต้อง ระบบตรวจคำสำคัญอัตโนมัติ (ขอคำใบ้ได้ทุกข้อ)</p>
+        </div>
+        <button type="button" onclick="openPrintStudio('part1')"
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>🖨️ พิมพ์เฉพาะตอนนี้</span>
+        </button>
+      </div>
+
+      <div id="part1-questions" class="space-y-4"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <div id="part1-score-msg" class="text-sm font-bold text-slate-600">ยังไม่ได้ตรวจคำตอบ</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetPart1()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all">
+            <i class="fa-solid fa-rotate-left mr-1"></i> ทำใหม่
+          </button>
+          <button type="button" onclick="checkPart1()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow transition-all active:scale-95">
+            <i class="fa-solid fa-check mr-1"></i> ตรวจคำตอบตอนที่ 1
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ตอนที่ 2: แบบวิเคราะห์ความสัมพันธ์/สถานการณ์ -->
+    <section id="panel-part2" class="part-panel bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-100 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-bold border border-cyan-200 mb-1">ตอนที่ 2 • 5 คะแนน</span>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">แบบวิเคราะห์ความสัมพันธ์/สถานการณ์ (Categorization)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ลากการ์ดสถานการณ์ลงในกล่องหมวดหมู่ หรือคลิกเลือกการ์ดแล้วคลิกกล่องหมวดหมู่ที่ตรงกัน</p>
+        </div>
+        <button type="button" onclick="openPrintStudio('part2')"
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-semibold text-xs sm:text-sm border border-cyan-200 transition-all active:scale-95">
+          <span>🖨️ พิมพ์เฉพาะตอนนี้</span>
+        </button>
+      </div>
+
+      <!-- คลังการ์ดสถานการณ์ที่ยังไม่จัดกลุ่ม -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <div class="text-xs font-bold text-slate-600 mb-2.5">
+          <i class="fa-solid fa-hand-pointer text-secondary mr-1"></i> การ์ดสถานการณ์ (คลิกเลือกหรือลากไปวางในกล่องด้านล่าง):
+        </div>
+        <div id="part2-card-pool" class="flex flex-wrap gap-2.5 min-h-[56px]"></div>
+      </div>
+
+      <!-- 4 กล่องหมวดหมู่ -->
+      <div id="part2-zones" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- คำอธิบายผลตรวจตอนที่ 2 -->
+      <div id="part2-feedback" class="hidden space-y-2"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <div id="part2-score-msg" class="text-sm font-bold text-slate-600">ยังไม่ได้ตรวจคำตอบ</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetPart2()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all">
+            <i class="fa-solid fa-rotate-left mr-1"></i> ทำใหม่
+          </button>
+          <button type="button" onclick="checkPart2()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow transition-all active:scale-95">
+            <i class="fa-solid fa-check mr-1"></i> ตรวจคำตอบตอนที่ 2
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ตอนที่ 3: แบบถูก-ผิด -->
+    <section id="panel-part3" class="part-panel bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-100 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-violet-50 text-violet-700 text-xs font-bold border border-violet-200 mb-1">ตอนที่ 3 • 5 คะแนน</span>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">แบบถูก - ผิด (True / False)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">พิจารณาข้อความทางเศรษฐกิจต่อไปนี้ แล้วกดเลือกปุ่ม "ถูก" หรือ "ผิด"</p>
+        </div>
+        <button type="button" onclick="openPrintStudio('part3')"
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 font-semibold text-xs sm:text-sm border border-violet-200 transition-all active:scale-95">
+          <span>🖨️ พิมพ์เฉพาะตอนนี้</span>
+        </button>
+      </div>
+
+      <div id="part3-questions" class="space-y-4"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <div id="part3-score-msg" class="text-sm font-bold text-slate-600">ยังไม่ได้ตรวจคำตอบ</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetPart3()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all">
+            <i class="fa-solid fa-rotate-left mr-1"></i> ทำใหม่
+          </button>
+          <button type="button" onclick="checkPart3()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow transition-all active:scale-95">
+            <i class="fa-solid fa-check mr-1"></i> ตรวจคำตอบตอนที่ 3
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ตอนที่ 4: แบบเติมคำในช่องว่าง -->
+    <section id="panel-part4" class="part-panel bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-100 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold border border-sky-200 mb-1">ตอนที่ 4 • 5 คะแนน</span>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">แบบเติมคำในช่องว่าง (Fill in the Blanks)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">คลิกเลือกคำจากคลังคำด้านล่างเพื่อเติมลงช่องว่าง หรือพิมพ์คำตอบลงในช่องโดยตรง</p>
+        </div>
+        <button type="button" onclick="openPrintStudio('part4')"
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold text-xs sm:text-sm border border-sky-200 transition-all active:scale-95">
+          <span>🖨️ พิมพ์เฉพาะตอนนี้</span>
+        </button>
+      </div>
+
+      <!-- คลังคำ (Word Bank) -->
+      <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+        <div class="text-xs font-bold text-sky-900 mb-2">
+          <i class="fa-solid fa-tags text-secondary mr-1"></i> คลังคำ (Word Bank) — คลิกคำเพื่อเติมลงช่องว่างที่เลือกอยู่:
+        </div>
+        <div id="part4-wordbank" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="part4-questions" class="space-y-4"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <div id="part4-score-msg" class="text-sm font-bold text-slate-600">ยังไม่ได้ตรวจคำตอบ</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetPart4()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all">
+            <i class="fa-solid fa-rotate-left mr-1"></i> ล้างคำตอบ
+          </button>
+          <button type="button" onclick="checkPart4()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow transition-all active:scale-95">
+            <i class="fa-solid fa-check mr-1"></i> ตรวจคำตอบตอนที่ 4
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ตอนที่ 5: แบบโยงเส้นจับคู่ (Interactive SVG Line Matching) -->
+    <section id="panel-part5" class="part-panel bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-100 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 mb-1">ตอนที่ 5 • 5 คะแนน</span>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-ink">แบบโยงเส้นจับคู่ (Interactive SVG Line Matching)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">คลิกรายการฝั่งซ้าย แล้วคลิกรายการฝั่งขวาที่สัมพันธ์กันเพื่อวาดเส้นเชื่อมต่อ (คลิกซ้ำฝั่งซ้ายเพื่อเปลี่ยนคู่)</p>
+        </div>
+        <button type="button" onclick="openPrintStudio('part5')"
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs sm:text-sm border border-amber-200 transition-all active:scale-95">
+          <span>🖨️ พิมพ์เฉพาะตอนนี้</span>
+        </button>
+      </div>
+
+      <!-- พื้นที่โยงเส้นจับคู่พร้อม SVG Overlay -->
+      <div id="matching-stage" class="relative p-3 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200">
+        <svg id="matching-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+        <div class="relative z-20 grid grid-cols-2 gap-6 sm:gap-16 items-center">
+          <div id="matching-left-col" class="space-y-3"></div>
+          <div id="matching-right-col" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div id="part5-feedback" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-slate-700 space-y-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <div id="part5-score-msg" class="text-sm font-bold text-slate-600">ยังไม่ได้ตรวจคำตอบ</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetPart5()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all">
+            <i class="fa-solid fa-rotate-left mr-1"></i> ล้างเส้นทั้งหมด
+          </button>
+          <button type="button" onclick="checkPart5()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-semibold text-sm shadow transition-all active:scale-95">
+            <i class="fa-solid fa-check mr-1"></i> ตรวจคำตอบตอนที่ 5
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. แถบปุ่มนำทางท้ายหน้าเว็บ ==================== -->
+    <section class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
+        <a id="nav-bottom-portal" href="index.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm border border-slate-200 transition-all active:scale-95">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+        <a id="nav-bottom-knowledge" href="01-knowledge.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>⬅️ ใบความรู้: สไลด์โต้ตอบ</span>
+        </a>
+      </div>
+
+      <a id="nav-bottom-bingo" href="03-game-bingo.html"
+        class="btn-mali w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+        <span>เกม Bingo เปิดป้ายคำถาม ➡️</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- ==================== 7. Print Studio Modal (Selective Part Print 2-Tier Header) ==================== -->
+  <div id="print-studio-modal" class="hidden fixed inset-0 z-50 flex flex-col bg-slate-900/75 backdrop-blur-sm">
+    <!-- แถบชั้นที่ 1: แถบเครื่องมือหลัก -->
+    <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="font-heading font-bold text-base sm:text-lg flex items-center gap-2">
+          <i class="fa-solid fa-print text-cyan-400"></i>
+          <span>Print Studio (A4)</span>
+        </div>
+
+        <!-- ปุ่มสลับโหมด ฉบับนักเรียน / ฉบับเฉลยครู -->
+        <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+          <button id="btn-mode-student" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-primary text-white transition-all">
+            📄 ฉบับนักเรียน
+          </button>
+          <button id="btn-mode-teacher" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all">
+            🔑 ฉบับเฉลยครู
+          </button>
+        </div>
+      </div>
+
+      <!-- ปุ่มพิมพ์ 3 ทางเลือก + ปุ่มปิด -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-print-now" type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow transition-all">
+          🖨️ สั่งพิมพ์ทันที
+        </button>
+        <button id="btn-print-newtab" type="button"
+          class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow transition-all">
+          ↗️ เปิดแท็บใหม่พิมพ์
+        </button>
+        <button id="btn-print-download" type="button"
+          class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow transition-all">
+          ⬇️ ดาวน์โหลด (.html)
+        </button>
+        <button id="btn-close-print" type="button" aria-label="ปิด Print Studio"
+          class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold flex items-center justify-center transition-all">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบชั้นที่ 2: แถบเลือกตอนใบงานที่จะพิมพ์ (แสดงตลอดเวลาใต้แถบชั้นที่ 1) -->
+    <div class="bg-white border-b border-indigo-200 px-4 sm:px-6 py-3 shadow-sm space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-700">เลือกตอนใบงานที่จะพิมพ์:</span>
+          <span id="print-live-counter" class="px-2.5 py-1 rounded-full bg-indigo-100 text-primary text-xs font-bold">
+            เลือกแล้ว 5 / 5 ตอน (รวม 25 คะแนน)
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            <input id="chk-page-break" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded">
+            <span>ขึ้นหน้าใหม่ทุกตอน (1 ตอนต่อหน้า A4)</span>
+          </label>
+          <button id="btn-select-all-parts" type="button"
+            class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all">
+            ✓ เลือกทั้งหมด
+          </button>
+          <button id="btn-clear-all-parts" type="button"
+            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all">
+            ✕ ล้างการเลือก
+          </button>
+        </div>
+      </div>
+
+      <!-- Checkbox / Toggle Pills แยกครบทั้ง 5 ตอน -->
+      <div id="print-parts-selector-bar" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- พื้นที่พรีวิวกระดาษ A4 -->
+    <div id="print-preview-viewport" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-200/90">
+      <div id="print-preview-container"></div>
+    </div>
+  </div>
+
+  <!-- พื้นที่เป้าหมายสำหรับ window.print() -->
+  <div id="print-render-target"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== JavaScript หลัก ==================== -->
+  <script>
+    // =========================================================================
+    // 1. การตั้งค่าแบนเนอร์และลิงก์เชื่อมหน้าเว็บ (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    const SERIES_ID = "edu_soc_euy72";
+    const SERIES_STORAGE_KEY = "edu_soc_euy72_progress";
+    const STORAGE_KEY_STUDENT = `${SERIES_ID}_student_name`;
+    const STORAGE_KEY_SOUND = `${SERIES_ID}_sound_enabled`;
+
+    // =========================================================================
+    // 2. ข้อมูลโจทย์แบบฝึกหัดทั้ง 5 ตอน (รวม 25 ข้อ = 25 คะแนน)
+    // =========================================================================
+    const PART1_DATA = [
+      {
+        id: "p1q1",
+        q: "หน่วยเศรษฐกิจที่ทำหน้าที่เป็นทั้งเจ้าของปัจจัยการผลิตและผู้บริโภคคือหน่วยใด",
+        keywords: ["ครัวเรือน", "หน่วยครัวเรือน"],
+        hint: "เป็นบุคคลคนเดียวหรือกลุ่มบุคคลที่อาศัยอยู่ในครอบครัวเดียวกัน",
+        answerText: "หน่วยครัวเรือน",
+        explain: "หน่วยครัวเรือนเป็นเจ้าของที่ดิน ทุน แรงงาน ผู้ประกอบการ และเป็นผู้ซื้อสินค้า-บริการมาบริโภค"
+      },
+      {
+        id: "p1q2",
+        q: "ผลตอบแทนที่หน่วยครัวเรือนได้รับจากการนำเงินออมไปฝากไว้กับธนาคารเรียกว่าอะไร",
+        keywords: ["ดอกเบี้ยเงินฝาก", "ดอกเบี้ย"],
+        hint: "ขึ้นต้นด้วยคำว่า 'ดอกเบี้ย...'",
+        answerText: "ดอกเบี้ยเงินฝาก",
+        explain: "เมื่อหน่วยครัวเรือนฝากออมเงินไว้กับธนาคาร ธนาคารจะจ่ายดอกเบี้ยเงินฝากเป็นค่าตอบแทน"
+      },
+      {
+        id: "p1q3",
+        q: "เป้าหมายสำคัญที่สุดในการดำเนินงานของหน่วยธุรกิจคืออะไร",
+        keywords: ["กำไร", "แสวงหากำไร", "กำไรสูงสุด"],
+        hint: "ผลตอบแทนส่วนเกินที่มากกว่ารายจ่ายต้นทุนในการขายสินค้าและบริการ",
+        answerText: "การแสวงหากำไรสูงสุด (กำไร)",
+        explain: "หน่วยธุรกิจผลิตและจำหน่ายสินค้าและบริการโดยมีเป้าหมายสำคัญคือการแสวงหากำไรสูงสุด"
+      },
+      {
+        id: "p1q4",
+        q: "รายได้หลักของหน่วยรัฐบาลที่บังคับเรียกเก็บจากประชาชนเพื่อนำไปพัฒนาประเทศเรียกว่าอะไร",
+        keywords: ["ภาษี", "เงินภาษี", "ภาษีอากร"],
+        hint: "ทั้งหน่วยครัวเรือนและหน่วยธุรกิจมีหน้าที่จ่ายให้รัฐบาลตามกฎหมาย",
+        answerText: "ภาษี",
+        explain: "ภาษีคือเงินที่รัฐบาลบังคับเรียกเก็บจากประชาชนและธุรกิจเพื่อนำไปพัฒนาประเทศและคุณภาพชีวิต"
+      },
+      {
+        id: "p1q5",
+        q: "ปัจจัยการผลิต 4 ประเภท ได้แก่ ที่ดิน ทุน แรงงาน และอีก 1 ประเภทคืออะไร",
+        keywords: ["ผู้ประกอบการ"],
+        hint: "ผู้ที่ทำหน้าที่รวบรวมและบริหารจัดการปัจจัยการผลิตทั้ง 3 อย่างแรก",
+        answerText: "ผู้ประกอบการ",
+        explain: "ปัจจัยการผลิตมี 4 ประเภท คือ ที่ดิน ทุน แรงงาน และผู้ประกอบการ"
+      }
+    ];
+
+    const PART2_CATEGORIES = [
+      { id: "household", label: "🏠 หน่วยครัวเรือน", color: "border-cyan-300 bg-cyan-50/50 text-cyan-900" },
+      { id: "business", label: "🏭 หน่วยธุรกิจ", color: "border-violet-300 bg-violet-50/50 text-violet-900" },
+      { id: "government", label: "🏛️ หน่วยรัฐบาล", color: "border-indigo-300 bg-indigo-50/50 text-indigo-900" },
+      { id: "bank", label: "🏦 ธนาคาร", color: "border-sky-300 bg-sky-50/50 text-sky-900" }
+    ];
+
+    const PART2_DATA = [
+      {
+        id: "p2q1",
+        text: "ครอบครัวของน้ำใสไปซื้อข้าวสาร ผัก และผลไม้ที่ตลาดนัดใกล้บ้าน",
+        category: "household",
+        explain: "การซื้อสินค้าเพื่ออุปโภคบริโภคในครอบครัวเป็นบทบาทของหน่วยครัวเรือน"
+      },
+      {
+        id: "p2q2",
+        text: "โรงงานแปรรูปผลไม้จ้างพนักงานและซื้อเครื่องจักรเพื่อผลิตน้ำผลไม้ส่งขาย",
+        category: "business",
+        explain: "การรวบรวมปัจจัยการผลิตเพื่อผลิตสินค้าจำหน่ายแสวงหากำไรคือบทบาทของหน่วยธุรกิจ"
+      },
+      {
+        id: "p2q3",
+        text: "ภาครัฐจัดสรรงบประมาณสร้างถนน โรงเรียน และโรงพยาบาลให้ประชาชนใช้ฟรี",
+        category: "government",
+        explain: "การจัดหาสินค้าและบริการสาธารณะจากเงินภาษีเป็นหน้าที่ของหน่วยรัฐบาล"
+      },
+      {
+        id: "p2q4",
+        text: "สถาบันการเงินรับฝากเงินออมจากประชาชนและปล่อยสินเชื่อให้ร้านค้ากู้ไปลงทุน",
+        category: "bank",
+        explain: "ธนาคารทำหน้าที่เป็นตัวกลางทางการเงิน รับฝากเงินออมและปล่อยกู้เพื่อการลงทุน"
+      },
+      {
+        id: "p2q5",
+        text: "ร้านขายของชำ (โชห่วย) ในชุมชนนำสินค้ามาวางจำหน่ายและเสียภาษีประจำปี",
+        category: "business",
+        explain: "ร้านขายของชำเป็นหน่วยธุรกิจขนาดเล็กที่ขายสินค้าให้ผู้บริโภคและมีหน้าที่เสียภาษี"
+      }
+    ];
+
+    const PART3_DATA = [
+      {
+        id: "p3q1",
+        text: "หน่วยครัวเรือนมีหน้าที่เป็นผู้บริโภคเพียงอย่างเดียว ไม่สามารถเป็นเจ้าของปัจจัยการผลิตได้",
+        answer: false,
+        explain: "ผิด — หน่วยครัวเรือนเป็นทั้งเจ้าของปัจจัยการผลิต (ที่ดิน ทุน แรงงาน ผู้ประกอบการ) และเป็นผู้บริโภค"
+      },
+      {
+        id: "p3q2",
+        text: "หน่วยธุรกิจจ่ายดอกเบี้ยเงินกู้ให้แก่ธนาคารเป็นค่าตอบแทนจากการกู้ยืมเงินมาลงทุน",
+        answer: true,
+        explain: "ถูก — เมื่อหน่วยธุรกิจกู้สินเชื่อจากธนาคารเพื่อลงทุน ต้องจ่ายดอกเบี้ยเงินกู้คืนให้ธนาคาร"
+      },
+      {
+        id: "p3q3",
+        text: "หน่วยรัฐบาลสามารถทำหน้าที่เป็นได้ทั้งผู้ผลิต (เช่น ไฟฟ้า น้ำประปา) และผู้บริโภคในระบบเศรษฐกิจ",
+        answer: true,
+        explain: "ถูก — รัฐบาลผลิตบริการสาธารณะที่เอกชนทำเองไม่ได้ทั้งหมด และซื้อสินค้า-จ้างงานเพื่อบริหารประเทศ"
+      },
+      {
+        id: "p3q4",
+        text: "ผู้มีหน้าที่เสียภาษีให้แก่รัฐบาลคือหน่วยธุรกิจเท่านั้น ส่วนหน่วยครัวเรือนไม่ต้องเสียภาษี",
+        answer: false,
+        explain: "ผิด — ทั้งหน่วยครัวเรือนที่มีรายได้และหน่วยธุรกิจต่างมีหน้าที่เสียภาษีให้แก่รัฐบาลตามกฎหมาย"
+      },
+      {
+        id: "p3q5",
+        text: "ความสัมพันธ์ทางเศรษฐกิจระหว่างผู้ผลิต ผู้บริโภค ธนาคาร และรัฐบาล ช่วยให้ประเทศชาติพัฒนา",
+        answer: true,
+        explain: "ถูก — การพึ่งพาอาศัยกันทำให้เกิดการผลิต การจ้างงาน การออม การลงทุน และรายได้ภาษีมาพัฒนาประเทศ"
+      }
+    ];
+
+    const PART4_WORDBANK = ["ค่าเช่า", "ภาษี", "ดอกเบี้ยเงินฝาก", "หน่วยธุรกิจ", "ธนาคาร"];
+    const PART4_DATA = [
+      {
+        id: "p4q1",
+        before: "1. หน่วยครัวเรือนที่เป็นเจ้าของที่ดินและให้เช่าทำร้านค้า จะได้รับผลตอบแทนเรียกว่า",
+        after: "จากผู้ประกอบการ",
+        answer: "ค่าเช่า"
+      },
+      {
+        id: "p4q2",
+        before: "2. ผู้รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการจำหน่ายให้ผู้บริโภค เรียกว่า",
+        after: "ซึ่งมีเป้าหมายแสวงหากำไรสูงสุด",
+        answer: "หน่วยธุรกิจ"
+      },
+      {
+        id: "p4q3",
+        before: "3. เงินที่เหลือจากการใช้จ่ายของหน่วยครัวเรือนจะถูกนำไปฝากออมไว้กับ",
+        after: "เพื่อความปลอดภัยและให้เงินงอกเงย",
+        answer: "ธนาคาร"
+      },
+      {
+        id: "p4q4",
+        before: "4. ผลตอบแทนที่ธนาคารจ่ายคืนให้แก่ผู้ที่นำเงินมาฝากออม เรียกว่า",
+        after: "",
+        answer: "ดอกเบี้ยเงินฝาก"
+      },
+      {
+        id: "p4q5",
+        before: "5. รัฐบาลนำเงินที่ได้จากการจัดเก็บ",
+        after: "ไปสร้างถนน โรงเรียน โรงพยาบาล และระบบสาธารณูปโภค",
+        answer: "ภาษี"
+      }
+    ];
+
+    const PART5_PAIRS = [
+      { id: "m1", left: "1. การฝากเงินออมกับธนาคาร", rightId: "r1", right: "ดอกเบี้ยเงินฝาก" },
+      { id: "m2", left: "2. การกู้ยืมเงินเพื่อลงทุน", rightId: "r2", right: "ดอกเบี้ยเงินกู้" },
+      { id: "m3", left: "3. การเสียภาษีให้รัฐบาล", rightId: "r3", right: "ถนน โรงเรียน และโรงพยาบาล" },
+      { id: "m4", left: "4. เจ้าของแรงงานที่ทำงาน", rightId: "r4", right: "ค่าจ้าง / เงินเดือน" },
+      { id: "m5", left: "5. การขายสินค้าและบริการ", rightId: "r5", right: "รายได้ของหน่วยธุรกิจ" }
+    ];
+    // ลำดับฝั่งขวาแบบสลับเพื่อให้ผู้เรียนโยงเส้น
+    const PART5_RIGHT_ORDER = [
+      PART5_PAIRS[2],
+      PART5_PAIRS[0],
+      PART5_PAIRS[4],
+      PART5_PAIRS[1],
+      PART5_PAIRS[3]
+    ];
+
+    // =========================================================================
+    // 3. สัญญาโครงสร้างข้อมูลกลาง WORKSHEET_PARTS สำหรับ Print Studio
+    // =========================================================================
+    const WORKSHEET_PARTS = [
+      {
+        id: "part1",
+        partNo: 1,
+        title: "ตอนที่ 1: ตอบคำถามสั้น",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#EEF2FF; border-left:4px solid #4F46E5; padding:6px 10px; margin-bottom:10px;">
+              ตอนที่ 1: ตอบคำถามสั้น (5 ข้อ ข้อละ 1 คะแนน = 5 คะแนน)
+            </div>
+            <div style="font-size:13px; color:#334155; margin-bottom:8px;">คำชี้แจง: ให้นักเรียนเขียนคำตอบที่ถูกต้องลงในช่องว่างให้สมบูรณ์</div>
+            ${PART1_DATA.map((item, idx) => `
+              <div style="margin-bottom:12px;">
+                <div><strong>${idx + 1}.</strong> ${item.q}</div>
+                <div style="margin-top:6px; border-bottom:1px dotted #475569; height:22px;">ตอบ </div>
+              </div>
+            `).join("")}
+          </div>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#ECFDF5; border-left:4px solid #10B981; padding:6px 10px; margin-bottom:10px;">
+              เฉลยตอนที่ 1: ตอบคำถามสั้น (5 คะแนน)
+            </div>
+            ${PART1_DATA.map((item, idx) => `
+              <div style="margin-bottom:10px; padding:6px 8px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px;">
+                <div><strong>${idx + 1}.</strong> ${item.q}</div>
+                <div style="color:#047857; font-weight:700; margin-top:3px;">เฉลย: ${item.answerText}</div>
+                <div style="font-size:12px; color:#475569;">เหตุผล: ${item.explain}</div>
+              </div>
+            `).join("")}
+          </div>
+        `
+      },
+      {
+        id: "part2",
+        partNo: 2,
+        title: "ตอนที่ 2: วิเคราะห์ความสัมพันธ์/สถานการณ์",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#ECFEFF; border-left:4px solid #06B6D4; padding:6px 10px; margin-bottom:10px;">
+              ตอนที่ 2: วิเคราะห์ความสัมพันธ์/สถานการณ์ (5 ข้อ ข้อละ 1 คะแนน = 5 คะแนน)
+            </div>
+            <div style="font-size:13px; color:#334155; margin-bottom:8px;">
+              คำชี้แจง: อ่านสถานการณ์ต่อไปนี้ แล้วระบุว่าเป็นบทบาทของหน่วยใด (หน่วยครัวเรือน / หน่วยธุรกิจ / หน่วยรัฐบาล / ธนาคาร)
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="border:1px solid #94A3B8; padding:6px; width:8%;">ข้อ</th>
+                  <th style="border:1px solid #94A3B8; padding:6px; text-align:left;">สถานการณ์ทางเศรษฐกิจ</th>
+                  <th style="border:1px solid #94A3B8; padding:6px; width:28%;">หน่วยเศรษฐกิจ / สถาบัน</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${PART2_DATA.map((item, idx) => `
+                  <tr>
+                    <td style="border:1px solid #94A3B8; padding:8px; text-align:center;">${idx + 1}</td>
+                    <td style="border:1px solid #94A3B8; padding:8px;">${item.text}</td>
+                    <td style="border:1px solid #94A3B8; padding:8px; color:#94A3B8;">.......................................</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#ECFDF5; border-left:4px solid #10B981; padding:6px 10px; margin-bottom:10px;">
+              เฉลยตอนที่ 2: วิเคราะห์ความสัมพันธ์/สถานการณ์ (5 คะแนน)
+            </div>
+            ${PART2_DATA.map((item, idx) => {
+              const cat = PART2_CATEGORIES.find(c => c.id === item.category);
+              return `
+                <div style="margin-bottom:8px; padding:6px 8px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px;">
+                  <div><strong>${idx + 1}.</strong> ${item.text}</div>
+                  <div style="color:#047857; font-weight:700;">เฉลย: ${cat ? cat.label : item.category}</div>
+                  <div style="font-size:12px; color:#475569;">เหตุผล: ${item.explain}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `
+      },
+      {
+        id: "part3",
+        partNo: 3,
+        title: "ตอนที่ 3: ถูก - ผิด",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#F5F3FF; border-left:4px solid #8B5CF6; padding:6px 10px; margin-bottom:10px;">
+              ตอนที่ 3: ถูก - ผิด (5 ข้อ ข้อละ 1 คะแนน = 5 คะแนน)
+            </div>
+            <div style="font-size:13px; color:#334155; margin-bottom:8px;">คำชี้แจง: ทำเครื่องหมาย ✓ หน้าข้อความที่ถูก หรือ ✕ หน้าข้อความที่ผิด</div>
+            ${PART3_DATA.map((item, idx) => `
+              <div style="margin-bottom:10px; display:flex; gap:10px; align-items:flex-start;">
+                <span style="display:inline-block; min-width:56px; font-weight:700;">( ...... )</span>
+                <span><strong>${idx + 1}.</strong> ${item.text}</span>
+              </div>
+            `).join("")}
+          </div>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#ECFDF5; border-left:4px solid #10B981; padding:6px 10px; margin-bottom:10px;">
+              เฉลยตอนที่ 3: ถูก - ผิด (5 คะแนน)
+            </div>
+            ${PART3_DATA.map((item, idx) => `
+              <div style="margin-bottom:8px; padding:6px 8px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px;">
+                <div><strong>${idx + 1}.</strong> ${item.text}</div>
+                <div style="color:${item.answer ? '#047857' : '#BE123C'}; font-weight:700;">เฉลย: ${item.answer ? '✓ ถูก' : '✕ ผิด'}</div>
+                <div style="font-size:12px; color:#475569;">เหตุผล: ${item.explain}</div>
+              </div>
+            `).join("")}
+          </div>
+        `
+      },
+      {
+        id: "part4",
+        partNo: 4,
+        title: "ตอนที่ 4: เติมคำในช่องว่าง",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#F0F9FF; border-left:4px solid #0284C7; padding:6px 10px; margin-bottom:10px;">
+              ตอนที่ 4: เติมคำในช่องว่าง (5 ข้อ ข้อละ 1 คะแนน = 5 คะแนน)
+            </div>
+            <div style="border:1px dashed #0284C7; background:#F8FAFC; padding:8px; border-radius:6px; margin-bottom:10px; font-size:13px;">
+              <strong>คลังคำ:</strong> ${PART4_WORDBANK.join("  |  ")}
+            </div>
+            ${PART4_DATA.map((item) => `
+              <div style="margin-bottom:11px; line-height:1.8;">
+                ${item.before} <span style="display:inline-block; min-width:120px; border-bottom:1px dotted #0F172A;">&nbsp;</span> ${item.after}
+              </div>
+            `).join("")}
+          </div>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#ECFDF5; border-left:4px solid #10B981; padding:6px 10px; margin-bottom:10px;">
+              เฉลยตอนที่ 4: เติมคำในช่องว่าง (5 คะแนน)
+            </div>
+            ${PART4_DATA.map((item) => `
+              <div style="margin-bottom:9px; line-height:1.7;">
+                ${item.before} <strong style="color:#047857; text-decoration:underline; padding:0 4px;">${item.answer}</strong> ${item.after}
+              </div>
+            `).join("")}
+          </div>
+        `
+      },
+      {
+        id: "part5",
+        partNo: 5,
+        title: "ตอนที่ 5: โยงเส้นจับคู่",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#FFFBEB; border-left:4px solid #F59E0B; padding:6px 10px; margin-bottom:10px;">
+              ตอนที่ 5: โยงเส้นจับคู่ (5 คู่ คู่ละ 1 คะแนน = 5 คะแนน)
+            </div>
+            <div style="font-size:13px; color:#334155; margin-bottom:10px;">คำชี้แจง: โยงเส้นจับคู่ข้อความฝั่งซ้ายและฝั่งขวาที่มีความสัมพันธ์กัน</div>
+            <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
+              <tbody>
+                ${PART5_PAIRS.map((leftItem, idx) => {
+                  const rightItem = PART5_RIGHT_ORDER[idx];
+                  const letter = String.fromCharCode(3585 + idx);
+                  return `
+                    <tr>
+                      <td style="padding:10px 6px; width:44%; border-bottom:1px solid #E2E8F0;">${leftItem.left}</td>
+                      <td style="padding:10px 6px; width:12%; text-align:center; border-bottom:1px solid #E2E8F0;">● &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ●</td>
+                      <td style="padding:10px 6px; width:44%; border-bottom:1px solid #E2E8F0;"><strong>${letter}.</strong> ${rightItem.right}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-block" style="margin-bottom: 18px;">
+            <div style="font-weight:700; font-size:15px; background:#ECFDF5; border-left:4px solid #10B981; padding:6px 10px; margin-bottom:10px;">
+              เฉลยตอนที่ 5: โยงเส้นจับคู่ (5 คะแนน)
+            </div>
+            ${PART5_PAIRS.map((item) => `
+              <div style="margin-bottom:8px; padding:6px 8px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px;">
+                <strong>${item.left}</strong> <span style="color:#047857; font-weight:700;">⟷ ${item.right}</span>
+              </div>
+            `).join("")}
+          </div>
+        `
+      }
+    ];
+
+    // สถานะ Print Studio ตามสัญญาโค้ดบังคับ
+    let selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));
+    let pageBreakPerPart = true;
+    let currentPrintMode = "student"; // "student" | "teacher"
+
+    // คะแนนแต่ละตอน
+    const partScores = { part1: 0, part2: 0, part3: 0, part4: 0, part5: 0 };
+
+    // =========================================================================
+    // 4. แปลงลิงก์ Google Drive อัตโนมัติสำหรับแบนเนอร์
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return null;
+    }
+
+    function initBannerImage() {
+      const wrapper = document.getElementById("custom-banner-wrapper");
+      const img = document.getElementById("custom-banner-img");
+      const fallback = document.getElementById("fallback-banner-bg");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrapper.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
+      const thumb = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+      let triedThumb = false;
+      img.onload = () => { wrapper.classList.remove("hidden"); fallback.classList.add("hidden"); };
+      img.onerror = () => {
+        if (thumb && !triedThumb) { triedThumb = true; img.src = thumb; }
+        else { wrapper.classList.add("hidden"); fallback.classList.remove("hidden"); }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 5. ระบบเสียง Web Audio API & Toast Notification
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPref() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (s !== null) soundEnabled = s === "true";
+      } catch (e) {}
+      updateSoundUI();
+    }
+
+    function updateSoundUI() {
+      document.getElementById("sound-icon").className = soundEnabled
+        ? "fa-solid fa-volume-high text-primary"
+        : "fa-solid fa-volume-xmark text-slate-400";
+      document.getElementById("sound-label").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    }
+
+    function playSound(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(700, now + 0.06);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-slate-900 text-white border-indigo-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300",
+        danger: "bg-rose-600 text-white border-rose-400"
+      };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${styles[variant] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${variant === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. ซิงก์ข้อมูลผู้เรียนและความคืบหน้ากับ localStorage
+    // =========================================================================
+    function readSeriesStorage() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveSeriesStorage(updates) {
+      try {
+        const data = readSeriesStorage();
+        const merged = Object.assign({}, data, updates);
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(merged));
+        if (updates.studentName !== undefined) {
+          localStorage.setItem(STORAGE_KEY_STUDENT, updates.studentName);
+        }
+        if (updates.worksheet === true) {
+          localStorage.setItem(`${SERIES_ID}_worksheet_completed`, "true");
+        }
+      } catch (e) {}
+    }
+
+    function getStudentInfo() {
+      const data = readSeriesStorage();
+      let name = data.studentName || "";
+      if (!name) {
+        try { name = localStorage.getItem(STORAGE_KEY_STUDENT) || ""; } catch (e) {}
+      }
+      return {
+        name: name.trim(),
+        className: (data.studentClass || "").trim(),
+        no: (data.studentNo || "").trim()
+      };
+    }
+
+    function initStudentInputs() {
+      const info = getStudentInfo();
+      const nameEl = document.getElementById("input-student-name");
+      const classEl = document.getElementById("input-student-class");
+      const noEl = document.getElementById("input-student-no");
+      nameEl.value = info.name;
+      classEl.value = info.className;
+      noEl.value = info.no;
+
+      const onInput = () => {
+        saveSeriesStorage({
+          studentName: nameEl.value.trim(),
+          studentClass: classEl.value.trim(),
+          studentNo: noEl.value.trim()
+        });
+      };
+      nameEl.addEventListener("input", onInput);
+      classEl.addEventListener("input", onInput);
+      noEl.addEventListener("input", onInput);
+    }
+
+    function updateTotalScoreUI() {
+      const total = partScores.part1 + partScores.part2 + partScores.part3 + partScores.part4 + partScores.part5;
+      document.getElementById("top-total-score").textContent = total;
+      document.getElementById("summary-total-score").textContent = total;
+      document.getElementById("score-badge-part1").textContent = `${partScores.part1}/5`;
+      document.getElementById("score-badge-part2").textContent = `${partScores.part2}/5`;
+      document.getElementById("score-badge-part3").textContent = `${partScores.part3}/5`;
+      document.getElementById("score-badge-part4").textContent = `${partScores.part4}/5`;
+      document.getElementById("score-badge-part5").textContent = `${partScores.part5}/5`;
+
+      saveSeriesStorage({
+        worksheet: true,
+        worksheetScore: total
+      });
+    }
+
+    // =========================================================================
+    // 7. ตอนที่ 1: แบบตอบคำถามสั้น
+    // =========================================================================
+    function renderPart1() {
+      const container = document.getElementById("part1-questions");
+      container.innerHTML = PART1_DATA.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <label for="${item.id}" class="font-heading font-bold text-sm sm:text-base text-ink">
+              ${idx + 1}. ${item.q}
+            </label>
+            <button type="button" onclick="toggleHint('hint-${item.id}')"
+              class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold">
+              <i class="fa-solid fa-lightbulb mr-1"></i> คำใบ้
+            </button>
+          </div>
+          <div id="hint-${item.id}" class="hidden text-xs text-amber-800 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200">
+            💡 คำใบ้: ${item.hint}
+          </div>
+          <input id="${item.id}" type="text" placeholder="พิมพ์คำตอบที่นี่..."
+            class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-slate-200 focus:border-primary outline-none text-sm transition-all">
+          <div id="fb-${item.id}" class="hidden p-3 rounded-xl text-xs sm:text-sm font-medium"></div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleHint = function (id) {
+      document.getElementById(id).classList.toggle("hidden");
+      playSound("click");
+    };
+
+    window.checkPart1 = function () {
+      let score = 0;
+      PART1_DATA.forEach(item => {
+        const input = document.getElementById(item.id);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const val = input.value.replace(/\s+/g, "").toLowerCase();
+        const isCorrect = val.length > 0 && item.keywords.some(k => val.includes(k.replace(/\s+/g, "").toLowerCase()));
+
+        fb.classList.remove("hidden");
+        if (isCorrect) {
+          score++;
+          input.classList.remove("border-slate-200", "border-rose-400");
+          input.classList.add("border-emerald-500", "bg-emerald-50/40");
+          fb.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-100 text-emerald-900 border border-emerald-300";
+          fb.innerHTML = `✅ <strong>ถูกต้อง!</strong> เฉลย: ${item.answerText} — ${item.explain}`;
+        } else {
+          input.classList.remove("border-slate-200", "border-emerald-500");
+          input.classList.add("border-rose-400", "bg-rose-50/40");
+          fb.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-100 text-rose-900 border border-rose-300";
+          fb.innerHTML = `❌ <strong>ยังไม่ถูก</strong> เฉลยที่ถูกต้อง: <strong>${item.answerText}</strong> — ${item.explain}`;
+        }
+      });
+      partScores.part1 = score;
+      document.getElementById("part1-score-msg").innerHTML = `คะแนนตอนที่ 1: <span class="text-primary">${score} / 5 คะแนน</span>`;
+      updateTotalScoreUI();
+      playSound(score >= 3 ? "correct" : "wrong");
+      showToast(`ตรวจตอนที่ 1 แล้ว ได้ ${score} / 5 คะแนน`, score >= 3 ? "success" : "info");
+    };
+
+    window.resetPart1 = function () {
+      renderPart1();
+      partScores.part1 = 0;
+      document.getElementById("part1-score-msg").textContent = "ยังไม่ได้ตรวจคำตอบ";
+      updateTotalScoreUI();
+      playSound("click");
+    };
+
+    // =========================================================================
+    // 8. ตอนที่ 2: แบบวิเคราะห์ความสัมพันธ์/สถานการณ์ (Drag & Drop + Click)
+    // =========================================================================
+    const part2Assignments = {}; // { cardId: categoryId }
+    let selectedCardId = null;
+
+    function renderPart2() {
+      const pool = document.getElementById("part2-card-pool");
+      const zones = document.getElementById("part2-zones");
+      pool.innerHTML = "";
+      zones.innerHTML = "";
+
+      // การ์ดที่ยังไม่ถูกจัดลงกล่อง
+      PART2_DATA.forEach((item, idx) => {
+        if (!part2Assignments[item.id]) {
+          pool.appendChild(createPart2Card(item, idx));
+        }
+      });
+
+      if (pool.children.length === 0) {
+        pool.innerHTML = `<span class="text-xs text-slate-400 italic">จัดวางการ์ดครบทุกข้อแล้ว กดปุ่ม "ตรวจคำตอบตอนที่ 2" ได้เลย</span>`;
+      }
+
+      // 4 กล่องหมวดหมู่
+      PART2_CATEGORIES.forEach(cat => {
+        const zone = document.createElement("div");
+        zone.className = `drop-zone p-3.5 rounded-2xl border-2 border-dashed ${cat.color} min-h-[150px] flex flex-col gap-2 transition-all cursor-pointer`;
+        zone.setAttribute("data-cat", cat.id);
+        zone.innerHTML = `<div class="font-heading font-bold text-sm text-center pb-1.5 border-b border-current/20">${cat.label}</div>`;
+
+        const cardsWrap = document.createElement("div");
+        cardsWrap.className = "flex flex-col gap-2 flex-1";
+        PART2_DATA.forEach((item, idx) => {
+          if (part2Assignments[item.id] === cat.id) {
+            cardsWrap.appendChild(createPart2Card(item, idx));
+          }
+        });
+        zone.appendChild(cardsWrap);
+
+        // คลิกกล่องเพื่อวางการ์ดที่เลือกไว้
+        zone.addEventListener("click", () => {
+          if (selectedCardId) {
+            part2Assignments[selectedCardId] = cat.id;
+            selectedCardId = null;
+            playSound("click");
+            renderPart2();
+          }
+        });
+
+        // Drag & Drop events
+        zone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          zone.classList.add("drag-over");
+        });
+        zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+        zone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          zone.classList.remove("drag-over");
+          const cardId = e.dataTransfer.getData("text/plain");
+          if (cardId) {
+            part2Assignments[cardId] = cat.id;
+            selectedCardId = null;
+            playSound("click");
+            renderPart2();
+          }
+        });
+
+        zones.appendChild(zone);
+      });
+    }
+
+    function createPart2Card(item, idx) {
+      const card = document.createElement("div");
+      card.draggable = true;
+      const isSelected = selectedCardId === item.id;
+      card.className = `p-3 rounded-xl bg-white border-2 text-xs sm:text-sm text-ink shadow-sm cursor-pointer select-none transition-all ${
+        isSelected ? "border-primary ring-2 ring-indigo-200 scale-[1.02]" : "border-slate-200 hover:border-secondary"
+      }`;
+      card.innerHTML = `<strong class="text-primary">${idx + 1}.</strong> ${item.text}`;
+
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedCardId = selectedCardId === item.id ? null : item.id;
+        playSound("click");
+        renderPart2();
+      });
+
+      card.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", item.id);
+      });
+
+      return card;
+    }
+
+    window.checkPart2 = function () {
+      let score = 0;
+      const fbBox = document.getElementById("part2-feedback");
+      fbBox.classList.remove("hidden");
+      fbBox.innerHTML = PART2_DATA.map((item, idx) => {
+        const chosen = part2Assignments[item.id];
+        const isCorrect = chosen === item.category;
+        if (isCorrect) score++;
+        const correctCat = PART2_CATEGORIES.find(c => c.id === item.category);
+        return `
+          <div class="p-3 rounded-xl text-xs sm:text-sm border ${
+            isCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-rose-50 border-rose-300 text-rose-900"
+          }">
+            ${isCorrect ? "✅" : "❌"} <strong>ข้อ ${idx + 1}:</strong> เฉลยคือ <strong>${correctCat.label}</strong> — ${item.explain}
+          </div>
+        `;
+      }).join("");
+
+      partScores.part2 = score;
+      document.getElementById("part2-score-msg").innerHTML = `คะแนนตอนที่ 2: <span class="text-primary">${score} / 5 คะแนน</span>`;
+      updateTotalScoreUI();
+      playSound(score >= 3 ? "correct" : "wrong");
+      showToast(`ตรวจตอนที่ 2 แล้ว ได้ ${score} / 5 คะแนน`, score >= 3 ? "success" : "info");
+    };
+
+    window.resetPart2 = function () {
+      Object.keys(part2Assignments).forEach(k => delete part2Assignments[k]);
+      selectedCardId = null;
+      document.getElementById("part2-feedback").classList.add("hidden");
+      partScores.part2 = 0;
+      document.getElementById("part2-score-msg").textContent = "ยังไม่ได้ตรวจคำตอบ";
+      renderPart2();
+      updateTotalScoreUI();
+      playSound("click");
+    };
+
+    // =========================================================================
+    // 9. ตอนที่ 3: แบบถูก-ผิด (True / False)
+    // =========================================================================
+    const part3Answers = {};
+
+    function renderPart3() {
+      const container = document.getElementById("part3-questions");
+      container.innerHTML = PART3_DATA.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="font-heading font-bold text-sm sm:text-base text-ink">${idx + 1}. ${item.text}</div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="btn-${item.id}-true" onclick="selectPart3('${item.id}', true)"
+              class="flex-1 min-w-[110px] py-2.5 px-4 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-400 font-bold text-sm text-emerald-700 transition-all active:scale-95">
+              ✓ ถูก
+            </button>
+            <button type="button" id="btn-${item.id}-false" onclick="selectPart3('${item.id}', false)"
+              class="flex-1 min-w-[110px] py-2.5 px-4 rounded-xl bg-white border-2 border-slate-200 hover:border-rose-400 font-bold text-sm text-rose-700 transition-all active:scale-95">
+              ✕ ผิด
+            </button>
+          </div>
+          <div id="fb-${item.id}" class="hidden p-3 rounded-xl text-xs sm:text-sm font-medium"></div>
+        </div>
+      `).join("");
+    }
+
+    window.selectPart3 = function (qId, val) {
+      part3Answers[qId] = val;
+      const tBtn = document.getElementById(`btn-${qId}-true`);
+      const fBtn = document.getElementById(`btn-${qId}-false`);
+      tBtn.className = `flex-1 min-w-[110px] py-2.5 px-4 rounded-xl border-2 font-bold text-sm transition-all ${
+        val === true ? "bg-emerald-600 text-white border-emerald-600 shadow" : "bg-white text-emerald-700 border-slate-200"
+      }`;
+      fBtn.className = `flex-1 min-w-[110px] py-2.5 px-4 rounded-xl border-2 font-bold text-sm transition-all ${
+        val === false ? "bg-rose-600 text-white border-rose-600 shadow" : "bg-white text-rose-700 border-slate-200"
+      }`;
+      playSound("click");
+    };
+
+    window.checkPart3 = function () {
+      let score = 0;
+      PART3_DATA.forEach(item => {
+        const chosen = part3Answers[item.id];
+        const isCorrect = chosen === item.answer;
+        if (isCorrect) score++;
+        const fb = document.getElementById(`fb-${item.id}`);
+        fb.classList.remove("hidden");
+        fb.className = `p-3 rounded-xl text-xs sm:text-sm font-medium border ${
+          isCorrect ? "bg-emerald-100 text-emerald-900 border-emerald-300" : "bg-rose-100 text-rose-900 border-rose-300"
+        }`;
+        fb.innerHTML = `${isCorrect ? "✅ <strong>ถูกต้อง!</strong>" : "❌ <strong>ยังไม่ถูก</strong>"} ${item.explain}`;
+      });
+      partScores.part3 = score;
+      document.getElementById("part3-score-msg").innerHTML = `คะแนนตอนที่ 3: <span class="text-primary">${score} / 5 คะแนน</span>`;
+      updateTotalScoreUI();
+      playSound(score >= 3 ? "correct" : "wrong");
+      showToast(`ตรวจตอนที่ 3 แล้ว ได้ ${score} / 5 คะแนน`, score >= 3 ? "success" : "info");
+    };
+
+    window.resetPart3 = function () {
+      Object.keys(part3Answers).forEach(k => delete part3Answers[k]);
+      renderPart3();
+      partScores.part3 = 0;
+      document.getElementById("part3-score-msg").textContent = "ยังไม่ได้ตรวจคำตอบ";
+      updateTotalScoreUI();
+      playSound("click");
+    };
+
+    // =========================================================================
+    // 10. ตอนที่ 4: แบบเติมคำในช่องว่าง (Word Bank + พิมพ์เอง)
+    // =========================================================================
+    let activeBlankId = PART4_DATA[0].id;
+
+    function renderPart4() {
+      const wb = document.getElementById("part4-wordbank");
+      wb.innerHTML = PART4_WORDBANK.map(word => `
+        <button type="button" onclick="fillWordBank('${word}')"
+          class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-primary hover:text-white text-primary font-bold text-xs sm:text-sm border border-sky-300 shadow-sm transition-all active:scale-95">
+          ${word}
+        </button>
+      `).join("");
+
+      const container = document.getElementById("part4-questions");
+      container.innerHTML = PART4_DATA.map(item => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-sm sm:text-base text-ink leading-relaxed">
+            <span>${item.before}</span>
+            <input id="${item.id}" type="text" placeholder="เติมคำ..."
+              onfocus="activeBlankId='${item.id}'"
+              class="mx-1.5 px-3 py-1.5 w-40 sm:w-48 rounded-xl bg-white border-2 border-indigo-300 focus:border-primary outline-none font-bold text-primary text-center text-sm">
+            <span>${item.after}</span>
+          </div>
+          <div id="fb-${item.id}" class="hidden text-xs sm:text-sm font-medium px-3 py-2 rounded-xl"></div>
+        </div>
+      `).join("");
+    }
+
+    window.fillWordBank = function (word) {
+      const target = document.getElementById(activeBlankId) || document.getElementById(PART4_DATA[0].id);
+      if (target) {
+        target.value = word;
+        playSound("click");
+        // เลื่อนไปยังช่องว่างถัดไปที่ยังว่างอยู่
+        const nextEmpty = PART4_DATA.find(item => !document.getElementById(item.id).value.trim());
+        if (nextEmpty) activeBlankId = nextEmpty.id;
+      }
+    };
+
+    window.checkPart4 = function () {
+      let score = 0;
+      PART4_DATA.forEach(item => {
+        const input = document.getElementById(item.id);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const val = input.value.replace(/\s+/g, "");
+        const isCorrect = val === item.answer.replace(/\s+/g, "");
+        fb.classList.remove("hidden");
+        if (isCorrect) {
+          score++;
+          input.classList.remove("border-indigo-300", "border-rose-400");
+          input.classList.add("border-emerald-500", "bg-emerald-50");
+          fb.className = "text-xs sm:text-sm font-medium px-3 py-2 rounded-xl bg-emerald-100 text-emerald-900";
+          fb.innerHTML = `✅ ถูกต้อง! (${item.answer})`;
+        } else {
+          input.classList.remove("border-indigo-300", "border-emerald-500");
+          input.classList.add("border-rose-400", "bg-rose-50");
+          fb.className = "text-xs sm:text-sm font-medium px-3 py-2 rounded-xl bg-rose-100 text-rose-900";
+          fb.innerHTML = `❌ ยังไม่ถูก — คำตอบที่ถูกต้องคือ <strong>${item.answer}</strong>`;
+        }
+      });
+      partScores.part4 = score;
+      document.getElementById("part4-score-msg").innerHTML = `คะแนนตอนที่ 4: <span class="text-primary">${score} / 5 คะแนน</span>`;
+      updateTotalScoreUI();
+      playSound(score >= 3 ? "correct" : "wrong");
+      showToast(`ตรวจตอนที่ 4 แล้ว ได้ ${score} / 5 คะแนน`, score >= 3 ? "success" : "info");
+    };
+
+    window.resetPart4 = function () {
+      activeBlankId = PART4_DATA[0].id;
+      renderPart4();
+      partScores.part4 = 0;
+      document.getElementById("part4-score-msg").textContent = "ยังไม่ได้ตรวจคำตอบ";
+      updateTotalScoreUI();
+      playSound("click");
+    };
+
+    // =========================================================================
+    // 11. ตอนที่ 5: แบบโยงเส้นจับคู่ (Interactive SVG Line Matching)
+    // =========================================================================
+    let selectedLeftId = null;
+    const matchConnections = {}; // { leftId: rightId }
+    let part5Checked = false;
+
+    function renderPart5() {
+      const leftCol = document.getElementById("matching-left-col");
+      const rightCol = document.getElementById("matching-right-col");
+
+      leftCol.innerHTML = PART5_PAIRS.map(item => `
+        <button type="button" id="match-left-${item.id}" onclick="clickMatchLeft('${item.id}')"
+          class="w-full text-left p-3 sm:p-3.5 rounded-2xl bg-white border-2 transition-all flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold ${
+            selectedLeftId === item.id
+              ? "border-primary bg-indigo-50 ring-2 ring-indigo-200"
+              : matchConnections[item.id]
+                ? "border-cyan-400 bg-cyan-50/40"
+                : "border-slate-200 hover:border-indigo-300"
+          }">
+          <span>${item.left}</span>
+          <span class="match-dot-left w-3.5 h-3.5 rounded-full shrink-0 border-2 ${
+            selectedLeftId === item.id ? "bg-primary border-primary" : "bg-indigo-100 border-primary"
+          }"></span>
+        </button>
+      `).join("");
+
+      rightCol.innerHTML = PART5_RIGHT_ORDER.map((item, idx) => {
+        const isConnected = Object.values(matchConnections).includes(item.rightId);
+        return `
+          <button type="button" id="match-right-${item.rightId}" onclick="clickMatchRight('${item.rightId}')"
+            class="w-full text-left p-3 sm:p-3.5 rounded-2xl bg-white border-2 transition-all flex items-center gap-2 text-xs sm:text-sm font-semibold ${
+              isConnected ? "border-cyan-400 bg-cyan-50/40" : "border-slate-200 hover:border-secondary"
+            }">
+            <span class="match-dot-right w-3.5 h-3.5 rounded-full shrink-0 border-2 bg-cyan-100 border-secondary"></span>
+            <span><strong class="text-secondary">${String.fromCharCode(3585 + idx)}.</strong> ${item.right}</span>
+          </button>
+        `;
+      }).join("");
+
+      requestAnimationFrame(drawMatchingLines);
+    }
+
+    window.clickMatchLeft = function (leftId) {
+      part5Checked = false;
+      selectedLeftId = selectedLeftId === leftId ? null : leftId;
+      playSound("click");
+      renderPart5();
+    };
+
+    window.clickMatchRight = function (rightId) {
+      if (!selectedLeftId) {
+        showToast("กรุณาคลิกเลือกรายการฝั่งซ้ายก่อน แล้วจึงคลิกฝั่งขวา", "info");
+        return;
+      }
+      part5Checked = false;
+      // ลบการเชื่อมเดิมที่ใช้ rightId นี้
+      Object.keys(matchConnections).forEach(k => {
+        if (matchConnections[k] === rightId) delete matchConnections[k];
+      });
+      matchConnections[selectedLeftId] = rightId;
+      selectedLeftId = null;
+      playSound("click");
+      renderPart5();
+    };
+
+    function drawMatchingLines() {
+      const stage = document.getElementById("matching-stage");
+      const svg = document.getElementById("matching-svg");
+      if (!stage || !svg) return;
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width === 0) return;
+
+      svg.innerHTML = "";
+      Object.entries(matchConnections).forEach(([leftId, rightId]) => {
+        const leftBtn = document.getElementById(`match-left-${leftId}`);
+        const rightBtn = document.getElementById(`match-right-${rightId}`);
+        if (!leftBtn || !rightBtn) return;
+
+        const lDot = leftBtn.querySelector(".match-dot-left").getBoundingClientRect();
+        const rDot = rightBtn.querySelector(".match-dot-right").getBoundingClientRect();
+
+        const x1 = lDot.left + lDot.width / 2 - stageRect.left;
+        const y1 = lDot.top + lDot.height / 2 - stageRect.top;
+        const x2 = rDot.left + rDot.width / 2 - stageRect.left;
+        const y2 = rDot.top + rDot.height / 2 - stageRect.top;
+
+        let strokeColor = "#4F46E5";
+        if (part5Checked) {
+          const pair = PART5_PAIRS.find(p => p.id === leftId);
+          strokeColor = (pair && pair.rightId === rightId) ? "#10B981" : "#EF4444";
+        }
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+        line.setAttribute("stroke", strokeColor);
+        line.setAttribute("stroke-width", "3.5");
+        line.setAttribute("stroke-linecap", "round");
+        svg.appendChild(line);
+      });
+    }
+
+    window.checkPart5 = function () {
+      part5Checked = true;
+      let score = 0;
+      PART5_PAIRS.forEach(pair => {
+        if (matchConnections[pair.id] === pair.rightId) score++;
+      });
+      drawMatchingLines();
+
+      const fb = document.getElementById("part5-feedback");
+      fb.classList.remove("hidden");
+      fb.innerHTML = `<div class="font-heading font-bold text-primary mb-1">เฉลยคู่ที่ถูกต้อง:</div>` +
+        PART5_PAIRS.map(p => `<div>• <strong>${p.left}</strong> ⟷ <span class="text-emerald-700 font-bold">${p.right}</span></div>`).join("");
+
+      partScores.part5 = score;
+      document.getElementById("part5-score-msg").innerHTML = `คะแนนตอนที่ 5: <span class="text-primary">${score} / 5 คะแนน</span>`;
+      updateTotalScoreUI();
+      playSound(score >= 3 ? "correct" : "wrong");
+      showToast(`ตรวจตอนที่ 5 แล้ว ได้ ${score} / 5 คะแนน`, score >= 3 ? "success" : "info");
+    };
+
+    window.resetPart5 = function () {
+      Object.keys(matchConnections).forEach(k => delete matchConnections[k]);
+      selectedLeftId = null;
+      part5Checked = false;
+      document.getElementById("part5-feedback").classList.add("hidden");
+      partScores.part5 = 0;
+      document.getElementById("part5-score-msg").textContent = "ยังไม่ได้ตรวจคำตอบ";
+      renderPart5();
+      updateTotalScoreUI();
+      playSound("click");
+    };
+
+    // =========================================================================
+    // 12. ระบบ Print Studio แบบเลือกพิมพ์เฉพาะตอน (Selective Part Print)
+    // =========================================================================
+    function buildSelectedWorksheetHtml(mode = "student") {
+      const activeParts = WORKSHEET_PARTS.filter(p => selectedPrintParts.has(p.id));
+      const dynamicMaxScore = activeParts.reduce((s, p) => s + p.maxScore, 0);
+      const student = getStudentInfo();
+
+      const isTeacher = mode === "teacher";
+      const editionBadge = isTeacher
+        ? `<span style="display:inline-block; background:#DCFCE7; color:#166534; border:1px solid #86EFAC; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700;">🔑 ฉบับเฉลยครู</span>`
+        : `<span style="display:inline-block; background:#EEF2FF; color:#3730A3; border:1px solid #C7D2FE; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700;">📄 ฉบับนักเรียน</span>`;
+
+      const headerHtml = `
+        <div style="border:2px solid #1E293B; border-radius:10px; padding:12px 14px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+            <div>
+              <div style="font-size:12px; color:#475569;">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ</div>
+              <div style="font-size:18px; font-weight:700; color:#0F172A; margin-top:2px;">ใบงานวิชาสังคมศึกษา ศาสนา และวัฒนธรรม (ป.6)</div>
+              <div style="font-size:14px; font-weight:600; color:#4F46E5;">เรื่อง ความสัมพันธ์ทางเศรษฐกิจ (ตัวชี้วัด ส 3.2 ป.6/1) &nbsp; ${editionBadge}</div>
+            </div>
+            <div style="border:2px solid #0F172A; border-radius:8px; padding:6px 12px; text-align:center; min-width:110px;">
+              <div style="font-size:11px; color:#475569;">คะแนนที่ได้</div>
+              <div style="font-size:16px; font-weight:700; margin-top:2px;">....... / ${dynamicMaxScore}</div>
+            </div>
+          </div>
+          <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #94A3B8; font-size:13.5px; display:flex; flex-wrap:wrap; gap:14px;">
+            <span><strong>ชื่อ-นามสกุล:</strong> ${student.name || "..........................................................."}</span>
+            <span><strong>ชั้น:</strong> ${student.className || "ป.6/......."}</span>
+            <span><strong>เลขที่:</strong> ${student.no || ".........."}</span>
+          </div>
+        </div>
+      `;
+
+      const partsHtml = activeParts.map((part, idx) => {
+        const content = isTeacher ? part.renderTeacherHtml() : part.renderStudentHtml();
+        const shouldBreak = pageBreakPerPart && idx < activeParts.length - 1;
+        return `<div class="${shouldBreak ? "ws-page-break" : ""}">${content}</div>`;
+      }).join("");
+
+      return headerHtml + partsHtml;
+    }
+
+    function renderPrintSelectorBar() {
+      const bar = document.getElementById("print-parts-selector-bar");
+      bar.innerHTML = "";
+
+      WORKSHEET_PARTS.forEach(part => {
+        const checked = selectedPrintParts.has(part.id);
+        const label = document.createElement("label");
+        label.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer select-none border transition-all ${
+          checked
+            ? "bg-indigo-50 text-primary border-primary shadow-sm"
+            : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100"
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? "checked" : ""} class="w-4 h-4 accent-indigo-600 rounded">
+          <span>${part.title} (${part.maxScore} คะแนน)</span>
+        `;
+        label.querySelector("input").addEventListener("change", (e) => {
+          if (e.target.checked) selectedPrintParts.add(part.id);
+          else selectedPrintParts.delete(part.id);
+          playSound("click");
+          renderPrintSelectorBar();
+          renderPrintPreview();
+        });
+        bar.appendChild(label);
+      });
+
+      // อัปเดตตัวนับสด
+      const activeParts = WORKSHEET_PARTS.filter(p => selectedPrintParts.has(p.id));
+      const totalScore = activeParts.reduce((s, p) => s + p.maxScore, 0);
+      document.getElementById("print-live-counter").textContent =
+        `เลือกแล้ว ${activeParts.length} / ${WORKSHEET_PARTS.length} ตอน (รวม ${totalScore} คะแนน)`;
+    }
+
+    function renderPrintPreview() {
+      const previewContainer = document.getElementById("print-preview-container");
+      const printTarget = document.getElementById("print-render-target");
+      const btnNow = document.getElementById("btn-print-now");
+      const btnNewTab = document.getElementById("btn-print-newtab");
+      const btnDownload = document.getElementById("btn-print-download");
+
+      if (selectedPrintParts.size === 0) {
+        btnNow.disabled = true;
+        btnNewTab.disabled = true;
+        btnDownload.disabled = true;
+        printTarget.innerHTML = "";
+        previewContainer.innerHTML = `
+          <div class="max-w-lg mx-auto my-12 p-8 rounded-3xl bg-white border-2 border-dashed border-amber-300 text-center shadow-sm space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-file-circle-exclamation"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-ink">ยังไม่ได้เลือกตอนใบงาน</h3>
+            <p class="text-sm text-slate-600">
+              กรุณาเลือกใบงานอย่างน้อย 1 ตอนจากแถบด้านบนก่อนสั่งพิมพ์
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      btnNow.disabled = false;
+      btnNewTab.disabled = false;
+      btnDownload.disabled = false;
+
+      const html = buildSelectedWorksheetHtml(currentPrintMode);
+      previewContainer.innerHTML = `<div class="a4-preview-sheet">${html}</div>`;
+      printTarget.innerHTML = html;
+    }
+
+    window.openPrintStudio = function (onlyPartId = null) {
+      if (onlyPartId) {
+        selectedPrintParts = new Set([onlyPartId]);
+      } else if (selectedPrintParts.size === 0) {
+        selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));
+      }
+      document.getElementById("chk-page-break").checked = pageBreakPerPart;
+      document.getElementById("print-studio-modal").classList.remove("hidden");
+      renderPrintSelectorBar();
+      renderPrintPreview();
+      playSound("click");
+    };
+
+    function buildStandaloneHtmlDoc(bodyHtml) {
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ใบงาน ความสัมพันธ์ทางเศรษฐกิจ ป.6</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 12mm 15mm; }
+    body { font-family: 'Sarabun', sans-serif; color: #0F172A; font-size: 13.5px; line-height: 1.5; margin: 0; padding: 12px; }
+    .ws-part-block { break-inside: avoid; page-break-inside: avoid; }
+    .ws-page-break { page-break-after: always; break-after: page; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+    }
+
+    function initPrintStudioEvents() {
+      document.getElementById("btn-open-print-top").addEventListener("click", () => openPrintStudio(null));
+      document.getElementById("btn-open-print-hero").addEventListener("click", () => openPrintStudio(null));
+      document.getElementById("btn-close-print").addEventListener("click", () => {
+        document.getElementById("print-studio-modal").classList.add("hidden");
+        playSound("click");
+      });
+
+      // สลับโหมดนักเรียน / ครู
+      const btnStudent = document.getElementById("btn-mode-student");
+      const btnTeacher = document.getElementById("btn-mode-teacher");
+      btnStudent.addEventListener("click", () => {
+        currentPrintMode = "student";
+        btnStudent.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-primary text-white transition-all";
+        btnTeacher.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all";
+        playSound("click");
+        renderPrintPreview();
+      });
+      btnTeacher.addEventListener("click", () => {
+        currentPrintMode = "teacher";
+        btnTeacher.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white transition-all";
+        btnStudent.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all";
+        playSound("click");
+        renderPrintPreview();
+      });
+
+      // เลือกทั้งหมด / ล้างการเลือก / ขึ้นหน้าใหม่
+      document.getElementById("btn-select-all-parts").addEventListener("click", () => {
+        selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));
+        playSound("click");
+        renderPrintSelectorBar();
+        renderPrintPreview();
+      });
+      document.getElementById("btn-clear-all-parts").addEventListener("click", () => {
+        selectedPrintParts.clear();
+        playSound("click");
+        renderPrintSelectorBar();
+        renderPrintPreview();
+      });
+      document.getElementById("chk-page-break").addEventListener("change", (e) => {
+        pageBreakPerPart = e.target.checked;
+        playSound("click");
+        renderPrintPreview();
+      });
+
+      // (1) สั่งพิมพ์ทันที
+      document.getElementById("btn-print-now").addEventListener("click", () => {
+        if (selectedPrintParts.size === 0) return;
+        try {
+          document.getElementById("print-render-target").innerHTML = buildSelectedWorksheetHtml(currentPrintMode);
+          window.print();
+        } catch (e) {
+          showToast("ไม่สามารถเปิดหน้าต่างพิมพ์ได้ กรุณาลองใช้ปุ่ม 'เปิดแท็บใหม่พิมพ์'", "warning");
+        }
+      });
+
+      // (2) เปิดแท็บใหม่พิมพ์
+      document.getElementById("btn-print-newtab").addEventListener("click", () => {
+        if (selectedPrintParts.size === 0) return;
+        try {
+          const fullHtml = buildStandaloneHtmlDoc(buildSelectedWorksheetHtml(currentPrintMode));
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const win = window.open(url, "_blank");
+          if (win) {
+            win.addEventListener("load", () => {
+              try { win.print(); } catch (err) {}
+            });
+          } else {
+            showToast("เบราว์เซอร์บล็อกป๊อปอัป กรุณาอนุญาตหรือใช้ปุ่มดาวน์โหลด (.html)", "warning");
+          }
+        } catch (e) {
+          showToast("เกิดข้อผิดพลาดในการสร้างแท็บพิมพ์ใหม่", "warning");
+        }
+      });
+
+      // (3) ดาวน์โหลดไฟล์ (.html)
+      document.getElementById("btn-print-download").addEventListener("click", () => {
+        if (selectedPrintParts.size === 0) return;
+        try {
+          const fullHtml = buildStandaloneHtmlDoc(buildSelectedWorksheetHtml(currentPrintMode));
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ใบงาน-ความสัมพันธ์ทางเศรษฐกิจ-ป6-${currentPrintMode === "teacher" ? "เฉลยครู" : "นักเรียน"}.html`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast("ดาวน์โหลดไฟล์ใบงาน .html เรียบร้อยแล้ว!", "success");
+        } catch (e) {
+          showToast("ไม่สามารถดาวน์โหลดไฟล์ได้ในขณะนี้", "warning");
+        }
+      });
+    }
+
+    // =========================================================================
+    // 13. ระบบแท็บและการเริ่มต้นหน้าเว็บ
+    // =========================================================================
+    function initTabsAndNav() {
+      document.getElementById("nav-top-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-knowledge").href = NAV_LINKS.knowledge;
+      document.getElementById("nav-bottom-bingo").href = NAV_LINKS.game_bingo;
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => {
+            b.className = "tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 text-slate-600 hover:bg-indigo-50";
+          });
+          btn.className = "tab-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-primary text-white shadow";
+
+          document.querySelectorAll(".part-panel").forEach(p => p.classList.remove("active"));
+          document.getElementById(`panel-${targetId}`).classList.add("active");
+          playSound("click");
+          if (targetId === "part5") {
+            requestAnimationFrame(drawMatchingLines);
+          }
+        });
+      });
+
+      document.getElementById("btn-check-all").addEventListener("click", () => {
+        checkPart1();
+        checkPart2();
+        checkPart3();
+        checkPart4();
+        checkPart5();
+      });
+
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled)); } catch (e) {}
+        updateSoundUI();
+        if (soundEnabled) playSound("correct");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว 🔊" : "ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      });
+
+      window.addEventListener("resize", () => {
+        drawMatchingLines();
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBannerImage();
+      loadSoundPref();
+      initStudentInputs();
+      renderPart1();
+      renderPart2();
+      renderPart3();
+      renderPart4();
+      renderPart5();
+      initPrintStudioEvents();
+      initTabsAndNav();
+    });
+  </script>
+</body>
+</html>

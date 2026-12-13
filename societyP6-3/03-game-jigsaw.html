@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมต่อจิ๊กซอว์ความรู้: ความสัมพันธ์ทางเศรษฐกิจ ป.6 | เว็บ 3.4</title>
+
+  <!-- Google Fonts: Mali (หัวข้อ/ปุ่ม) & Sarabun (เนื้อหา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind Configuration ธีม คราม-ฟ้าไซเบอร์ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#06B6D4',
+            accent: '#8B5CF6',
+            bgbase: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            mali: ['Mali', 'cursive', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #8B5CF6;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading, button, .btn-mali {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* กระดานจิ๊กซอว์ */
+    .jigsaw-board-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .jigsaw-board-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(168px, 1fr));
+      gap: 8px;
+    }
+
+    /* การ์ดจิ๊กซอว์ 3 มิติ พร้อมเลย์เอาต์ 3x3 ภายในเพื่อไม่ให้ 4 ขอบซ้อนทับกัน */
+    .jigsaw-tile {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 4px;
+      min-height: 158px;
+      padding: 6px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .jigsaw-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px -6px rgba(79, 70, 229, 0.22);
+      border-color: #818CF8;
+    }
+
+    .jigsaw-tile.is-selected {
+      border-color: #8B5CF6 !important;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.35), 0 14px 26px -6px rgba(79, 70, 229, 0.35);
+      transform: scale(1.03);
+      z-index: 20;
+    }
+
+    .jigsaw-tile.is-drag-over {
+      border-color: #06B6D4 !important;
+      background: #ECFEFF !important;
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.35);
+      transform: scale(1.02);
+    }
+
+    .jigsaw-tile.is-hint {
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 12px 24px -6px rgba(245, 158, 11, 0.35);
+      animation: hintPulse 1.1s ease-in-out infinite;
+      z-index: 15;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes swapPop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .just-swapped {
+      animation: swapPop 0.28s ease-out;
+    }
+
+    /* ป้ายขอบแต่ละด้าน */
+    .edge-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 10px;
+      padding: 4px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 600;
+      border: 1.5px solid transparent;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .edge-outer {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      color: #A5F3FC;
+      border-color: #4F46E5;
+      font-family: 'Mali', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .edge-prompt {
+      background: #EEF2FF;
+      color: #3730A3;
+      border-color: #C7D2FE;
+    }
+
+    .edge-answer {
+      background: #ECFEFF;
+      color: #155E75;
+      border-color: #A5F3FC;
+    }
+
+    /* สถานะหลังตรวจคำตอบ */
+    .edge-correct {
+      background: #DCFCE7 !important;
+      color: #166534 !important;
+      border-color: #22C55E !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28);
+    }
+
+    .edge-wrong {
+      background: #FFE4E6 !important;
+      color: #9F1239 !important;
+      border-color: #F43F5E !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
+    }
+
+    /* Modal & Toast Animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.26s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- Canvas สำหรับพลุ Confetti เมื่อต่อจิ๊กซอว์สำเร็จ -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50 hidden"></canvas>
+
+  <!-- ==================== 1. Sticky Top Navigation Bar (Glassmorphism) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ซ้าย: ปุ่มกลับหน้าหลัก + ชื่อเกม -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a id="nav-top-portal" href="index.html"
+          class="btn-mali inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+        </a>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm sm:text-base text-ink">
+            🧩 เกมต่อจิ๊กซอว์ความรู้
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-500">
+            ความสัมพันธ์ทางเศรษฐกิจ ป.6 • เว็บ 3.4
+          </div>
+        </div>
+      </div>
+
+      <!-- ขวา: ปุ่มคลังคู่ความรู้ + ปุ่มเสียง -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-open-guide-top" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-semibold text-xs sm:text-sm border border-cyan-200 transition-all active:scale-95">
+          <i class="fa-solid fa-book-open text-secondary"></i>
+          <span class="hidden sm:inline">วิธีเล่น &amp; คลังความรู้</span>
+        </button>
+
+        <button id="btn-sound-toggle" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-xs border border-slate-200 transition-all active:scale-95">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-primary"></i>
+          <span id="sound-label" class="hidden md:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== เนื้อหาหลัก ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- ==================== 2. Hero Banner ==================== -->
+    <section class="relative rounded-3xl overflow-hidden shadow-lg border border-indigo-100 bg-gradient-to-r from-[#4F46E5] via-[#06B6D4] to-[#8B5CF6] text-white">
+      <div id="custom-banner-wrapper" class="hidden absolute inset-0 z-0">
+        <img id="custom-banner-img" alt="แบนเนอร์เกมต่อจิ๊กซอว์ความรู้ ความสัมพันธ์ทางเศรษฐกิจ ป.6" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-indigo-950/75 to-slate-900/60"></div>
+      </div>
+      <div id="fallback-banner-bg" class="absolute inset-0 z-0 cyber-grid"></div>
+
+      <div class="relative z-10 px-5 py-5 sm:px-8 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30">
+              🧩 สังคมศึกษา ศาสนา และวัฒนธรรม • ป.6
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/25 backdrop-blur-sm border border-cyan-200/40">
+              ตัวชี้วัด ส 3.2 ป.6/1
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-950/35 backdrop-blur-sm border border-white/20">
+              Edge-Matching Jigsaw
+            </span>
+          </div>
+          <h1 class="font-heading text-2xl sm:text-3xl font-bold tracking-tight">
+            เกมต่อจิ๊กซอว์ความรู้: ความสัมพันธ์ทางเศรษฐกิจ
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100">
+            โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร เสาะเล๊าะ
+          </p>
+        </div>
+
+        <!-- Inline SVG ธีมจิ๊กซอว์วงจรความสัมพันธ์ทางเศรษฐกิจ -->
+        <div class="hidden sm:flex items-center gap-3 bg-white/15 backdrop-blur-md rounded-2xl px-4 py-3 border border-white/25">
+          <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="6" y="6" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95"/>
+            <rect x="34" y="6" width="24" height="24" rx="6" fill="#67E8F9" fill-opacity="0.95"/>
+            <rect x="6" y="34" width="24" height="24" rx="6" fill="#DDD6FE" fill-opacity="0.95"/>
+            <rect x="34" y="34" width="24" height="24" rx="6" fill="#FDE047" fill-opacity="0.95"/>
+            <circle cx="32" cy="18" r="5" fill="#4F46E5"/>
+            <circle cx="18" cy="32" r="5" fill="#06B6D4"/>
+            <circle cx="46" cy="32" r="5" fill="#8B5CF6"/>
+            <circle cx="32" cy="46" r="5" fill="#0F172A"/>
+          </svg>
+          <div class="text-xs leading-relaxed">
+            <div class="font-heading font-bold text-sm text-yellow-200">วิธีต่อจิ๊กซอว์</div>
+            <div>• สังเกตแถบ <strong>"ขอบนอก"</strong> ไว้ริมกระดาน</div>
+            <div>• ต่อขอบ <strong>❓ โจทย์</strong> ชนกับ <strong>💡 คำตอบ</strong></div>
+            <div>• แตะ 2 ชิ้นเพื่อสลับ หรือลากวางทับกัน</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. แถบเลือกระดับความยาก + ปุ่มเครื่องมือ ==================== -->
+    <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-indigo-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <!-- เลือกระดับความยาก -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-500 mr-1">ขนาดตาราง:</span>
+        <button id="btn-mode-3" type="button"
+          class="px-4 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border transition-all bg-primary text-white border-primary shadow">
+          โหมดปกติ 3×3 (9 ชิ้น / 12 คู่)
+        </button>
+        <button id="btn-mode-4" type="button"
+          class="px-4 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50">
+          โหมดท้าทาย 4×4 (16 ชิ้น / 24 คู่)
+        </button>
+      </div>
+
+      <!-- ปุ่มคำใบ้ ตรวจคำตอบ คลังความรู้ เริ่มใหม่ -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-hint" type="button"
+          class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-heading font-bold text-xs sm:text-sm border border-amber-300 transition-all active:scale-95">
+          💡 ขอคำใบ้ (1 คู่)
+        </button>
+        <button id="btn-check" type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+          ✅ ตรวจคำตอบ
+        </button>
+        <button id="btn-open-bank" type="button"
+          class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-heading font-bold text-xs sm:text-sm border border-indigo-200 transition-all active:scale-95">
+          📖 คลังคู่ความรู้
+        </button>
+        <button id="btn-restart" type="button"
+          class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-heading font-bold text-xs sm:text-sm border border-rose-200 transition-all active:scale-95">
+          🔄 เริ่มใหม่
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. แผงสถิติเรียลไทม์ ==================== -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-indigo-100 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">เวลาที่ใช้</div>
+        <div id="stat-timer" class="font-heading text-xl sm:text-2xl font-bold text-secondary">00:00</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-indigo-100 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">จำนวนครั้งที่ย้าย</div>
+        <div id="stat-moves" class="font-heading text-xl sm:text-2xl font-bold text-ink">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-indigo-100 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">ขอบที่ต่อถูกต้อง</div>
+        <div id="stat-edges" class="font-heading text-xl sm:text-2xl font-bold text-emerald-600">0 / 12 คู่</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-indigo-100 text-center">
+        <div class="text-[11px] font-semibold text-slate-500">คำใบ้ที่ใช้</div>
+        <div id="stat-hints" class="font-heading text-xl sm:text-2xl font-bold text-amber-600">0 ครั้ง</div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. กระดานจิ๊กซอว์จับคู่ขอบความรู้ ==================== -->
+    <section class="bg-white/80 rounded-3xl p-4 sm:p-6 shadow-inner border border-indigo-100 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-950 inline-block"></span> ขอบนอกกระดาน</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-100 border border-indigo-300 inline-block"></span> ❓ โจทย์/คำสำคัญ</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-cyan-100 border border-cyan-300 inline-block"></span> 💡 คำอธิบาย/คำตอบ</span>
+        </div>
+        <span class="text-slate-400">เลื่อนซ้าย-ขวาได้บนจอมือถือเล็ก</span>
+      </div>
+
+      <div class="overflow-x-auto pb-2">
+        <div id="jigsaw-board" class="jigsaw-board-3">
+          <!-- Render แผ่นจิ๊กซอว์ผ่าน JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. แถบปุ่มนำทางท้ายหน้าเว็บ ==================== -->
+    <section class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
+        <a id="nav-bottom-matching" href="03-game-matching.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold text-sm border border-indigo-200 transition-all active:scale-95">
+          <span>⬅️ เกมเปิดป้ายจับคู่</span>
+        </a>
+        <a id="nav-bottom-portal" href="index.html"
+          class="btn-mali inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm border border-slate-200 transition-all active:scale-95">
+          <span>🏠 หน้าหลักบทเรียน</span>
+        </a>
+      </div>
+
+      <a id="nav-bottom-snakes" href="03-game-snakes.html"
+        class="btn-mali w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-accent to-secondary hover:opacity-95 text-white font-semibold text-sm shadow-md transition-all active:scale-95">
+        <span>เกมบันไดงูตอบคำถาม ➡️</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- ==================== Modal 1: คลังคู่ความรู้ & วิธีเล่น ==================== -->
+  <div id="modal-bank" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-indigo-100">
+      <div class="bg-gradient-to-r from-primary via-accent to-secondary text-white px-6 py-4 flex items-center justify-between">
+        <div class="font-heading font-bold text-lg flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i>
+          <span id="bank-modal-title">คลังคู่ความรู้ (12 คู่)</span>
+        </div>
+        <button id="btn-close-bank" type="button" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 flex-1">
+        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 text-xs sm:text-sm text-slate-700">
+          <strong>วิธีเล่น:</strong> แตะ 2 แผ่นเพื่อสลับตำแหน่ง หรือลากวางทับกัน จัดแผ่นที่มีแถบ <strong>"ขอบนอก"</strong> ไว้ริมกระดาน และต่อขอบ <strong>❓ โจทย์</strong> ให้ชนกับ <strong>💡 คำตอบ</strong> ที่ตรงกัน
+        </div>
+        <div id="bank-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: ยืนยันเริ่มเกมใหม่ ==================== -->
+  <div id="modal-confirm-restart" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-rotate-right"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">ยืนยันเริ่มเกมใหม่?</h3>
+          <p class="text-xs text-slate-500">ตำแหน่งชิ้นส่วน เวลา และจำนวนครั้งจะถูกรีเซ็ต</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">
+        คุณต้องการสุ่มสลับตำแหน่งแผ่นจิ๊กซอว์ใหม่และเริ่มจับเวลาใหม่ใช่หรือไม่?
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-restart" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">ยกเลิก</button>
+        <button id="btn-confirm-restart" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow">ยืนยันเริ่มใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: สรุปผลเมื่อต่อจิ๊กซอว์สำเร็จ 100% ==================== -->
+  <div id="modal-win" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-indigo-200">
+      <div class="bg-gradient-to-r from-primary via-accent to-secondary text-white px-6 py-5 text-center space-y-2">
+        <div id="win-stars" class="text-4xl tracking-widest drop-shadow">⭐⭐⭐</div>
+        <h2 class="font-heading text-2xl sm:text-3xl font-bold">ยอดเยี่ยมมาก! ต่อจิ๊กซอว์สำเร็จครบ 100% 🎉</h2>
+        <p class="text-xs sm:text-sm text-indigo-100">
+          บันทึกสถานะ <strong>"เว็บ 3.4: เกมต่อจิ๊กซอว์ความรู้ — เรียนแล้ว ✅"</strong> ลงในชุดบทเรียนเรียบร้อยแล้ว
+        </p>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-cyan-50 border border-cyan-100">
+            <div class="text-xs text-slate-500">เวลาที่ใช้</div>
+            <div id="win-time" class="font-heading text-xl font-bold text-secondary">00:00</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100">
+            <div class="text-xs text-slate-500">จำนวนครั้งที่ย้าย</div>
+            <div id="win-moves" class="font-heading text-xl font-bold text-primary">0 ครั้ง</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
+            <div class="text-xs text-slate-500">คำใบ้ที่ใช้</div>
+            <div id="win-hints" class="font-heading text-xl font-bold text-amber-600">0 ครั้ง</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-bold text-base text-ink mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-check-double text-emerald-600"></i>
+            <span>สรุปความรู้ที่ต่อสำเร็จในรอบนี้</span>
+          </h3>
+          <div id="win-summary-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btn-win-replay" type="button"
+          class="px-5 py-2.5 rounded-xl bg-primary hover:opacity-95 text-white font-heading font-bold text-sm shadow transition-all active:scale-95">
+          🔄 เล่นอีกครั้ง
+        </button>
+        <button id="btn-win-next-mode" type="button"
+          class="px-5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-heading font-bold text-sm border border-cyan-200 transition-all active:scale-95">
+          ⚡ ลองโหมด 4×4
+        </button>
+        <a id="nav-win-snakes" href="03-game-snakes.html"
+          class="btn-mali px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-bold text-sm shadow transition-all active:scale-95">
+          เกมบันไดงูตอบคำถาม ➡️
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== JavaScript หลัก ==================== -->
+  <script>
+    // =========================================================================
+    // 1. การตั้งค่าแบนเนอร์และลิงก์เชื่อมหน้าเว็บ (ประกาศบรรทัดบนสุดของ <script>)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_matching: "03-game-matching.html",
+      game_jigsaw: "03-game-jigsaw.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    const SERIES_ID = "edu_soc_euy72";
+    const STORAGE_KEY_PROGRESS = "edu_soc_euy72_progress";
+    const STORAGE_KEY_SOUND = `${SERIES_ID}_sound_enabled`;
+
+    // =========================================================================
+    // 2. คลังคู่ความรู้ 24 คู่ (ความสัมพันธ์ทางเศรษฐกิจ ป.6 100%)
+    // =========================================================================
+    const KNOWLEDGE_PAIRS = [
+      { id: 1, prompt: "หน่วยครัวเรือน", answer: "ผู้บริโภค/เจ้าของปัจจัยผลิต" },
+      { id: 2, prompt: "หน่วยธุรกิจ", answer: "ผู้ผลิตสินค้าเพื่อกำไร" },
+      { id: 3, prompt: "หน่วยรัฐบาล", answer: "จัดหาบริการสาธารณะ" },
+      { id: 4, prompt: "ที่ดิน (ปัจจัยผลิต)", answer: "ค่าเช่า" },
+      { id: 5, prompt: "ทุน (ปัจจัยผลิต)", answer: "ดอกเบี้ย" },
+      { id: 6, prompt: "แรงงาน (ปัจจัยผลิต)", answer: "ค่าจ้าง" },
+      { id: 7, prompt: "ผู้ประกอบการ", answer: "กำไร" },
+      { id: 8, prompt: "ฝากเงินออมธนาคาร", answer: "ดอกเบี้ยเงินฝาก" },
+      { id: 9, prompt: "กู้ยืมเพื่อลงทุน", answer: "ดอกเบี้ยเงินกู้" },
+      { id: 10, prompt: "ภาษี", answer: "รายได้หลักของรัฐบาล" },
+      { id: 11, prompt: "บริการสาธารณะ", answer: "ถนน โรงเรียน โรงพยาบาล" },
+      { id: 12, prompt: "การซื้อสินค้า/บริการ", answer: "รายได้ของหน่วยธุรกิจ" },
+      { id: 13, prompt: "สกุลเงินไทย", answer: "บาท" },
+      { id: 14, prompt: "สกุลเงินมาเลเซีย", answer: "ริงกิต" },
+      { id: 15, prompt: "สกุลเงินลาว", answer: "กีบ" },
+      { id: 16, prompt: "สกุลเงินเวียดนาม", answer: "ดอง" },
+      { id: 17, prompt: "สกุลเงินอินโดนีเซีย", answer: "รูเปียห์" },
+      { id: 18, prompt: "สกุลเงินสิงคโปร์", answer: "ดอลลาร์สิงคโปร์" },
+      { id: 19, prompt: "สกุลเงินฟิลิปปินส์", answer: "เปโซ" },
+      { id: 20, prompt: "สกุลเงินกัมพูชา", answer: "เรียล" },
+      { id: 21, prompt: "สกุลเงินเมียนมา", answer: "จัต" },
+      { id: 22, prompt: "สกุลเงินบรูไน", answer: "ดอลลาร์บรูไน" },
+      { id: 23, prompt: "ร้านโชห่วย", answer: "กิจการค้าปลีกในครัวเรือน" },
+      { id: 24, prompt: "ระบบเศรษฐกิจ", answer: "การผลิต บริโภค แลกเปลี่ยน" }
+    ];
+
+    const TILE_ICONS = ["🏠", "🏭", "🏛️", "🏦", "💰", "📈", "🧾", "⚙️", "🛒", "💵", "🛣️", "🏫", "🏥", "🌏", "📊", "🤝"];
+
+    // =========================================================================
+    // 3. สถานะเกม
+    // =========================================================================
+    let gridSize = 3; // 3 (3x3 = 9 ชิ้น, 12 ขอบใน) หรือ 4 (4x4 = 16 ชิ้น, 24 ขอบใน)
+    let tiles = []; // อาร์เรย์ของแผ่นจิ๊กซอว์ในตำแหน่งปัจจุบัน (0 .. gridSize*gridSize-1)
+    let activePairsCount = 12;
+    let selectedSlot = null;
+    let hintSlots = [];
+    let showValidation = false;
+    let moves = 0;
+    let hintsUsed = 0;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let timerStarted = false;
+    let gameWon = false;
+
+    // =========================================================================
+    // 4. แปลงลิงก์ Google Drive อัตโนมัติสำหรับแบนเนอร์
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return null;
+    }
+
+    function initBannerImage() {
+      const wrapper = document.getElementById("custom-banner-wrapper");
+      const img = document.getElementById("custom-banner-img");
+      const fallback = document.getElementById("fallback-banner-bg");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        wrapper.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      const id = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w2000` : BANNER_IMAGE_URL.trim();
+      const thumb = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w2000` : null;
+      let triedThumb = false;
+      img.onload = () => { wrapper.classList.remove("hidden"); fallback.classList.add("hidden"); };
+      img.onerror = () => {
+        if (thumb && !triedThumb) { triedThumb = true; img.src = thumb; }
+        else { wrapper.classList.add("hidden"); fallback.classList.remove("hidden"); }
+      };
+      img.src = primary;
+    }
+
+    // =========================================================================
+    // 5. ระบบเสียง Web Audio API & Toast Notification
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPref() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (s !== null) soundEnabled = s === "true";
+      } catch (e) {}
+      updateSoundUI();
+    }
+
+    function updateSoundUI() {
+      document.getElementById("sound-icon").className = soundEnabled
+        ? "fa-solid fa-volume-high text-primary"
+        : "fa-solid fa-volume-xmark text-slate-400";
+      document.getElementById("sound-label").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    }
+
+    function playSound(type = "select") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "select") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "swap") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(700, now + 0.09);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now); osc.stop(now + 0.11);
+        } else if (type === "hint") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === "win") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.55);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        info: "bg-slate-900 text-white border-indigo-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300"
+      };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${styles[variant] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${variant === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. บันทึกความคืบหน้าลง localStorage (edu_soc_euy72_progress)
+    // =========================================================================
+    function markJigsawCompleted() {
+      try {
+        let progress = {};
+        const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") progress = parsed;
+        }
+        progress.game_jigsaw = true;
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+        localStorage.setItem(`${SERIES_ID}_game_jigsaw_completed`, "true");
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. สร้างแผ่นจิ๊กซอว์ (Edge-Matching Generator) & Fisher-Yates Shuffle
+    // =========================================================================
+    function buildSolvedTiles(size) {
+      const total = size * size;
+      const result = [];
+      let pairIdx = 0;
+
+      // สร้างโครงสร้างแผ่นเปล่าตามตำแหน่งเฉลย (0 .. total-1)
+      for (let i = 0; i < total; i++) {
+        result.push({
+          correctSlot: i,
+          icon: TILE_ICONS[i % TILE_ICONS.length],
+          top: { type: "outer", text: "ขอบนอก" },
+          right: { type: "outer", text: "ขอบนอก" },
+          bottom: { type: "outer", text: "ขอบนอก" },
+          left: { type: "outer", text: "ขอบนอก" }
+        });
+      }
+
+      // เชื่อมขอบแนวนอน (ซ้าย <-> ขวา)
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size - 1; c++) {
+          const pair = KNOWLEDGE_PAIRS[pairIdx++];
+          const leftIdx = r * size + c;
+          const rightIdx = r * size + (c + 1);
+          result[leftIdx].right = { type: "prompt", pairId: pair.id, text: pair.prompt };
+          result[rightIdx].left = { type: "answer", pairId: pair.id, text: pair.answer };
+        }
+      }
+
+      // เชื่อมขอบแนวตั้ง (บน <-> ล่าง)
+      for (let r = 0; r < size - 1; r++) {
+        for (let c = 0; c < size; c++) {
+          const pair = KNOWLEDGE_PAIRS[pairIdx++];
+          const topIdx = r * size + c;
+          const bottomIdx = (r + 1) * size + c;
+          result[topIdx].bottom = { type: "prompt", pairId: pair.id, text: pair.prompt };
+          result[bottomIdx].top = { type: "answer", pairId: pair.id, text: pair.answer };
+        }
+      }
+
+      return result;
+    }
+
+    function shuffleTilesGuaranteedUnsolved(solved) {
+      const arr = solved.slice();
+      for (let attempt = 0; attempt < 10; attempt++) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        const alreadySolved = arr.every((t, idx) => t.correctSlot === idx);
+        if (!alreadySolved) return arr;
+      }
+      [arr[0], arr[1]] = [arr[1], arr[0]];
+      return arr;
+    }
+
+    // ตรวจสอบความถูกต้องของขอบเชื่อมต่อภายในทุกคู่
+    function evaluateBoardEdges() {
+      const edgeStatus = tiles.map(() => ({ top: null, right: null, bottom: null, left: null }));
+      let matchedPairs = 0;
+      let totalInternalPairs = 0;
+
+      // ตรวจขอบแนวนอน
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize - 1; c++) {
+          totalInternalPairs++;
+          const idxA = r * gridSize + c;
+          const idxB = r * gridSize + (c + 1);
+          const eA = tiles[idxA].right;
+          const eB = tiles[idxB].left;
+          const isMatch = eA.pairId && eB.pairId && eA.pairId === eB.pairId && eA.type !== eB.type;
+          edgeStatus[idxA].right = isMatch;
+          edgeStatus[idxB].left = isMatch;
+          if (isMatch) matchedPairs++;
+        }
+      }
+
+      // ตรวจขอบแนวตั้ง
+      for (let r = 0; r < gridSize - 1; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          totalInternalPairs++;
+          const idxA = r * gridSize + c;
+          const idxB = (r + 1) * gridSize + c;
+          const eA = tiles[idxA].bottom;
+          const eB = tiles[idxB].top;
+          const isMatch = eA.pairId && eB.pairId && eA.pairId === eB.pairId && eA.type !== eB.type;
+          edgeStatus[idxA].bottom = isMatch;
+          edgeStatus[idxB].top = isMatch;
+          if (isMatch) matchedPairs++;
+        }
+      }
+
+      return { edgeStatus, matchedPairs, totalInternalPairs };
+    }
+
+    // =========================================================================
+    // 8. เริ่มเกมใหม่, จับเวลา, และเรนเดอร์กระดาน
+    // =========================================================================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById("stat-timer").textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startNewGame(size = gridSize) {
+      gridSize = size;
+      activePairsCount = size === 3 ? 12 : 24;
+      stopTimer();
+
+      moves = 0;
+      hintsUsed = 0;
+      secondsElapsed = 0;
+      timerStarted = false;
+      selectedSlot = null;
+      hintSlots = [];
+      showValidation = false;
+      gameWon = false;
+
+      // อัปเดตปุ่มโหมด
+      document.getElementById("btn-mode-3").className = `px-4 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border transition-all ${
+        size === 3 ? "bg-primary text-white border-primary shadow" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50"
+      }`;
+      document.getElementById("btn-mode-4").className = `px-4 py-2 rounded-xl font-heading font-bold text-xs sm:text-sm border transition-all ${
+        size === 4 ? "bg-primary text-white border-primary shadow" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50"
+      }`;
+
+      const solved = buildSolvedTiles(size);
+      tiles = shuffleTilesGuaranteedUnsolved(solved);
+
+      document.getElementById("modal-win").classList.add("hidden");
+      renderBoard();
+      renderKnowledgeBankModal();
+    }
+
+    function renderEdgeHtml(edge, validState) {
+      let cls = "edge-pill ";
+      let prefix = "";
+      if (edge.type === "outer") {
+        cls += "edge-outer";
+      } else if (edge.type === "prompt") {
+        cls += "edge-prompt";
+        prefix = "❓ ";
+      } else {
+        cls += "edge-answer";
+        prefix = "💡 ";
+      }
+
+      if (showValidation && edge.type !== "outer" && validState !== null) {
+        cls += validState ? " edge-correct" : " edge-wrong";
+      }
+
+      return `<div class="${cls}">${prefix}${edge.text}</div>`;
+    }
+
+    function renderBoard(swappedPair = []) {
+      const board = document.getElementById("jigsaw-board");
+      board.className = gridSize === 3 ? "jigsaw-board-3" : "jigsaw-board-4";
+      board.innerHTML = "";
+
+      const { edgeStatus, matchedPairs, totalInternalPairs } = evaluateBoardEdges();
+
+      // อัปเดตสถิติ
+      document.getElementById("stat-timer").textContent = formatTime(secondsElapsed);
+      document.getElementById("stat-moves").textContent = moves;
+      document.getElementById("stat-edges").textContent = `${matchedPairs} / ${totalInternalPairs} คู่`;
+      document.getElementById("stat-hints").textContent = `${hintsUsed} ครั้ง`;
+
+      tiles.forEach((tile, slotIdx) => {
+        const el = document.createElement("div");
+        const isSelected = selectedSlot === slotIdx;
+        const isHint = hintSlots.includes(slotIdx);
+        const isSwapped = swappedPair.includes(slotIdx);
+        el.className = `jigsaw-tile ${isSelected ? "is-selected" : ""} ${isHint ? "is-hint" : ""} ${isSwapped ? "just-swapped" : ""}`;
+        el.draggable = !gameWon;
+        el.setAttribute("data-slot", slotIdx);
+
+        const st = edgeStatus[slotIdx];
+        el.innerHTML = `
+          <div style="grid-column: 1 / 4; grid-row: 1;">
+            ${renderEdgeHtml(tile.top, st.top)}
+          </div>
+          <div style="grid-column: 1; grid-row: 2; display:flex; align-items:center;">
+            ${renderEdgeHtml(tile.left, st.left)}
+          </div>
+          <div style="grid-column: 2; grid-row: 2;" class="flex flex-col items-center justify-center px-1">
+            <span class="text-lg leading-none" aria-hidden="true">${tile.icon}</span>
+            <span class="text-[10px] font-heading font-bold text-slate-400 mt-0.5">#${slotIdx + 1}</span>
+          </div>
+          <div style="grid-column: 3; grid-row: 2; display:flex; align-items:center;">
+            ${renderEdgeHtml(tile.right, st.right)}
+          </div>
+          <div style="grid-column: 1 / 4; grid-row: 3;">
+            ${renderEdgeHtml(tile.bottom, st.bottom)}
+          </div>
+        `;
+
+        // Tap-to-Swap
+        el.addEventListener("click", () => handleTileTap(slotIdx));
+
+        // Drag & Drop
+        el.addEventListener("dragstart", (e) => {
+          if (gameWon) return;
+          e.dataTransfer.setData("text/plain", String(slotIdx));
+          selectedSlot = slotIdx;
+        });
+        el.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          el.classList.add("is-drag-over");
+        });
+        el.addEventListener("dragleave", () => el.classList.remove("is-drag-over"));
+        el.addEventListener("drop", (e) => {
+          e.preventDefault();
+          el.classList.remove("is-drag-over");
+          const fromIdx = Number(e.dataTransfer.getData("text/plain"));
+          if (!Number.isNaN(fromIdx) && fromIdx !== slotIdx) {
+            swapTiles(fromIdx, slotIdx);
+          }
+          selectedSlot = null;
+        });
+
+        board.appendChild(el);
+      });
+    }
+
+    function handleTileTap(slotIdx) {
+      if (gameWon) return;
+      if (selectedSlot === null) {
+        selectedSlot = slotIdx;
+        playSound("select");
+        renderBoard();
+      } else if (selectedSlot === slotIdx) {
+        selectedSlot = null;
+        playSound("select");
+        renderBoard();
+      } else {
+        const fromIdx = selectedSlot;
+        selectedSlot = null;
+        swapTiles(fromIdx, slotIdx);
+      }
+    }
+
+    function swapTiles(idxA, idxB) {
+      startTimer();
+      [tiles[idxA], tiles[idxB]] = [tiles[idxB], tiles[idxA]];
+      moves++;
+      hintSlots = [];
+      playSound("swap");
+      renderBoard([idxA, idxB]);
+
+      // ตรวจสอบว่าต่อครบ 100% หรือยัง
+      const { matchedPairs, totalInternalPairs } = evaluateBoardEdges();
+      if (matchedPairs === totalInternalPairs) {
+        showValidation = true;
+        renderBoard();
+        handleWin();
+      }
+    }
+
+    // =========================================================================
+    // 9. ปุ่มคำใบ้ (1 คู่), ปุ่มตรวจคำตอบ, และหน้าสรุปผลเมื่อชนะ
+    // =========================================================================
+    function handleHint() {
+      if (gameWon) return;
+      const misplacedIdx = tiles.findIndex((t, idx) => t.correctSlot !== idx);
+      if (misplacedIdx === -1) return;
+
+      const targetSlot = tiles[misplacedIdx].correctSlot;
+      hintSlots = [misplacedIdx, targetSlot];
+      hintsUsed++;
+      selectedSlot = null;
+      playSound("hint");
+      renderBoard();
+      showToast(`💡 คำใบ้: ลองสลับช่องที่ #${misplacedIdx + 1} กับช่องที่ #${targetSlot + 1} ดูสิ!`, "warning");
+    }
+
+    function handleCheckAnswer() {
+      if (gameWon) return;
+      showValidation = true;
+      const { matchedPairs, totalInternalPairs } = evaluateBoardEdges();
+      renderBoard();
+      if (matchedPairs === totalInternalPairs) {
+        handleWin();
+      } else {
+        playSound(matchedPairs > 0 ? "correct" : "wrong");
+        showToast(`ต่อขอบถูกต้องแล้ว ${matchedPairs} / ${totalInternalPairs} คู่ (สีเขียว = ถูก, สีแดง = ยังไม่ตรง)`, "info");
+      }
+    }
+
+    function handleWin() {
+      gameWon = true;
+      stopTimer();
+      markJigsawCompleted();
+      playSound("win");
+      launchConfetti();
+
+      // คำนวณดาว 1–3 ดวง
+      const parMoves = gridSize === 3 ? 12 : 24;
+      let stars = 1;
+      if (moves <= parMoves && hintsUsed <= 1) stars = 3;
+      else if (moves <= parMoves * 1.8) stars = 2;
+
+      document.getElementById("win-stars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+      document.getElementById("win-time").textContent = formatTime(secondsElapsed);
+      document.getElementById("win-moves").textContent = `${moves} ครั้ง`;
+      document.getElementById("win-hints").textContent = `${hintsUsed} ครั้ง`;
+
+      const nextModeBtn = document.getElementById("btn-win-next-mode");
+      nextModeBtn.textContent = gridSize === 3 ? "⚡ ท้าทายโหมด 4×4" : "⚡ เล่นโหมดปกติ 3×3";
+
+      const usedPairs = KNOWLEDGE_PAIRS.slice(0, activePairsCount);
+      document.getElementById("win-summary-list").innerHTML = usedPairs.map((p, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="font-heading font-bold text-primary">${idx + 1}. ${p.prompt}</span>
+          <span class="text-secondary font-bold mx-1">↔</span>
+          <span class="text-slate-700">${p.answer}</span>
+        </div>
+      `).join("");
+
+      setTimeout(() => {
+        document.getElementById("modal-win").classList.remove("hidden");
+      }, 450);
+    }
+
+    function renderKnowledgeBankModal() {
+      const usedPairs = KNOWLEDGE_PAIRS.slice(0, activePairsCount);
+      document.getElementById("bank-modal-title").textContent = `วิธีเล่น & คลังคู่ความรู้ (${activePairsCount} คู่)`;
+      document.getElementById("bank-list").innerHTML = usedPairs.map((p, idx) => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+          <div class="font-heading font-bold text-primary">❓ ${idx + 1}. ${p.prompt}</div>
+          <div class="text-cyan-800 font-semibold mt-1">💡 ${p.answer}</div>
+        </div>
+      `).join("");
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      canvas.classList.remove("hidden");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#4F46E5", "#06B6D4", "#8B5CF6", "#F59E0B", "#10B981", "#EC4899"];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 160) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 10. ผูก Event ทั้งหมดและเริ่มต้นระบบ
+    // =========================================================================
+    function initEvents() {
+      // ลิงก์นำทางจาก NAV_LINKS
+      document.getElementById("nav-top-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-matching").href = NAV_LINKS.game_matching;
+      document.getElementById("nav-bottom-portal").href = NAV_LINKS.portal;
+      document.getElementById("nav-bottom-snakes").href = NAV_LINKS.game_snakes;
+      document.getElementById("nav-win-snakes").href = NAV_LINKS.game_snakes;
+
+      // สลับโหมด 3x3 / 4x4
+      document.getElementById("btn-mode-3").addEventListener("click", () => {
+        playSound("select");
+        startNewGame(3);
+        showToast("เริ่มโหมดปกติ 3×3 (9 ชิ้น / 12 คู่ความรู้)", "info");
+      });
+      document.getElementById("btn-mode-4").addEventListener("click", () => {
+        playSound("select");
+        startNewGame(4);
+        showToast("เริ่มโหมดท้าทาย 4×4 (16 ชิ้น / 24 คู่ความรู้)", "info");
+      });
+
+      // ปุ่มคำใบ้ & ตรวจคำตอบ
+      document.getElementById("btn-hint").addEventListener("click", handleHint);
+      document.getElementById("btn-check").addEventListener("click", handleCheckAnswer);
+
+      // Modal คลังคู่ความรู้
+      const openBank = () => {
+        document.getElementById("modal-bank").classList.remove("hidden");
+        playSound("select");
+      };
+      document.getElementById("btn-open-guide-top").addEventListener("click", openBank);
+      document.getElementById("btn-open-bank").addEventListener("click", openBank);
+      document.getElementById("btn-close-bank").addEventListener("click", () => {
+        document.getElementById("modal-bank").classList.add("hidden");
+        playSound("select");
+      });
+
+      // Modal ยืนยันเริ่มใหม่
+      document.getElementById("btn-restart").addEventListener("click", () => {
+        document.getElementById("modal-confirm-restart").classList.remove("hidden");
+        playSound("select");
+      });
+      document.getElementById("btn-cancel-restart").addEventListener("click", () => {
+        document.getElementById("modal-confirm-restart").classList.add("hidden");
+        playSound("select");
+      });
+      document.getElementById("btn-confirm-restart").addEventListener("click", () => {
+        document.getElementById("modal-confirm-restart").classList.add("hidden");
+        playSound("swap");
+        startNewGame(gridSize);
+        showToast("สุ่มสลับแผ่นจิ๊กซอว์เริ่มใหม่เรียบร้อยแล้ว!", "info");
+      });
+
+      // ปุ่มใน Modal ชนะเกม
+      document.getElementById("btn-win-replay").addEventListener("click", () => {
+        playSound("swap");
+        startNewGame(gridSize);
+      });
+      document.getElementById("btn-win-next-mode").addEventListener("click", () => {
+        playSound("swap");
+        startNewGame(gridSize === 3 ? 4 : 3);
+      });
+
+      // ปุ่มเปิด/ปิดเสียง
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled)); } catch (e) {}
+        updateSoundUI();
+        if (soundEnabled) playSound("correct");
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว 🔊" : "ปิดเสียงเอฟเฟกต์แล้ว 🔇", "info");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBannerImage();
+      loadSoundPref();
+      initEvents();
+      startNewGame(3);
+    });
+  </script>
+</body>
+</html>
