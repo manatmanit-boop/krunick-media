@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EcoCard 3D Pro (v4.1) — ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
+  <title>EcoCard 3D Pro (v4.2) — ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
 
-  <!-- Google Fonts: Sarabun, Mali, Prompt -->
+  <!-- Google Fonts: Sarabun & Mali -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,9 +17,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Sarabun', 'Prompt', 'sans-serif'],
-            display: ['Mali', 'Prompt', 'cursive'],
-            prompt: ['Prompt', 'sans-serif'],
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Mali', 'cursive'],
           }
         }
       }
@@ -31,7 +30,6 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
   <style>
@@ -41,10 +39,9 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-    .font-mali { font-family: 'Mali', 'Prompt', cursive; }
-    .font-prompt { font-family: 'Prompt', sans-serif; }
+    .font-mali { font-family: 'Mali', cursive; }
 
-    /* Claymorphic 3D Surface */
+    /* Claymorphic 3D Card Surface */
     .clay-card {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
@@ -56,7 +53,7 @@
       box-shadow: 0 16px 34px -10px rgba(30, 41, 59, 0.16), inset 0 -3px 0 rgba(148, 163, 184, 0.25);
     }
 
-    /* 3D Glossy Clay Animal Avatar */
+    /* 3D Glossy Clay Bubble Animal Avatar */
     .avatar-3d {
       position: relative;
       border-radius: 9999px;
@@ -65,7 +62,7 @@
       justify-content: center;
       box-shadow:
         inset -5px -7px 14px rgba(0, 0, 0, 0.18),
-        inset 4px 5px 12px rgba(255, 255, 255, 0.8),
+        inset 4px 5px 12px rgba(255, 255, 255, 0.82),
         0 8px 18px -4px rgba(15, 23, 42, 0.22);
       user-select: none;
     }
@@ -77,7 +74,7 @@
       width: 46%;
       height: 23%;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.05) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.05) 100%);
       transform: rotate(-18deg);
       pointer-events: none;
     }
@@ -226,7 +223,7 @@
           E4
         </div>
         <div class="leading-tight">
-          <div class="font-mali font-bold text-base sm:text-lg text-slate-800">EcoCard <span class="text-indigo-600">3D Pro</span> <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 align-middle">v4.1</span></div>
+          <div class="font-mali font-bold text-base sm:text-lg text-slate-800">EcoCard <span class="text-indigo-600">3D Pro</span> <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 align-middle">v4.2</span></div>
           <div class="text-[10px] text-slate-500 hidden sm:block">Plickers หลายรายวิชา • กลุ่ม 2–10 ทีม • คลาวด์ออนไลน์อัตโนมัติ</div>
         </div>
       </button>
@@ -247,7 +244,7 @@
           ☁️ <span id="hdr-cloud-status" class="hidden sm:inline">คลาวด์</span>
         </button>
 
-        <button onclick="openSyncDiagnosticModal()" id="sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition max-w-[140px] sm:max-w-[210px]">
+        <button onclick="openSyncDiagnosticModal()" id="sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition max-w-[150px] sm:max-w-[210px]">
           <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
           <span id="sync-label" class="truncate">รอเชื่อมต่อ</span>
         </button>
@@ -272,17 +269,16 @@
 
     <!-- ==================== TAB 1: HOME (DASHBOARD) ==================== -->
     <section id="view-home" class="view-section space-y-6">
-      <!-- Hero Banner -->
       <div class="clay-card rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white relative overflow-hidden">
         <div class="relative z-10 max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs sm:text-sm font-bold mb-3">
-            ✨ EcoCard 3D Pro (v4.1) • ซิงก์คลาวด์อัตโนมัติทุกเครื่อง • กลุ่ม 2–10 ทีม • กล้องเสถียร 100%
+            ✨ EcoCard 3D Pro (v4.2) • ซิงก์คลาวด์อัตโนมัติทุกเครื่อง • กลุ่ม 2–10 ทีม • กล้องเสถียร 100%
           </div>
           <h1 class="font-mali font-bold text-3xl sm:text-5xl leading-tight mb-3">
             ห้องเรียนสนุกด้วย Plickers 3 มิติ
           </h1>
           <p class="text-indigo-100 text-sm sm:text-lg mb-6 leading-relaxed">
-            ฉายคำถามบนจอทีวี สแกนป้ายคำตอบนักเรียนด้วยกล้องมือถือครูแบบเรียลไทม์ รองรับหลายรายวิชาและระดับชั้น บันทึกข้อมูลบนคลาวด์เปิดใช้ได้ทุกเครื่อง และแข่งขันได้ทั้งแบบรายบุคคลหรือแบ่งกลุ่ม 2–10 ทีม
+            ฉายคำถามบนจอทีวี สแกนป้ายคำตอบนักเรียนด้วยกล้องมือถือครูแบบเรียลไทม์ รองรับหลายรายวิชาและระดับชั้น บันทึกข้อมูลบนคลาวด์ Firebase เปิดใช้ได้ทุกเครื่อง และแข่งขันได้ทั้งแบบรายบุคคลหรือแบ่งกลุ่ม 2–10 ทีม
           </p>
           <div class="flex flex-wrap gap-3">
             <button onclick="switchView('tv')" class="px-6 py-3.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition flex items-center gap-2">
@@ -306,8 +302,8 @@
             <span class="text-xs font-bold text-slate-500 uppercase">☁️ สถานะคลาวด์ออนไลน์</span>
             <button onclick="openCloudSettingsModal()" class="text-xs font-bold text-indigo-600 hover:underline">ตั้งค่า</button>
           </div>
-          <div id="dash-cloud-title" class="font-mali font-bold text-lg text-slate-800">บันทึกในเครื่อง (Local)</div>
-          <p id="dash-cloud-sub" class="text-xs text-slate-500">เชื่อมต่อ Firebase หรือ Google Sheets เพื่อเปิดใช้ได้ทุกเครื่อง</p>
+          <div id="dash-cloud-title" class="font-mali font-bold text-lg text-slate-800">🔥 Firebase Realtime DB</div>
+          <p id="dash-cloud-sub" class="text-xs text-slate-500">กำลังเชื่อมต่อคลาวด์โรงเรียน...</p>
         </div>
 
         <div class="clay-card rounded-3xl p-5 flex flex-col justify-between gap-2">
@@ -324,12 +320,12 @@
             <span class="text-xs font-bold text-slate-500 uppercase">👥 โหมดการเล่น &amp; นักเรียน</span>
             <button onclick="switchView('students')" class="text-xs font-bold text-indigo-600 hover:underline">จัดกลุ่ม</button>
           </div>
-          <div id="dash-mode-title" class="font-mali font-bold text-lg text-emerald-700">โหมดรายบุคคล</div>
+          <div id="dash-mode-title" class="font-mali font-bold text-lg text-emerald-700">👤 โหมดรายบุคคล</div>
           <p id="dash-mode-sub" class="text-xs text-slate-500">นักเรียน 12 คน • รองรับกลุ่ม 2–10 ทีม</p>
         </div>
       </div>
 
-      <!-- 4-Step Quick Guide -->
+      <!-- 4-Step Guide -->
       <div class="clay-card rounded-3xl p-5 sm:p-6">
         <h2 class="font-mali font-bold text-xl text-slate-800 mb-4">🚀 ขั้นตอนใช้งานในห้องเรียน</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -361,24 +357,21 @@
     <section id="view-tv" class="view-section hidden space-y-4">
       <!-- TV Top Bar -->
       <div class="clay-card rounded-3xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <!-- Set Info + Mode Switch -->
         <div class="flex flex-wrap items-center gap-2">
           <span id="tv-set-pill" class="px-3 py-1.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-xs sm:text-sm max-w-[260px] truncate">
             สังคมศึกษา ป.6
           </span>
 
-          <!-- Individual / Team Mode Toggle -->
           <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
             <button id="btn-mode-ind" onclick="setPlayMode('individual')" class="px-3 py-1 rounded-xl text-xs font-bold transition">👤 รายบุคคล</button>
             <button id="btn-mode-team" onclick="setPlayMode('team')" class="px-3 py-1 rounded-xl text-xs font-bold transition">👥 กลุ่ม (<span id="tv-team-cnt-lbl">4</span> ทีม)</button>
           </div>
 
           <button onclick="showPairingQRModal()" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
-            📱 QR เชื่อมมือถือ
+            📱 QR เชื่อมมือถือ (<span id="tv-room-code-lbl">XXXX</span>)
           </button>
         </div>
 
-        <!-- Timer + Demo + Ranking -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-2xl">
             <span>⏱️</span>
@@ -393,15 +386,15 @@
             <button onclick="resetTimer()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">↺</button>
           </div>
           <button onclick="simulateDemoScans()" class="px-3 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold transition">
-            🧪 จำลองสแกน (Demo)
+            🧪 จำลองสแกน
           </button>
           <button onclick="openRankingView()" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold shadow transition">
-            🏆 สรุปอันดับ Ranking
+            🏆 สรุป Ranking
           </button>
         </div>
       </div>
 
-      <!-- Team Live Scoreboard Bar (Visible only in Team Mode) -->
+      <!-- Live Team Scoreboard Bar -->
       <div id="tv-team-bar" class="hidden clay-card rounded-3xl p-3.5 sm:p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <span class="font-mali font-bold text-sm sm:text-base text-slate-800">🚩 คะแนนสะสมแต่ละกลุ่ม (เรียลไทม์)</span>
@@ -524,7 +517,7 @@
           <p id="rank-subheading" class="text-indigo-200 text-sm sm:text-base mb-4">-</p>
 
           <div id="rank-team-formula" class="hidden inline-flex bg-white/15 p-1 rounded-xl text-xs mb-6">
-            <button id="btn-rf-avg" onclick="setTeamScoreMode('avg')" class="px-3 py-1 rounded-lg font-bold">จัดอันดับตามคะแนนเฉลี่ย (ยุติธรรม)</button>
+            <button id="btn-rf-avg" onclick="setTeamScoreMode('avg')" class="px-3 py-1 rounded-lg font-bold">จัดอันดับตามคะแนนเฉลี่ย</button>
             <button id="btn-rf-sum" onclick="setTeamScoreMode('sum')" class="px-3 py-1 rounded-lg font-bold">จัดอันดับตามคะแนนรวม</button>
           </div>
 
@@ -541,9 +534,8 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: MOBILE SCANNER & REMOTE (100% FIXED CAMERA) ==================== -->
+    <!-- ==================== TAB 3: MOBILE SCANNER & REMOTE ==================== -->
     <section id="view-mobile" class="view-section hidden max-w-xl mx-auto space-y-3.5">
-      <!-- Current Question Banner -->
       <div class="clay-card rounded-3xl p-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
         <div class="flex items-center justify-between text-xs font-bold mb-1">
           <span id="mob-q-badge" class="px-2.5 py-0.5 rounded-full bg-white/20">ข้อ 1 / 12</span>
@@ -552,7 +544,7 @@
         <p id="mob-q-text" class="font-bold text-sm sm:text-base leading-snug line-clamp-2"></p>
       </div>
 
-      <!-- Camera Scanner Box (Visible <video> + Overlay <canvas> + Hidden Proc <canvas>) -->
+      <!-- Camera Scanner Box -->
       <div class="clay-card rounded-3xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-xs sm:text-sm text-slate-700">📷 กล้องสแกนการ์ด (4 ทิศทาง)</span>
@@ -562,30 +554,26 @@
           </div>
         </div>
 
-        <!-- Lens Selector Dropdown -->
         <div id="cam-device-wrap" class="hidden flex items-center gap-2">
           <label for="camDeviceSelect" class="text-[11px] font-bold text-slate-500 shrink-0">เลนส์:</label>
           <select id="camDeviceSelect" onchange="switchCameraByDeviceId(this.value)" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700"></select>
         </div>
 
-        <!-- 4:3 Live Video Container (NEVER hidden!) -->
+        <!-- 4:3 Live Video Container -->
         <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden">
-          <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-          <canvas id="camOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-          <canvas id="camProc" class="hidden"></canvas>
+          <video id="scannerVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <canvas id="arCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <canvas id="procCanvas" class="hidden"></canvas>
 
-          <!-- Placeholder overlay (hidden ONLY after video.videoWidth > 0) -->
           <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-200 bg-slate-900/90 p-4 text-center">
             <span class="text-5xl mb-2">📷</span>
             <p class="text-sm font-bold text-white">แตะปุ่ม "เปิดกล้องสแกน" ด้านบน</p>
             <p class="text-xs text-slate-400 mt-1">เอาตัวอักษรที่เลือกไว้ด้านบนสุด (A บน • B ขวา • C ล่าง • D ซ้าย)</p>
           </div>
 
-          <!-- Scan Toast -->
           <div id="scanToast" class="hidden absolute bottom-2.5 left-2.5 right-2.5 bg-emerald-600/95 text-white px-3.5 py-2 rounded-xl text-sm font-extrabold shadow-lg text-center"></div>
         </div>
 
-        <!-- Live Camera Diagnostic Bar -->
         <div id="camStatusBar" class="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
           <span id="camStatusText">สถานะกล้อง: ปิดอยู่</span>
           <span id="camResText" class="text-indigo-600"></span>
@@ -595,7 +583,7 @@
       <!-- Remote Control Panel -->
       <div class="clay-card rounded-3xl p-3.5 space-y-2">
         <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-          <span>🎮 รีโมตควบคุมจอทีวี</span>
+          <span>🎮 รีโมตควบคุมจอทีวี (ห้อง <b id="mob-room-lbl" class="text-indigo-600">XXXX</b>)</span>
           <button onclick="runPingTest()" class="text-indigo-600 hover:underline font-bold">🔔 ทดสอบ Ping</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -634,7 +622,6 @@
           </div>
         </div>
 
-        <!-- Filters -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
           <select id="q-filter-subject" onchange="renderQuestionBank()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold"></select>
           <select id="q-filter-grade" onchange="renderQuestionBank()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold"></select>
@@ -642,10 +629,8 @@
         </div>
       </div>
 
-      <!-- Question Sets Grid -->
       <div id="q-sets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- Selected Set Questions Editor -->
       <div id="q-editor-panel" class="clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -658,9 +643,8 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: STUDENTS & 2-10 TEAMS STUDIO ==================== -->
+    <!-- ==================== TAB 5: STUDENTS & 2-10 GROUPS STUDIO ==================== -->
     <section id="view-students" class="view-section hidden space-y-5">
-      <!-- Team Setup Studio (2-10 Teams) -->
       <div class="clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -673,17 +657,14 @@
           </div>
         </div>
 
-        <!-- 2..10 Quick Team Count Buttons -->
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-slate-600 mr-1">จำนวนกลุ่ม:</span>
           <div id="team-count-buttons" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Visual Team Summary Cards -->
         <div id="teams-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
       </div>
 
-      <!-- Student Roster Manager -->
       <div class="clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -768,18 +749,11 @@
 
   </main>
 
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <!-- ==================== APPLICATION SCRIPT (100% VALID SYNTAX) ==================== -->
   <script>
-    // =========================================================================
-    // 0. DEFAULT CLOUD CONFIG (v4.1: ฝังลิงก์ Firebase โรงเรียนเป็นค่าเริ่มต้น)
-    // =========================================================================
+    // ==================== 0. EMBEDDED DEFAULT FIREBASE CONFIG ====================
     const DEFAULT_FIREBASE_URL = 'https://ecocard-3d-school-default-rtdb.asia-southeast1.firebasedatabase.app';
-    const DEFAULT_CLOUD_CONFIG = {
-      provider: 'firebase',         // 'firebase' | 'gsheet' | 'none'
-      firebaseUrl: DEFAULT_FIREBASE_URL,
-      workspaceId: 'ecocard_main',  // path: /ecocard_cloud/ecocard_main/data.json
-      gsheetUrl: ''
-    };
+    const DEFAULT_WORKSPACE_ID = 'ecocard_main';
 
     function cleanBaseUrl(url) {
       return String(url || '').trim().replace(/\/+$/, '');
@@ -787,43 +761,48 @@
 
     // ==================== 1. UTILITIES ====================
     function esc(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
     function pad2(n) { return String(n).padStart(2, '0'); }
     function cardIdStr(n) { return 'P' + pad2(n); }
-    function randToken(len = 5) {
+    function randToken(len = 4) {
       const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let out = '';
       for (let i = 0; i < len; i++) out += ch[Math.floor(Math.random() * ch.length)];
       return out;
     }
 
-    // ==================== 2. 24 3D CLAY/GLOSSY ANIMAL AVATARS ====================
+    // ==================== 2. 24 CUTE 3D ANIMAL AVATARS ====================
     const ANIMALS = [
-      { id: 0,  name: 'ลูกหมา',     emoji: '🐶', bg: 'linear-gradient(145deg,#fef08a,#f59e0b)' },
-      { id: 1,  name: 'กระต่าย',    emoji: '🐰', bg: 'linear-gradient(145deg,#fce7f3,#f472b6)' },
-      { id: 2,  name: 'สิงโต',      emoji: '🦁', bg: 'linear-gradient(145deg,#fef08a,#ca8a04)' },
-      { id: 3,  name: 'แพนด้า',     emoji: '🐼', bg: 'linear-gradient(145deg,#f8fafc,#94a3b8)' },
-      { id: 4,  name: 'แมวเหมียว',  emoji: '🐱', bg: 'linear-gradient(145deg,#fed7aa,#fb923c)' },
-      { id: 5,  name: 'จิ้งจอก',    emoji: '🦊', bg: 'linear-gradient(145deg,#fdba74,#ea580c)' },
-      { id: 6,  name: 'หมี',        emoji: '🐻', bg: 'linear-gradient(145deg,#fde68a,#b45309)' },
-      { id: 7,  name: 'กบ',         emoji: '🐸', bg: 'linear-gradient(145deg,#bbf7d0,#16a34a)' },
-      { id: 8,  name: 'ลิง',        emoji: '🐵', bg: 'linear-gradient(145deg,#fcd34d,#92400e)' },
-      { id: 9,  name: 'เพนกวิน',    emoji: '🐧', bg: 'linear-gradient(145deg,#cbd5e1,#334155)' },
-      { id: 10, name: 'โคอาล่า',    emoji: '🐨', bg: 'linear-gradient(145deg,#e2e8f0,#64748b)' },
-      { id: 11, name: 'เสือ',       emoji: '🐯', bg: 'linear-gradient(145deg,#ffedd5,#ea580c)' },
-      { id: 12, name: 'ยูนิคอร์น',  emoji: '🦄', bg: 'linear-gradient(145deg,#fae8ff,#c026d3)' },
-      { id: 13, name: 'ลูกเจี๊ยบ',  emoji: '🐥', bg: 'linear-gradient(145deg,#fef9c3,#eab308)' },
-      { id: 14, name: 'หมึกยักษ์',  emoji: '🐙', bg: 'linear-gradient(145deg,#fecaca,#ef4444)' },
-      { id: 15, name: 'โลมา',       emoji: '🐬', bg: 'linear-gradient(145deg,#bae6fd,#2563eb)' },
-      { id: 16, name: 'เต่า',       emoji: '🐢', bg: 'linear-gradient(145deg,#a7f3d0,#059669)' },
-      { id: 17, name: 'นกฮูก',      emoji: '🦉', bg: 'linear-gradient(145deg,#ddd6fe,#7c3aed)' },
-      { id: 18, name: 'วัว',        emoji: '🐮', bg: 'linear-gradient(145deg,#f1f5f9,#64748b)' },
-      { id: 19, name: 'ลูกหมู',     emoji: '🐷', bg: 'linear-gradient(145deg,#fbcfe8,#db2777)' },
-      { id: 20, name: 'ผึ้งน้อย',   emoji: '🐝', bg: 'linear-gradient(145deg,#fef08a,#d97706)' },
-      { id: 21, name: 'ยีราฟ',      emoji: '🦒', bg: 'linear-gradient(145deg,#fef08a,#ea580c)' },
-      { id: 22, name: 'วาฬ',        emoji: '🐳', bg: 'linear-gradient(145deg,#bae6fd,#0284c7)' },
-      { id: 23, name: 'ไดโนเสาร์',  emoji: '🦖', bg: 'linear-gradient(145deg,#6ee7b7,#047857)' }
+      { id: 0,  name: 'สุนัข',     emoji: '🐶', bg: 'linear-gradient(145deg,#fef08a,#f59e0b)' },
+      { id: 1,  name: 'กระต่าย',   emoji: '🐰', bg: 'linear-gradient(145deg,#fce7f3,#f472b6)' },
+      { id: 2,  name: 'สิงโต',     emoji: '🦁', bg: 'linear-gradient(145deg,#fef08a,#ca8a04)' },
+      { id: 3,  name: 'แพนด้า',    emoji: '🐼', bg: 'linear-gradient(145deg,#f8fafc,#94a3b8)' },
+      { id: 4,  name: 'จิ้งจอก',   emoji: '🦊', bg: 'linear-gradient(145deg,#fdba74,#ea580c)' },
+      { id: 5,  name: 'แมว',       emoji: '🐱', bg: 'linear-gradient(145deg,#fed7aa,#fb923c)' },
+      { id: 6,  name: 'หมี',       emoji: '🐻', bg: 'linear-gradient(145deg,#fde68a,#b45309)' },
+      { id: 7,  name: 'กบ',        emoji: '🐸', bg: 'linear-gradient(145deg,#bbf7d0,#16a34a)' },
+      { id: 8,  name: 'เพนกวิน',   emoji: '🐧', bg: 'linear-gradient(145deg,#cbd5e1,#334155)' },
+      { id: 9,  name: 'นกฮูก',     emoji: '🦉', bg: 'linear-gradient(145deg,#ddd6fe,#7c3aed)' },
+      { id: 10, name: 'โคอาลา',    emoji: '🐨', bg: 'linear-gradient(145deg,#e2e8f0,#64748b)' },
+      { id: 11, name: 'เสือ',      emoji: '🐯', bg: 'linear-gradient(145deg,#ffedd5,#ea580c)' },
+      { id: 12, name: 'แฮมสเตอร์', emoji: '🐹', bg: 'linear-gradient(145deg,#fde68a,#f97316)' },
+      { id: 13, name: 'ลิง',       emoji: '🐵', bg: 'linear-gradient(145deg,#fcd34d,#92400e)' },
+      { id: 14, name: 'ช้าง',      emoji: '🐘', bg: 'linear-gradient(145deg,#bae6fd,#0284c7)' },
+      { id: 15, name: 'ยูนิคอร์น', emoji: '🦄', bg: 'linear-gradient(145deg,#fae8ff,#c026d3)' },
+      { id: 16, name: 'ลูกเจี๊ยบ', emoji: '🐥', bg: 'linear-gradient(145deg,#fef9c3,#eab308)' },
+      { id: 17, name: 'เป็ด',      emoji: '🦆', bg: 'linear-gradient(145deg,#fef08a,#d97706)' },
+      { id: 18, name: 'หมู',       emoji: '🐷', bg: 'linear-gradient(145deg,#fbcfe8,#db2777)' },
+      { id: 19, name: 'กวาง',      emoji: '🦌', bg: 'linear-gradient(145deg,#fed7aa,#9a3412)' },
+      { id: 20, name: 'ปลาวาฬ',    emoji: '🐳', bg: 'linear-gradient(145deg,#bae6fd,#0369a1)' },
+      { id: 21, name: 'โลมา',      emoji: '🐬', bg: 'linear-gradient(145deg,#bae6fd,#2563eb)' },
+      { id: 22, name: 'เต่า',      emoji: '🐢', bg: 'linear-gradient(145deg,#a7f3d0,#059669)' },
+      { id: 23, name: 'ผึ้ง',      emoji: '🐝', bg: 'linear-gradient(145deg,#fef08a,#d97706)' }
     ];
 
     function avatarHTML(id, size = 56) {
@@ -831,18 +810,18 @@
       return `<div class="avatar-3d shrink-0" style="width:${size}px;height:${size}px;background:${a.bg};font-size:${Math.round(size * 0.56)}px;" title="${esc(a.name)}">${a.emoji}</div>`;
     }
 
-    // ==================== 3. 10 TEAM THEMES ====================
+    // ==================== 3. 10 TEAM THEMES & SUBJECT/GRADE LISTS ====================
     const DEFAULT_TEAMS = [
       { id: 1,  name: 'ทีมสิงโตทอง',    emoji: '🦁', color: '#ef4444', bg: '#fef2f2', border: '#fecaca' },
       { id: 2,  name: 'ทีมโลมาฟ้า',     emoji: '🐬', color: '#3b82f6', bg: '#eff6ff', border: '#bfdbfe' },
-      { id: 3,  name: 'ทีมไดโนเขียว',   emoji: '🦖', color: '#10b981', bg: '#ecfdf5', border: '#a7f3d0' },
+      { id: 3,  name: 'ทีมเต่ามรกต',    emoji: '🐢', color: '#10b981', bg: '#ecfdf5', border: '#a7f3d0' },
       { id: 4,  name: 'ทีมผึ้งขยัน',    emoji: '🐝', color: '#f59e0b', bg: '#fffbeb', border: '#fde68a' },
       { id: 5,  name: 'ทีมยูนิคอร์น',   emoji: '🦄', color: '#8b5cf6', bg: '#f5f3ff', border: '#ddd6fe' },
       { id: 6,  name: 'ทีมกระต่ายชมพู', emoji: '🐰', color: '#ec4899', bg: '#fdf2f8', border: '#fbcfe8' },
       { id: 7,  name: 'ทีมจิ้งจอกส้ม',  emoji: '🦊', color: '#f97316', bg: '#fff7ed', border: '#fed7aa' },
       { id: 8,  name: 'ทีมเพนกวินเท่',  emoji: '🐧', color: '#06b6d4', bg: '#ecfeff', border: '#a5f3fc' },
       { id: 9,  name: 'ทีมแพนด้าน่ารัก', emoji: '🐼', color: '#64748b', bg: '#f8fafc', border: '#cbd5e1' },
-      { id: 10, name: 'ทีมเต่ามรกต',    emoji: '🐢', color: '#84cc16', bg: '#f7fee7', border: '#d9f99d' }
+      { id: 10, name: 'ทีมช้างน้อย',    emoji: '🐘', color: '#84cc16', bg: '#f7fee7', border: '#d9f99d' }
     ];
 
     const SUBJECT_LIST = [
@@ -851,7 +830,7 @@
     ];
     const GRADE_LIST = ['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6','ม.1','ม.2','ม.3','ม.4','ม.5','ม.6','อื่นๆ'];
 
-    // ==================== 4. DEFAULT QUESTION SET (12 QUESTIONS, SOCIAL STUDIES P.6 UNIT 3) ====================
+    // ==================== 4. PRE-LOADED 12 DEFAULT QUESTIONS (SOCIAL STUDIES P.6 UNIT 3) ====================
     const DEFAULT_SET_ID = 'set_soc_p6_u3';
     const DEFAULT_QUESTION_SETS = [
       {
@@ -862,7 +841,7 @@
         questions: [
           {
             topic: 'ความหมายของระบบเศรษฐกิจ',
-            question: 'ข้อใดคือความหมายของ "ระบบเศรษฐกิจ" ที่ถูกต้องที่สุด?',
+            question: '"ระบบเศรษฐกิจ" หมายถึงข้อใด?',
             choices: {
               A: 'การรวมกลุ่มกันเพื่อดำเนินกิจกรรมทางเศรษฐกิจ เช่น การผลิต การบริโภค การแลกเปลี่ยน และการกระจาย',
               B: 'การฝากเงินและถอนเงินผ่านธนาคารพาณิชย์เพียงอย่างเดียว',
@@ -874,7 +853,7 @@
           },
           {
             topic: 'รู้จักระบบเศรษฐกิจ',
-            question: 'ผู้ที่ทำหน้าที่ดำเนินกิจกรรมทางเศรษฐกิจเรียกว่าอะไร และแบ่งออกเป็นกี่ประเภท?',
+            question: 'ผู้ที่ดำเนินกิจกรรมทางเศรษฐกิจในระบบเศรษฐกิจเรียกว่าอะไร และแบ่งออกเป็นกี่ประเภท?',
             choices: {
               A: 'สถาบันการเงิน แบ่งออกเป็น 2 ประเภท',
               B: 'หน่วยเศรษฐกิจ แบ่งออกเป็น 3 ประเภท',
@@ -885,8 +864,8 @@
             explanation: 'ผู้ดำเนินกิจกรรมทางเศรษฐกิจเรียกว่า "หน่วยเศรษฐกิจ" แบ่งออกเป็น 3 ประเภท ได้แก่ หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล'
           },
           {
-            topic: 'ประเภทของหน่วยเศรษฐกิจ',
-            question: 'ข้อใดระบุประเภทของหน่วยเศรษฐกิจทั้ง 3 ประเภทได้ถูกต้องครบถ้วน?',
+            topic: 'รู้จักระบบเศรษฐกิจ',
+            question: 'ข้อใดคือหน่วยเศรษฐกิจทั้ง 3 ประเภทในระบบเศรษฐกิจ?',
             choices: {
               A: 'ผู้ผลิต ผู้บริโภค และผู้ส่งออก',
               B: 'ที่ดิน ทุน และแรงงาน',
@@ -894,115 +873,115 @@
               D: 'ธนาคาร กระทรวง และเทศบาล'
             },
             answer: 'C',
-            explanation: 'หน่วยเศรษฐกิจแบ่งออกเป็น 3 ประเภท ได้แก่ หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล'
+            explanation: 'หน่วยเศรษฐกิจทั้ง 3 ประเภท ได้แก่ หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล'
           },
           {
             topic: 'หน่วยครัวเรือน',
-            question: '"บุคคลคนเดียว หรือกลุ่มของบุคคลที่อาศัยอยู่ในครอบครัวเดียวกัน" หมายถึงหน่วยเศรษฐกิจใด?',
+            question: '"หน่วยครัวเรือน" มีความหมายตรงกับข้อใด?',
             choices: {
-              A: 'หน่วยธุรกิจ',
-              B: 'หน่วยรัฐบาล',
-              C: 'หน่วยการผลิต',
-              D: 'หน่วยครัวเรือน'
+              A: 'บุคคลคนเดียว หรือกลุ่มของบุคคลที่อาศัยอยู่ในครอบครัวเดียวกัน',
+              B: 'องค์กรของรัฐที่จัดหาสินค้าและบริการสาธารณะ',
+              C: 'ห้างร้านหรือโรงงานที่ผลิตสินค้าเพื่อแสวงหากำไร',
+              D: 'สถาบันการเงินที่รับฝากเงินและปล่อยสินเชื่อ'
             },
-            answer: 'D',
+            answer: 'A',
             explanation: 'หน่วยครัวเรือน หมายถึง บุคคลคนเดียว หรือกลุ่มของบุคคลที่อาศัยอยู่ในครอบครัวเดียวกัน'
           },
           {
             topic: 'หน่วยครัวเรือน',
-            question: 'ข้อใดคือหน้าที่สำคัญของ "หน่วยครัวเรือน" ในระบบเศรษฐกิจ?',
+            question: 'หน่วยเศรษฐกิจใดที่ทำหน้าที่เป็นทั้ง "เจ้าของปัจจัยการผลิต" และ "ผู้บริโภค"?',
             choices: {
-              A: 'เป็นเจ้าของปัจจัยการผลิต เป็นผู้บริโภค และเสียภาษีให้กับหน่วยรัฐบาล',
-              B: 'จัดหาสินค้าและบริการสาธารณะให้แก่ประชาชนโดยไม่คิดกำไร',
-              C: 'รวบรวมปัจจัยการผลิตเพื่อผลิตสินค้าและแสวงหากำไรสูงสุด',
-              D: 'จัดเก็บภาษีและบริหารเศรษฐกิจระดับประเทศ'
+              A: 'หน่วยครัวเรือน',
+              B: 'หน่วยธุรกิจ',
+              C: 'ธนาคารพาณิชย์',
+              D: 'หน่วยรัฐบาล'
             },
             answer: 'A',
-            explanation: 'หน่วยครัวเรือนทำหน้าที่เป็นทั้งเจ้าของปัจจัยการผลิต ผู้บริโภค และมีหน้าที่เสียภาษีให้กับหน่วยรัฐบาล'
+            explanation: 'หน่วยครัวเรือนทำหน้าที่เป็นทั้งเจ้าของปัจจัยการผลิตและผู้บริโภค รวมถึงเสียภาษีให้รัฐบาล'
           },
           {
             topic: 'หน่วยครัวเรือน',
-            question: 'ข้อใดคือ "ปัจจัยการผลิต" 4 อย่างที่หน่วยครัวเรือนเป็นเจ้าของ?',
+            question: 'ข้อใดคือ "ปัจจัยการผลิต" ที่หน่วยครัวเรือนเป็นเจ้าของ?',
             choices: {
               A: 'เงินฝาก ดอกเบี้ย หุ้น และพันธบัตร',
-              B: 'ที่ดิน ทุน แรงงาน และผู้ประกอบการ',
-              C: 'ภาษี ค่าเช่า ค่าจ้าง และกำไร',
-              D: 'โรงเรียน โรงพยาบาล ถนน และไฟฟ้า'
+              B: 'ภาษี ค่าเช่า ค่าจ้าง และกำไร',
+              C: 'โรงเรียน โรงพยาบาล ถนน และไฟฟ้า',
+              D: 'ที่ดิน ทุน แรงงาน และผู้ประกอบการ'
             },
-            answer: 'B',
-            explanation: 'หน่วยครัวเรือนเป็นเจ้าของปัจจัยการผลิต 4 อย่าง คือ ที่ดิน ทุน แรงงาน และผู้ประกอบการ'
+            answer: 'D',
+            explanation: 'ปัจจัยการผลิต 4 อย่าง ได้แก่ ที่ดิน ทุน แรงงาน และผู้ประกอบการ'
           },
           {
             topic: 'หน่วยธุรกิจ',
-            question: 'หน่วยเศรษฐกิจใดทำหน้าที่รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการ รวมถึงขายให้แก่ผู้บริโภค?',
+            question: 'ข้อใดคือความหมายและหน้าที่หลักของ "หน่วยธุรกิจ"?',
             choices: {
-              A: 'หน่วยครัวเรือน',
-              B: 'หน่วยรัฐบาล',
-              C: 'หน่วยธุรกิจ',
-              D: 'หน่วยสาธารณูปโภค'
+              A: 'บุคคลที่อาศัยอยู่ในบ้านเดียวกันเพื่อบริโภคสินค้า',
+              B: 'ผู้รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการ และจำหน่ายให้ผู้บริโภค',
+              C: 'องค์กรของรัฐที่จัดเก็บภาษีและสร้างถนนสาธารณะ',
+              D: 'หน่วยงานที่คุ้มครองสิทธิผู้บริโภคเพียงอย่างเดียว'
             },
-            answer: 'C',
-            explanation: 'หน่วยธุรกิจ หมายถึง หน่วยที่เป็นผู้รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการ รวมทั้งเป็นผู้ขายสินค้าและบริการให้แก่ผู้บริโภค'
+            answer: 'B',
+            explanation: 'หน่วยธุรกิจทำหน้าที่รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการ และจำหน่ายให้แก่ผู้บริโภค'
           },
           {
             topic: 'หน่วยธุรกิจ',
             question: 'เป้าหมายที่สำคัญที่สุดในการดำเนินงานของ "หน่วยธุรกิจ" คือข้อใด?',
             choices: {
-              A: 'การจัดการศึกษาและการรักษาพยาบาลให้ประชาชน',
-              B: 'การจัดเก็บภาษีเพื่อนำไปพัฒนาประเทศ',
-              C: 'การบริโภคสินค้าให้เกิดความพึงพอใจสูงสุด',
-              D: 'การแสวงหากำไรสูงสุดจากการดำเนินงาน'
+              A: 'การแจกสินค้าฟรีให้ประชาชนทุกคน',
+              B: 'การจัดเก็บภาษีเพื่อนำไปบริหารประเทศ',
+              C: 'การแสวงหากำไรสูงสุดจากการดำเนินงาน',
+              D: 'การบริโภคสินค้าให้เกิดความพึงพอใจสูงสุด'
             },
-            answer: 'D',
-            explanation: 'เป้าหมายที่สำคัญของหน่วยธุรกิจ คือ การแสวงหากำไรสูงสุดจากการดำเนินงาน และมีหน้าที่เสียภาษีให้กับหน่วยรัฐบาล'
+            answer: 'C',
+            explanation: 'เป้าหมายที่สำคัญที่สุดของหน่วยธุรกิจ คือ การแสวงหากำไรสูงสุดจากการดำเนินงาน'
           },
           {
             topic: 'หน่วยธุรกิจ',
-            question: 'ข้อใดต่อไปนี้จัดเป็นตัวอย่างของ "หน่วยธุรกิจ" ทั้งหมด?',
+            question: 'ข้อใดต่อไปนี้จัดเป็น "หน่วยธุรกิจ" ทั้งหมด?',
             choices: {
-              A: 'ร้านขายของชำ ผู้ผลิตรถยนต์ และสถาบันการเงิน',
-              B: 'โรงเรียนรัฐบาล โรงพยาบาลของรัฐ และกรมทางหลวง',
+              A: 'โรงเรียนรัฐบาล โรงพยาบาลของรัฐ และกรมทางหลวง',
+              B: 'ร้านขายของชำ โรงงานผลิตรถยนต์ และสถาบันการเงิน',
               C: 'พ่อแม่ พี่น้อง และญาติที่อาศัยอยู่ในบ้านเดียวกัน',
               D: 'กระทรวงศึกษาธิการ การไฟฟ้า และเทศบาลตำบล'
             },
-            answer: 'A',
-            explanation: 'หน่วยธุรกิจอาจมีขนาดเล็กหรือใหญ่ก็ได้ เช่น ร้านขายของชำ ผู้ผลิตรถยนต์ และสถาบันการเงิน'
-          },
-          {
-            topic: 'หน่วยรัฐบาล',
-            question: '"องค์กรของรัฐที่ทำหน้าที่จัดหาสินค้าและบริการสาธารณะให้แก่หน่วยครัวเรือนและหน่วยธุรกิจ" ตรงกับข้อใด?',
-            choices: {
-              A: 'หน่วยธุรกิจ',
-              B: 'หน่วยรัฐบาล',
-              C: 'หน่วยครัวเรือน',
-              D: 'หน่วยผู้ผลิตเอกชน'
-            },
             answer: 'B',
-            explanation: 'หน่วยรัฐบาล หมายถึง องค์กรของรัฐที่ทำหน้าที่ในการจัดหาสินค้าและบริการสาธารณะให้แก่หน่วยครัวเรือนและหน่วยธุรกิจ'
+            explanation: 'หน่วยธุรกิจอาจมีขนาดเล็กหรือใหญ่ก็ได้ เช่น ร้านขายของชำ โรงงานผลิตรถยนต์ และสถาบันการเงิน'
           },
           {
             topic: 'หน่วยรัฐบาล',
-            question: 'ข้อใดคือตัวอย่างสินค้าและบริการสาธารณะที่หน่วยรัฐบาลจัดหาให้ประชาชน?',
+            question: 'หน้าที่หลักของ "หน่วยรัฐบาล" ในระบบเศรษฐกิจคือข้อใด?',
             choices: {
-              A: 'ร้านขายของชำและร้านอาหารตามสั่ง',
-              B: 'โรงงานผลิตรถยนต์และห้างสรรพสินค้า',
-              C: 'การศึกษา การรักษาพยาบาล การคมนาคม และสาธารณูปโภคต่าง ๆ',
-              D: 'ร้านตัดผมและร้านจำหน่ายโทรศัพท์มือถือ'
-            },
-            answer: 'C',
-            explanation: 'หน่วยรัฐบาลจัดหาสินค้าและบริการสาธารณะ เช่น การศึกษา การรักษาพยาบาล การสร้างระบบการคมนาคม และสาธารณูปโภคต่าง ๆ พร้อมเก็บภาษีมาพัฒนาประเทศ'
-          },
-          {
-            topic: 'หน่วยรัฐบาล',
-            question: 'ในระบบเศรษฐกิจแบบทุนนิยมหรือเสรีนิยม หน่วยรัฐบาลมีบทบาทในการดำเนินกิจกรรมทางเศรษฐกิจอย่างไร?',
-            choices: {
-              A: 'ไม่มีบทบาทใด ๆ และไม่ต้องเก็บภาษีเลย',
-              B: 'เข้าควบคุมการผลิตสินค้าทุกชนิดทั้งหมดในประเทศ',
-              C: 'ยกเลิกหน่วยธุรกิจเอกชนทั้งหมด',
-              D: 'มีบทบาทในการดำเนินกิจกรรมทางเศรษฐกิจเพียงบางส่วน'
+              A: 'ผลิตสินค้าฟุ่มเฟือยเพื่อแสวงหากำไรสูงสุด',
+              B: 'เป็นเจ้าของแรงงานทั้งหมดในครัวเรือน',
+              C: 'บริโภคสินค้าจากห้างสรรพสินค้าเพียงอย่างเดียว',
+              D: 'จัดหาสินค้าและบริการสาธารณะ และบริหารเศรษฐกิจของประเทศ'
             },
             answer: 'D',
-            explanation: 'ในระบบเศรษฐกิจแบบทุนนิยมหรือเสรีนิยม หน่วยรัฐบาลจะมีบทบาทในการดำเนินกิจกรรมทางเศรษฐกิจเพียงบางส่วน'
+            explanation: 'หน่วยรัฐบาลทำหน้าที่จัดหาสินค้าและบริการสาธารณะ เช่น การศึกษา การรักษาพยาบาล คมนาคม และบริหารเศรษฐกิจของประเทศ'
+          },
+          {
+            topic: 'หน่วยรัฐบาล',
+            question: 'รายได้หลักที่หน่วยรัฐบาลนำมาใช้จ่ายในการบริหารและพัฒนาประเทศมาจากแหล่งใด?',
+            choices: {
+              A: 'การขายสินค้าในร้านขายของชำ',
+              B: 'การกู้ยืมเงินจากนักเรียน',
+              C: 'การจัดเก็บภาษีจากหน่วยครัวเรือนและหน่วยธุรกิจ',
+              D: 'การบริจาคจากต่างประเทศทั้งหมด'
+            },
+            answer: 'C',
+            explanation: 'รัฐบาลจัดหารายได้หลักจากการจัดเก็บภาษีจากหน่วยครัวเรือนและหน่วยธุรกิจ เพื่อนำไปบริหารและพัฒนาประเทศ'
+          },
+          {
+            topic: 'บทบาทหน้าที่ของหน่วยเศรษฐกิจ',
+            question: 'ข้อใดกล่าวถึงบทบาทหน้าที่ของหน่วยเศรษฐกิจในด้านการเสียภาษีได้ถูกต้องที่สุด?',
+            choices: {
+              A: 'ทั้งหน่วยครัวเรือนและหน่วยธุรกิจมีหน้าที่เสียภาษีให้กับหน่วยรัฐบาล',
+              B: 'เฉพาะหน่วยธุรกิจเท่านั้นที่ต้องเสียภาษี หน่วยครัวเรือนไม่ต้องเสีย',
+              C: 'หน่วยรัฐบาลต้องเสียภาษีให้กับหน่วยธุรกิจทุกปี',
+              D: 'ไม่มีหน่วยเศรษฐกิจใดที่ต้องเสียภาษีในระบบเศรษฐกิจ'
+            },
+            answer: 'A',
+            explanation: 'ทั้งหน่วยครัวเรือนและหน่วยธุรกิจต่างมีหน้าที่เสียภาษีให้กับหน่วยรัฐบาลเพื่อนำไปพัฒนาประเทศ'
           }
         ]
       }
@@ -1013,25 +992,29 @@
       { id: 'P02', name: 'ด.ญ.มะลิ หอมหวาน',    nickname: 'มะลิ',     avatar: 1,  teamId: 2 },
       { id: 'P03', name: 'ด.ช.ภูผา กล้าหาญ',    nickname: 'ภูผา',     avatar: 2,  teamId: 3 },
       { id: 'P04', name: 'ด.ญ.ใบบัว รักษ์โลก',   nickname: 'ใบบัว',    avatar: 3,  teamId: 4 },
-      { id: 'P05', name: 'ด.ช.กัปตัน รักเรียน',  nickname: 'กัปตัน',   avatar: 4,  teamId: 1 },
-      { id: 'P06', name: 'ด.ญ.น้ำใส แจ่มใส',    nickname: 'น้ำใส',    avatar: 12, teamId: 2 },
+      { id: 'P05', name: 'ด.ช.กัปตัน รักเรียน',  nickname: 'กัปตัน',   avatar: 5,  teamId: 1 },
+      { id: 'P06', name: 'ด.ญ.น้ำใส แจ่มใส',    nickname: 'น้ำใส',    avatar: 15, teamId: 2 },
       { id: 'P07', name: 'ด.ช.ปันปัน มีสุข',     nickname: 'ปันปัน',   avatar: 6,  teamId: 3 },
-      { id: 'P08', name: 'ด.ญ.ข้าวหอม สุขสันต์', nickname: 'ข้าวหอม',  avatar: 19, teamId: 4 },
+      { id: 'P08', name: 'ด.ญ.ข้าวหอม สุขสันต์', nickname: 'ข้าวหอม',  avatar: 18, teamId: 4 },
       { id: 'P09', name: 'ด.ช.ตะวัน ส่องแสง',    nickname: 'ตะวัน',    avatar: 11, teamId: 1 },
-      { id: 'P10', name: 'ด.ญ.พลอยใส งามตา',    nickname: 'พลอยใส',   avatar: 9,  teamId: 2 },
-      { id: 'P11', name: 'ด.ช.อาร์ม เก่งกล้า',    nickname: 'อาร์ม',    avatar: 23, teamId: 3 },
-      { id: 'P12', name: 'ด.ญ.ฟ้าใส ใจงาม',     nickname: 'ฟ้าใส',    avatar: 15, teamId: 4 }
+      { id: 'P10', name: 'ด.ญ.พลอยใส งามตา',    nickname: 'พลอยใส',   avatar: 8,  teamId: 2 },
+      { id: 'P11', name: 'ด.ช.อาร์ม เก่งกล้า',    nickname: 'อาร์ม',    avatar: 22, teamId: 3 },
+      { id: 'P12', name: 'ด.ญ.ฟ้าใส ใจงาม',     nickname: 'ฟ้าใส',    avatar: 21, teamId: 4 }
     ];
 
     // ==================== 5. APP STATE ====================
-    const STORAGE_KEY = 'ecocard3d_v4_pro_state';
+    const STORAGE_KEY = 'ecocard3d_v42_pro_state';
     const state = {
       view: 'home',
       soundEnabled: true,
-      roomCode: randToken(5),
-      pin: randToken(4),
-      cloud: { ...DEFAULT_CLOUD_CONFIG },
-      cloudUpdatedAt: 0,
+      roomCode: randToken(4),
+      cloud: {
+        provider: 'firebase',
+        firebaseUrl: DEFAULT_FIREBASE_URL,
+        workspaceId: DEFAULT_WORKSPACE_ID,
+        gsheetUrl: ''
+      },
+      lastSyncedAt: 0,
       questionSets: JSON.parse(JSON.stringify(DEFAULT_QUESTION_SETS)),
       activeSetId: DEFAULT_SET_ID,
       editingSetId: DEFAULT_SET_ID,
@@ -1072,9 +1055,8 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           roomCode: state.roomCode,
-          pin: state.pin,
           cloud: state.cloud,
-          cloudUpdatedAt: state.cloudUpdatedAt,
+          lastSyncedAt: state.lastSyncedAt,
           questionSets: state.questionSets,
           activeSetId: state.activeSetId,
           currentQ: state.currentQ,
@@ -1094,18 +1076,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (d.roomCode) state.roomCode = String(d.roomCode).toUpperCase();
-        if (d.pin) state.pin = String(d.pin).toUpperCase();
+        if (d.roomCode) state.roomCode = String(d.roomCode).toUpperCase().slice(0, 6);
         if (d.cloud && typeof d.cloud === 'object') {
-          state.cloud = { ...DEFAULT_CLOUD_CONFIG, ...d.cloud };
-          if (!state.cloud.firebaseUrl) state.cloud.firebaseUrl = DEFAULT_FIREBASE_URL;
-          if (!state.cloud.workspaceId) state.cloud.workspaceId = 'ecocard_main';
+          state.cloud = {
+            provider: d.cloud.provider || 'firebase',
+            firebaseUrl: cleanBaseUrl(d.cloud.firebaseUrl || DEFAULT_FIREBASE_URL),
+            workspaceId: (d.cloud.workspaceId || DEFAULT_WORKSPACE_ID).trim(),
+            gsheetUrl: String(d.cloud.gsheetUrl || '').trim()
+          };
         }
-        if (typeof d.cloudUpdatedAt === 'number') state.cloudUpdatedAt = d.cloudUpdatedAt;
+        if (typeof d.lastSyncedAt === 'number') state.lastSyncedAt = d.lastSyncedAt;
         if (Array.isArray(d.questionSets) && d.questionSets.length) state.questionSets = d.questionSets;
         if (d.activeSetId && state.questionSets.some(s => s.id === d.activeSetId)) state.activeSetId = d.activeSetId;
         state.editingSetId = state.activeSetId;
-        if (typeof d.currentQ === 'number') state.currentQ = Math.max(0, Math.min(getActiveSet().questions.length - 1, d.currentQ));
+        if (typeof d.currentQ === 'number') {
+          state.currentQ = Math.max(0, Math.min(getActiveSet().questions.length - 1, d.currentQ));
+        }
         if (d.answersByQ && typeof d.answersByQ === 'object') state.answersByQ = d.answersByQ;
         if (d.revealedByQ && typeof d.revealedByQ === 'object') state.revealedByQ = d.revealedByQ;
         if (Array.isArray(d.students) && d.students.length) state.students = d.students;
@@ -1116,23 +1102,66 @@
       } catch (e) {}
     }
 
-    // ==================== 6. WEB AUDIO API SOUNDS ====================
-    // ==================== 7. CLOUD STORAGE ENGINE v4.1 (AUTO-SYNC + SSE + SMART POLLING) ====================
+    // ==================== 6. WEB AUDIO API SOUND EFFECTS ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const tone = (freq, start, dur, wave = 'sine', vol = 0.16) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+        if (type === 'scan') { tone(880, now, 0.08, 'sine', 0.16); tone(1320, now + 0.05, 0.09, 'sine', 0.14); }
+        else if (type === 'ping') { tone(1046.5, now, 0.12, 'triangle', 0.2); tone(1568, now + 0.08, 0.18, 'triangle', 0.18); }
+        else if (type === 'next') { tone(523, now, 0.07, 'triangle', 0.12); tone(659, now + 0.06, 0.09, 'triangle', 0.12); }
+        else if (type === 'reset') { tone(440, now, 0.08, 'sawtooth', 0.08); tone(330, now + 0.08, 0.1, 'sawtooth', 0.08); }
+        else if (type === 'reveal') { [523, 659, 784, 1046].forEach((f, i) => tone(f, now + i * 0.08, 0.24, 'triangle', 0.18)); }
+        else if (type === 'fanfare') { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, now + i * 0.11, 0.32, 'triangle', 0.2)); }
+        else if (type === 'tick') { tone(700, now, 0.04, 'sine', 0.06); }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+
+    // ==================== 7. CLOUD STORAGE ENGINE (FIREBASE RTDB + GOOGLE SHEETS + SSE + POLLING) ====================
     let cloudPushTimer = null;
     const CloudStore = {
       statusText: 'กำลังเชื่อมต่อคลาวด์...',
-      lastSyncTime: '',
+      lastSyncClock: '',
       sse: null,
       pollTimer: null,
       isPushing: false,
 
       getFirebaseDataUrl() {
         const base = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
-        const ws = encodeURIComponent((state.cloud.workspaceId || 'ecocard_main').trim());
+        const ws = encodeURIComponent((state.cloud.workspaceId || DEFAULT_WORKSPACE_ID).trim());
         return `${base}/ecocard_cloud/${ws}/data.json`;
       },
 
-      nowHHMMSS() {
+      nowClock() {
         return new Date().toLocaleTimeString('th-TH', { hour12: false });
       },
 
@@ -1144,7 +1173,7 @@
           playMode: state.playMode,
           teamCount: state.teamCount,
           teams: state.teams,
-          updatedAt: state.cloudUpdatedAt || Date.now()
+          updatedAt: state.lastSyncedAt || Date.now()
         };
       },
 
@@ -1165,7 +1194,7 @@
         if (data.playMode === 'team' || data.playMode === 'individual') state.playMode = data.playMode;
         if (typeof data.teamCount === 'number') state.teamCount = Math.max(2, Math.min(10, data.teamCount));
         if (Array.isArray(data.teams) && data.teams.length === 10) state.teams = data.teams;
-        if (typeof data.updatedAt === 'number') state.cloudUpdatedAt = data.updatedAt;
+        if (typeof data.updatedAt === 'number') state.lastSyncedAt = data.updatedAt;
         saveLocal();
         return true;
       },
@@ -1174,19 +1203,18 @@
         this.stopRealtimeListeners();
         if (state.cloud.provider !== 'firebase') return;
 
-        // 1. Firebase SSE (EventSource) for instant PC <-> Tablet sync
+        // 1. Firebase SSE (EventSource)
         try {
-          const url = this.getFirebaseDataUrl();
-          this.sse = new EventSource(url);
+          this.sse = new EventSource(this.getFirebaseDataUrl());
           this.sse.addEventListener('put', (evt) => {
             try {
               const payload = JSON.parse(evt.data);
               if (payload && payload.data && typeof payload.data === 'object') {
                 const remoteTs = Number(payload.data.updatedAt) || 0;
-                if (remoteTs > state.cloudUpdatedAt && !this.isPushing) {
+                if (remoteTs > state.lastSyncedAt && !this.isPushing) {
                   if (this.applyPayload(payload.data)) {
-                    this.lastSyncTime = this.nowHHMMSS();
-                    this.statusText = `Firebase ออนไลน์ (${this.lastSyncTime})`;
+                    this.lastSyncClock = this.nowClock();
+                    this.statusText = `Firebase ออนไลน์ (${this.lastSyncClock})`;
                     this.updateUI();
                     renderActiveView();
                   }
@@ -1196,7 +1224,7 @@
           });
         } catch (e) {}
 
-        // 2. Smart Polling Fallback every 6s (catches sleeping Tablets)
+        // 2. Smart Polling Fallback every 6s
         this.pollTimer = setInterval(() => {
           if (document.visibilityState === 'visible' && !this.isPushing) {
             this.checkRemoteUpdate();
@@ -1205,7 +1233,7 @@
       },
 
       stopRealtimeListeners() {
-        if (this.sse) { try { this.sse.close(); } catch {} this.sse = null; }
+        if (this.sse) { try { this.sse.close(); } catch (e) {} this.sse = null; }
         if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
       },
 
@@ -1217,10 +1245,10 @@
           const data = await res.json();
           if (data && typeof data === 'object') {
             const remoteTs = Number(data.updatedAt) || 0;
-            if (remoteTs > state.cloudUpdatedAt) {
+            if (remoteTs > state.lastSyncedAt) {
               if (this.applyPayload(data)) {
-                this.lastSyncTime = this.nowHHMMSS();
-                this.statusText = `Firebase ออนไลน์ (${this.lastSyncTime})`;
+                this.lastSyncClock = this.nowClock();
+                this.statusText = `Firebase ออนไลน์ (${this.lastSyncClock})`;
                 this.updateUI();
                 renderActiveView();
               }
@@ -1230,7 +1258,7 @@
       },
 
       scheduleAutoSync() {
-        state.cloudUpdatedAt = Date.now();
+        state.lastSyncedAt = Date.now();
         saveLocal();
         if (state.cloud.provider === 'none') return;
         this.statusText = 'กำลังซิงก์...';
@@ -1245,12 +1273,11 @@
         this.isPushing = true;
         this.statusText = 'กำลังซิงก์...';
         this.updateUI();
-        if (!state.cloudUpdatedAt) state.cloudUpdatedAt = Date.now();
+        if (!state.lastSyncedAt) state.lastSyncedAt = Date.now();
 
         try {
           if (p === 'firebase') {
-            const url = this.getFirebaseDataUrl();
-            const res = await fetch(url, {
+            const res = await fetch(this.getFirebaseDataUrl(), {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(this.buildPayload())
@@ -1265,19 +1292,21 @@
             const res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'save', workspaceId: state.cloud.workspaceId || 'ecocard_main', data: this.buildPayload() })
+              body: JSON.stringify({ action: 'save', workspaceId: state.cloud.workspaceId || DEFAULT_WORKSPACE_ID, data: this.buildPayload() })
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
           }
-          this.lastSyncTime = this.nowHHMMSS();
-          this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncTime})` : `Google Sheets (${this.lastSyncTime})`;
+          this.lastSyncClock = this.nowClock();
+          this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncClock})` : `Google Sheets (${this.lastSyncClock})`;
           this.updateUI();
-          if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ บันทึกขึ้นคลาวด์สำเร็จ (${this.lastSyncTime})`, showConfirmButton: false, timer: 1800 });
+          if (!silent) {
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ บันทึกขึ้นคลาวด์สำเร็จ (${this.lastSyncClock})`, showConfirmButton: false, timer: 1800 });
+          }
           return { ok: true };
         } catch (err) {
-          this.statusText = 'คลาวด์ขัดข้อง (แตะตรวจ)';
+          this.statusText = 'คลาวด์ขัดข้อง';
           this.updateUI();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: err.message, showConfirmButton: false, timer: 4000 });
+          if (!silent) Swal.fire('บันทึกคลาวด์ไม่สำเร็จ', err.message, 'error');
           return { ok: false, msg: err.message };
         } finally {
           this.isPushing = false;
@@ -1303,43 +1332,43 @@
             const url = state.cloud.gsheetUrl.trim();
             if (!url) throw new Error('กรุณากรอก Google Apps Script Web App URL');
             const sep = url.includes('?') ? '&' : '?';
-            const res = await fetch(`${url}${sep}action=load&workspaceId=${encodeURIComponent(state.cloud.workspaceId || 'ecocard_main')}`, { cache: 'no-store' });
+            const res = await fetch(`${url}${sep}action=load&workspaceId=${encodeURIComponent(state.cloud.workspaceId || DEFAULT_WORKSPACE_ID)}`, { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
             data = json.data || json;
           }
 
           if (data && this.applyPayload(data)) {
-            this.lastSyncTime = this.nowHHMMSS();
-            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncTime})` : `Google Sheets (${this.lastSyncTime})`;
+            this.lastSyncClock = this.nowClock();
+            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncClock})` : `Google Sheets (${this.lastSyncClock})`;
             this.updateUI();
             renderActiveView();
-            if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ ดึงข้อมูลล่าสุดสำเร็จ (${this.lastSyncTime})`, showConfirmButton: false, timer: 1800 });
+            if (!silent) {
+              Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ ดึงข้อมูลล่าสุดสำเร็จ (${this.lastSyncClock})`, showConfirmButton: false, timer: 1800 });
+            }
             return { ok: true };
           } else if (data === null && isInitialBoot) {
-            // Cloud is completely empty (first time ever): seed default data once
+            // Only push seed data if cloud is truly empty (null)
             await this.push(true);
             return { ok: true, seeded: true };
           } else {
-            this.lastSyncTime = this.nowHHMMSS();
-            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncTime})` : `Google Sheets (${this.lastSyncTime})`;
+            this.lastSyncClock = this.nowClock();
+            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncClock})` : `Google Sheets (${this.lastSyncClock})`;
             this.updateUI();
-            if (!silent) Swal.fire('ยังไม่มีข้อมูลบนคลาวด์', 'กดปุ่ม "บันทึกข้อมูลเครื่องนี้ขึ้นคลาวด์ (Push)" เพื่ออัปโหลดชุดแรกครับ', 'info');
+            if (!silent) Swal.fire('ยังไม่มีข้อมูลบนคลาวด์', 'กด "บันทึกขึ้นคลาวด์ทันที (Push)" เพื่ออัปโหลดชุดแรกครับ', 'info');
             return { ok: true, empty: true };
           }
         } catch (err) {
           this.statusText = 'คลาวด์ขัดข้อง';
           this.updateUI();
-          if (!silent || err.message.includes('401/403')) {
-            Swal.fire('เชื่อมต่อคลาวด์ไม่สำเร็จ', err.message, 'error');
-          }
+          if (!silent) Swal.fire('เชื่อมต่อคลาวด์ไม่สำเร็จ', err.message, 'error');
           return { ok: false, msg: err.message };
         }
       },
 
       async testConnection() {
         const res = await this.pull(true, false);
-        if (res.ok) Swal.fire('✅ เชื่อมต่อสำเร็จ!', `เชื่อมต่อคลาวด์ (${state.cloud.workspaceId}) เรียบร้อยแล้ว`, 'success');
+        if (res.ok) Swal.fire('✅ เชื่อมต่อคลาวด์สำเร็จ!', `พื้นที่: ${state.cloud.workspaceId}`, 'success');
       },
 
       updateUI() {
@@ -1349,82 +1378,13 @@
       }
     };
 
-    // Smart auto-check when Tablet wakes up or tab regains focus
     window.addEventListener('focus', () => CloudStore.checkRemoteUpdate());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') CloudStore.checkRemoteUpdate();
     });
-            if (!res.ok) throw new Error(`HTTP ${res.status} (ตรวจ Firebase Rules)`);
-          } else if (p === 'gsheet') {
-            const url = state.cloud.gsheetUrl.trim();
-            if (!url) throw new Error('กรุณากรอก Google Apps Script Web App URL');
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'save', workspaceId: state.cloud.workspaceId || 'school1', data: this.buildPayload() })
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          }
-          this.statusText = p === 'firebase' ? 'Firebase ออนไลน์' : 'Google Sheets ออนไลน์';
-          this.updateUI();
-          if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '☁️ บันทึกขึ้นคลาวด์สำเร็จ!', showConfirmButton: false, timer: 1800 });
-          return { ok: true };
-        } catch (err) {
-          this.statusText = 'คลาวด์ขัดข้อง';
-          this.updateUI();
-          if (!silent) Swal.fire('บันทึกคลาวด์ไม่สำเร็จ', err.message, 'error');
-          return { ok: false, msg: err.message };
-        }
-      },
-
-      async pull(silent = false) {
-        const p = state.cloud.provider;
-        if (p === 'none') return { ok: false, msg: 'ยังไม่ได้ตั้งค่าคลาวด์' };
-        try {
-          let data = null;
-          if (p === 'firebase') {
-            const base = state.cloud.firebaseUrl.trim().replace(/\/+$/, '');
-            const ws = (state.cloud.workspaceId || 'school1').trim();
-            if (!base) throw new Error('กรุณากรอก Firebase Database URL');
-            const res = await fetch(`${base}/ecocard_v4/${encodeURIComponent(ws)}/library.json`, { cache: 'no-store' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            data = await res.json();
-          } else if (p === 'gsheet') {
-            const url = state.cloud.gsheetUrl.trim();
-            if (!url) throw new Error('กรุณากรอก Google Apps Script Web App URL');
-            const sep = url.includes('?') ? '&' : '?';
-            const res = await fetch(`${url}${sep}action=load&workspaceId=${encodeURIComponent(state.cloud.workspaceId || 'school1')}`, { cache: 'no-store' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const json = await res.json();
-            data = json.data || json;
-          }
-          this.statusText = p === 'firebase' ? 'Firebase ออนไลน์' : 'Google Sheets ออนไลน์';
-          this.updateUI();
-          if (data && this.applyPayload(data)) {
-            renderActiveView();
-            if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '☁️ ดึงข้อมูลจากคลาวด์สำเร็จ!', showConfirmButton: false, timer: 1800 });
-            return { ok: true };
-          } else {
-            if (!silent) Swal.fire('ยังไม่มีข้อมูลบนคลาวด์', 'กด "บันทึกขึ้นคลาวด์ (Push)" เพื่ออัปโหลดข้อมูลชุดแรกได้เลยครับ', 'info');
-            return { ok: true, empty: true };
-          }
-        } catch (err) {
-          this.statusText = 'คลาวด์ขัดข้อง';
-          this.updateUI();
-          if (!silent) Swal.fire('ดึงข้อมูลคลาวด์ไม่สำเร็จ', err.message, 'error');
-          return { ok: false, msg: err.message };
-        }
-      },
-
-      updateUI() {
-        const hdr = document.getElementById('hdr-cloud-status');
-        if (hdr) hdr.textContent = state.cloud.provider === 'none' ? 'คลาวด์ (Local)' : this.statusText;
-        renderDashboard();
-      }
-    };
 
     const APPS_SCRIPT_CODE = `function doGet(e) {
-  var ws = (e && e.parameter && e.parameter.workspaceId) ? e.parameter.workspaceId : 'school1';
+  var ws = (e && e.parameter && e.parameter.workspaceId) ? e.parameter.workspaceId : 'ecocard_main';
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName('EcoCardDB') || ss.insertSheet('EcoCardDB');
   var rows = sh.getDataRange().getValues();
@@ -1438,7 +1398,7 @@
 
 function doPost(e) {
   var body = JSON.parse(e.postData.contents);
-  var ws = body.workspaceId || 'school1';
+  var ws = body.workspaceId || 'ecocard_main';
   var payload = JSON.stringify({ data: body.data });
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName('EcoCardDB') || ss.insertSheet('EcoCardDB');
@@ -1468,30 +1428,24 @@ function doPost(e) {
             </div>
             <div>
               <label class="font-bold text-slate-700">รหัสพื้นที่คลาวด์ (Workspace ID)</label>
-              <input id="cl-ws" value="${esc(state.cloud.workspaceId || 'ecocard_main')}" placeholder="ecocard_main" class="w-full mt-1 px-3 py-2 border rounded-xl font-bold" />
+              <input id="cl-ws" value="${esc(state.cloud.workspaceId || DEFAULT_WORKSPACE_ID)}" class="w-full mt-1 px-3 py-2 border rounded-xl font-bold" />
             </div>
             <div id="cl-fb-box" class="${state.cloud.provider==='firebase'?'':'hidden'} space-y-1.5 p-3 rounded-xl bg-amber-50 border border-amber-200">
               <div class="flex items-center justify-between gap-2">
                 <label class="font-bold text-amber-900">Firebase Database URL</label>
-                <button id="btn-cl-reset-default" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">🔄 คืนค่าลิงก์เริ่มต้น (Firebase โรงเรียน)</button>
+                <button id="btn-cl-reset" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">🔄 รีเซ็ตเป็นค่าเริ่มต้นโรงเรียน</button>
               </div>
               <input id="cl-fb-url" type="url" value="${esc(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL)}" class="w-full px-3 py-2 border rounded-xl bg-white text-xs" />
-              <p class="text-[11px] text-amber-800">Path: <code>/ecocard_cloud/${esc(state.cloud.workspaceId || 'ecocard_main')}/data.json</code></p>
             </div>
             <div id="cl-gs-box" class="${state.cloud.provider==='gsheet'?'':'hidden'} space-y-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
               <label class="font-bold text-emerald-900">Google Apps Script Web App URL</label>
               <input id="cl-gs-url" type="url" value="${esc(state.cloud.gsheetUrl)}" placeholder="https://script.google.com/macros/s/XXXX/exec" class="w-full px-3 py-2 border rounded-xl bg-white text-xs" />
-              <div class="text-[11px] text-emerald-900 space-y-1">
-                <div><b>วิธีสร้าง:</b> Google Sheets &gt; ส่วนขยาย &gt; Apps Script &gt; วางโค้ด &gt; Deploy เป็น Web App (สิทธิ์: ทุกคน)</div>
-                <button id="btn-copy-gs" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">📋 คัดลอกโค้ด Code.gs</button>
-              </div>
+              <button id="btn-copy-gs" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">📋 คัดลอกโค้ด Code.gs</button>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t">
-              <button id="btn-cl-pull" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">⬇️ ดึงข้อมูลจากคลาวด์เดี๋ยวนี้ (Pull)</button>
-              <button id="btn-cl-push" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">☁️ บันทึกข้อมูลเครื่องนี้ขึ้นคลาวด์ (Push)</button>
               <button id="btn-cl-test" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">🔌 ทดสอบการเชื่อมต่อ</button>
-              <button id="btn-cl-backup" type="button" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">📦 สำรอง .JSON</button>
-              <label class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">📂 กู้คืน .JSON<input id="inp-cl-restore" type="file" accept=".json" class="hidden"/></label>
+              <button id="btn-cl-push" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">☁️ บันทึกขึ้นคลาวด์ทันที (Push)</button>
+              <button id="btn-cl-pull" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">⬇️ ดึงข้อมูลล่าสุดจากคลาวด์ (Pull)</button>
             </div>
           </div>`,
         showConfirmButton: false,
@@ -1505,7 +1459,7 @@ function doPost(e) {
           prov.onchange = syncVis;
           const readForm = () => {
             state.cloud.provider = prov.value;
-            state.cloud.workspaceId = document.getElementById('cl-ws').value.trim() || 'ecocard_main';
+            state.cloud.workspaceId = document.getElementById('cl-ws').value.trim() || DEFAULT_WORKSPACE_ID;
             state.cloud.firebaseUrl = cleanBaseUrl(document.getElementById('cl-fb-url').value) || DEFAULT_FIREBASE_URL;
             state.cloud.gsheetUrl = document.getElementById('cl-gs-url').value.trim();
             saveLocal();
@@ -1513,67 +1467,42 @@ function doPost(e) {
             CloudStore.updateUI();
             SyncEngine.start(SyncEngine.role);
           };
-          document.getElementById('btn-cl-reset-default').onclick = () => {
-            document.getElementById('cl-provider').value = 'firebase';
+          document.getElementById('btn-cl-reset').onclick = () => {
+            prov.value = 'firebase';
             document.getElementById('cl-fb-url').value = DEFAULT_FIREBASE_URL;
-            document.getElementById('cl-ws').value = 'ecocard_main';
+            document.getElementById('cl-ws').value = DEFAULT_WORKSPACE_ID;
             syncVis();
             readForm();
             Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คืนค่า Firebase โรงเรียนเรียบร้อย', showConfirmButton: false, timer: 1500 });
           };
           document.getElementById('btn-copy-gs').onclick = () => {
             if (navigator.clipboard) navigator.clipboard.writeText(APPS_SCRIPT_CODE);
-            Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอกโค้ด Code.gs แล้ว!', showConfirmButton: false, timer: 1600 });
+            Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอกโค้ด Code.gs แล้ว!', showConfirmButton: false, timer: 1500 });
           };
           document.getElementById('btn-cl-test').onclick = () => { readForm(); CloudStore.testConnection(); };
-          document.getElementById('btn-cl-push').onclick = () => { readForm(); state.cloudUpdatedAt = Date.now(); CloudStore.push(false); };
+          document.getElementById('btn-cl-push').onclick = () => { readForm(); state.lastSyncedAt = Date.now(); CloudStore.push(false); };
           document.getElementById('btn-cl-pull').onclick = () => { readForm(); CloudStore.pull(false, false); };
-          document.getElementById('btn-cl-backup').onclick = () => {
-            const blob = new Blob([JSON.stringify(CloudStore.buildPayload(), null, 2)], { type: 'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-            a.download = `EcoCard3D_v4.1_Backup_${state.cloud.workspaceId}.json`; a.click();
-          };
-          document.getElementById('inp-cl-restore').onchange = (e) => {
-            const f = e.target.files[0]; if (!f) return;
-            const rd = new FileReader();
-            rd.onload = (ev) => {
-              try {
-                CloudStore.applyPayload(JSON.parse(ev.target.result));
-                CloudStore.scheduleAutoSync();
-                renderActiveView();
-                Swal.fire('กู้คืนสำเร็จ!', 'โหลดข้อมูลจากไฟล์สำรองและซิงก์ขึ้นคลาวด์แล้ว', 'success');
-              } catch { Swal.fire('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์ .json ที่สำรองจาก EcoCard 3D Pro', 'error'); }
-            };
-            rd.readAsText(f);
-          };
         }
       });
     }
 
-    // ==================== 8. LIVE REAL-TIME SYNC ENGINE (FIREBASE RTDB /ecocard_live + SSE + 1.2s POLLING + BROADCAST) ====================
-    const BROKERS = [
-      { name: 'EMQX',   url: 'wss://broker.emqx.io:8084/mqtt' },
-      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
-    ];
-
+    // ==================== 8. LIVE ROOM SYNC ENGINE (FIREBASE RTDB + SSE + 1.2s POLLING + BROADCAST) ====================
     const SyncEngine = {
       role: 'tv',
-      transport: 'Firebase Live',
-      client: null,
+      transport: 'Firebase RTDB Live',
       bc: null,
       fbSse: null,
       fbPollTimer: null,
       fbOnline: false,
-      brokerConnected: false,
       hbTimer: null,
       uiTimer: null,
       tvLastSeen: 0,
       mobilePhones: new Map(),
       pendingPings: new Map(),
       myId: 'eco_' + randToken(6),
-      lastLiveSeq: 0,
+      lastCmdTs: 0,
+      lastPingId: '',
 
-      topicBase() { return `ecocard3d/v4/${state.roomCode}-${state.pin}`; },
       liveFbUrl(suffix = '') {
         const base = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
         return `${base}/ecocard_live/${encodeURIComponent(state.roomCode)}${suffix}.json`;
@@ -1588,19 +1517,15 @@ function doPost(e) {
         try {
           if (this.bc) this.bc.close();
           if (typeof BroadcastChannel !== 'undefined') {
-            this.bc = new BroadcastChannel('ecocard3d_v4_' + state.roomCode);
+            this.bc = new BroadcastChannel('ecocard3d_v42_' + state.roomCode);
             this.bc.onmessage = (e) => { if (e.data && e.data.t) this.handlePacket(e.data); };
           }
         } catch (e) {}
 
-        if (state.cloud.provider === 'firebase' && (state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL)) {
-          this.startFirebaseLive();
-        } else {
-          this.connectMQTT(0);
-        }
+        this.startFirebaseLive();
 
         this.hbTimer = setInterval(() => {
-          this.publish('hb', { t: 'hb', role: this.role, cid: this.myId, ts: Date.now() }, 0);
+          this.publish({ t: 'hb', role: this.role, cid: this.myId, ts: Date.now() });
         }, 2500);
 
         this.uiTimer = setInterval(() => {
@@ -1613,9 +1538,7 @@ function doPost(e) {
       },
 
       startFirebaseLive() {
-        this.transport = 'Firebase RTDB Live';
         const url = this.liveFbUrl();
-
         const poll = async () => {
           try {
             const res = await fetch(url, { cache: 'no-store' });
@@ -1624,7 +1547,7 @@ function doPost(e) {
             this.fbOnline = true;
             if (data) this.applyLiveFbData(data);
             this.updateUI();
-          } catch {
+          } catch (e) {
             this.fbOnline = false;
             this.updateUI();
           }
@@ -1639,9 +1562,9 @@ function doPost(e) {
               if (p && p.path === '/' && p.data) this.applyLiveFbData(p.data);
               else poll();
               this.updateUI();
-            } catch {}
+            } catch (e) {}
           });
-        } catch {}
+        } catch (e) {}
 
         poll();
         this.fbPollTimer = setInterval(poll, 1200);
@@ -1655,8 +1578,8 @@ function doPost(e) {
             if (Date.now() - ts < 12000) this.mobilePhones.set(cid, ts);
           });
         }
-        if (data.ping && this.role === 'tv' && data.ping.src !== this.myId && data.ping.id !== this._lastPingId) {
-          this._lastPingId = data.ping.id;
+        if (data.ping && this.role === 'tv' && data.ping.src !== this.myId && data.ping.id !== this.lastPingId) {
+          this.lastPingId = data.ping.id;
           this.fbWrite('/pong', { id: data.ping.id, ts: Date.now() });
           playSound('ping');
           Swal.fire({ toast: true, position: 'top', icon: 'info', title: '🔔 ได้รับ Ping จากมือถือครู!', showConfirmButton: false, timer: 1800 });
@@ -1666,8 +1589,8 @@ function doPost(e) {
           this.pendingPings.delete(data.pong.id);
           e.resolve({ ok: true, ms: Math.round(performance.now() - e.start) });
         }
-        if (data.cmd && data.cmd.ts && data.cmd.ts > this.lastLiveSeq && data.cmd.src !== this.myId) {
-          this.lastLiveSeq = data.cmd.ts;
+        if (data.cmd && data.cmd.ts && data.cmd.ts > this.lastCmdTs && data.cmd.src !== this.myId) {
+          this.lastCmdTs = data.cmd.ts;
           this.handlePacket(data.cmd);
         }
         if (data.state && this.role === 'mobile') {
@@ -1702,96 +1625,48 @@ function doPost(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
           });
-        } catch {}
+        } catch (e) {}
       },
 
-      connectMQTT(idx) {
-        if (this.client) { try { this.client.end(true); } catch {} this.client = null; }
-        if (typeof mqtt === 'undefined') { this.transport = 'Local Only'; this.updateUI(); return; }
-
-        const b = BROKERS[idx];
-        this.transport = `MQTT WSS (${b.name})`;
-        this.brokerConnected = false;
-        this.updateUI();
-
-        let opened = false;
-        const c = mqtt.connect(b.url, { clientId: `ecov4_${this.role}_${randToken(6)}`, keepalive: 15, reconnectPeriod: 3000, connectTimeout: 4000, clean: true });
-        this.client = c;
-
-        const failTimer = setTimeout(() => {
-          if (!opened && this.client === c && idx + 1 < BROKERS.length) this.connectMQTT(idx + 1);
-        }, 4200);
-
-        c.on('connect', () => {
-          opened = true;
-          clearTimeout(failTimer);
-          this.brokerConnected = true;
-          const base = this.topicBase();
-          ['cmd', 'ans', 'state', 'hb', 'ping', 'pong'].forEach(ch => c.subscribe(`${base}/${ch}`, { qos: ch === 'ans' || ch === 'cmd' ? 1 : 0 }));
-          this.publish('hb', { t: 'hb', role: this.role, cid: this.myId, ts: Date.now() }, 0);
-          if (this.role === 'mobile') this.publish('cmd', { t: 'sync_req', cid: this.myId, ts: Date.now() }, 1);
-          else this.broadcastState();
-          this.updateUI();
-        });
-
-        c.on('message', (_, msg) => {
-          try { this.handlePacket(JSON.parse(msg.toString())); } catch {}
-        });
-
-        c.on('close', () => { if (this.client === c) { this.brokerConnected = false; this.updateUI(); } });
-      },
-
-      publish(ch, pkt, qos = 0) {
-        if (this.bc) { try { this.bc.postMessage(pkt); } catch {} }
-
-        if (state.cloud.provider === 'firebase' && (state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL)) {
-          if (pkt.t === 'hb') {
-            if (this.role === 'tv') this.fbWrite('/tvHb', pkt.ts);
-            else this.fbWrite(`/mobHbs/${this.myId}`, pkt.ts);
-          } else if (pkt.t === 'ans') {
-            this.fbWrite(`/ansByQ/${pkt.q}/${pkt.id}`, pkt.ans);
-          } else if (pkt.t === 'state') {
-            this.fbWrite('/state', pkt);
-            this.fbWrite(`/ansByQ/${pkt.q}`, pkt.ansMap || {});
-          } else if (pkt.t === 'cmd') {
-            this.fbWrite('/cmd', { ...pkt, src: this.myId });
-            if (pkt.cmd === 'resetQ') this.fbWrite(`/ansByQ/${pkt.q}`, {});
-          } else if (pkt.t === 'ping') {
-            this.fbWrite('/ping', pkt);
-          }
-          return true;
+      publish(pkt) {
+        if (this.bc) { try { this.bc.postMessage(pkt); } catch (e) {} }
+        if (pkt.t === 'hb') {
+          if (this.role === 'tv') this.fbWrite('/tvHb', pkt.ts);
+          else this.fbWrite(`/mobHbs/${this.myId}`, pkt.ts);
+        } else if (pkt.t === 'ans') {
+          this.fbWrite(`/ansByQ/${pkt.q}/${pkt.id}`, pkt.ans);
+        } else if (pkt.t === 'state') {
+          this.fbWrite('/state', pkt);
+          this.fbWrite(`/ansByQ/${pkt.q}`, pkt.ansMap || {});
+        } else if (pkt.t === 'cmd') {
+          this.fbWrite('/cmd', { ...pkt, src: this.myId });
+          if (pkt.cmd === 'resetQ') this.fbWrite(`/ansByQ/${pkt.q}`, {});
+        } else if (pkt.t === 'ping') {
+          this.fbWrite('/ping', pkt);
         }
-
-        if (this.client && this.brokerConnected) {
-          try { this.client.publish(`${this.topicBase()}/${ch}`, JSON.stringify(pkt), { qos }); return true; } catch {}
-        }
-        return false;
+        return true;
       },
 
       broadcastState() {
         const set = getActiveSet();
-        this.publish('state', {
+        this.publish({
           t: 'state',
           setId: set.id,
-          setTitle: set.title,
           q: state.currentQ,
           rev: isRevealed(set.id, state.currentQ),
           ansMap: getQMap(set.id, state.currentQ),
-          playMode: state.playMode,
           ts: Date.now()
-        }, 1);
+        });
       },
 
       sendAnswer(setId, qIdx, cardId, choice) {
-        this.publish('ans', { t: 'ans', setId, q: qIdx, id: cardId, ans: choice, src: this.myId, ts: Date.now() }, 1);
+        this.publish({ t: 'ans', setId, q: qIdx, id: cardId, ans: choice, src: this.myId, ts: Date.now() });
       },
 
       sendPing() {
         const id = randToken(5);
         const start = performance.now();
-        if (!this.publish('ping', { t: 'ping', id, src: this.myId, ts: Date.now() }, 0)) {
-          return Promise.resolve({ ok: false, msg: 'ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์' });
-        }
+        this.publish({ t: 'ping', id, src: this.myId, ts: Date.now() });
         return new Promise((resolve) => {
           this.pendingPings.set(id, { start, resolve });
           setTimeout(() => {
@@ -1810,20 +1685,6 @@ function doPost(e) {
           if (pkt.role === 'mobile' && this.role === 'tv' && pkt.cid) { this.mobilePhones.set(pkt.cid, Date.now()); this.updateUI(); }
           return;
         }
-        if (pkt.t === 'ping' && this.role === 'tv' && pkt.src !== this.myId) {
-          this.publish('pong', { t: 'pong', id: pkt.id, ts: Date.now() }, 0);
-          playSound('ping');
-          Swal.fire({ toast: true, position: 'top', icon: 'info', title: '🔔 ได้รับ Ping จากมือถือครู!', showConfirmButton: false, timer: 1800 });
-          return;
-        }
-        if (pkt.t === 'pong' && this.pendingPings.has(pkt.id)) {
-          const e = this.pendingPings.get(pkt.id);
-          this.pendingPings.delete(pkt.id);
-          e.resolve({ ok: true, ms: Math.round(performance.now() - e.start) });
-          return;
-        }
-        if (pkt.t === 'sync_req' && this.role === 'tv') { this.broadcastState(); return; }
-
         if (pkt.t === 'ans') {
           const sid = pkt.setId || state.activeSetId;
           const qIdx = Number(pkt.q);
@@ -1833,30 +1694,11 @@ function doPost(e) {
           getQMap(sid, qIdx)[cid] = ans;
           saveLocal();
           if (sid === state.activeSetId && qIdx === state.currentQ) {
-            if (this.role === 'tv' && pkt.src !== this.myId) {
-              playSound('scan');
-              const st = state.students.find(s => s.id === cid);
-              Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `✅ ${cid} ${st ? st.nickname : ''} สแกนแล้ว!`, showConfirmButton: false, timer: 1300 });
-            }
+            if (this.role === 'tv' && pkt.src !== this.myId) playSound('scan');
             renderActiveView();
           }
           return;
         }
-
-        if (pkt.t === 'state' && this.role === 'mobile') {
-          if (pkt.setId && state.questionSets.some(s => s.id === pkt.setId)) state.activeSetId = pkt.setId;
-          const set = getActiveSet();
-          state.currentQ = Math.max(0, Math.min(set.questions.length - 1, Number(pkt.q) || 0));
-          setRevealed(!!pkt.rev, state.activeSetId, state.currentQ);
-          if (pkt.ansMap && typeof pkt.ansMap === 'object') {
-            if (!state.answersByQ[state.activeSetId]) state.answersByQ[state.activeSetId] = {};
-            state.answersByQ[state.activeSetId][state.currentQ] = pkt.ansMap;
-          }
-          saveLocal();
-          renderActiveView();
-          return;
-        }
-
         if (pkt.t === 'cmd') {
           if (pkt.cmd === 'setQ') {
             const set = getActiveSet();
@@ -1890,14 +1732,13 @@ function doPost(e) {
         const lbl = document.getElementById('sync-label');
         if (!dot || !lbl) return;
         const tvAlive = (Date.now() - this.tvLastSeen) < 7000;
-        const connected = state.cloud.provider === 'firebase' ? this.fbOnline : this.brokerConnected;
-        if (connected) {
+        if (this.fbOnline) {
           if (this.role === 'tv') {
             dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
             lbl.textContent = `พร้อมใช้งาน (${this.mobilePhones.size} มือถือ)`;
           } else {
             dot.className = tvAlive ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0' : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-            lbl.textContent = tvAlive ? 'เชื่อมจอทีวีแล้ว' : `รอทีวี (${state.roomCode})`;
+            lbl.textContent = tvAlive ? 'เชื่อมต่อจอทีวีแล้ว' : `รอทีวี (${state.roomCode})`;
           }
         } else {
           dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
@@ -1909,9 +1750,7 @@ function doPost(e) {
         if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
         if (this.uiTimer) { clearInterval(this.uiTimer); this.uiTimer = null; }
         if (this.fbPollTimer) { clearInterval(this.fbPollTimer); this.fbPollTimer = null; }
-        if (this.fbSse) { try { this.fbSse.close(); } catch {} this.fbSse = null; }
-        if (this.client) { try { this.client.end(true); } catch {} this.client = null; }
-        this.brokerConnected = false;
+        if (this.fbSse) { try { this.fbSse.close(); } catch (e) {} this.fbSse = null; }
         this.fbOnline = false;
       }
     };
@@ -1927,9 +1766,9 @@ function doPost(e) {
         title: '🛰️ สถานะการเชื่อมต่อเรียลไทม์',
         html: `
           <div class="text-left text-sm space-y-2">
-            <div><b>รหัสห้อง:</b> <span class="font-mali text-indigo-700">${state.roomCode}</span></div>
+            <div><b>รหัสห้อง:</b> <span class="font-mali text-indigo-700">${esc(state.roomCode)}</span></div>
             <div><b>ช่องทางสด:</b> ${esc(SyncEngine.transport)}</div>
-            <div><b>สถานะเซิร์ฟเวอร์:</b> ${SyncEngine.brokerConnected ? '🟢 ออนไลน์' : '🟡 กำลังเชื่อมต่อ'}</div>
+            <div><b>สถานะเซิร์ฟเวอร์:</b> ${SyncEngine.fbOnline ? '🟢 ออนไลน์' : '🟡 กำลังเชื่อมต่อ'}</div>
             <div><b>มือถือเชื่อมต่ออยู่:</b> ${SyncEngine.mobilePhones.size} เครื่อง</div>
             <div class="flex gap-2 pt-2">
               <input id="sw-room-in" value="${esc(state.roomCode)}" class="flex-1 px-3 py-1.5 border rounded-xl font-bold uppercase" />
@@ -1941,8 +1780,8 @@ function doPost(e) {
         confirmButtonColor: '#4f46e5',
         didOpen: () => {
           document.getElementById('sw-room-go').onclick = () => {
-            const v = document.getElementById('sw-room-in').value.trim().toUpperCase();
-            if (v) { state.roomCode = v; state.pin = 'PUB'; saveLocal(); SyncEngine.start(SyncEngine.role); Swal.close(); }
+            const v = document.getElementById('sw-room-in').value.trim().toUpperCase().slice(0, 6);
+            if (v) { state.roomCode = v; saveLocal(); SyncEngine.start(SyncEngine.role); renderActiveView(); Swal.close(); }
           };
           document.getElementById('sw-ping-go').onclick = () => { Swal.close(); runPingTest(); };
         }
@@ -1990,26 +1829,26 @@ function doPost(e) {
         state.cloud.provider === 'firebase' ? '🔥 Firebase Realtime DB' :
         state.cloud.provider === 'gsheet' ? '📗 Google Sheets (Apps Script)' : '💾 บันทึกในเครื่อง (Local)';
       document.getElementById('dash-cloud-sub').textContent =
-        state.cloud.provider === 'none' ? 'ตั้งค่าคลาวด์เพื่อเปิดใช้ข้อสอบและรายชื่อได้จากทุกเครื่อง' : `Workspace: ${state.cloud.workspaceId} • ซิงก์อัตโนมัติ`;
+        state.cloud.provider === 'none' ? 'ตั้งค่าคลาวด์เพื่อเปิดใช้ข้อสอบและรายชื่อได้จากทุกเครื่อง' : `Workspace: ${state.cloud.workspaceId} • ${CloudStore.statusText}`;
       document.getElementById('dash-active-set').textContent = set ? set.title : '-';
       document.getElementById('dash-active-meta').textContent = set ? `${set.subject} • ${set.grade} • ${set.questions.length} ข้อ` : '-';
       document.getElementById('dash-mode-title').textContent = state.playMode === 'team' ? `👥 โหมดกลุ่ม (${state.teamCount} ทีม)` : '👤 โหมดรายบุคคล';
       document.getElementById('dash-mode-sub').textContent = `นักเรียน ${state.students.length} คน • มีข้อสอบทั้งหมด ${state.questionSets.length} ชุด`;
     }
 
-    // ==================== 10. QUIZ CONTROLS (PER-SET, PER-QUESTION ISOLATION) ====================
+    // ==================== 10. QUIZ CONTROLS (PER-QUESTION AUTO-RESET) ====================
     function goToQuestion(idx) {
       const set = getActiveSet();
       const target = Math.max(0, Math.min(set.questions.length - 1, idx));
       state.currentQ = target;
       state.showRanking = false;
-      getQMap(state.activeSetId, target); // ensure isolated map exists
+      getQMap(state.activeSetId, target);
       stopTimer();
       state.timerRemaining = state.timerDuration;
       playSound('next');
       saveLocal();
       renderActiveView();
-      SyncEngine.publish('cmd', { t: 'cmd', cmd: 'setQ', q: target, ts: Date.now() }, 1);
+      SyncEngine.publish({ t: 'cmd', cmd: 'setQ', q: target, ts: Date.now() });
       if (SyncEngine.role === 'tv') SyncEngine.broadcastState();
     }
     function prevQuestion() { if (state.currentQ > 0) goToQuestion(state.currentQ - 1); }
@@ -2029,7 +1868,7 @@ function doPost(e) {
       }
       saveLocal();
       renderActiveView();
-      SyncEngine.publish('cmd', { t: 'cmd', cmd: 'reveal', rev, q: state.currentQ, ts: Date.now() }, 1);
+      SyncEngine.publish({ t: 'cmd', cmd: 'reveal', rev, q: state.currentQ, ts: Date.now() });
       if (SyncEngine.role === 'tv') SyncEngine.broadcastState();
     }
     function resetCurrentQuestion() {
@@ -2042,7 +1881,7 @@ function doPost(e) {
       playSound('reset');
       saveLocal();
       renderActiveView();
-      SyncEngine.publish('cmd', { t: 'cmd', cmd: 'resetQ', q: state.currentQ, ts: Date.now() }, 1);
+      SyncEngine.publish({ t: 'cmd', cmd: 'resetQ', q: state.currentQ, ts: Date.now() });
       if (SyncEngine.role === 'tv') SyncEngine.broadcastState();
       Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: `🧹 รีเซ็ตคำตอบข้อที่ ${state.currentQ + 1} แล้ว`, showConfirmButton: false, timer: 1600 });
     }
@@ -2056,17 +1895,9 @@ function doPost(e) {
       SyncEngine.sendAnswer(state.activeSetId, state.currentQ, cardId, choice);
     }
 
-    function setPlayMode(mode) {
-      state.playMode = mode;
-      CloudStore.scheduleAutoSync();
-      renderTV();
-    }
+    function setPlayMode(mode) { state.playMode = mode; CloudStore.scheduleAutoSync(); renderTV(); }
     function setTeamGridView(v) { state.teamGridView = v; renderTV(); }
-    function setTeamScoreMode(m) {
-      state.teamScoreMode = m;
-      saveLocal();
-      renderTV();
-    }
+    function setTeamScoreMode(m) { state.teamScoreMode = m; saveLocal(); renderTV(); }
     function setRankingTab(t) { state.rankingTab = t; renderRanking(); }
 
     // ==================== 11. TV DISPLAY RENDERING ====================
@@ -2086,20 +1917,11 @@ function doPost(e) {
 
     function calcTeamScores() {
       const inds = calcIndividualScores();
-      const activeTeams = state.teams.slice(0, state.teamCount);
-      return activeTeams.map(t => {
+      return state.teams.slice(0, state.teamCount).map(t => {
         const members = inds.filter(s => s.teamId === t.id);
         const sumScore = members.reduce((acc, m) => acc + m.score, 0);
         const avgScore = members.length ? Math.round(sumScore / members.length) : 0;
-        const sumCorrect = members.reduce((acc, m) => acc + m.correct, 0);
-        return {
-          ...t,
-          memberCount: members.length,
-          sumScore,
-          avgScore,
-          displayScore: state.teamScoreMode === 'avg' ? avgScore : sumScore,
-          sumCorrect
-        };
+        return { ...t, memberCount: members.length, sumScore, avgScore, displayScore: state.teamScoreMode === 'avg' ? avgScore : sumScore };
       }).sort((a, b) => b.displayScore - a.displayScore || a.id - b.id);
     }
 
@@ -2107,17 +1929,12 @@ function doPost(e) {
       const set = getActiveSet();
       document.getElementById('tv-set-pill').textContent = `${set.subject} ${set.grade} • ${set.title}`;
       document.getElementById('tv-team-cnt-lbl').textContent = state.teamCount;
+      document.getElementById('tv-room-code-lbl').textContent = state.roomCode;
 
-      // Mode buttons
       const bInd = document.getElementById('btn-mode-ind');
       const bTeam = document.getElementById('btn-mode-team');
-      if (state.playMode === 'team') {
-        bTeam.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow';
-        bInd.className = 'px-3 py-1 rounded-xl text-xs font-bold text-slate-600';
-      } else {
-        bInd.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow';
-        bTeam.className = 'px-3 py-1 rounded-xl text-xs font-bold text-slate-600';
-      }
+      bInd.className = state.playMode === 'individual' ? 'px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow' : 'px-3 py-1 rounded-xl text-xs font-bold text-slate-600';
+      bTeam.className = state.playMode === 'team' ? 'px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow' : 'px-3 py-1 rounded-xl text-xs font-bold text-slate-600';
 
       const qStage = document.getElementById('tv-quiz-stage');
       const rStage = document.getElementById('tv-ranking-stage');
@@ -2133,7 +1950,6 @@ function doPost(e) {
       qStage.classList.remove('hidden');
       rStage.classList.add('hidden');
 
-      // Team Live Scoreboard Bar
       if (state.playMode === 'team') {
         teamBar.classList.remove('hidden');
         document.getElementById('btn-tv-team-avg').className = state.teamScoreMode === 'avg' ? 'px-2.5 py-1 rounded-lg font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg font-bold text-slate-600';
@@ -2206,7 +2022,6 @@ function doPost(e) {
         gridStat.className = scanned === 0 ? 'px-3 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600' : 'px-3 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700';
       }
 
-      // Team Grid View Toggle
       const grpToggle = document.getElementById('tv-team-view-toggle');
       if (state.playMode === 'team') {
         grpToggle.classList.remove('hidden');
@@ -2300,13 +2115,9 @@ function doPost(e) {
     function getPairingUrl() {
       const base = location.protocol.startsWith('http') ? location.href.split('?')[0] : '';
       if (!base) return '';
-      let url = `${base}?mode=scanner&room=${encodeURIComponent(state.roomCode)}&pin=${encodeURIComponent(state.pin)}`;
-      if (state.cloud.provider !== 'none') {
-        url += `&cp=${encodeURIComponent(state.cloud.provider)}&ws=${encodeURIComponent(state.cloud.workspaceId)}`;
-        if (state.cloud.provider === 'firebase' && state.cloud.firebaseUrl) url += `&fb=${encodeURIComponent(state.cloud.firebaseUrl)}`;
-        if (state.cloud.provider === 'gsheet' && state.cloud.gsheetUrl) url += `&gs=${encodeURIComponent(state.cloud.gsheetUrl)}`;
-      }
-      return url;
+      const fb = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
+      const ws = (state.cloud.workspaceId || DEFAULT_WORKSPACE_ID).trim();
+      return `${base}?mode=scanner&room=${encodeURIComponent(state.roomCode)}&fb=${encodeURIComponent(fb)}&ws=${encodeURIComponent(ws)}`;
     }
 
     function showPairingQRModal() {
@@ -2317,7 +2128,7 @@ function doPost(e) {
         html: `
           <div class="flex flex-col items-center gap-3">
             <div id="pair-qr-box" class="p-3 bg-white rounded-2xl border-2 border-indigo-100 shadow-inner min-h-[210px] flex items-center justify-center"></div>
-            <p class="text-xs text-slate-600">สแกนด้วยกล้องมือถือ จะเปิดโหมดกล้องครูและเชื่อมห้อง <b>${state.roomCode}</b> ${state.cloud.provider !== 'none' ? '+ การตั้งค่าคลาวด์ ' : ''}ให้อัตโนมัติ</p>
+            <p class="text-xs text-slate-600">สแกนด้วยกล้องมือถือ จะเปิดโหมดกล้องครูและเชื่อมห้อง <b>${esc(state.roomCode)}</b> + คลาวด์ให้อัตโนมัติ</p>
             <button id="btn-copy-pair" type="button" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">📋 คัดลอกลิงก์มือถือ</button>
           </div>`,
         confirmButtonText: 'ปิด',
@@ -2327,7 +2138,10 @@ function doPost(e) {
           if (url) new QRCode(box, { text: url, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M });
           else box.innerHTML = '<p class="text-xs text-amber-600">กรุณาอัปโหลดไฟล์ขึ้น GitHub Pages (HTTPS) เพื่อให้มือถือสแกนเปิดได้</p>';
           document.getElementById('btn-copy-pair').onclick = () => {
-            if (url && navigator.clipboard) { navigator.clipboard.writeText(url); Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอกลิงก์แล้ว', showConfirmButton: false, timer: 1300 }); }
+            if (url && navigator.clipboard) {
+              navigator.clipboard.writeText(url);
+              Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอกลิงก์แล้ว', showConfirmButton: false, timer: 1300 });
+            }
           };
         }
       });
@@ -2341,12 +2155,12 @@ function doPost(e) {
       playSound('fanfare');
       fireConfetti();
       renderTV();
-      SyncEngine.publish('cmd', { t: 'cmd', cmd: 'ranking', show: true, ts: Date.now() }, 1);
+      SyncEngine.publish({ t: 'cmd', cmd: 'ranking', show: true, ts: Date.now() });
     }
     function closeRankingView() {
       state.showRanking = false;
       renderTV();
-      SyncEngine.publish('cmd', { t: 'cmd', cmd: 'ranking', show: false, ts: Date.now() }, 1);
+      SyncEngine.publish({ t: 'cmd', cmd: 'ranking', show: false, ts: Date.now() });
     }
     function fireConfetti() {
       if (typeof confetti === 'function') {
@@ -2438,21 +2252,22 @@ function doPost(e) {
       const sheet1 = inds.map((st, i) => {
         const team = state.teams[st.teamId - 1];
         const row = { 'อันดับ': i + 1, 'รหัสการ์ด': st.id, 'ชื่อ-สกุล': st.name, 'ชื่อเล่น': st.nickname || '', 'กลุ่ม': team ? team.name : '', 'ตอบถูก': st.correct, 'คะแนนรวม': st.score, 'ร้อยละ': st.pct };
-        set.questions.forEach((_, qi) => { row['Q' + (qi + 1)] = (state.answersByQ[set.id] && state.answersByQ[set.id][qi] && state.answersByQ[set.id][qi][st.id]) || ''; });
+        set.questions.forEach((_, qi) => {
+          row['Q' + (qi + 1)] = (state.answersByQ[set.id] && state.answersByQ[set.id][qi] && state.answersByQ[set.id][qi][st.id]) || '';
+        });
         return row;
       });
-
       const sheet2 = teams.map((t, i) => ({
         'อันดับกลุ่ม': i + 1, 'ชื่อกลุ่ม': t.name, 'จำนวนสมาชิก': t.memberCount, 'คะแนนรวมกลุ่ม': t.sumScore, 'คะแนนเฉลี่ยกลุ่ม': t.avgScore
       }));
 
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1), 'รายบุคคลพร้อมกลุ่ม');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1), 'รายบุคคล');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2), 'สรุปคะแนนกลุ่ม');
-      XLSX.writeFile(wb, `EcoCard3D_v4_${set.subject}_${set.grade}.xlsx`);
+      XLSX.writeFile(wb, `EcoCard3D_v42_${set.subject}_${set.grade}.xlsx`);
     }
 
-    // ==================== 13. MOBILE CAMERA SCANNER (PROGRESSIVE 4-STEP FALLBACK, NEVER BLACK SCREEN) ====================
+    // ==================== 13. ROCK-SOLID MOBILE CAMERA SCANNER ====================
     let camStream = null;
     let scanTimer = null;
     let currentFacing = 'environment';
@@ -2469,12 +2284,12 @@ function doPost(e) {
     function stopCamera() {
       if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
       if (camStream) {
-        camStream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+        camStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
         camStream = null;
       }
-      const video = document.getElementById('camVideo');
-      if (video) { try { video.pause(); video.srcObject = null; } catch {} }
-      const overlay = document.getElementById('camOverlay');
+      const video = document.getElementById('scannerVideo');
+      if (video) { try { video.pause(); video.srcObject = null; } catch (e) {} }
+      const overlay = document.getElementById('arCanvas');
       if (overlay) { const octx = overlay.getContext('2d'); if (octx) octx.clearRect(0, 0, overlay.width, overlay.height); }
       const ph = document.getElementById('camPlaceholder');
       if (ph) ph.classList.remove('hidden');
@@ -2513,7 +2328,7 @@ function doPost(e) {
           const activeId = activeTrack?.getSettings?.()?.deviceId || selectedDeviceId;
           sel.innerHTML = vids.map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === activeId ? 'selected' : ''}>${esc(d.label || 'กล้องตัวที่ ' + (i + 1))}</option>`).join('');
         }
-      } catch {}
+      } catch (e) {}
     }
 
     async function waitForVideoReady(video, timeoutMs = 4500) {
@@ -2527,34 +2342,20 @@ function doPost(e) {
 
     async function startCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        Swal.fire('ไม่สามารถเปิดกล้องได้', 'เบราว์เซอร์ไม่รองรับกล้อง หรือไม่ได้เปิดผ่าน HTTPS (กรุณาเปิดผ่านลิงก์ https:// บน Chrome หรือ Safari)', 'error');
+        Swal.fire('ไม่สามารถเปิดกล้องได้', 'กรุณาเปิดผ่านลิงก์ HTTPS (GitHub Pages) บน Chrome หรือ Safari', 'error');
         return;
       }
 
-      // 1. Stop old tracks & wait 150ms for Android camera hardware release
       stopCamera();
       setCamStatus('กำลังเปิดกล้อง...', '');
       await new Promise(r => setTimeout(r, 150));
 
-      // 2. Progressive 4-Step Fallback Constraints (NO exact!)
       const attempts = [];
       if (selectedDeviceId) {
-        attempts.push({ video: { deviceId: { ideal: selectedDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        attempts.push({ video: { deviceId: selectedDeviceId, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       }
       attempts.push({ video: { facingMode: { ideal: currentFacing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       attempts.push({ video: { facingMode: currentFacing }, audio: false });
-
-      // Step 3: Try enumerateDevices back camera
-      try {
-        const devs = await navigator.mediaDevices.enumerateDevices();
-        const vids = devs.filter(d => d.kind === 'videoinput');
-        const preferred = vids.find(d => currentFacing === 'environment' ? /back|rear|environment/i.test(d.label) : /front|user/i.test(d.label)) || vids[vids.length - 1];
-        if (preferred && preferred.deviceId) {
-          attempts.push({ video: { deviceId: preferred.deviceId }, audio: false });
-        }
-      } catch {}
-
-      // Step 4: Universal fallback
       attempts.push({ video: true, audio: false });
 
       let stream = null;
@@ -2579,24 +2380,20 @@ function doPost(e) {
         return;
       }
 
-      const video = document.getElementById('camVideo');
+      const video = document.getElementById('scannerVideo');
       video.srcObject = stream;
       camStream = stream;
 
-      try {
-        await video.play();
-      } catch (e) {}
+      try { await video.play(); } catch (e) {}
 
-      // Wait until real video frames arrive (videoWidth > 0) BEFORE changing button!
       const ready = await waitForVideoReady(video, 4500);
       if (!ready) {
         stopCamera();
         setCamStatus('กล้องไม่ส่งภาพ (จอดำ)', 'ลองสลับกล้อง');
-        Swal.fire('กล้องไม่ส่งภาพ', 'กรุณาปิดแท็บเบราว์เซอร์อื่นที่เปิดกล้องค้างไว้ หรือแตะปุ่ม "สลับกล้อง" แล้วลองเปิดใหม่ครับ', 'warning');
+        Swal.fire('กล้องไม่ส่งภาพ', 'กรุณาปิดแท็บอื่นที่เปิดกล้องค้างไว้ หรือแตะปุ่ม "สลับกล้อง" แล้วลองใหม่ครับ', 'warning');
         return;
       }
 
-      // Success! Hide placeholder & flip button to Stop
       document.getElementById('camPlaceholder').classList.add('hidden');
       const btn = document.getElementById('btn-cam-toggle');
       btn.textContent = '⏹ ปิดกล้อง';
@@ -2606,7 +2403,6 @@ function doPost(e) {
       setCamStatus(`กำลังสแกนสด: ${track?.label || 'กล้องมือถือ'}`, `${video.videoWidth}x${video.videoHeight}`);
       populateCameraDevices(track);
 
-      // Start ~120ms jsQR decode loop using hidden camProc canvas
       scanTimer = setInterval(processCameraFrame, 120);
     }
 
@@ -2617,11 +2413,11 @@ function doPost(e) {
 
     function processCameraFrame() {
       if (!camStream) return;
-      const video = document.getElementById('camVideo');
+      const video = document.getElementById('scannerVideo');
       if (!video || video.readyState < 2 || video.videoWidth === 0) return;
 
-      const proc = document.getElementById('camProc');
-      const overlay = document.getElementById('camOverlay');
+      const proc = document.getElementById('procCanvas');
+      const overlay = document.getElementById('arCanvas');
       const w = video.videoWidth;
       const h = video.videoHeight;
 
@@ -2635,7 +2431,6 @@ function doPost(e) {
       pctx.drawImage(video, 0, 0, w, h);
       octx.clearRect(0, 0, w, h);
 
-      // Detect up to 3 cards per frame
       for (let pass = 0; pass < 3; pass++) {
         const img = pctx.getImageData(0, 0, w, h);
         const code = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
@@ -2645,7 +2440,6 @@ function doPost(e) {
         if (cid) {
           const loc = code.location;
           const deg = Math.atan2(loc.topRightCorner.y - loc.topLeftCorner.y, loc.topRightCorner.x - loc.topLeftCorner.x) * 180 / Math.PI;
-          // Exact 4-direction mapping matching A4 Print Studio:
           let answer = 'A';
           if (deg >= -45 && deg <= 45) answer = 'A';
           else if (deg > -135 && deg < -45) answer = 'B';
@@ -2667,7 +2461,6 @@ function doPost(e) {
             }
           }
 
-          // Draw AR Polygon on transparent overlay canvas
           octx.strokeStyle = '#22c55e';
           octx.lineWidth = Math.max(4, Math.round(w / 180));
           octx.beginPath();
@@ -2689,7 +2482,6 @@ function doPost(e) {
           octx.fillText(tag, loc.topLeftCorner.x + 5, loc.topLeftCorner.y - 10);
         }
 
-        // Mask out detected QR on proc canvas to find next card
         const xs = [code.location.topLeftCorner.x, code.location.topRightCorner.x, code.location.bottomRightCorner.x, code.location.bottomLeftCorner.x];
         const ys = [code.location.topLeftCorner.y, code.location.topRightCorner.y, code.location.bottomRightCorner.y, code.location.bottomLeftCorner.y];
         pctx.fillStyle = '#ffffff';
@@ -2705,6 +2497,7 @@ function doPost(e) {
       const rev = isRevealed(set.id, qIdx);
       const term = (document.getElementById('mob-search')?.value || '').trim().toLowerCase();
 
+      document.getElementById('mob-room-lbl').textContent = state.roomCode;
       document.getElementById('mob-q-badge').textContent = `${set.subject} ${set.grade} • ข้อ ${qIdx + 1}/${set.questions.length}`;
       document.getElementById('mob-q-text').textContent = `${qIdx + 1}. ${q.question}`;
       document.getElementById('mob-scan-stat').textContent = `สแกนแล้ว ${Object.keys(map).length} / ${state.students.length}`;
@@ -2773,7 +2566,6 @@ function doPost(e) {
           </div>`;
       }).join('') || `<div class="col-span-full text-center text-slate-400 py-8 font-bold">ไม่พบชุดข้อสอบตามเงื่อนไขที่ค้นหา</div>`;
 
-      // Render Editor Panel for editingSetId
       const edSet = state.questionSets.find(s => s.id === state.editingSetId) || state.questionSets[0];
       state.editingSetId = edSet.id;
       document.getElementById('q-editor-meta').textContent = `${edSet.subject} • ${edSet.grade} (${edSet.questions.length} ข้อ)`;
@@ -2823,7 +2615,7 @@ function doPost(e) {
             <div><label class="text-xs font-bold">ระดับชั้น</label>
             <select id="sw-set-grd" class="w-full px-3 py-2 border rounded-xl mt-1">${GRADE_LIST.map(g => `<option value="${g}" ${(ex ? ex.grade : 'ป.6') === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
             <div><label class="text-xs font-bold">ชื่อชุดข้อสอบ</label>
-            <input id="sw-set-ttl" value="${ex ? esc(ex.title) : ''}" placeholder="เช่น หน่วยที่ 1 การแก้ปัญหาด้วยเหตุผลเชิงตรรกะ" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
+            <input id="sw-set-ttl" value="${ex ? esc(ex.title) : ''}" placeholder="เช่น หน่วยที่ 1 การแก้ปัญหา" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
           </div>`,
         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#4f46e5',
         preConfirm: () => {
@@ -2910,8 +2702,8 @@ function doPost(e) {
 
     function downloadQuestionTemplateExcel() {
       const rows = [
-        { 'รายวิชา': 'วิทยาการคำนวณ/Coding', 'ระดับชั้น': 'ป.6', 'ชื่อชุดข้อสอบ': 'หน่วยที่ 1 อัลกอริทึมเบื้องต้น', 'คำถาม': 'ข้อใดหมายถึงอัลกอริทึม?', 'A': 'ขั้นตอนการแก้ปัญหาอย่างเป็นลำดับ', 'B': 'อุปกรณ์คอมพิวเตอร์', 'C': 'โปรแกรมวาดภาพ', 'D': 'สายเชื่อมต่ออินเทอร์เน็ต', 'เฉลย': 'A', 'คำอธิบายเฉลย': 'อัลกอริทึมคือลำดับขั้นตอนการแก้ปัญหาที่ชัดเจน' },
-        { 'รายวิชา': 'คณิตศาสตร์', 'ระดับชั้น': 'ป.6', 'ชื่อชุดข้อสอบ': 'เศษส่วนและทศนิยม', 'คำถาม': '1/2 + 1/4 เท่ากับข้อใด?', 'A': '1/4', 'B': '2/6', 'C': '3/4', 'D': '1', 'เฉลย': 'C', 'คำอธิบายเฉลย': '1/2 = 2/4 ดังนั้น 2/4 + 1/4 = 3/4' }
+        { 'รายวิชา': 'วิทยาการคำนวณ/Coding', 'ระดับชั้น': 'ป.6', 'ชื่อชุดข้อสอบ': 'หน่วยที่ 1 อัลกอริทึมเบื้องต้น', 'คำถาม': 'ข้อใดหมายถึงอัลกอริทึม?', 'ตัวเลือก A': 'ขั้นตอนการแก้ปัญหาอย่างเป็นลำดับ', 'ตัวเลือก B': 'อุปกรณ์คอมพิวเตอร์', 'ตัวเลือก C': 'โปรแกรมวาดภาพ', 'ตัวเลือก D': 'สายเชื่อมต่ออินเทอร์เน็ต', 'เฉลย (A/B/C/D)': 'A', 'คำอธิบายเฉลย': 'อัลกอริทึมคือลำดับขั้นตอนการแก้ปัญหาที่ชัดเจน' },
+        { 'รายวิชา': 'คณิตศาสตร์', 'ระดับชั้น': 'ป.6', 'ชื่อชุดข้อสอบ': 'เศษส่วนและทศนิยม', 'คำถาม': '1/2 + 1/4 เท่ากับข้อใด?', 'ตัวเลือก A': '1/4', 'ตัวเลือก B': '2/6', 'ตัวเลือก C': '3/4', 'ตัวเลือก D': '1', 'เฉลย (A/B/C/D)': 'C', 'คำอธิบายเฉลย': '1/2 = 2/4 ดังนั้น 2/4 + 1/4 = 3/4' }
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Questions');
@@ -2924,14 +2716,14 @@ function doPost(e) {
         s.questions.forEach(q => {
           rows.push({
             'รายวิชา': s.subject, 'ระดับชั้น': s.grade, 'ชื่อชุดข้อสอบ': s.title,
-            'คำถาม': q.question, 'A': q.choices.A, 'B': q.choices.B, 'C': q.choices.C, 'D': q.choices.D,
-            'เฉลย': q.answer, 'คำอธิบายเฉลย': q.explanation || ''
+            'คำถาม': q.question, 'ตัวเลือก A': q.choices.A, 'ตัวเลือก B': q.choices.B, 'ตัวเลือก C': q.choices.C, 'ตัวเลือก D': q.choices.D,
+            'เฉลย (A/B/C/D)': q.answer, 'คำอธิบายเฉลย': q.explanation || ''
           });
         });
       });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'All_Questions');
-      XLSX.writeFile(wb, 'EcoCard3D_v4_QuestionBank.xlsx');
+      XLSX.writeFile(wb, 'EcoCard3D_v42_QuestionBank.xlsx');
     }
 
     function importQuestionsExcel(e) {
@@ -2951,11 +2743,16 @@ function doPost(e) {
             if (!qTxt) return;
             const key = `${sub}|${grd}|${ttl}`;
             if (!grouped.has(key)) grouped.set(key, { id: 'set_' + Date.now() + '_' + grouped.size, subject: sub, grade: grd, title: ttl, questions: [] });
-            const ans = String(r['เฉลย'] || 'A').trim().toUpperCase();
+            const ans = String(r['เฉลย (A/B/C/D)'] || r['เฉลย'] || 'A').trim().toUpperCase();
             grouped.get(key).questions.push({
               topic: sub,
               question: qTxt,
-              choices: { A: String(r['A'] || ''), B: String(r['B'] || ''), C: String(r['C'] || ''), D: String(r['D'] || '') },
+              choices: {
+                A: String(r['ตัวเลือก A'] ?? r['A'] ?? ''),
+                B: String(r['ตัวเลือก B'] ?? r['B'] ?? ''),
+                C: String(r['ตัวเลือก C'] ?? r['C'] ?? ''),
+                D: String(r['ตัวเลือก D'] ?? r['D'] ?? '')
+              },
               answer: ['A','B','C','D'].includes(ans) ? ans : 'A',
               explanation: String(r['คำอธิบายเฉลย'] || '')
             });
@@ -2965,7 +2762,7 @@ function doPost(e) {
           grouped.forEach(newSet => state.questionSets.push(newSet));
           CloudStore.scheduleAutoSync();
           renderQuestionBank();
-          Swal.fire('นำเข้าสำเร็จ!', `สร้างชุดข้อสอบใหม่ ${grouped.size} ชุด (รวม ${countQ} ข้อ) เรียบร้อยแล้ว`, 'success');
+          Swal.fire('นำเข้าสำเร็จ!', `สร้างชุดข้อสอบใหม่ ${grouped.size} ชุด (รวม ${countQ} ข้อ) และซิงก์ขึ้นคลาวด์แล้ว`, 'success');
         } catch (err) {
           Swal.fire('นำเข้าไม่สำเร็จ', 'กรุณาใช้ไฟล์แม่แบบ template_questions.xlsx', 'error');
         }
@@ -2976,12 +2773,10 @@ function doPost(e) {
 
     // ==================== 15. STUDENTS & 2-10 TEAMS STUDIO ====================
     function renderStudentsAndTeams() {
-      // 2..10 Team Count Buttons
       document.getElementById('team-count-buttons').innerHTML = [2,3,4,5,6,7,8,9,10].map(n => `
         <button onclick="setTeamCount(${n})" class="w-10 h-10 rounded-xl font-mali font-bold text-sm transition ${state.teamCount === n ? 'bg-indigo-600 text-white shadow-md scale-105' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${n}</button>
       `).join('');
 
-      // Team Summary Cards
       const activeTeams = state.teams.slice(0, state.teamCount);
       document.getElementById('teams-summary-grid').innerHTML = activeTeams.map(t => {
         const members = state.students.filter(s => (((Number(s.teamId) || 1) - 1) % state.teamCount + 1) === t.id);
@@ -2997,16 +2792,13 @@ function doPost(e) {
           </div>`;
       }).join('');
 
-      // Student Roster Table
       document.getElementById('roster-count-lbl').textContent = state.students.length;
       document.getElementById('roster-tbody').innerHTML = state.students.map(st => {
         const tid = ((Number(st.teamId) || 1) - 1) % state.teamCount + 1;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 font-mali font-bold text-indigo-600">${st.id}</td>
-            <td class="py-2 px-3">
-              <button onclick="openAvatarPicker('${st.id}')" class="hover:scale-105 transition">${avatarHTML(st.avatar, 40)}</button>
-            </td>
+            <td class="py-2 px-3"><button onclick="openAvatarPicker('${st.id}')" class="hover:scale-105 transition">${avatarHTML(st.avatar, 40)}</button></td>
             <td class="py-2.5 px-3 font-bold text-slate-800">${esc(st.name)}</td>
             <td class="py-2.5 px-3 text-slate-600">${esc(st.nickname || '-')}</td>
             <td class="py-2.5 px-3">
@@ -3116,7 +2908,7 @@ function doPost(e) {
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Students');
-      XLSX.writeFile(wb, 'template_students_v4.xlsx');
+      XLSX.writeFile(wb, 'template_students_v42.xlsx');
     }
 
     function importStudentsExcel(e) {
@@ -3138,13 +2930,15 @@ function doPost(e) {
           state.students = out.sort((a, b) => a.id.localeCompare(b.id));
           CloudStore.scheduleAutoSync(); renderStudentsAndTeams();
           Swal.fire('นำเข้าสำเร็จ!', `นำเข้ารายชื่อนักเรียน ${out.length} คนเรียบร้อยแล้ว`, 'success');
-        } catch { Swal.fire('นำเข้าไม่สำเร็จ', 'กรุณาใช้คอลัมน์ รหัสการ์ด, ชื่อ-สกุล, ชื่อเล่น, กลุ่ม', 'error'); }
+        } catch (err) {
+          Swal.fire('นำเข้าไม่สำเร็จ', 'กรุณาใช้คอลัมน์ รหัสการ์ด, ชื่อ-สกุล, ชื่อเล่น, กลุ่ม', 'error');
+        }
         e.target.value = '';
       };
       rd.readAsArrayBuffer(f);
     }
 
-    // ==================== 16. PERMANENT A4 PRINT STUDIO (A=TOP, B=RIGHT, C=BOTTOM, D=LEFT) ====================
+    // ==================== 16. PERMANENT A4 PRINT STUDIO ====================
     function renderPrintCards() {
       const from = Math.max(1, parseInt(document.getElementById('print-from').value, 10) || 1);
       const to = Math.min(45, Math.max(from, parseInt(document.getElementById('print-to').value, 10) || 12));
@@ -3199,20 +2993,15 @@ function doPost(e) {
     document.addEventListener('DOMContentLoaded', async () => {
       loadLocal();
 
-      // Hero decorative avatars
       const strip = document.getElementById('hero-avatar-strip');
       if (strip) {
-        strip.innerHTML = [0, 1, 2, 12, 23].map(id => `<div class="bg-white/20 backdrop-blur p-2 rounded-2xl shadow-lg anim-float">${avatarHTML(id, 56)}</div>`).join('');
+        strip.innerHTML = [0, 1, 2, 15, 22].map(id => `<div class="bg-white/20 backdrop-blur p-2 rounded-2xl shadow-lg anim-float">${avatarHTML(id, 56)}</div>`).join('');
       }
 
-      // Read URL params (from Pairing QR)
       const params = new URLSearchParams(window.location.search);
-      if (params.get('room')) state.roomCode = params.get('room').toUpperCase();
-      if (params.get('pin')) state.pin = params.get('pin').toUpperCase();
-      if (params.get('cp')) state.cloud.provider = params.get('cp');
-      if (params.get('ws')) state.cloud.workspaceId = params.get('ws');
-      if (params.get('fb')) state.cloud.firebaseUrl = cleanBaseUrl(params.get('fb'));
-      if (params.get('gs')) state.cloud.gsheetUrl = params.get('gs');
+      if (params.get('room')) state.roomCode = params.get('room').toUpperCase().slice(0, 6);
+      if (params.get('fb')) { state.cloud.provider = 'firebase'; state.cloud.firebaseUrl = cleanBaseUrl(params.get('fb')); }
+      if (params.get('ws')) state.cloud.workspaceId = params.get('ws').trim();
       saveLocal();
 
       CloudStore.updateUI();
