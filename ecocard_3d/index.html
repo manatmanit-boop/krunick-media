@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EcoCard 3D Pro (v4) — ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
+  <title>EcoCard 3D Pro (v4.1) — ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
 
   <!-- Google Fonts: Sarabun, Mali, Prompt -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -226,8 +226,8 @@
           E4
         </div>
         <div class="leading-tight">
-          <div class="font-mali font-bold text-base sm:text-lg text-slate-800">EcoCard <span class="text-indigo-600">3D Pro</span> <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 align-middle">v4</span></div>
-          <div class="text-[10px] text-slate-500 hidden sm:block">Plickers หลายรายวิชา • กลุ่ม 2–10 ทีม • คลาวด์ออนไลน์</div>
+          <div class="font-mali font-bold text-base sm:text-lg text-slate-800">EcoCard <span class="text-indigo-600">3D Pro</span> <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 align-middle">v4.1</span></div>
+          <div class="text-[10px] text-slate-500 hidden sm:block">Plickers หลายรายวิชา • กลุ่ม 2–10 ทีม • คลาวด์ออนไลน์อัตโนมัติ</div>
         </div>
       </button>
 
@@ -276,7 +276,7 @@
       <div class="clay-card rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white relative overflow-hidden">
         <div class="relative z-10 max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs sm:text-sm font-bold mb-3">
-            ✨ EcoCard 3D Pro (v4) • หลายรายวิชา • กลุ่ม 2–10 ทีม • คลาวด์ออนไลน์ • กล้องเสถียร 100%
+            ✨ EcoCard 3D Pro (v4.1) • ซิงก์คลาวด์อัตโนมัติทุกเครื่อง • กลุ่ม 2–10 ทีม • กล้องเสถียร 100%
           </div>
           <h1 class="font-mali font-bold text-3xl sm:text-5xl leading-tight mb-3">
             ห้องเรียนสนุกด้วย Plickers 3 มิติ
@@ -771,15 +771,19 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 0. DEFAULT CLOUD CONFIG (วาง URL คลาวด์ไว้ตรงนี้ครั้งเดียวก่อนอัปขึ้น GitHub Pages
-    //    เพื่อให้เปิดจากเครื่องไหนข้อมูลข้อสอบ/รายชื่อ/กลุ่มก็เชื่อมคลาวด์อัตโนมัติ!)
+    // 0. DEFAULT CLOUD CONFIG (v4.1: ฝังลิงก์ Firebase โรงเรียนเป็นค่าเริ่มต้น)
     // =========================================================================
+    const DEFAULT_FIREBASE_URL = 'https://ecocard-3d-school-default-rtdb.asia-southeast1.firebasedatabase.app';
     const DEFAULT_CLOUD_CONFIG = {
-      provider: 'none',       // 'none' | 'firebase' | 'gsheet'
-      firebaseUrl: '',        // ตัวอย่าง: 'https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app'
-      workspaceId: 'school1', // รหัสพื้นที่เก็บข้อมูลคลาวด์ของครู
-      gsheetUrl: ''           // ตัวอย่าง: 'https://script.google.com/macros/s/XXXX/exec'
+      provider: 'firebase',         // 'firebase' | 'gsheet' | 'none'
+      firebaseUrl: DEFAULT_FIREBASE_URL,
+      workspaceId: 'ecocard_main',  // path: /ecocard_cloud/ecocard_main/data.json
+      gsheetUrl: ''
     };
+
+    function cleanBaseUrl(url) {
+      return String(url || '').trim().replace(/\/+$/, '');
+    }
 
     // ==================== 1. UTILITIES ====================
     function esc(s) {
@@ -1027,6 +1031,7 @@
       roomCode: randToken(5),
       pin: randToken(4),
       cloud: { ...DEFAULT_CLOUD_CONFIG },
+      cloudUpdatedAt: 0,
       questionSets: JSON.parse(JSON.stringify(DEFAULT_QUESTION_SETS)),
       activeSetId: DEFAULT_SET_ID,
       editingSetId: DEFAULT_SET_ID,
@@ -1069,6 +1074,7 @@
           roomCode: state.roomCode,
           pin: state.pin,
           cloud: state.cloud,
+          cloudUpdatedAt: state.cloudUpdatedAt,
           questionSets: state.questionSets,
           activeSetId: state.activeSetId,
           currentQ: state.currentQ,
@@ -1090,7 +1096,12 @@
         const d = JSON.parse(raw);
         if (d.roomCode) state.roomCode = String(d.roomCode).toUpperCase();
         if (d.pin) state.pin = String(d.pin).toUpperCase();
-        if (d.cloud && typeof d.cloud === 'object') state.cloud = { ...DEFAULT_CLOUD_CONFIG, ...d.cloud };
+        if (d.cloud && typeof d.cloud === 'object') {
+          state.cloud = { ...DEFAULT_CLOUD_CONFIG, ...d.cloud };
+          if (!state.cloud.firebaseUrl) state.cloud.firebaseUrl = DEFAULT_FIREBASE_URL;
+          if (!state.cloud.workspaceId) state.cloud.workspaceId = 'ecocard_main';
+        }
+        if (typeof d.cloudUpdatedAt === 'number') state.cloudUpdatedAt = d.cloudUpdatedAt;
         if (Array.isArray(d.questionSets) && d.questionSets.length) state.questionSets = d.questionSets;
         if (d.activeSetId && state.questionSets.some(s => s.id === d.activeSetId)) state.activeSetId = d.activeSetId;
         state.editingSetId = state.activeSetId;
@@ -1106,42 +1117,24 @@
     }
 
     // ==================== 6. WEB AUDIO API SOUNDS ====================
-    let audioCtx = null;
-    function playSound(type) {
-      if (!state.soundEnabled) return;
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const tone = (f, t, d, w = 'sine', v = 0.16) => {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = w; o.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(t); o.stop(t + d);
-        };
-        if (type === 'scan') { tone(880, now, 0.08, 'sine', 0.16); tone(1320, now + 0.05, 0.09, 'sine', 0.14); }
-        else if (type === 'ping') { tone(1046, now, 0.1, 'triangle', 0.2); tone(1568, now + 0.07, 0.16, 'triangle', 0.18); }
-        else if (type === 'next') { tone(523, now, 0.07, 'triangle', 0.12); tone(659, now + 0.06, 0.09, 'triangle', 0.12); }
-        else if (type === 'reset') { tone(440, now, 0.08, 'sawtooth', 0.08); tone(330, now + 0.08, 0.1, 'sawtooth', 0.08); }
-        else if (type === 'reveal') { [523, 659, 784, 1046].forEach((f, i) => tone(f, now + i * 0.08, 0.24, 'triangle', 0.18)); }
-        else if (type === 'fanfare') { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, now + i * 0.11, 0.32, 'triangle', 0.2)); }
-        else if (type === 'tick') { tone(700, now, 0.04, 'sine', 0.06); }
-      } catch (e) {}
-    }
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
-    }
-
-    // ==================== 7. CLOUD STORAGE ENGINE (FIREBASE RTDB + GOOGLE SHEETS APPS SCRIPT) ====================
+    // ==================== 7. CLOUD STORAGE ENGINE v4.1 (AUTO-SYNC + SSE + SMART POLLING) ====================
     let cloudPushTimer = null;
     const CloudStore = {
-      statusText: 'บันทึกในเครื่อง',
+      statusText: 'กำลังเชื่อมต่อคลาวด์...',
+      lastSyncTime: '',
+      sse: null,
+      pollTimer: null,
+      isPushing: false,
+
+      getFirebaseDataUrl() {
+        const base = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
+        const ws = encodeURIComponent((state.cloud.workspaceId || 'ecocard_main').trim());
+        return `${base}/ecocard_cloud/${ws}/data.json`;
+      },
+
+      nowHHMMSS() {
+        return new Date().toLocaleTimeString('th-TH', { hour12: false });
+      },
 
       buildPayload() {
         return {
@@ -1151,43 +1144,216 @@
           playMode: state.playMode,
           teamCount: state.teamCount,
           teams: state.teams,
-          updatedAt: Date.now()
+          updatedAt: state.cloudUpdatedAt || Date.now()
         };
       },
 
       applyPayload(data) {
         if (!data || typeof data !== 'object') return false;
-        if (Array.isArray(data.questionSets) && data.questionSets.length) state.questionSets = data.questionSets;
-        if (data.activeSetId && state.questionSets.some(s => s.id === data.activeSetId)) state.activeSetId = data.activeSetId;
+        const hasSets = Array.isArray(data.questionSets) && data.questionSets.length > 0;
+        const hasStudents = Array.isArray(data.students) && data.students.length > 0;
+        if (!hasSets && !hasStudents) return false;
+
+        if (hasSets) state.questionSets = data.questionSets;
+        if (data.activeSetId && state.questionSets.some(s => s.id === data.activeSetId)) {
+          state.activeSetId = data.activeSetId;
+        } else if (!state.questionSets.some(s => s.id === state.activeSetId)) {
+          state.activeSetId = state.questionSets[0].id;
+        }
         state.editingSetId = state.activeSetId;
-        if (Array.isArray(data.students) && data.students.length) state.students = data.students;
-        if (data.playMode) state.playMode = data.playMode;
+        if (hasStudents) state.students = data.students;
+        if (data.playMode === 'team' || data.playMode === 'individual') state.playMode = data.playMode;
         if (typeof data.teamCount === 'number') state.teamCount = Math.max(2, Math.min(10, data.teamCount));
         if (Array.isArray(data.teams) && data.teams.length === 10) state.teams = data.teams;
+        if (typeof data.updatedAt === 'number') state.cloudUpdatedAt = data.updatedAt;
         saveLocal();
         return true;
       },
 
+      startRealtimeListeners() {
+        this.stopRealtimeListeners();
+        if (state.cloud.provider !== 'firebase') return;
+
+        // 1. Firebase SSE (EventSource) for instant PC <-> Tablet sync
+        try {
+          const url = this.getFirebaseDataUrl();
+          this.sse = new EventSource(url);
+          this.sse.addEventListener('put', (evt) => {
+            try {
+              const payload = JSON.parse(evt.data);
+              if (payload && payload.data && typeof payload.data === 'object') {
+                const remoteTs = Number(payload.data.updatedAt) || 0;
+                if (remoteTs > state.cloudUpdatedAt && !this.isPushing) {
+                  if (this.applyPayload(payload.data)) {
+                    this.lastSyncTime = this.nowHHMMSS();
+                    this.statusText = `Firebase ออนไลน์ (${this.lastSyncTime})`;
+                    this.updateUI();
+                    renderActiveView();
+                  }
+                }
+              }
+            } catch (e) {}
+          });
+        } catch (e) {}
+
+        // 2. Smart Polling Fallback every 6s (catches sleeping Tablets)
+        this.pollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible' && !this.isPushing) {
+            this.checkRemoteUpdate();
+          }
+        }, 6000);
+      },
+
+      stopRealtimeListeners() {
+        if (this.sse) { try { this.sse.close(); } catch {} this.sse = null; }
+        if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
+      },
+
+      async checkRemoteUpdate() {
+        if (state.cloud.provider !== 'firebase' || this.isPushing) return;
+        try {
+          const res = await fetch(this.getFirebaseDataUrl(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            const remoteTs = Number(data.updatedAt) || 0;
+            if (remoteTs > state.cloudUpdatedAt) {
+              if (this.applyPayload(data)) {
+                this.lastSyncTime = this.nowHHMMSS();
+                this.statusText = `Firebase ออนไลน์ (${this.lastSyncTime})`;
+                this.updateUI();
+                renderActiveView();
+              }
+            }
+          }
+        } catch (e) {}
+      },
+
       scheduleAutoSync() {
+        state.cloudUpdatedAt = Date.now();
         saveLocal();
         if (state.cloud.provider === 'none') return;
+        this.statusText = 'กำลังซิงก์...';
+        this.updateUI();
         clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => this.push(true), 1200);
+        cloudPushTimer = setTimeout(() => this.push(true), 450);
       },
 
       async push(silent = false) {
         const p = state.cloud.provider;
         if (p === 'none') return { ok: false, msg: 'ยังไม่ได้ตั้งค่าคลาวด์' };
+        this.isPushing = true;
+        this.statusText = 'กำลังซิงก์...';
+        this.updateUI();
+        if (!state.cloudUpdatedAt) state.cloudUpdatedAt = Date.now();
+
         try {
           if (p === 'firebase') {
-            const base = state.cloud.firebaseUrl.trim().replace(/\/+$/, '');
-            const ws = (state.cloud.workspaceId || 'school1').trim();
-            if (!base) throw new Error('กรุณากรอก Firebase Database URL');
-            const res = await fetch(`${base}/ecocard_v4/${encodeURIComponent(ws)}/library.json`, {
+            const url = this.getFirebaseDataUrl();
+            const res = await fetch(url, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(this.buildPayload())
             });
+            if (res.status === 401 || res.status === 403) {
+              throw new Error('Permission Denied (401/403) — กรุณาตั้งค่า Firebase Rules ให้ .read และ .write เป็น true');
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          } else if (p === 'gsheet') {
+            const url = state.cloud.gsheetUrl.trim();
+            if (!url) throw new Error('กรุณากรอก Google Apps Script Web App URL');
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'save', workspaceId: state.cloud.workspaceId || 'ecocard_main', data: this.buildPayload() })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          }
+          this.lastSyncTime = this.nowHHMMSS();
+          this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncTime})` : `Google Sheets (${this.lastSyncTime})`;
+          this.updateUI();
+          if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ บันทึกขึ้นคลาวด์สำเร็จ (${this.lastSyncTime})`, showConfirmButton: false, timer: 1800 });
+          return { ok: true };
+        } catch (err) {
+          this.statusText = 'คลาวด์ขัดข้อง (แตะตรวจ)';
+          this.updateUI();
+          Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: err.message, showConfirmButton: false, timer: 4000 });
+          return { ok: false, msg: err.message };
+        } finally {
+          this.isPushing = false;
+        }
+      },
+
+      async pull(silent = false, isInitialBoot = false) {
+        const p = state.cloud.provider;
+        if (p === 'none') return { ok: false, msg: 'ยังไม่ได้ตั้งค่าคลาวด์' };
+        this.statusText = 'กำลังซิงก์...';
+        this.updateUI();
+
+        try {
+          let data = null;
+          if (p === 'firebase') {
+            const res = await fetch(this.getFirebaseDataUrl(), { cache: 'no-store' });
+            if (res.status === 401 || res.status === 403) {
+              throw new Error('Permission Denied (401/403) — กรุณาตั้งค่า Firebase Rules ให้ .read และ .write เป็น true');
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            data = await res.json();
+          } else if (p === 'gsheet') {
+            const url = state.cloud.gsheetUrl.trim();
+            if (!url) throw new Error('กรุณากรอก Google Apps Script Web App URL');
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(`${url}${sep}action=load&workspaceId=${encodeURIComponent(state.cloud.workspaceId || 'ecocard_main')}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            data = json.data || json;
+          }
+
+          if (data && this.applyPayload(data)) {
+            this.lastSyncTime = this.nowHHMMSS();
+            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncTime})` : `Google Sheets (${this.lastSyncTime})`;
+            this.updateUI();
+            renderActiveView();
+            if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ ดึงข้อมูลล่าสุดสำเร็จ (${this.lastSyncTime})`, showConfirmButton: false, timer: 1800 });
+            return { ok: true };
+          } else if (data === null && isInitialBoot) {
+            // Cloud is completely empty (first time ever): seed default data once
+            await this.push(true);
+            return { ok: true, seeded: true };
+          } else {
+            this.lastSyncTime = this.nowHHMMSS();
+            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastSyncTime})` : `Google Sheets (${this.lastSyncTime})`;
+            this.updateUI();
+            if (!silent) Swal.fire('ยังไม่มีข้อมูลบนคลาวด์', 'กดปุ่ม "บันทึกข้อมูลเครื่องนี้ขึ้นคลาวด์ (Push)" เพื่ออัปโหลดชุดแรกครับ', 'info');
+            return { ok: true, empty: true };
+          }
+        } catch (err) {
+          this.statusText = 'คลาวด์ขัดข้อง';
+          this.updateUI();
+          if (!silent || err.message.includes('401/403')) {
+            Swal.fire('เชื่อมต่อคลาวด์ไม่สำเร็จ', err.message, 'error');
+          }
+          return { ok: false, msg: err.message };
+        }
+      },
+
+      async testConnection() {
+        const res = await this.pull(true, false);
+        if (res.ok) Swal.fire('✅ เชื่อมต่อสำเร็จ!', `เชื่อมต่อคลาวด์ (${state.cloud.workspaceId}) เรียบร้อยแล้ว`, 'success');
+      },
+
+      updateUI() {
+        const hdr = document.getElementById('hdr-cloud-status');
+        if (hdr) hdr.textContent = state.cloud.provider === 'none' ? 'คลาวด์ (Local)' : this.statusText;
+        renderDashboard();
+      }
+    };
+
+    // Smart auto-check when Tablet wakes up or tab regains focus
+    window.addEventListener('focus', () => CloudStore.checkRemoteUpdate());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') CloudStore.checkRemoteUpdate();
+    });
             if (!res.ok) throw new Error(`HTTP ${res.status} (ตรวจ Firebase Rules)`);
           } else if (p === 'gsheet') {
             const url = state.cloud.gsheetUrl.trim();
@@ -1288,39 +1454,42 @@ function doPost(e) {
 
     function openCloudSettingsModal() {
       Swal.fire({
-        title: '☁️ ตั้งค่าคลาวด์ออนไลน์ (เปิดได้ทุกเครื่อง)',
-        width: 600,
+        title: '☁️ ตั้งค่าคลาวด์ออนไลน์ (ซิงก์อัตโนมัติทุกเครื่อง)',
+        width: 620,
         html: `
           <div class="text-left text-xs sm:text-sm space-y-3">
             <div>
-              <label class="font-bold text-slate-700">เลือกผู้ให้บริการคลาวด์ (ฟรี 100%)</label>
+              <label class="font-bold text-slate-700">เลือกผู้ให้บริการคลาวด์</label>
               <select id="cl-provider" class="w-full mt-1 px-3 py-2 border-2 rounded-xl font-bold">
-                <option value="none" ${state.cloud.provider==='none'?'selected':''}>💾 บันทึกเฉพาะในเครื่องนี้ (Local)</option>
-                <option value="firebase" ${state.cloud.provider==='firebase'?'selected':''}>🔥 Firebase Realtime Database (แนะนำ! เร็วมาก)</option>
+                <option value="firebase" ${state.cloud.provider==='firebase'?'selected':''}>🔥 Firebase Realtime Database (ค่าเริ่มต้นโรงเรียน)</option>
                 <option value="gsheet" ${state.cloud.provider==='gsheet'?'selected':''}>📗 Google Sheets ผ่าน Apps Script</option>
+                <option value="none" ${state.cloud.provider==='none'?'selected':''}>💾 บันทึกเฉพาะในเครื่องนี้ (Local)</option>
               </select>
             </div>
             <div>
               <label class="font-bold text-slate-700">รหัสพื้นที่คลาวด์ (Workspace ID)</label>
-              <input id="cl-ws" value="${esc(state.cloud.workspaceId || 'school1')}" placeholder="เช่น kru_somchai" class="w-full mt-1 px-3 py-2 border rounded-xl font-bold" />
+              <input id="cl-ws" value="${esc(state.cloud.workspaceId || 'ecocard_main')}" placeholder="ecocard_main" class="w-full mt-1 px-3 py-2 border rounded-xl font-bold" />
             </div>
             <div id="cl-fb-box" class="${state.cloud.provider==='firebase'?'':'hidden'} space-y-1.5 p-3 rounded-xl bg-amber-50 border border-amber-200">
-              <label class="font-bold text-amber-900">Firebase Database URL</label>
-              <input id="cl-fb-url" type="url" value="${esc(state.cloud.firebaseUrl)}" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 border rounded-xl bg-white text-xs" />
-              <p class="text-[11px] text-amber-800">ตั้งค่า Rules ใน Firebase เป็น <code>{ "rules": { ".read": true, ".write": true } }</code></p>
+              <div class="flex items-center justify-between gap-2">
+                <label class="font-bold text-amber-900">Firebase Database URL</label>
+                <button id="btn-cl-reset-default" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">🔄 คืนค่าลิงก์เริ่มต้น (Firebase โรงเรียน)</button>
+              </div>
+              <input id="cl-fb-url" type="url" value="${esc(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL)}" class="w-full px-3 py-2 border rounded-xl bg-white text-xs" />
+              <p class="text-[11px] text-amber-800">Path: <code>/ecocard_cloud/${esc(state.cloud.workspaceId || 'ecocard_main')}/data.json</code></p>
             </div>
             <div id="cl-gs-box" class="${state.cloud.provider==='gsheet'?'':'hidden'} space-y-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
               <label class="font-bold text-emerald-900">Google Apps Script Web App URL</label>
               <input id="cl-gs-url" type="url" value="${esc(state.cloud.gsheetUrl)}" placeholder="https://script.google.com/macros/s/XXXX/exec" class="w-full px-3 py-2 border rounded-xl bg-white text-xs" />
               <div class="text-[11px] text-emerald-900 space-y-1">
-                <div><b>วิธีสร้าง 4 ขั้นตอน:</b> 1) เปิด Google Sheets ใหม่ → เมนู ส่วนขยาย &gt; Apps Script 2) วางโค้ดด้านล่าง 3) กด ทำให้ใช้งานได้ (Deploy) &gt; เว็บแอป (ผู้มีสิทธิ์เข้าถึง: ทุกคน) 4) คัดลอก URL มาวาง</div>
+                <div><b>วิธีสร้าง:</b> Google Sheets &gt; ส่วนขยาย &gt; Apps Script &gt; วางโค้ด &gt; Deploy เป็น Web App (สิทธิ์: ทุกคน)</div>
                 <button id="btn-copy-gs" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">📋 คัดลอกโค้ด Code.gs</button>
               </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t">
-              <button id="btn-cl-save" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">💾 บันทึกการตั้งค่า</button>
-              <button id="btn-cl-push" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">☁️ อัปโหลด (Push)</button>
-              <button id="btn-cl-pull" type="button" class="px-3 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs">⬇️ ดึงข้อมูล (Pull)</button>
+              <button id="btn-cl-pull" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">⬇️ ดึงข้อมูลจากคลาวด์เดี๋ยวนี้ (Pull)</button>
+              <button id="btn-cl-push" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">☁️ บันทึกข้อมูลเครื่องนี้ขึ้นคลาวด์ (Push)</button>
+              <button id="btn-cl-test" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">🔌 ทดสอบการเชื่อมต่อ</button>
               <button id="btn-cl-backup" type="button" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">📦 สำรอง .JSON</button>
               <label class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">📂 กู้คืน .JSON<input id="inp-cl-restore" type="file" accept=".json" class="hidden"/></label>
             </div>
@@ -1336,27 +1505,33 @@ function doPost(e) {
           prov.onchange = syncVis;
           const readForm = () => {
             state.cloud.provider = prov.value;
-            state.cloud.workspaceId = document.getElementById('cl-ws').value.trim() || 'school1';
-            state.cloud.firebaseUrl = document.getElementById('cl-fb-url').value.trim().replace(/\/+$/, '');
+            state.cloud.workspaceId = document.getElementById('cl-ws').value.trim() || 'ecocard_main';
+            state.cloud.firebaseUrl = cleanBaseUrl(document.getElementById('cl-fb-url').value) || DEFAULT_FIREBASE_URL;
             state.cloud.gsheetUrl = document.getElementById('cl-gs-url').value.trim();
             saveLocal();
+            CloudStore.startRealtimeListeners();
             CloudStore.updateUI();
             SyncEngine.start(SyncEngine.role);
+          };
+          document.getElementById('btn-cl-reset-default').onclick = () => {
+            document.getElementById('cl-provider').value = 'firebase';
+            document.getElementById('cl-fb-url').value = DEFAULT_FIREBASE_URL;
+            document.getElementById('cl-ws').value = 'ecocard_main';
+            syncVis();
+            readForm();
+            Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คืนค่า Firebase โรงเรียนเรียบร้อย', showConfirmButton: false, timer: 1500 });
           };
           document.getElementById('btn-copy-gs').onclick = () => {
             if (navigator.clipboard) navigator.clipboard.writeText(APPS_SCRIPT_CODE);
             Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอกโค้ด Code.gs แล้ว!', showConfirmButton: false, timer: 1600 });
           };
-          document.getElementById('btn-cl-save').onclick = () => {
-            readForm();
-            Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'บันทึกการตั้งค่าคลาวด์แล้ว', showConfirmButton: false, timer: 1500 });
-          };
-          document.getElementById('btn-cl-push').onclick = () => { readForm(); CloudStore.push(false); };
-          document.getElementById('btn-cl-pull').onclick = () => { readForm(); CloudStore.pull(false); };
+          document.getElementById('btn-cl-test').onclick = () => { readForm(); CloudStore.testConnection(); };
+          document.getElementById('btn-cl-push').onclick = () => { readForm(); state.cloudUpdatedAt = Date.now(); CloudStore.push(false); };
+          document.getElementById('btn-cl-pull').onclick = () => { readForm(); CloudStore.pull(false, false); };
           document.getElementById('btn-cl-backup').onclick = () => {
             const blob = new Blob([JSON.stringify(CloudStore.buildPayload(), null, 2)], { type: 'application/json' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-            a.download = `EcoCard3D_v4_Backup_${state.cloud.workspaceId}.json`; a.click();
+            a.download = `EcoCard3D_v4.1_Backup_${state.cloud.workspaceId}.json`; a.click();
           };
           document.getElementById('inp-cl-restore').onchange = (e) => {
             const f = e.target.files[0]; if (!f) return;
@@ -1364,8 +1539,9 @@ function doPost(e) {
             rd.onload = (ev) => {
               try {
                 CloudStore.applyPayload(JSON.parse(ev.target.result));
+                CloudStore.scheduleAutoSync();
                 renderActiveView();
-                Swal.fire('กู้คืนสำเร็จ!', 'โหลดข้อมูลจากไฟล์สำรองเรียบร้อยแล้ว', 'success');
+                Swal.fire('กู้คืนสำเร็จ!', 'โหลดข้อมูลจากไฟล์สำรองและซิงก์ขึ้นคลาวด์แล้ว', 'success');
               } catch { Swal.fire('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์ .json ที่สำรองจาก EcoCard 3D Pro', 'error'); }
             };
             rd.readAsText(f);
@@ -1374,7 +1550,7 @@ function doPost(e) {
       });
     }
 
-    // ==================== 8. TRIPLE-LAYER LIVE REAL-TIME SYNC ENGINE ====================
+    // ==================== 8. LIVE REAL-TIME SYNC ENGINE (FIREBASE RTDB /ecocard_live + SSE + 1.2s POLLING + BROADCAST) ====================
     const BROKERS = [
       { name: 'EMQX',   url: 'wss://broker.emqx.io:8084/mqtt' },
       { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
@@ -1382,9 +1558,12 @@ function doPost(e) {
 
     const SyncEngine = {
       role: 'tv',
-      transport: 'MQTT WSS',
+      transport: 'Firebase Live',
       client: null,
       bc: null,
+      fbSse: null,
+      fbPollTimer: null,
+      fbOnline: false,
       brokerConnected: false,
       hbTimer: null,
       uiTimer: null,
@@ -1392,8 +1571,13 @@ function doPost(e) {
       mobilePhones: new Map(),
       pendingPings: new Map(),
       myId: 'eco_' + randToken(6),
+      lastLiveSeq: 0,
 
       topicBase() { return `ecocard3d/v4/${state.roomCode}-${state.pin}`; },
+      liveFbUrl(suffix = '') {
+        const base = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
+        return `${base}/ecocard_live/${encodeURIComponent(state.roomCode)}${suffix}.json`;
+      },
 
       start(role) {
         this.role = role;
@@ -1409,7 +1593,11 @@ function doPost(e) {
           }
         } catch (e) {}
 
-        this.connectMQTT(0);
+        if (state.cloud.provider === 'firebase' && (state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL)) {
+          this.startFirebaseLive();
+        } else {
+          this.connectMQTT(0);
+        }
 
         this.hbTimer = setInterval(() => {
           this.publish('hb', { t: 'hb', role: this.role, cid: this.myId, ts: Date.now() }, 0);
@@ -1422,6 +1610,99 @@ function doPost(e) {
         }, 1500);
 
         this.updateUI();
+      },
+
+      startFirebaseLive() {
+        this.transport = 'Firebase RTDB Live';
+        const url = this.liveFbUrl();
+
+        const poll = async () => {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) { this.fbOnline = false; this.updateUI(); return; }
+            const data = await res.json();
+            this.fbOnline = true;
+            if (data) this.applyLiveFbData(data);
+            this.updateUI();
+          } catch {
+            this.fbOnline = false;
+            this.updateUI();
+          }
+        };
+
+        try {
+          this.fbSse = new EventSource(url);
+          this.fbSse.addEventListener('put', (evt) => {
+            try {
+              const p = JSON.parse(evt.data);
+              this.fbOnline = true;
+              if (p && p.path === '/' && p.data) this.applyLiveFbData(p.data);
+              else poll();
+              this.updateUI();
+            } catch {}
+          });
+        } catch {}
+
+        poll();
+        this.fbPollTimer = setInterval(poll, 1200);
+        if (this.role === 'tv') this.broadcastState();
+      },
+
+      applyLiveFbData(data) {
+        if (data.tvHb && this.role === 'mobile') this.tvLastSeen = Math.max(this.tvLastSeen, data.tvHb);
+        if (data.mobHbs && this.role === 'tv') {
+          Object.entries(data.mobHbs).forEach(([cid, ts]) => {
+            if (Date.now() - ts < 12000) this.mobilePhones.set(cid, ts);
+          });
+        }
+        if (data.ping && this.role === 'tv' && data.ping.src !== this.myId && data.ping.id !== this._lastPingId) {
+          this._lastPingId = data.ping.id;
+          this.fbWrite('/pong', { id: data.ping.id, ts: Date.now() });
+          playSound('ping');
+          Swal.fire({ toast: true, position: 'top', icon: 'info', title: '🔔 ได้รับ Ping จากมือถือครู!', showConfirmButton: false, timer: 1800 });
+        }
+        if (data.pong && this.pendingPings.has(data.pong.id)) {
+          const e = this.pendingPings.get(data.pong.id);
+          this.pendingPings.delete(data.pong.id);
+          e.resolve({ ok: true, ms: Math.round(performance.now() - e.start) });
+        }
+        if (data.cmd && data.cmd.ts && data.cmd.ts > this.lastLiveSeq && data.cmd.src !== this.myId) {
+          this.lastLiveSeq = data.cmd.ts;
+          this.handlePacket(data.cmd);
+        }
+        if (data.state && this.role === 'mobile') {
+          const st = data.state;
+          if (st.setId && state.questionSets.some(s => s.id === st.setId)) state.activeSetId = st.setId;
+          const set = getActiveSet();
+          state.currentQ = Math.max(0, Math.min(set.questions.length - 1, Number(st.q) || 0));
+          setRevealed(!!st.rev, state.activeSetId, state.currentQ);
+        }
+        if (data.ansByQ && typeof data.ansByQ === 'object') {
+          const sid = (data.state && data.state.setId) || state.activeSetId;
+          const curMap = data.ansByQ[state.currentQ] || {};
+          const localMap = getQMap(sid, state.currentQ);
+          let changed = false;
+          Object.entries(curMap).forEach(([cid, choice]) => {
+            if (localMap[cid] !== choice) {
+              localMap[cid] = choice;
+              changed = true;
+            }
+          });
+          if (changed) {
+            saveLocal();
+            renderActiveView();
+          }
+        }
+      },
+
+      async fbWrite(suffix, body, method = 'PUT') {
+        try {
+          await fetch(this.liveFbUrl(suffix), {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+        } catch {}
       },
 
       connectMQTT(idx) {
@@ -1462,6 +1743,25 @@ function doPost(e) {
 
       publish(ch, pkt, qos = 0) {
         if (this.bc) { try { this.bc.postMessage(pkt); } catch {} }
+
+        if (state.cloud.provider === 'firebase' && (state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL)) {
+          if (pkt.t === 'hb') {
+            if (this.role === 'tv') this.fbWrite('/tvHb', pkt.ts);
+            else this.fbWrite(`/mobHbs/${this.myId}`, pkt.ts);
+          } else if (pkt.t === 'ans') {
+            this.fbWrite(`/ansByQ/${pkt.q}/${pkt.id}`, pkt.ans);
+          } else if (pkt.t === 'state') {
+            this.fbWrite('/state', pkt);
+            this.fbWrite(`/ansByQ/${pkt.q}`, pkt.ansMap || {});
+          } else if (pkt.t === 'cmd') {
+            this.fbWrite('/cmd', { ...pkt, src: this.myId });
+            if (pkt.cmd === 'resetQ') this.fbWrite(`/ansByQ/${pkt.q}`, {});
+          } else if (pkt.t === 'ping') {
+            this.fbWrite('/ping', pkt);
+          }
+          return true;
+        }
+
         if (this.client && this.brokerConnected) {
           try { this.client.publish(`${this.topicBase()}/${ch}`, JSON.stringify(pkt), { qos }); return true; } catch {}
         }
@@ -1590,7 +1890,8 @@ function doPost(e) {
         const lbl = document.getElementById('sync-label');
         if (!dot || !lbl) return;
         const tvAlive = (Date.now() - this.tvLastSeen) < 7000;
-        if (this.brokerConnected) {
+        const connected = state.cloud.provider === 'firebase' ? this.fbOnline : this.brokerConnected;
+        if (connected) {
           if (this.role === 'tv') {
             dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
             lbl.textContent = `พร้อมใช้งาน (${this.mobilePhones.size} มือถือ)`;
@@ -1607,8 +1908,11 @@ function doPost(e) {
       stop() {
         if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
         if (this.uiTimer) { clearInterval(this.uiTimer); this.uiTimer = null; }
+        if (this.fbPollTimer) { clearInterval(this.fbPollTimer); this.fbPollTimer = null; }
+        if (this.fbSse) { try { this.fbSse.close(); } catch {} this.fbSse = null; }
         if (this.client) { try { this.client.end(true); } catch {} this.client = null; }
         this.brokerConnected = false;
+        this.fbOnline = false;
       }
     };
 
@@ -1996,7 +2300,7 @@ function doPost(e) {
     function getPairingUrl() {
       const base = location.protocol.startsWith('http') ? location.href.split('?')[0] : '';
       if (!base) return '';
-      let url = `${base}?mode=mobile&room=${encodeURIComponent(state.roomCode)}&pin=${encodeURIComponent(state.pin)}`;
+      let url = `${base}?mode=scanner&room=${encodeURIComponent(state.roomCode)}&pin=${encodeURIComponent(state.pin)}`;
       if (state.cloud.provider !== 'none') {
         url += `&cp=${encodeURIComponent(state.cloud.provider)}&ws=${encodeURIComponent(state.cloud.workspaceId)}`;
         if (state.cloud.provider === 'firebase' && state.cloud.firebaseUrl) url += `&fb=${encodeURIComponent(state.cloud.firebaseUrl)}`;
@@ -2907,16 +3211,18 @@ function doPost(e) {
       if (params.get('pin')) state.pin = params.get('pin').toUpperCase();
       if (params.get('cp')) state.cloud.provider = params.get('cp');
       if (params.get('ws')) state.cloud.workspaceId = params.get('ws');
-      if (params.get('fb')) state.cloud.firebaseUrl = params.get('fb');
+      if (params.get('fb')) state.cloud.firebaseUrl = cleanBaseUrl(params.get('fb'));
       if (params.get('gs')) state.cloud.gsheetUrl = params.get('gs');
       saveLocal();
 
       CloudStore.updateUI();
       if (state.cloud.provider !== 'none') {
-        await CloudStore.pull(true);
+        await CloudStore.pull(true, true);
+        CloudStore.startRealtimeListeners();
       }
 
-      if (params.get('mode') === 'mobile' || params.get('room')) switchView('mobile');
+      const mode = params.get('mode');
+      if (mode === 'mobile' || mode === 'scanner' || params.get('room')) switchView('mobile');
       else switchView('home');
     });
   </script>
