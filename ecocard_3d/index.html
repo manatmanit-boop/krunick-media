@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EcoCard 3D - ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
+
+  <!-- Google Fonts: Sarabun & Mali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Mali', 'cursive'],
+          },
+          boxShadow: {
+            '3d': '0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1)',
+            'clay': 'inset -4px -4px 10px rgba(0,0,0,0.08), inset 4px 4px 10px rgba(255,255,255,0.8), 0 12px 24px rgba(15,23,42,0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- SheetJS (xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- jsQR -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <!-- qrcodejs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 50%, #fff7ed 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-mali { font-family: 'Mali', cursive; }
+
+    /* 3D Clay Card & Avatar Animations */
+    .clay-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 30px -8px rgba(30, 41, 59, 0.12), inset 0 -3px 0 rgba(148, 163, 184, 0.25);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .clay-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -10px rgba(30, 41, 59, 0.18), inset 0 -3px 0 rgba(148, 163, 184, 0.25);
+    }
+
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.08) rotate(-3deg); }
+      70% { transform: translateY(-6px) scale(1.04) rotate(3deg); }
+    }
+    .animate-avatar-win {
+      animation: avatarBounce 0.85s ease-in-out infinite;
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.85) rotateY(70deg); opacity: 0.4; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .animate-card-reveal {
+      animation: cardPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseGlowBlue {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+    }
+    .glow-scanned {
+      border: 2.5px solid #3b82f6 !important;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%) !important;
+      animation: pulseGlowBlue 1.8s infinite;
+    }
+
+    .glow-correct {
+      border: 2.5px solid #22c55e !important;
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%) !important;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.45) !important;
+    }
+
+    .glow-wrong {
+      border: 2.5px solid #fca5a5 !important;
+      background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%) !important;
+    }
+
+    /* 3D Podium Styling */
+    .podium-1 {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.6), 0 14px 28px rgba(202, 138, 4, 0.35);
+    }
+    .podium-2 {
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 55%, #94a3b8 100%);
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.7), 0 12px 24px rgba(100, 116, 139, 0.3);
+    }
+    .podium-3 {
+      background: linear-gradient(180deg, #fdba74 0%, #ea580c 55%, #c2410c 100%);
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.5), 0 12px 24px rgba(194, 65, 12, 0.3);
+    }
+
+    /* A4 Print Studio Styles */
+    .print-sheet {
+      background: white;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      box-sizing: border-box;
+      padding: 10mm;
+    }
+    .plicker-card-1up {
+      width: 185mm;
+      height: 185mm;
+      border: 3px solid #1e293b;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .plicker-card-2up {
+      width: 132mm;
+      height: 132mm;
+      border: 2.5px solid #1e293b;
+      border-radius: 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .cut-line {
+      width: 100%;
+      border-top: 2px dashed #94a3b8;
+      margin: 6mm 0;
+      position: relative;
+    }
+    .cut-line::after {
+      content: '✂ ตัดตามรอยประ';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      padding: 0 8px;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .qr-holder img, .qr-holder canvas {
+      margin: 0 auto !important;
+      image-rendering: pixelated;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-preview-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo -->
+      <button onclick="switchView('home')" class="flex items-center gap-2.5 group text-left">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white font-mali font-bold text-xl shadow-md group-hover:scale-105 transition">
+          E3
+        </div>
+        <div>
+          <h1 class="font-mali font-bold text-lg sm:text-xl text-slate-800 leading-tight">EcoCard <span class="text-indigo-600">3D</span></h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Plickers วิชาสังคมศึกษา ป.6 • หน่วยที่ 3</p>
+        </div>
+      </button>
+
+      <!-- Desktop Nav Pills -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl">
+        <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">🏠 หน้าแรก</button>
+        <button onclick="switchView('tv')" data-nav="tv" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">📺 จอทีวี</button>
+        <button onclick="switchView('mobile')" data-nav="mobile" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">📱 กล้องครู</button>
+        <button onclick="switchView('students')" data-nav="students" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">👥 นักเรียน</button>
+        <button onclick="switchView('print')" data-nav="print" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">🖨️ พิมพ์การ์ด</button>
+        <button onclick="switchView('questions')" data-nav="questions" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">📚 คลังคำถาม</button>
+      </nav>
+
+      <!-- Right Controls: Sync Badge & Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div id="sync-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-text">กำลังเชื่อมต่อ...</span>
+        </div>
+        <button id="btn-sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 transition" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Scrollbar -->
+    <div class="md:hidden flex items-center gap-1.5 px-3 pb-2.5 overflow-x-auto no-scrollbar">
+      <button onclick="switchView('home')" data-nav="home" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100">🏠 หน้าแรก</button>
+      <button onclick="switchView('tv')" data-nav="tv" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100">📺 จอทีวี</button>
+      <button onclick="switchView('mobile')" data-nav="mobile" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100">📱 กล้องครู</button>
+      <button onclick="switchView('students')" data-nav="students" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100">👥 นักเรียน</button>
+      <button onclick="switchView('print')" data-nav="print" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100">🖨️ พิมพ์การ์ด</button>
+      <button onclick="switchView('questions')" data-nav="questions" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100">📚 คลังคำถาม</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ==================== VIEW 1: HOME (ROLE SELECTION) ==================== -->
+    <section id="view-home" class="view-section space-y-8">
+      <!-- Hero Banner -->
+      <div class="clay-card rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-xs sm:text-sm font-semibold mb-4">
+            ✨ วิชาสังคมศึกษา ป.6 • หน่วยที่ 3 ความสัมพันธ์ทางเศรษฐกิจ
+          </span>
+          <h2 class="font-mali font-bold text-3xl sm:text-5xl leading-tight mb-3">
+            EcoCard 3D <br class="sm:hidden" />ระบบประเมินผลแบบ Plickers
+          </h2>
+          <p class="text-indigo-100 text-base sm:text-lg mb-6 leading-relaxed">
+            ฉายคำถามบนจอโทรทัศน์ สแกนแผ่นป้ายคำตอบนักเรียนด้วยกล้องมือถือครูแบบเรียลไทม์ พร้อมอวตาร์สัตว์ 3 มิติสุดน่ารัก 20 แบบ และสรุปอันดับคะแนนบนแท่นรับรางวัล 3 มิติ!
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchView('tv')" class="px-6 py-3.5 rounded-2xl bg-white text-indigo-700 font-bold text-base shadow-lg hover:bg-indigo-50 active:scale-95 transition flex items-center gap-2">
+              📺 เปิดโหมดหน้าจอทีวี
+            </button>
+            <button onclick="switchView('mobile')" class="px-6 py-3.5 rounded-2xl bg-indigo-900/40 hover:bg-indigo-900/60 border border-white/30 text-white font-bold text-base active:scale-95 transition flex items-center gap-2">
+              📱 เปิดโหมดกล้องมือถือครู
+            </button>
+          </div>
+        </div>
+        <!-- Decorative 3D Avatars Preview -->
+        <div id="hero-avatars-preview" class="hidden lg:flex items-center gap-3 absolute right-8 bottom-6 opacity-95"></div>
+      </div>
+
+      <!-- 5 Main Modules Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Card 1: TV Display -->
+        <div onclick="switchView('tv')" class="clay-card rounded-3xl p-6 cursor-pointer group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-3xl shadow-md mb-4 group-hover:scale-110 transition">📺</div>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1.5">1. โหมดหน้าจอทีวี (TV Display)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">แสดงรหัสห้องเรียน QR เชื่อมต่อ โจทย์คำถาม นาฬิกาจับเวลา อวตาร์สัตว์ 3 มิติ และแท่นรับรางวัล Ranking</p>
+          <span class="inline-flex items-center text-indigo-600 font-bold text-sm group-hover:translate-x-1 transition">เข้าสู่โหมดทีวี →</span>
+        </div>
+
+        <!-- Card 2: Mobile Scanner -->
+        <div onclick="switchView('mobile')" class="clay-card rounded-3xl p-6 cursor-pointer group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-md mb-4 group-hover:scale-110 transition">📱</div>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1.5">2. โหมดมือถือครู (Scanner)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">สแกนการ์ด QR 4 ทิศทาง (A/B/C/D) ด้วยกล้องหลังแบบเรียลไทม์ พร้อมกรอบ AR และรีโมตควบคุมจอทีวี</p>
+          <span class="inline-flex items-center text-emerald-600 font-bold text-sm group-hover:translate-x-1 transition">เปิดกล้องสแกน →</span>
+        </div>
+
+        <!-- Card 3: Student Manager -->
+        <div onclick="switchView('students')" class="clay-card rounded-3xl p-6 cursor-pointer group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-3xl shadow-md mb-4 group-hover:scale-110 transition">👥</div>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1.5">3. จัดการรายชื่อนักเรียน</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">นำเข้าไฟล์ Excel (.xlsx/.csv) ดาวน์โหลดไฟล์ตัวอย่าง และเลือกอวตาร์สัตว์ 3 มิติประจำตัวนักเรียน 20 แบบ</p>
+          <span class="inline-flex items-center text-orange-600 font-bold text-sm group-hover:translate-x-1 transition">จัดการรายชื่อ →</span>
+        </div>
+
+        <!-- Card 4: Print Studio -->
+        <div onclick="switchView('print')" class="clay-card rounded-3xl p-6 cursor-pointer group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center text-3xl shadow-md mb-4 group-hover:scale-110 transition">🖨️</div>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1.5">4. พิมพ์การ์ดถาวร (A4)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">สร้างแผ่นป้ายการ์ด #01–#45 ปริ๊นครั้งเดียวเคลือบแข็งใช้ได้ตลอด เลือกพิมพ์ 1 หรือ 2 การ์ดต่อหน้า A4</p>
+          <span class="inline-flex items-center text-rose-600 font-bold text-sm group-hover:translate-x-1 transition">เปิดสตูดิโอพิมพ์การ์ด →</span>
+        </div>
+
+        <!-- Card 5: Question Bank -->
+        <div onclick="switchView('questions')" class="clay-card rounded-3xl p-6 cursor-pointer group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center text-3xl shadow-md mb-4 group-hover:scale-110 transition">📚</div>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1.5">5. คลังคำถาม (12 ข้อ)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">เนื้อหาเรื่องระบบเศรษฐกิจ ความหมาย และหน้าที่ของหน่วยเศรษฐกิจทั้ง 3 ประเภท เพิ่ม/แก้ไข/ลบข้อสอบได้</p>
+          <span class="inline-flex items-center text-purple-600 font-bold text-sm group-hover:translate-x-1 transition">ดูคลังคำถาม →</span>
+        </div>
+
+        <!-- Card 6: Quick Guide -->
+        <div class="clay-card rounded-3xl p-6 bg-gradient-to-br from-slate-50 to-indigo-50/70">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center text-3xl shadow-md mb-4">💡</div>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1.5">วิธีใช้งานในห้องเรียน</h3>
+          <ul class="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
+            <li>พิมพ์การ์ด #01–#45 แจกตามเลขที่นักเรียน</li>
+            <li>เปิด <b>โหมดทีวี</b> บนคอมพ์/สมาร์ททีวีหน้าห้อง</li>
+            <li>ใช้มือถือครูเปิด <b>โหมดกล้องครู</b> กรอกรหัสห้อง</li>
+            <li>หรือกด <b>Demo Mode</b> บนจอทีวีเพื่อทดสอบทันที!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TV CLASSROOM DISPLAY ==================== -->
+    <section id="view-tv" class="view-section hidden space-y-5">
+      <!-- TV Top Control Bar -->
+      <div class="clay-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Room Code & Connect QR -->
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center gap-3">
+            <div>
+              <p class="text-[11px] font-bold text-indigo-500 uppercase tracking-wider">รหัสห้องเรียน (Room Code)</p>
+              <p id="tv-room-code" class="font-mali font-bold text-2xl text-indigo-700 tracking-widest">ECO123</p>
+            </div>
+            <button onclick="showConnectQRModal()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow transition">
+              📲 QR เชื่อมต่อมือถือ
+            </button>
+          </div>
+          <div class="hidden sm:block text-sm text-slate-600">
+            <div>ข้อที่ <span id="tv-q-progress" class="font-bold text-indigo-700 text-base">1 / 12</span></div>
+            <div class="text-xs text-slate-500">สแกนแล้ว <span id="tv-scanned-count" class="font-bold text-emerald-600">0</span> / <span id="tv-total-students">12</span> คน</div>
+          </div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-2xl">
+          <span class="text-lg">⏱️</span>
+          <select id="tv-timer-select" onchange="setTimerDuration(this.value)" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-sm font-semibold text-slate-700 focus:outline-none">
+            <option value="0">ไม่จับเวลา</option>
+            <option value="15">15 วินาที</option>
+            <option value="30" selected>30 วินาที</option>
+            <option value="45">45 วินาที</option>
+            <option value="60">60 วินาที</option>
+          </select>
+          <span id="tv-timer-display" class="font-mali font-bold text-xl text-indigo-600 min-w-[48px] text-center">30</span>
+          <button id="btn-timer-start" onclick="toggleTimer()" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">เริ่ม</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="simulateDemoScan()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 text-xs sm:text-sm font-bold transition">
+            🎲 จำลองการสแกน (Demo)
+          </button>
+          <button onclick="tvPrevQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ◀ ก่อนหน้า
+          </button>
+          <button id="btn-tv-reveal" onclick="tvRevealAnswer()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-bold shadow-md transition">
+            ✨ เฉลยคำตอบ
+          </button>
+          <button onclick="tvNextQuestion()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
+            ถัดไป ▶
+          </button>
+          <button onclick="showFinalRanking()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-bold shadow-md transition">
+            🏆 สรุป Ranking
+          </button>
+        </div>
+      </div>
+
+      <!-- TV Quiz Area (Hidden when Ranking is shown) -->
+      <div id="tv-quiz-stage" class="space-y-5">
+        <!-- Question Card -->
+        <div class="clay-card rounded-3xl p-6 sm:p-8 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="tv-q-topic" class="px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold">
+              หัวข้อ: ความหมายของระบบเศรษฐกิจ
+            </span>
+            <button onclick="clearCurrentQuestionAnswers()" class="text-xs text-slate-400 hover:text-rose-500 font-semibold transition">
+              🔄 ล้างคำตอบข้อนี้
+            </button>
+          </div>
+          <h2 id="tv-q-text" class="font-mali font-bold text-2xl sm:text-4xl text-slate-800 leading-snug mb-6">
+            กำลังโหลดคำถาม...
+          </h2>
+
+          <!-- 4 Choices Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="tv-choice-A" class="choice-box rounded-2xl p-4 sm:p-5 bg-blue-50 border-2 border-blue-200 flex items-start gap-4 transition-all duration-300">
+              <div class="w-12 h-12 shrink-0 rounded-2xl bg-blue-600 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">A</div>
+              <p id="tv-text-A" class="text-lg sm:text-xl font-semibold text-slate-800 pt-1 leading-snug"></p>
+            </div>
+            <div id="tv-choice-B" class="choice-box rounded-2xl p-4 sm:p-5 bg-emerald-50 border-2 border-emerald-200 flex items-start gap-4 transition-all duration-300">
+              <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-600 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">B</div>
+              <p id="tv-text-B" class="text-lg sm:text-xl font-semibold text-slate-800 pt-1 leading-snug"></p>
+            </div>
+            <div id="tv-choice-C" class="choice-box rounded-2xl p-4 sm:p-5 bg-orange-50 border-2 border-orange-200 flex items-start gap-4 transition-all duration-300">
+              <div class="w-12 h-12 shrink-0 rounded-2xl bg-orange-500 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">C</div>
+              <p id="tv-text-C" class="text-lg sm:text-xl font-semibold text-slate-800 pt-1 leading-snug"></p>
+            </div>
+            <div id="tv-choice-D" class="choice-box rounded-2xl p-4 sm:p-5 bg-pink-50 border-2 border-pink-200 flex items-start gap-4 transition-all duration-300">
+              <div class="w-12 h-12 shrink-0 rounded-2xl bg-pink-500 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">D</div>
+              <p id="tv-text-D" class="text-lg sm:text-xl font-semibold text-slate-800 pt-1 leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Explanation & Bar Chart (Visible on Reveal) -->
+          <div id="tv-reveal-panel" class="hidden mt-6 pt-6 border-t-2 border-dashed border-slate-200 grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+            <div class="lg:col-span-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+              <div class="flex items-center gap-2 text-emerald-700 font-mali font-bold text-lg mb-1">
+                <span>💡 เฉลยและคำอธิบาย</span>
+                <span id="tv-correct-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-sm">ข้อ A</span>
+              </div>
+              <p id="tv-explanation-text" class="text-slate-700 text-base sm:text-lg leading-relaxed"></p>
+            </div>
+            <!-- Bar Chart -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p class="text-xs font-bold text-slate-500 uppercase mb-3 text-center">สถิติการตอบของนักเรียน</p>
+              <div id="tv-bar-chart" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student 3D Avatars Grid -->
+        <div class="clay-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-mali font-bold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
+              🐾 สถานะการสแกนนักเรียน
+              <span id="tv-status-pill" class="px-3 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">กำลังรอสแกน...</span>
+            </h3>
+            <span class="text-xs text-slate-500 hidden sm:inline">คลิกที่การ์ดนักเรียนเพื่อเปลี่ยนอวตาร์ 3 มิติได้</span>
+          </div>
+          <div id="tv-students-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5"></div>
+        </div>
+      </div>
+
+      <!-- ==================== FINAL RANKING & 3D PODIUM ==================== -->
+      <div id="tv-ranking-stage" class="hidden space-y-6">
+        <div class="clay-card rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-900 text-white text-center relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 relative z-10">
+            <button onclick="hideFinalRanking()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold transition">
+              ← กลับไปหน้าคำถาม
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="fireConfetti()" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold shadow transition">
+                🎉 จุดพลุฉลอง
+              </button>
+              <button onclick="exportScoresExcel()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow transition">
+                📥 ส่งออกคะแนน Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <h2 class="font-mali font-bold text-3xl sm:text-5xl text-amber-300 drop-shadow mb-2">🏆 สรุปอันดับคะแนนยอดเยี่ยม 🏆</h2>
+          <p class="text-indigo-200 text-sm sm:text-base mb-10">วิชาสังคมศึกษา ป.6 • เรื่อง ระบบเศรษฐกิจและหน่วยเศรษฐกิจ</p>
+
+          <!-- 3D Podium Top 3 -->
+          <div id="ranking-podium" class="flex items-end justify-center gap-3 sm:gap-6 max-w-3xl mx-auto pt-6 pb-2"></div>
+        </div>
+
+        <!-- Full Ranking Table -->
+        <div class="clay-card rounded-3xl p-5 sm:p-6 overflow-hidden">
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-4">📊 ตารางอันดับคะแนนนักเรียนทั้งหมด</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs sm:text-sm uppercase">
+                  <th class="py-3 px-4 rounded-l-xl">อันดับ</th>
+                  <th class="py-3 px-4">อวตาร์</th>
+                  <th class="py-3 px-4">เลขที่การ์ด</th>
+                  <th class="py-3 px-4">ชื่อ-นามสกุล</th>
+                  <th class="py-3 px-4 text-center">ตอบถูก</th>
+                  <th class="py-3 px-4 text-center">คะแนนรวม</th>
+                  <th class="py-3 px-4 text-right rounded-r-xl">ร้อยละ</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-table-body" class="divide-y divide-slate-100 text-sm sm:text-base"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MOBILE SCANNER & REMOTE ==================== -->
+    <section id="view-mobile" class="view-section hidden max-w-2xl mx-auto space-y-4">
+      <!-- Room Sync Header -->
+      <div class="clay-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-mali font-bold text-lg text-slate-800">📱 กล้องสแกนครู & รีโมตทีวี</h2>
+          <span id="mobile-sync-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">ห้อง: -</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="mobile-room-input" type="text" placeholder="กรอกรหัสห้อง (เช่น ECO123)" class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none font-mali font-bold uppercase tracking-wider text-slate-800" />
+          <button onclick="connectMobileToRoom()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+            เชื่อมต่อ
+          </button>
+        </div>
+      </div>
+
+      <!-- Remote Control Panel -->
+      <div class="clay-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>🎮 รีโมตควบคุมหน้าจอทีวี</span>
+          <span id="mobile-q-info" class="text-indigo-600">ข้อ 1 / 12</span>
+        </div>
+        <p id="mobile-q-preview" class="text-sm font-semibold text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 line-clamp-2"></p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="tvPrevQuestion()" class="py-2.5 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">◀ ข้อก่อนหน้า</button>
+          <button onclick="tvRevealAnswer()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow">✨ เฉลยคำตอบ</button>
+          <button onclick="tvNextQuestion()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow">ข้อถัดไป ▶</button>
+          <button onclick="showFinalRanking(); switchView('mobile');" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow">🏆 สรุป Ranking</button>
+        </div>
+      </div>
+
+      <!-- Camera Scanner Box -->
+      <div class="clay-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sm text-slate-700">📷 กล้องสแกนการ์ด (รองรับหลายใบพร้อมกัน)</span>
+          <button id="btn-toggle-camera" onclick="toggleCamera()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+            ▶ เปิดกล้องสแกน
+          </button>
+        </div>
+
+        <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center">
+          <video id="scanner-video" class="hidden" playsinline muted></video>
+          <canvas id="scanner-canvas" class="w-full h-full object-cover"></canvas>
+          <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+            <span class="text-5xl mb-2">📷</span>
+            <p class="text-sm font-semibold text-white">กดปุ่ม "เปิดกล้องสแกน" ด้านบน</p>
+            <p class="text-xs mt-1">ส่องไปที่การ์ดคำตอบนักเรียน (ด้านบนสุด = คำตอบที่เลือก)</p>
+          </div>
+          <!-- Last Scanned Toast Overlay -->
+          <div id="scanner-last-toast" class="hidden absolute bottom-3 left-3 right-3 bg-emerald-600/95 text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-lg text-center"></div>
+        </div>
+      </div>
+
+      <!-- Manual Student Answer Override List -->
+      <div class="clay-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-mali font-bold text-base text-slate-800">📝 รายชื่อนักเรียน (แตะบันทึก/แก้ไขคำตอบได้)</h3>
+          <span id="mobile-scanned-stat" class="text-xs font-bold text-emerald-600">0 / 12 คน</span>
+        </div>
+        <div id="mobile-student-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: STUDENT MANAGER (EXCEL IMPORT) ==================== -->
+    <section id="view-students" class="view-section hidden space-y-5">
+      <div class="clay-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-mali font-bold text-2xl text-slate-800">👥 จัดการรายชื่อนักเรียน & อวตาร์ 3 มิติ</h2>
+          <p class="text-sm text-slate-500">นำเข้ารายชื่อจากไฟล์ Excel (.xlsx / .xls / .csv) หรือเพิ่มรายชื่อด้วยตนเอง</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadSampleExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm font-bold transition">
+            📥 ดาวน์โหลดไฟล์ตัวอย่าง Excel
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow cursor-pointer transition">
+            📤 นำเข้าไฟล์ Excel
+            <input id="excel-upload-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" />
+          </label>
+          <button onclick="openAddStudentModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow transition">
+            ➕ เพิ่มนักเรียน
+          </button>
+          <button onclick="randomizeAllAvatars()" class="px-4 py-2.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 text-sm font-bold transition">
+            🎲 สุ่มอวตาร์ใหม่ทั้งหมด
+          </button>
+          <button onclick="clearAllStudents()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-sm font-bold transition">
+            🗑️ ล้างรายชื่อ
+          </button>
+        </div>
+      </div>
+
+      <!-- Students Table -->
+      <div class="clay-card rounded-3xl p-5 overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 text-xs sm:text-sm uppercase">
+              <th class="py-3 px-4 rounded-l-xl">เลขที่การ์ด</th>
+              <th class="py-3 px-4">อวตาร์ 3 มิติ (คลิกเปลี่ยน)</th>
+              <th class="py-3 px-4">ชื่อ-นามสกุล</th>
+              <th class="py-3 px-4">ชื่อเล่น</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="students-manager-tbody" class="divide-y divide-slate-100 text-sm sm:text-base"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: A4 PRINT STUDIO ==================== -->
+    <section id="view-print" class="view-section hidden space-y-5">
+      <div class="no-print clay-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-mali font-bold text-2xl text-slate-800">🖨️ สตูดิโอพิมพ์การ์ดคำตอบถาวร (A4)</h2>
+            <p class="text-sm text-slate-500">ปริ๊นครั้งเดียวเคลือบแข็งใช้ได้ตลอด! QR ช่องใหญ่คมชัด สแกนได้ไกลทั้งห้อง</p>
+          </div>
+          <button onclick="window.print()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-base shadow-lg transition">
+            🖨️ สั่งพิมพ์กระดาษ A4
+          </button>
+        </div>
+
+        <!-- Print Options -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">ตั้งแต่หมายเลขการ์ด</label>
+            <input id="print-from" type="number" min="1" max="45" value="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">ถึงหมายเลขการ์ด (สูงสุด 45)</label>
+            <input id="print-to" type="number" min="1" max="45" value="12" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">รูปแบบกระดาษ A4</label>
+            <select id="print-layout" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-semibold">
+              <option value="2">2 การ์ดต่อหน้า A4 (ประหยัดกระดาษ + รอยตัด)</option>
+              <option value="1">1 การ์ดต่อหน้า A4 (ขนาดใหญ่สำหรับห้องใหญ่)</option>
+            </select>
+          </div>
+          <div class="flex items-end gap-2">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pb-2.5">
+              <input id="print-show-name" type="checkbox" class="w-4 h-4 rounded text-indigo-600" />
+              พิมพ์ชื่อนักเรียนบนการ์ด
+            </label>
+            <button onclick="generatePrintCards()" class="ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow transition">
+              สร้างตัวอย่าง
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Print Preview Container -->
+      <div id="print-preview-container" class="overflow-x-auto pb-8"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: QUESTION BANK ==================== -->
+    <section id="view-questions" class="view-section hidden space-y-5">
+      <div class="clay-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-mali font-bold text-2xl text-slate-800">📚 คลังคำถาม (วิชาสังคมศึกษา ป.6 หน่วยที่ 3)</h2>
+          <p class="text-sm text-slate-500">หัวข้อ: รู้จักระบบเศรษฐกิจ ความหมายของระบบเศรษฐกิจ และความหมายและหน้าที่ของหน่วยเศรษฐกิจแต่ละประเภท</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openQuestionModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow transition">
+            ➕ เพิ่มคำถามใหม่
+          </button>
+          <button onclick="resetDefaultQuestions()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition">
+            🔄 คืนค่า 12 ข้อตั้งต้น
+          </button>
+        </div>
+      </div>
+
+      <div id="questions-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 1. 20 CUTE 3D CLAY ANIMAL AVATARS ====================
+    const ANIMALS = [
+      { id: 0, name: 'แมวส้ม', body: '#fb923c', light: '#fed7aa', dark: '#c2410c', ear: '#ea580c', accent: '#fff7ed', type: 'cat' },
+      { id: 1, name: 'หมาชิบะ', body: '#f59e0b', light: '#fef3c7', dark: '#b45309', ear: '#d97706', accent: '#ffffff', type: 'dog' },
+      { id: 2, name: 'แพนด้า', body: '#f8fafc', light: '#ffffff', dark: '#cbd5e1', ear: '#1e293b', accent: '#1e293b', type: 'panda' },
+      { id: 3, name: 'กระต่ายชมพู', body: '#f472b6', light: '#fbcfe8', dark: '#be185d', ear: '#ec4899', accent: '#fdf2f8', type: 'bunny' },
+      { id: 4, name: 'หมีน้ำตาล', body: '#a16207', light: '#d97706', dark: '#713f12', ear: '#854d0e', accent: '#fef3c7', type: 'bear' },
+      { id: 5, name: 'จิ้งจอก', body: '#ea580c', light: '#fdba74', dark: '#9a3412', ear: '#c2410c', accent: '#ffffff', type: 'fox' },
+      { id: 6, name: 'สิงโต', body: '#eab308', light: '#fef08a', dark: '#a16207', ear: '#b45309', accent: '#fef9c3', type: 'lion' },
+      { id: 7, name: 'โคอาล่า', body: '#94a3b8', light: '#e2e8f0', dark: '#475569', ear: '#64748b', accent: '#f8fafc', type: 'koala' },
+      { id: 8, name: 'เพนกวิน', body: '#334155', light: '#64748b', dark: '#0f172a', ear: '#334155', accent: '#ffffff', type: 'penguin' },
+      { id: 9, name: 'กบเขียว', body: '#4ade80', light: '#bbf7d0', dark: '#15803d', ear: '#22c55e', accent: '#dcfce7', type: 'frog' },
+      { id: 10, name: 'เสือน้อย', body: '#f97316', light: '#ffedd5', dark: '#c2410c', ear: '#ea580c', accent: '#1e293b', type: 'tiger' },
+      { id: 11, name: 'นกฮูก', body: '#8b5cf6', light: '#ddd6fe', dark: '#5b21b6', ear: '#7c3aed', accent: '#fef08a', type: 'owl' },
+      { id: 12, name: 'หมูน้อย', body: '#f9a8d4', light: '#fce7f3', dark: '#db2777', ear: '#f472b6', accent: '#fbcfe8', type: 'pig' },
+      { id: 13, name: 'ช้างฟ้า', body: '#38bdf8', light: '#bae6fd', dark: '#0369a1', ear: '#0ea5e9', accent: '#e0f2fe', type: 'elephant' },
+      { id: 14, name: 'ยูนิคอร์น', body: '#e879f9', light: '#fae8ff', dark: '#a21caf', ear: '#f0abfc', accent: '#fde047', type: 'unicorn' },
+      { id: 15, name: 'เป็ดเหลือง', body: '#facc15', light: '#fef9c3', dark: '#ca8a04', ear: '#eab308', accent: '#f97316', type: 'duck' },
+      { id: 16, name: 'ลิงน้อย', body: '#b45309', light: '#fcd34d', dark: '#78350f', ear: '#92400e', accent: '#fde68a', type: 'monkey' },
+      { id: 17, name: 'คาปิบาร่า', body: '#a87143', light: '#d6a57a', dark: '#6b4226', ear: '#85522d', accent: '#f97316', type: 'capybara' },
+      { id: 18, name: 'ปลาวาฬ', body: '#3b82f6', light: '#93c5fd', dark: '#1d4ed8', ear: '#2563eb', accent: '#eff6ff', type: 'whale' },
+      { id: 19, name: 'ไดโนเสาร์', body: '#10b981', light: '#6ee7b7', dark: '#047857', ear: '#f59e0b', accent: '#d1fae5', type: 'dino' }
+    ];
+
+    function getAnimalAvatarSVG(animalId, size = 72) {
+      const a = ANIMALS[animalId % ANIMALS.length] || ANIMALS[0];
+      const uid = `g_${a.id}_${Math.random().toString(36).slice(2, 7)}`;
+
+      // Ears / Top Features by animal type
+      let ears = '';
+      if (a.type === 'bunny') {
+        ears = `
+          <ellipse cx="34" cy="22" rx="9" ry="20" fill="url(#${uid})" transform="rotate(-12 34 22)"/>
+          <ellipse cx="34" cy="24" rx="4.5" ry="13" fill="#fbcfe8" transform="rotate(-12 34 24)"/>
+          <ellipse cx="66" cy="22" rx="9" ry="20" fill="url(#${uid})" transform="rotate(12 66 22)"/>
+          <ellipse cx="66" cy="24" rx="4.5" ry="13" fill="#fbcfe8" transform="rotate(12 66 24)"/>`;
+      } else if (a.type === 'cat' || a.type === 'fox' || a.type === 'tiger') {
+        ears = `
+          <polygon points="20,42 26,14 44,30" fill="${a.ear}" stroke="${a.dark}" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="80,42 74,14 56,30" fill="${a.ear}" stroke="${a.dark}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      } else if (a.type === 'lion') {
+        ears = `<circle cx="50" cy="54" r="41" fill="#b45309" opacity="0.92"/>`;
+      } else if (a.type === 'elephant' || a.type === 'koala') {
+        ears = `
+          <circle cx="19" cy="48" r="16" fill="${a.ear}" stroke="${a.dark}" stroke-width="1.5"/>
+          <circle cx="81" cy="48" r="16" fill="${a.ear}" stroke="${a.dark}" stroke-width="1.5"/>`;
+      } else if (a.type === 'unicorn') {
+        ears = `
+          <polygon points="50,6 43,32 57,32" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+          <polygon points="22,40 28,18 42,32" fill="${a.ear}"/>
+          <polygon points="78,40 72,18 58,32" fill="${a.ear}"/>`;
+      } else if (a.type === 'frog') {
+        ears = `
+          <circle cx="32" cy="30" r="12" fill="url(#${uid})"/>
+          <circle cx="68" cy="30" r="12" fill="url(#${uid})"/>`;
+      } else if (a.type === 'dino') {
+        ears = `
+          <polygon points="35,24 42,10 48,24" fill="#f59e0b"/>
+          <polygon points="46,22 53,8 60,22" fill="#f59e0b"/>
+          <polygon points="58,26 66,14 70,28" fill="#f59e0b"/>`;
+      } else if (a.type === 'capybara') {
+        ears = `
+          <circle cx="28" cy="30" r="7" fill="${a.ear}"/>
+          <circle cx="72" cy="30" r="7" fill="${a.ear}"/>
+          <circle cx="50" cy="19" r="7" fill="#f97316"/>
+          <ellipse cx="50" cy="12" rx="4" ry="2" fill="#22c55e"/>`;
+      } else if (a.type === 'penguin' || a.type === 'duck' || a.type === 'whale') {
+        ears = a.type === 'whale'
+          ? `<path d="M50 22 Q45 10 38 14 M50 22 Q55 10 62 14" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+          : '';
+      } else {
+        ears = `
+          <circle cx="26" cy="28" r="11" fill="${a.ear}"/>
+          <circle cx="74" cy="28" r="11" fill="${a.ear}"/>`;
+      }
+
+      // Face details
+      let faceExtra = '';
+      if (a.type === 'panda') {
+        faceExtra = `
+          <ellipse cx="36" cy="52" rx="9" ry="7" fill="#1e293b" transform="rotate(-15 36 52)"/>
+          <ellipse cx="64" cy="52" rx="9" ry="7" fill="#1e293b" transform="rotate(15 64 52)"/>`;
+      } else if (a.type === 'penguin' || a.type === 'owl' || a.type === 'monkey') {
+        faceExtra = `<ellipse cx="50" cy="60" rx="23" ry="19" fill="${a.accent}" opacity="0.92"/>`;
+      } else if (a.type === 'pig') {
+        faceExtra = `
+          <ellipse cx="50" cy="60" rx="11" ry="8" fill="#f472b6" stroke="#db2777" stroke-width="1"/>
+          <circle cx="46" cy="60" r="2" fill="#9d174d"/>
+          <circle cx="54" cy="60" r="2" fill="#9d174d"/>`;
+      } else if (a.type === 'duck' || a.type === 'penguin' || a.type === 'owl') {
+        faceExtra += `<polygon points="44,57 56,57 50,65" fill="#f97316"/>`;
+      } else if (a.type === 'tiger') {
+        faceExtra = `
+          <path d="M44 28 L56 28 M46 33 L54 33" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`;
+      }
+
+      const eyeY = a.type === 'frog' ? 32 : 52;
+      const mouth = (a.type === 'pig' || a.type === 'duck' || a.type === 'owl' || a.type === 'penguin')
+        ? ''
+        : `<ellipse cx="50" cy="60" rx="5" ry="3.5" fill="#1e293b"/>
+           <path d="M44 65 Q50 71 56 65" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-md select-none shrink-0" aria-label="${a.name}">
+          <defs>
+            <radialGradient id="${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${a.light}"/>
+              <stop offset="55%" stop-color="${a.body}"/>
+              <stop offset="100%" stop-color="${a.dark}"/>
+            </radialGradient>
+          </defs>
+          ${ears}
+          <!-- Main 3D Clay Head -->
+          <circle cx="50" cy="54" r="33" fill="url(#${uid})"/>
+          <!-- Specular Glossy Highlight -->
+          <ellipse cx="38" cy="36" rx="12" ry="6" fill="#ffffff" opacity="0.42" transform="rotate(-22 38 36)"/>
+          ${faceExtra}
+          <!-- Cute Rosy Cheeks -->
+          <ellipse cx="29" cy="60" rx="5.5" ry="3.5" fill="#fb7185" opacity="0.5"/>
+          <ellipse cx="71" cy="60" rx="5.5" ry="3.5" fill="#fb7185" opacity="0.5"/>
+          <!-- Glossy Eyes -->
+          <circle cx="37" cy="${eyeY}" r="4.8" fill="#0f172a"/>
+          <circle cx="35.5" cy="${eyeY - 1.6}" r="1.7" fill="#ffffff"/>
+          <circle cx="63" cy="${eyeY}" r="4.8" fill="#0f172a"/>
+          <circle cx="61.5" cy="${eyeY - 1.6}" r="1.7" fill="#ffffff"/>
+          ${mouth}
+        </svg>`;
+    }
+
+    // ==================== 2. DEFAULT 12 QUESTIONS (SOCIAL STUDIES P.6 UNIT 3) ====================
+    const DEFAULT_QUESTIONS = [
+      {
+        topic: "ความหมายของระบบเศรษฐกิจ",
+        question: '"ระบบเศรษฐกิจ" มีความหมายตรงกับข้อใดมากที่สุด?',
+        choices: {
+          A: "การรวมกลุ่มกันเพื่อดำเนินกิจกรรมทางเศรษฐกิจ เช่น การผลิต การบริโภค การแลกเปลี่ยน และการกระจาย",
+          B: "การซื้อขายแลกเปลี่ยนสินค้าและบริการผ่านธนาคารพาณิชย์เพียงอย่างเดียว",
+          C: "การที่รัฐบาลออกกฎหมายควบคุมราคาสินค้าและบริการทั้งหมดในประเทศ",
+          D: "การออมเงินของประชาชนเพื่อนำไปลงทุนในตลาดหลักทรัพย์"
+        },
+        answer: "A",
+        explanation: "ระบบเศรษฐกิจ หมายถึง การรวมกลุ่มกันเพื่อดำเนินกิจกรรมทางเศรษฐกิจ เช่น การผลิต การบริโภค การแลกเปลี่ยน และการกระจาย"
+      },
+      {
+        topic: "รู้จักระบบเศรษฐกิจและหน่วยเศรษฐกิจ",
+        question: "ผู้ที่ทำหน้าที่ดำเนินกิจกรรมทางเศรษฐกิจในระบบเศรษฐกิจเรียกว่าอะไร และแบ่งออกเป็นกี่ประเภท?",
+        choices: {
+          A: "สถาบันการเงิน แบ่งออกเป็น 2 ประเภท",
+          B: "หน่วยเศรษฐกิจ แบ่งออกเป็น 3 ประเภท",
+          C: "ปัจจัยการผลิต แบ่งออกเป็น 4 ประเภท",
+          D: "องค์กรธุรกิจ แบ่งออกเป็น 5 ประเภท"
+        },
+        answer: "B",
+        explanation: 'ผู้ดำเนินกิจกรรมทางเศรษฐกิจเรียกว่า "หน่วยเศรษฐกิจ" แบ่งออกเป็น 3 ประเภท ได้แก่ หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล'
+      },
+      {
+        topic: "ประเภทของหน่วยเศรษฐกิจ",
+        question: "ข้อใดระบุประเภทของหน่วยเศรษฐกิจทั้ง 3 ประเภทได้ถูกต้องครบถ้วน?",
+        choices: {
+          A: "ผู้ผลิต ผู้บริโภค และผู้จัดจำหน่าย",
+          B: "ที่ดิน ทุน และแรงงาน",
+          C: "หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล",
+          D: "เกษตรกรรม อุตสาหกรรม และพาณิชยกรรม"
+        },
+        answer: "C",
+        explanation: "หน่วยเศรษฐกิจแบ่งออกเป็น 3 ประเภท ได้แก่ หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล"
+      },
+      {
+        topic: "ความหมายของหน่วยครัวเรือน",
+        question: '"บุคคลคนเดียว หรือกลุ่มของบุคคลที่อาศัยอยู่ในครอบครัวเดียวกัน" หมายถึงหน่วยเศรษฐกิจประเภทใด?',
+        choices: {
+          A: "หน่วยธุรกิจ",
+          B: "หน่วยรัฐบาล",
+          C: "หน่วยการผลิต",
+          D: "หน่วยครัวเรือน"
+        },
+        answer: "D",
+        explanation: "หน่วยครัวเรือน หมายถึง บุคคลคนเดียว หรือกลุ่มของบุคคลที่อาศัยอยู่ในครอบครัวเดียวกัน"
+      },
+      {
+        topic: "หน้าที่และบทบาทของหน่วยครัวเรือน",
+        question: "หน่วยครัวเรือนทำหน้าที่สำคัญในระบบเศรษฐกิจอย่างไรบ้าง?",
+        choices: {
+          A: "เป็นเจ้าของปัจจัยการผลิต เป็นผู้บริโภค และเสียภาษีให้กับหน่วยรัฐบาล",
+          B: "เป็นผู้ผลิตสินค้าสาธารณะและจัดเก็บภาษีจากประชาชน",
+          C: "เป็นผู้รวบรวมปัจจัยการผลิตเพื่อแสวงหากำไรสูงสุดเพียงอย่างเดียว",
+          D: "เป็นผู้ปล่อยสินเชื่อและกำหนดอัตราดอกเบี้ยเงินกู้ของประเทศ"
+        },
+        answer: "A",
+        explanation: "หน่วยครัวเรือนมีรายได้จากการทำงานหรือเป็นเจ้าของปัจจัยการผลิต จึงทำหน้าที่เป็นทั้งเจ้าของปัจจัยการผลิต ผู้บริโภค และมีหน้าที่เสียภาษีให้กับหน่วยรัฐบาล"
+      },
+      {
+        topic: "ปัจจัยการผลิตของหน่วยครัวเรือน",
+        question: 'ข้อใดคือ "ปัจจัยการผลิต" ที่หน่วยครัวเรือนเป็นเจ้าของเพื่อนำไปสร้างรายได้?',
+        choices: {
+          A: "เงินฝาก ดอกเบี้ย หุ้น และพันธบัตร",
+          B: "ที่ดิน ทุน แรงงาน และผู้ประกอบการ",
+          C: "ภาษี ค่าธรรมเนียม สินค้า และบริการ",
+          D: "โรงเรียน โรงพยาบาล ถนน และไฟฟ้า"
+        },
+        answer: "B",
+        explanation: "หน่วยครัวเรือนเป็นเจ้าของปัจจัยการผลิต 4 อย่าง ได้แก่ ที่ดิน ทุน แรงงาน และผู้ประกอบการ ซึ่งได้รับค่าตอบแทนเป็นค่าเช่า ดอกเบี้ย ค่าจ้าง และกำไร"
+      },
+      {
+        topic: "ความหมายและหน้าที่ของหน่วยธุรกิจ",
+        question: "หน่วยเศรษฐกิจใดทำหน้าที่รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการ รวมถึงขายสินค้าและบริการให้แก่ผู้บริโภค?",
+        choices: {
+          A: "หน่วยครัวเรือน",
+          B: "หน่วยรัฐบาล",
+          C: "หน่วยธุรกิจ",
+          D: "หน่วยสาธารณูปโภค"
+        },
+        answer: "C",
+        explanation: "หน่วยธุรกิจ หมายถึง หน่วยที่เป็นผู้รวบรวมปัจจัยการผลิตมาผลิตเป็นสินค้าและบริการ รวมทั้งเป็นผู้ขายสินค้าและบริการให้แก่ผู้บริโภคด้วย"
+      },
+      {
+        topic: "เป้าหมายสำคัญของหน่วยธุรกิจ",
+        question: 'เป้าหมายที่สำคัญที่สุดในการดำเนินงานของ "หน่วยธุรกิจ" คือข้อใด?',
+        choices: {
+          A: "การจัดสวัสดิการและบริการสาธารณะให้ประชาชนฟรี",
+          B: "การจัดเก็บภาษีเพื่อนำไปบริหารประเทศ",
+          C: "การบริโภคสินค้าและบริการให้เกิดความพึงพอใจสูงสุด",
+          D: "การแสวงหากำไรสูงสุดจากการดำเนินงาน"
+        },
+        answer: "D",
+        explanation: "เป้าหมายที่สำคัญของหน่วยธุรกิจ คือ การแสวงหากำไรสูงสุดจากการดำเนินงาน และมีหน้าที่เสียภาษีให้กับหน่วยรัฐบาล"
+      },
+      {
+        topic: "ตัวอย่างของหน่วยธุรกิจ",
+        question: 'ข้อใดต่อไปนี้จัดเป็นตัวอย่างของ "หน่วยธุรกิจ" ทั้งหมด?',
+        choices: {
+          A: "ร้านขายของชำ (โชห่วย) ผู้ผลิตรถยนต์ และสถาบันการเงิน",
+          B: "โรงเรียนรัฐบาล โรงพยาบาลของรัฐ และกรมทางหลวง",
+          C: "พ่อแม่ พี่น้อง และญาติที่อาศัยอยู่ในบ้านเดียวกัน",
+          D: "กระทรวงศึกษาธิการ การไฟฟ้า และเทศบาลตำบล"
+        },
+        answer: "A",
+        explanation: "หน่วยธุรกิจอาจมีขนาดเล็กหรือใหญ่ก็ได้ เช่น ร้านขายของชำ (โชห่วย) ผู้ผลิตรถยนต์ และสถาบันการเงิน"
+      },
+      {
+        topic: "ความหมายและหน้าที่ของหน่วยรัฐบาล",
+        question: '"องค์กรของรัฐที่ทำหน้าที่จัดหาสินค้าและบริการสาธารณะให้แก่หน่วยครัวเรือนและหน่วยธุรกิจ" ตรงกับข้อใด?',
+        choices: {
+          A: "หน่วยธุรกิจ",
+          B: "หน่วยรัฐบาล",
+          C: "หน่วยครัวเรือน",
+          D: "หน่วยผู้บริโภค"
+        },
+        answer: "B",
+        explanation: "หน่วยรัฐบาล หมายถึง องค์กรของรัฐที่ทำหน้าที่ในการจัดหาสินค้าและบริการสาธารณะ เช่น การศึกษา การรักษาพยาบาล คมนาคม และสาธารณูปโภคต่าง ๆ รวมถึงบริหารเศรษฐกิจและเก็บภาษี"
+      },
+      {
+        topic: "หน้าที่พิเศษของหน่วยรัฐบาล",
+        question: 'เหตุใดหน่วยรัฐบาลจึงถือว่าทำหน้าที่เป็นทั้ง "ผู้บริโภค" และ "ผู้ผลิตสินค้า"?',
+        choices: {
+          A: "เพราะรัฐบาลต้องนำเข้าสินค้าฟุ่มเฟือยมาขายแข่งกับร้านขายของชำ",
+          B: "เพราะรัฐบาลมุ่งแสวงหากำไรสูงสุดจากการขายสินค้าในห้างสรรพสินค้า",
+          C: "เพราะรัฐบาลต้องผลิตสินค้าและบริการสาธารณะที่หน่วยธุรกิจไม่สามารถผลิตเองได้ เช่น ไฟฟ้าและน้ำประปา",
+          D: "เพราะรัฐบาลเป็นเจ้าของที่ดินและแรงงานทั้งหมดในครัวเรือน"
+        },
+        answer: "C",
+        explanation: "หน่วยรัฐบาลทำหน้าที่เป็นทั้งผู้บริโภคและผู้ผลิตสินค้า เพราะรัฐบาลทำหน้าที่ผลิตสินค้าและบริการที่หน่วยธุรกิจไม่สามารถผลิตเองได้ เช่น การผลิตไฟฟ้า น้ำประปา"
+      },
+      {
+        topic: "บทบาทของหน่วยรัฐบาลในระบบเศรษฐกิจ",
+        question: "ในระบบเศรษฐกิจแบบทุนนิยมหรือเสรีนิยม หน่วยรัฐบาลจะมีบทบาทในการดำเนินกิจกรรมทางเศรษฐกิจอย่างไร?",
+        choices: {
+          A: "ไม่มีบทบาทใด ๆ และไม่ต้องจัดเก็บภาษีเลย",
+          B: "เข้าควบคุมและผูกขาดการผลิตสินค้าทุกชนิดในประเทศทั้งหมด",
+          C: "ยกเลิกหน่วยธุรกิจทั้งหมดแล้วให้หน่วยครัวเรือนผลิตสินค้าเอง",
+          D: "มีบทบาทในการดำเนินกิจกรรมทางเศรษฐกิจเพียงบางส่วน"
+        },
+        answer: "D",
+        explanation: "บทบาทของหน่วยรัฐบาลขึ้นอยู่กับระบบเศรษฐกิจว่าเป็นแบบใด ถ้าเป็นระบบเศรษฐกิจแบบทุนนิยมหรือเสรีนิยม หน่วยรัฐบาลจะมีบทบาทในการดำเนินกิจกรรมทางเศรษฐกิจเพียงบางส่วน"
+      }
+    ];
+
+    // ==================== 3. DEFAULT 12 THAI STUDENTS ====================
+    const DEFAULT_STUDENTS = [
+      { id: 1, name: "ด.ช.ต้นกล้า ใจดี", nickname: "ต้นกล้า", avatar: 0 },
+      { id: 2, name: "ด.ญ.มะลิ หอมหวาน", nickname: "มะลิ", avatar: 3 },
+      { id: 3, name: "ด.ช.ภูผา กล้าหาญ", nickname: "ภูผา", avatar: 6 },
+      { id: 4, name: "ด.ญ.ใบบัว รักษ์โลก", nickname: "ใบบัว", avatar: 2 },
+      { id: 5, name: "ด.ช.กัปตัน รักเรียน", nickname: "กัปตัน", avatar: 1 },
+      { id: 6, name: "ด.ญ.น้ำใส แจ่มใส", nickname: "น้ำใส", avatar: 14 },
+      { id: 7, name: "ด.ช.ปันปัน มีสุข", nickname: "ปันปัน", avatar: 4 },
+      { id: 8, name: "ด.ญ.ข้าวหอม สุขสันต์", nickname: "ข้าวหอม", avatar: 12 },
+      { id: 9, name: "ด.ช.ตะวัน ส่องแสง", nickname: "ตะวัน", avatar: 10 },
+      { id: 10, name: "ด.ญ.พลอยใส งามตา", nickname: "พลอยใส", avatar: 8 },
+      { id: 11, name: "ด.ช.อาร์ม เก่งกล้า", nickname: "อาร์ม", avatar: 19 },
+      { id: 12, name: "ด.ญ.ฟ้าใส ใจงาม", nickname: "ฟ้าใส", avatar: 13 }
+    ];
+
+    // ==================== 4. APP STATE ====================
+    const state = {
+      view: 'home',
+      soundEnabled: true,
+      roomCode: 'ECO' + Math.floor(100 + Math.random() * 900),
+      currentQIndex: 0,
+      revealed: false,
+      showRanking: false,
+      questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+      students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+      // answers[qIndex][studentId] = 'A' | 'B' | 'C' | 'D'
+      answers: {},
+      timerDuration: 30,
+      timerRemaining: 30,
+      timerRunning: false,
+      timerInterval: null
+    };
+
+    // ==================== 5. WEB AUDIO API SOUND EFFECTS ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'scan') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'reveal') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.18, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.25);
+          });
+        } else if (type === 'fanfare') {
+          [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + i * 0.12;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.22, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.35);
+          });
+        } else if (type === 'tick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    window.toggleSound = () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+    };
+
+    // ==================== 6. FIREBASE REAL-TIME SYNC ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let roomUnsubscribe = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ecocard-3d-default';
+
+    async function initFirebase() {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-text');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          txt.textContent = 'โหมดออฟไลน์ / Demo';
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        txt.textContent = 'ซิงก์เรียลไทม์พร้อมใช้งาน';
+        subscribeToRoom(state.roomCode);
+      } catch (err) {
+        console.warn('Firebase fallback:', err);
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'โหมดออฟไลน์ / Demo';
+      }
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'ecocard_rooms', code);
+    }
+
+    async function pushRoomState() {
+      if (!db || !currentUser) return;
+      try {
+        await setDoc(getRoomDocRef(state.roomCode), {
+          currentQIndex: state.currentQIndex,
+          revealed: state.revealed,
+          showRanking: state.showRanking,
+          answers: JSON.stringify(state.answers),
+          students: JSON.stringify(state.students),
+          questions: JSON.stringify(state.questions),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.error('Push sync error:', e);
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (!db || !currentUser) return;
+      if (roomUnsubscribe) roomUnsubscribe();
+      roomUnsubscribe = onSnapshot(
+        getRoomDocRef(code),
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (typeof data.currentQIndex === 'number') state.currentQIndex = data.currentQIndex;
+          if (typeof data.revealed === 'boolean') state.revealed = data.revealed;
+          if (typeof data.showRanking === 'boolean') state.showRanking = data.showRanking;
+          if (data.answers) {
+            try { state.answers = JSON.parse(data.answers); } catch {}
+          }
+          if (data.students) {
+            try { state.students = JSON.parse(data.students); } catch {}
+          }
+          if (data.questions) {
+            try { state.questions = JSON.parse(data.questions); } catch {}
+          }
+          renderAllActiveViews();
+        },
+        (error) => {
+          console.error('Room snapshot error:', error);
+        }
+      );
+    }
+
+    // ==================== 7. NAVIGATION ====================
+    window.switchView = (viewName) => {
+      if (state.view === 'mobile' && viewName !== 'mobile') stopCamera();
+      state.view = viewName;
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-700', 'bg-slate-100');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+          btn.classList.add('text-slate-700');
+        }
+      });
+
+      if (viewName === 'tv') {
+        pushRoomState();
+        renderTV();
+      } else if (viewName === 'mobile') {
+        document.getElementById('mobile-room-input').value = state.roomCode;
+        document.getElementById('mobile-sync-pill').textContent = `ห้อง: ${state.roomCode}`;
+        renderMobilePanel();
+      } else if (viewName === 'students') {
+        renderStudentManager();
+      } else if (viewName === 'print') {
+        generatePrintCards();
+      } else if (viewName === 'questions') {
+        renderQuestionBank();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderAllActiveViews() {
+      if (state.view === 'tv') renderTV();
+      if (state.view === 'mobile') renderMobilePanel();
+      if (state.view === 'students') renderStudentManager();
+      if (state.view === 'questions') renderQuestionBank();
+    }
+
+    // ==================== 8. TV DISPLAY MODE ====================
+    function renderTV() {
+      document.getElementById('tv-room-code').textContent = state.roomCode;
+      const quizStage = document.getElementById('tv-quiz-stage');
+      const rankStage = document.getElementById('tv-ranking-stage');
+
+      if (state.showRanking) {
+        quizStage.classList.add('hidden');
+        rankStage.classList.remove('hidden');
+        renderFinalRanking();
+        return;
+      } else {
+        quizStage.classList.remove('hidden');
+        rankStage.classList.add('hidden');
+      }
+
+      const q = state.questions[state.currentQIndex] || state.questions[0];
+      const qAns = state.answers[state.currentQIndex] || {};
+      const scannedCount = Object.keys(qAns).length;
+
+      document.getElementById('tv-q-progress').textContent = `${state.currentQIndex + 1} / ${state.questions.length}`;
+      document.getElementById('tv-scanned-count').textContent = scannedCount;
+      document.getElementById('tv-total-students').textContent = state.students.length;
+      document.getElementById('tv-q-topic').textContent = `หัวข้อ: ${q.topic}`;
+      document.getElementById('tv-q-text').textContent = `${state.currentQIndex + 1}. ${q.question}`;
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        document.getElementById(`tv-text-${letter}`).textContent = q.choices[letter];
+        const box = document.getElementById(`tv-choice-${letter}`);
+        box.classList.remove('ring-4', 'ring-emerald-500', 'scale-[1.02]', 'opacity-50', 'shadow-xl');
+        if (state.revealed) {
+          if (letter === q.answer) {
+            box.classList.add('ring-4', 'ring-emerald-500', 'scale-[1.02]', 'shadow-xl');
+          } else {
+            box.classList.add('opacity-50');
+          }
+        }
+      });
+
+      // Reveal Panel (Explanation + Bar Chart)
+      const revPanel = document.getElementById('tv-reveal-panel');
+      const statusPill = document.getElementById('tv-status-pill');
+      if (state.revealed) {
+        revPanel.classList.remove('hidden');
+        document.getElementById('tv-correct-badge').textContent = `เฉลยข้อ ${q.answer}`;
+        document.getElementById('tv-explanation-text').textContent = q.explanation;
+        statusPill.textContent = '✨ เฉลยคำตอบแล้ว!';
+        statusPill.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+
+        // Render Bar Chart
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        Object.values(qAns).forEach(v => { if (counts[v] !== undefined) counts[v]++; });
+        const total = Math.max(1, scannedCount);
+        const colors = { A: 'bg-blue-500', B: 'bg-emerald-500', C: 'bg-orange-500', D: 'bg-pink-500' };
+        document.getElementById('tv-bar-chart').innerHTML = ['A', 'B', 'C', 'D'].map(l => {
+          const pct = Math.round((counts[l] / total) * 100);
+          return `
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="w-5 text-slate-700">${l}</span>
+              <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
+                <div class="${colors[l]} h-full rounded-full transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+              <span class="w-12 text-right text-slate-600">${counts[l]} คน</span>
+            </div>`;
+        }).join('');
+      } else {
+        revPanel.classList.add('hidden');
+        statusPill.textContent = `กำลังสแกน... (${scannedCount}/${state.students.length} คน)`;
+        statusPill.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700';
+      }
+
+      // Render Student 3D Avatar Cards
+      const grid = document.getElementById('tv-students-grid');
+      grid.innerHTML = state.students.map(st => {
+        const ans = qAns[st.id];
+        let cardClass = 'bg-white border-2 border-slate-200';
+        let badgeHtml = `<span class="text-[11px] font-semibold text-slate-400">รอสแกน...</span>`;
+        let avatarAnim = '';
+
+        if (!state.revealed) {
+          if (ans) {
+            cardClass = 'glow-scanned';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">สแกนแล้ว ✓</span>`;
+          }
+        } else {
+          if (ans === q.answer) {
+            cardClass = 'glow-correct animate-card-reveal';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">+100 (${ans}) ✓</span>`;
+            avatarAnim = 'animate-avatar-win';
+          } else if (ans) {
+            cardClass = 'glow-wrong animate-card-reveal';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">ตอบ ${ans} ✗</span>`;
+          } else {
+            cardClass = 'bg-slate-100 border-2 border-slate-200 opacity-60';
+            badgeHtml = `<span class="text-[11px] font-semibold text-slate-400">ไม่ได้สแกน</span>`;
+          }
+        }
+
+        return `
+          <div onclick="openAvatarPicker(${st.id})" class="rounded-2xl p-3 flex flex-col items-center text-center cursor-pointer transition-all ${cardClass}">
+            <div class="w-full flex justify-between items-center text-[11px] font-bold text-slate-500 mb-1">
+              <span>#${String(st.id).padStart(2, '0')}</span>
+              <span>${ANIMALS[st.avatar % ANIMALS.length].name}</span>
+            </div>
+            <div class="${avatarAnim} my-1">${getAnimalAvatarSVG(st.avatar, 64)}</div>
+            <div class="font-mali font-bold text-sm text-slate-800 truncate w-full">${st.nickname || st.name}</div>
+            <div class="mt-1.5">${badgeHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // Timer Logic
+    window.setTimerDuration = (val) => {
+      stopTimer();
+      state.timerDuration = parseInt(val, 10);
+      state.timerRemaining = state.timerDuration;
+      document.getElementById('tv-timer-display').textContent = state.timerDuration === 0 ? '∞' : state.timerRemaining;
+    };
+
+    function stopTimer() {
+      state.timerRunning = false;
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      const btn = document.getElementById('btn-timer-start');
+      if (btn) btn.textContent = 'เริ่ม';
+    }
+
+    window.toggleTimer = () => {
+      if (state.timerDuration === 0) return;
+      if (state.timerRunning) {
+        stopTimer();
+      } else {
+        if (state.timerRemaining <= 0) state.timerRemaining = state.timerDuration;
+        state.timerRunning = true;
+        document.getElementById('btn-timer-start').textContent = 'หยุด';
+        state.timerInterval = setInterval(() => {
+          state.timerRemaining--;
+          document.getElementById('tv-timer-display').textContent = state.timerRemaining;
+          if (state.timerRemaining <= 5 && state.timerRemaining > 0) playSound('tick');
+          if (state.timerRemaining <= 0) {
+            stopTimer();
+            playSound('reveal');
+          }
+        }, 1000);
+      }
+    };
+
+    window.tvPrevQuestion = () => {
+      if (state.currentQIndex > 0) {
+        state.currentQIndex--;
+        state.revealed = false;
+        state.showRanking = false;
+        setTimerDuration(state.timerDuration);
+        pushRoomState();
+        renderAllActiveViews();
+      }
+    };
+
+    window.tvNextQuestion = () => {
+      if (state.currentQIndex < state.questions.length - 1) {
+        state.currentQIndex++;
+        state.revealed = false;
+        state.showRanking = false;
+        setTimerDuration(state.timerDuration);
+        pushRoomState();
+        renderAllActiveViews();
+      } else {
+        showFinalRanking();
+      }
+    };
+
+    window.tvRevealAnswer = () => {
+      stopTimer();
+      state.revealed = true;
+      state.showRanking = false;
+      playSound('reveal');
+      pushRoomState();
+      renderAllActiveViews();
+    };
+
+    window.clearCurrentQuestionAnswers = () => {
+      state.answers[state.currentQIndex] = {};
+      state.revealed = false;
+      pushRoomState();
+      renderAllActiveViews();
+    };
+
+    // Demo Mode: Simulate student scans
+    window.simulateDemoScan = () => {
+      if (state.revealed) {
+        state.revealed = false;
+      }
+      const q = state.questions[state.currentQIndex];
+      if (!state.answers[state.currentQIndex]) state.answers[state.currentQIndex] = {};
+      const opts = ['A', 'B', 'C', 'D'];
+      state.students.forEach(st => {
+        // 70% chance to pick correct answer in Demo Mode for lively demo
+        const pick = Math.random() < 0.7 ? q.answer : opts[Math.floor(Math.random() * 4)];
+        state.answers[state.currentQIndex][st.id] = pick;
+      });
+      playSound('scan');
+      pushRoomState();
+      renderAllActiveViews();
+      Swal.fire({
+        toast: true, position: 'top-end', icon: 'success',
+        title: `จำลองการสแกนครบ ${state.students.length} คนแล้ว! กด "เฉลยคำตอบ" ได้เลย`,
+        showConfirmButton: false, timer: 2500
+      });
+    };
+
+    // Connect QR Modal
+    window.showConnectQRModal = () => {
+      const url = `${window.location.href.split('?')[0]}?room=${state.roomCode}`;
+      Swal.fire({
+        title: `รหัสห้องเรียน: ${state.roomCode}`,
+        html: `
+          <div class="flex flex-col items-center gap-3">
+            <div id="swal-qr-box" class="p-3 bg-white rounded-2xl border-2 border-indigo-100 shadow-inner"></div>
+            <p class="text-sm text-slate-600">ใช้มือถือครูเปิดแอปนี้ใน <b>โหมดกล้องครู</b> แล้วกรอกรหัส <b class="text-indigo-600">${state.roomCode}</b></p>
+          </div>`,
+        confirmButtonText: 'ปิดหน้าต่าง',
+        confirmButtonColor: '#4f46e5',
+        didOpen: () => {
+          new QRCode(document.getElementById('swal-qr-box'), {
+            text: url, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+    };
+
+    // ==================== 9. FINAL RANKING & 3D PODIUM ====================
+    function calculateRankings() {
+      const totalQ = state.questions.length;
+      return state.students.map(st => {
+        let correct = 0;
+        state.questions.forEach((q, idx) => {
+          if (state.answers[idx] && state.answers[idx][st.id] === q.answer) correct++;
+        });
+        return {
+          ...st,
+          correct,
+          score: correct * 100,
+          percent: totalQ > 0 ? Math.round((correct / totalQ) * 100) : 0
+        };
+      }).sort((a, b) => b.score - a.score || a.id - b.id);
+    }
+
+    window.showFinalRanking = () => {
+      stopTimer();
+      state.showRanking = true;
+      pushRoomState();
+      renderTV();
+      playSound('fanfare');
+      fireConfetti();
+    };
+
+    window.hideFinalRanking = () => {
+      state.showRanking = false;
+      pushRoomState();
+      renderTV();
+    };
+
+    window.fireConfetti = () => {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+        setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 } }), 250);
+        setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 } }), 450);
+      }
+    };
+
+    function renderFinalRanking() {
+      const ranked = calculateRankings();
+      const top1 = ranked[0];
+      const top2 = ranked[1];
+      const top3 = ranked[2];
+
+      const podiumBox = document.getElementById('ranking-podium');
+      const renderStep = (student, rank, heightClass, styleClass, medal) => {
+        if (!student) return '';
+        return `
+          <div class="flex flex-col items-center w-1/3 max-w-[200px]">
+            ${rank === 1 ? '<div class="text-4xl mb-1 animate-bounce">👑</div>' : ''}
+            <div class="animate-avatar-win mb-2">${getAnimalAvatarSVG(student.avatar, rank === 1 ? 105 : 84)}</div>
+            <div class="font-mali font-bold text-sm sm:text-lg text-white truncate max-w-full px-1">${student.nickname || student.name}</div>
+            <div class="text-xs sm:text-sm font-bold text-amber-300 mb-2">${student.score} คะแนน</div>
+            <div class="w-full ${heightClass} ${styleClass} rounded-t-2xl flex flex-col items-center justify-center text-slate-900 font-mali font-bold">
+              <span class="text-2xl sm:text-4xl">${medal}</span>
+              <span class="text-xs sm:text-sm opacity-80">อันดับ ${rank}</span>
+            </div>
+          </div>`;
+      };
+
+      podiumBox.innerHTML =
+        renderStep(top2, 2, 'h-28 sm:h-36', 'podium-2', '🥈') +
+        renderStep(top1, 1, 'h-36 sm:h-48', 'podium-1', '🥇') +
+        renderStep(top3, 3, 'h-24 sm:h-28', 'podium-3', '🥉');
+
+      const tbody = document.getElementById('ranking-table-body');
+      tbody.innerHTML = ranked.map((st, idx) => `
+        <tr class="hover:bg-indigo-50/50 transition">
+          <td class="py-3 px-4 font-mali font-bold text-lg text-indigo-700">${idx + 1}</td>
+          <td class="py-2 px-4">${getAnimalAvatarSVG(st.avatar, 44)}</td>
+          <td class="py-3 px-4 font-bold text-slate-500">#${String(st.id).padStart(2, '0')}</td>
+          <td class="py-3 px-4 font-semibold text-slate-800">${st.name} <span class="text-xs text-slate-400">(${st.nickname || '-'})</span></td>
+          <td class="py-3 px-4 text-center font-bold text-emerald-600">${st.correct} / ${state.questions.length}</td>
+          <td class="py-3 px-4 text-center font-mali font-bold text-indigo-700">${st.score}</td>
+          <td class="py-3 px-4 text-right font-bold text-slate-700">${st.percent}%</td>
+        </tr>`).join('');
+    }
+
+    window.exportScoresExcel = () => {
+      const ranked = calculateRankings();
+      const rows = ranked.map((st, idx) => ({
+        'อันดับ': idx + 1,
+        'เลขที่การ์ด': st.id,
+        'ชื่อ-นามสกุล': st.name,
+        'ชื่อเล่น': st.nickname || '',
+        'ตอบถูก (ข้อ)': st.correct,
+        'จำนวนข้อทั้งหมด': state.questions.length,
+        'คะแนนรวม': st.score,
+        'ร้อยละ (%)': st.percent
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Ranking_Scores');
+      XLSX.writeFile(wb, `EcoCard3D_Scores_${state.roomCode}.xlsx`);
+    };
+
+    // ==================== 10. MOBILE SCANNER (jsQR 4-DIRECTION + AR) ====================
+    let cameraStream = null;
+    let scanAnimId = null;
+
+    window.connectMobileToRoom = () => {
+      const val = document.getElementById('mobile-room-input').value.trim().toUpperCase();
+      if (!val) return;
+      state.roomCode = val;
+      document.getElementById('mobile-sync-pill').textContent = `ห้อง: ${state.roomCode}`;
+      subscribeToRoom(state.roomCode);
+      renderMobilePanel();
+      Swal.fire({ toast: true, position: 'top', icon: 'success', title: `เชื่อมต่อห้อง ${state.roomCode} แล้ว`, showConfirmButton: false, timer: 1800 });
+    };
+
+    window.toggleCamera = async () => {
+      if (cameraStream) {
+        stopCamera();
+      } else {
+        await startCamera();
+      }
+    };
+
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        const video = document.getElementById('scanner-video');
+        video.srcObject = cameraStream;
+        await video.play();
+        document.getElementById('camera-placeholder').classList.add('hidden');
+        const btn = document.getElementById('btn-toggle-camera');
+        btn.textContent = '⏹ ปิดกล้อง';
+        btn.className = 'px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow transition';
+        scanAnimId = requestAnimationFrame(scanLoop);
+      } catch (err) {
+        Swal.fire('ไม่สามารถเปิดกล้องได้', 'กรุณาอนุญาตการใช้งานกล้องบนเบราว์เซอร์ หรือใช้วิธีแตะบันทึกคำตอบด้านล่างแทนครับ', 'error');
+      }
+    }
+
+    function stopCamera() {
+      if (scanAnimId) cancelAnimationFrame(scanAnimId);
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const ph = document.getElementById('camera-placeholder');
+      if (ph) ph.classList.remove('hidden');
+      const btn = document.getElementById('btn-toggle-camera');
+      if (btn) {
+        btn.textContent = '▶ เปิดกล้องสแกน';
+        btn.className = 'px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition';
+      }
+    }
+
+    function scanLoop() {
+      if (!cameraStream) return;
+      const video = document.getElementById('scanner-video');
+      const canvas = document.getElementById('scanner-canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // Create working copy for multi-QR masking (up to 5 cards per frame)
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = canvas.width;
+        offCanvas.height = canvas.height;
+        const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+        offCtx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        for (let pass = 0; pass < 5; pass++) {
+          const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+          const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+          if (!code) break;
+
+          // Parse payload P01..P45
+          const match = /^P(\d{1,2})$/i.exec(code.data.trim());
+          if (match) {
+            const cardId = parseInt(match[1], 10);
+            const tl = code.location.topLeftCorner;
+            const tr = code.location.topRightCorner;
+            const br = code.location.bottomRightCorner;
+            const bl = code.location.bottomLeftCorner;
+
+            // Exact 4-direction angle calculation
+            const theta = Math.atan2(tr.y - tl.y, tr.x - tl.x) * 180 / Math.PI;
+            let choice = 'A';
+            if (theta >= -45 && theta < 45) choice = 'A';
+            else if (theta >= -135 && theta < -45) choice = 'B';
+            else if (theta >= 135 || theta < -135) choice = 'C';
+            else choice = 'D';
+
+            recordStudentAnswer(cardId, choice, true);
+
+            // Draw AR Overlay on visible canvas
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y);
+            ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
+            ctx.closePath(); ctx.stroke();
+
+            const st = state.students.find(s => s.id === cardId);
+            const label = `#${String(cardId).padStart(2, '0')} ${st ? (st.nickname || st.name) : ''} : ${choice}`;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(tl.x - 10, tl.y - 38, Math.max(180, label.length * 11), 32);
+            ctx.fillStyle = '#4ade80';
+            ctx.font = 'bold 20px Sarabun, sans-serif';
+            ctx.fillText(label, tl.x, tl.y - 15);
+          }
+
+          // Mask detected QR on working canvas to find next QR in same frame
+          const xs = [code.location.topLeftCorner.x, code.location.topRightCorner.x, code.location.bottomRightCorner.x, code.location.bottomLeftCorner.x];
+          const ys = [code.location.topLeftCorner.y, code.location.topRightCorner.y, code.location.bottomRightCorner.y, code.location.bottomLeftCorner.y];
+          const minX = Math.min(...xs) - 8, minY = Math.min(...ys) - 8;
+          const maxX = Math.max(...xs) + 8, maxY = Math.max(...ys) + 8;
+          offCtx.fillStyle = '#ffffff';
+          offCtx.fillRect(minX, minY, maxX - minX, maxY - minY);
+        }
+      }
+      scanAnimId = requestAnimationFrame(scanLoop);
+    }
+
+    window.recordStudentAnswer = (studentId, choice, fromCamera = false) => {
+      if (!state.answers[state.currentQIndex]) state.answers[state.currentQIndex] = {};
+      const prev = state.answers[state.currentQIndex][studentId];
+      if (prev === choice && fromCamera) return;
+
+      state.answers[state.currentQIndex][studentId] = choice;
+      playSound('scan');
+      if (fromCamera && navigator.vibrate) navigator.vibrate(60);
+
+      const st = state.students.find(s => s.id === studentId);
+      const toast = document.getElementById('scanner-last-toast');
+      if (toast && fromCamera) {
+        toast.textContent = `✓ บันทึกแล้ว: #${String(studentId).padStart(2, '0')} ${st ? st.nickname : ''} ตอบ ${choice}`;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2000);
+      }
+
+      pushRoomState();
+      renderMobilePanel();
+    };
+
+    function renderMobilePanel() {
+      const q = state.questions[state.currentQIndex] || state.questions[0];
+      const qAns = state.answers[state.currentQIndex] || {};
+      document.getElementById('mobile-q-info').textContent = `ข้อ ${state.currentQIndex + 1} / ${state.questions.length}`;
+      document.getElementById('mobile-q-preview').textContent = `${state.currentQIndex + 1}. ${q.question}`;
+      document.getElementById('mobile-scanned-stat').textContent = `${Object.keys(qAns).length} / ${state.students.length} คน`;
+
+      const list = document.getElementById('mobile-student-list');
+      list.innerHTML = state.students.map(st => {
+        const ans = qAns[st.id] || '';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${ans ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200'}">
+            <div class="flex items-center gap-2 min-w-0">
+              ${getAnimalAvatarSVG(st.avatar, 36)}
+              <div class="truncate">
+                <div class="font-bold text-sm text-slate-800 truncate">#${String(st.id).padStart(2, '0')} ${st.nickname || st.name}</div>
+              </div>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              ${['A', 'B', 'C', 'D'].map(l => `
+                <button onclick="recordStudentAnswer(${st.id}, '${l}', false)" class="w-8 h-8 rounded-lg font-bold text-xs transition ${ans === l ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${l}</button>
+              `).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== 11. STUDENT MANAGER & EXCEL IMPORT ====================
+    function renderStudentManager() {
+      const tbody = document.getElementById('students-manager-tbody');
+      tbody.innerHTML = state.students.map(st => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-mali font-bold text-indigo-600">#${String(st.id).padStart(2, '0')}</td>
+          <td class="py-2 px-4">
+            <button onclick="openAvatarPicker(${st.id})" class="flex items-center gap-2 hover:scale-105 transition">
+              ${getAnimalAvatarSVG(st.avatar, 46)}
+              <span class="text-xs font-semibold text-slate-500">${ANIMALS[st.avatar % ANIMALS.length].name}</span>
+            </button>
+          </td>
+          <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
+          <td class="py-3 px-4 text-slate-600">${st.nickname || '-'}</td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button onclick="openAddStudentModal(${st.id})" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-700 text-xs font-bold">แก้ไข</button>
+            <button onclick="deleteStudent(${st.id})" class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">ลบ</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    window.openAvatarPicker = (studentId) => {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      Swal.fire({
+        title: `เลือกอวตาร์ 3 มิติให้ ${st.nickname || st.name}`,
+        width: 640,
+        html: `
+          <div class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-[380px] overflow-y-auto p-1">
+            ${ANIMALS.map(a => `
+              <button onclick="selectStudentAvatar(${studentId}, ${a.id})" class="p-2 rounded-2xl border-2 ${st.avatar === a.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300'} flex flex-col items-center transition">
+                ${getAnimalAvatarSVG(a.id, 54)}
+                <span class="text-[11px] font-bold text-slate-700 mt-1">${a.name}</span>
+              </button>
+            `).join('')}
+          </div>`,
+        showConfirmButton: false,
+        showCloseButton: true
+      });
+    };
+
+    window.selectStudentAvatar = (studentId, avatarId) => {
+      const st = state.students.find(s => s.id === studentId);
+      if (st) {
+        st.avatar = avatarId;
+        pushRoomState();
+        renderAllActiveViews();
+        Swal.close();
+      }
+    };
+
+    window.randomizeAllAvatars = () => {
+      state.students.forEach((st, i) => { st.avatar = (i + Math.floor(Math.random() * 20)) % 20; });
+      pushRoomState();
+      renderAllActiveViews();
+    };
+
+    window.openAddStudentModal = async (editId = null) => {
+      const existing = editId ? state.students.find(s => s.id === editId) : null;
+      const nextId = state.students.length ? Math.max(...state.students.map(s => s.id)) + 1 : 1;
+      const { value } = await Swal.fire({
+        title: existing ? 'แก้ไขข้อมูลนักเรียน' : 'เพิ่มนักเรียนใหม่',
+        html: `
+          <div class="space-y-3 text-left">
+            <div><label class="text-xs font-bold">เลขที่ (หมายเลขการ์ด 1-45)</label>
+            <input id="sw-st-id" type="number" min="1" max="45" value="${existing ? existing.id : nextId}" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
+            <div><label class="text-xs font-bold">ชื่อ-นามสกุล</label>
+            <input id="sw-st-name" type="text" value="${existing ? existing.name : ''}" placeholder="ด.ช.สมชาย ใจดี" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
+            <div><label class="text-xs font-bold">ชื่อเล่น</label>
+            <input id="sw-st-nick" type="text" value="${existing ? (existing.nickname || '') : ''}" placeholder="ชาย" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
+          </div>`,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#4f46e5',
+        preConfirm: () => {
+          const id = parseInt(document.getElementById('sw-st-id').value, 10);
+          const name = document.getElementById('sw-st-name').value.trim();
+          const nickname = document.getElementById('sw-st-nick').value.trim();
+          if (!id || !name) {
+            Swal.showValidationMessage('กรุณากรอกเลขที่และชื่อ-นามสกุล');
+            return false;
+          }
+          return { id, name, nickname: nickname || name.split(' ')[0] };
+        }
+      });
+
+      if (value) {
+        if (existing) {
+          existing.id = value.id;
+          existing.name = value.name;
+          existing.nickname = value.nickname;
+        } else {
+          state.students.push({ ...value, avatar: Math.floor(Math.random() * ANIMALS.length) });
+        }
+        state.students.sort((a, b) => a.id - b.id);
+        pushRoomState();
+        renderAllActiveViews();
+      }
+    };
+
+    window.deleteStudent = async (id) => {
+      const res = await Swal.fire({
+        title: 'ลบรายชื่อนักเรียน?', text: `ต้องการลบนักเรียนเลขที่ #${id} หรือไม่`,
+        icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบเลย', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48'
+      });
+      if (res.isConfirmed) {
+        state.students = state.students.filter(s => s.id !== id);
+        pushRoomState();
+        renderAllActiveViews();
+      }
+    };
+
+    window.clearAllStudents = async () => {
+      const res = await Swal.fire({
+        title: 'ล้างรายชื่อทั้งหมด?', icon: 'warning', showCancelButton: true,
+        confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48'
+      });
+      if (res.isConfirmed) {
+        state.students = [];
+        pushRoomState();
+        renderAllActiveViews();
+      }
+    };
+
+    window.downloadSampleExcel = () => {
+      const sample = [
+        { 'เลขที่': 1, 'ชื่อ-นามสกุล': 'ด.ช.ต้นกล้า ใจดี', 'ชื่อเล่น': 'ต้นกล้า' },
+        { 'เลขที่': 2, 'ชื่อ-นามสกุล': 'ด.ญ.มะลิ หอมหวาน', 'ชื่อเล่น': 'มะลิ' },
+        { 'เลขที่': 3, 'ชื่อ-นามสกุล': 'ด.ช.ภูผา กล้าหาญ', 'ชื่อเล่น': 'ภูผา' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'รายชื่อนักเรียน');
+      XLSX.writeFile(wb, 'ตัวอย่างรายชื่อนักเรียน_EcoCard3D.xlsx');
+    };
+
+    window.handleExcelImport = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws);
+          const imported = [];
+          rows.forEach((r, idx) => {
+            const id = parseInt(r['เลขที่'] || r['หมายเลขการ์ด'] || r['No'] || (idx + 1), 10);
+            const name = String(r['ชื่อ-นามสกุล'] || r['ชื่อ'] || r['Name'] || '').trim();
+            const nickname = String(r['ชื่อเล่น'] || r['Nickname'] || name.split(' ')[0] || '').trim();
+            if (name) {
+              imported.push({ id: isNaN(id) ? idx + 1 : id, name, nickname, avatar: idx % ANIMALS.length });
+            }
+          });
+          if (imported.length === 0) throw new Error('ไม่พบข้อมูลรายชื่อ');
+          state.students = imported.sort((a, b) => a.id - b.id);
+          pushRoomState();
+          renderAllActiveViews();
+          Swal.fire('นำเข้าสำเร็จ!', `นำเข้ารายชื่อนักเรียนจำนวน ${imported.length} คนเรียบร้อยแล้ว`, 'success');
+        } catch (err) {
+          Swal.fire('ไม่สามารถอ่านไฟล์ได้', 'กรุณาใช้ไฟล์ Excel ตามรูปแบบตัวอย่าง (คอลัมน์: เลขที่, ชื่อ-นามสกุล, ชื่อเล่น)', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // ==================== 12. A4 PRINT STUDIO (PERMANENT CARDS) ====================
+    window.generatePrintCards = () => {
+      const from = Math.max(1, parseInt(document.getElementById('print-from').value, 10) || 1);
+      const to = Math.min(45, Math.max(from, parseInt(document.getElementById('print-to').value, 10) || 12));
+      const perPage = parseInt(document.getElementById('print-layout').value, 10) || 2;
+      const showName = document.getElementById('print-show-name').checked;
+
+      const container = document.getElementById('print-preview-container');
+      container.innerHTML = '';
+
+      const ids = [];
+      for (let i = from; i <= to; i++) ids.push(i);
+
+      for (let i = 0; i < ids.length; i += perPage) {
+        const sheet = document.createElement('div');
+        sheet.className = 'print-sheet';
+
+        const slice = ids.slice(i, i + perPage);
+        slice.forEach((cardId, sIdx) => {
+          if (perPage === 2 && sIdx === 1) {
+            const cut = document.createElement('div');
+            cut.className = 'cut-line';
+            sheet.appendChild(cut);
+          }
+
+          const card = document.createElement('div');
+          card.className = perPage === 1 ? 'plicker-card-1up' : 'plicker-card-2up';
+          const numStr = `#${String(cardId).padStart(2, '0')}`;
+          const st = state.students.find(s => s.id === cardId);
+          const nameLabel = showName && st ? ` • ${st.nickname || st.name}` : '';
+          const letterSize = perPage === 1 ? 'text-5xl' : 'text-4xl';
+          const qrSize = perPage === 1 ? 360 : 250;
+
+          // Exact 4-direction rotation matching camera theta math:
+          // Top: A (0deg), Right: B (90deg CW), Bottom: C (180deg), Left: D (-90deg CCW)
+          card.innerHTML = `
+            <span class="absolute top-3 left-4 font-mali font-bold text-slate-500 text-sm">${numStr}${nameLabel}</span>
+            <span class="absolute top-3 right-4 font-mali font-bold text-slate-500 text-sm rotate-90">${numStr}</span>
+            <span class="absolute bottom-3 right-4 font-mali font-bold text-slate-500 text-sm rotate-180">${numStr}</span>
+            <span class="absolute bottom-3 left-4 font-mali font-bold text-slate-500 text-sm -rotate-90">${numStr}</span>
+
+            <div class="absolute top-2 left-1/2 -translate-x-1/2 font-mali font-bold ${letterSize} text-slate-900">A</div>
+            <div class="absolute right-3 top-1/2 -translate-y-1/2 font-mali font-bold ${letterSize} text-slate-900 rotate-90">B</div>
+            <div class="absolute bottom-2 left-1/2 -translate-x-1/2 font-mali font-bold ${letterSize} text-slate-900 rotate-180">C</div>
+            <div class="absolute left-3 top-1/2 -translate-y-1/2 font-mali font-bold ${letterSize} text-slate-900 -rotate-90">D</div>
+
+            <div class="qr-holder p-2 bg-white"></div>
+          `;
+          sheet.appendChild(card);
+
+          const qrEl = card.querySelector('.qr-holder');
+          new QRCode(qrEl, {
+            text: `P${String(cardId).padStart(2, '0')}`,
+            width: qrSize,
+            height: qrSize,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        });
+
+        container.appendChild(sheet);
+      }
+    };
+
+    // ==================== 13. QUESTION BANK MANAGER ====================
+    function renderQuestionBank() {
+      const box = document.getElementById('questions-list-container');
+      box.innerHTML = state.questions.map((q, idx) => `
+        <div class="clay-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">ข้อ ${idx + 1} • ${q.topic}</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">เฉลย: ${q.answer}</span>
+            </div>
+            <h4 class="font-mali font-bold text-base text-slate-800 mb-2">${q.question}</h4>
+            <ul class="text-xs sm:text-sm text-slate-600 space-y-1">
+              ${['A', 'B', 'C', 'D'].map(l => `<li class="${q.answer === l ? 'font-bold text-emerald-700' : ''}"><b>${l}:</b> ${q.choices[l]}</li>`).join('')}
+            </ul>
+            <p class="mt-2 text-xs text-slate-500 bg-slate-50 p-2 rounded-lg">💡 ${q.explanation}</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button onclick="openQuestionModal(${idx})" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-700 text-xs font-bold">แก้ไข</button>
+            <button onclick="deleteQuestion(${idx})" class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">ลบ</button>
+          </div>
+        </div>`).join('');
+    }
+
+    window.openQuestionModal = async (editIdx = null) => {
+      const q = editIdx !== null ? state.questions[editIdx] : null;
+      const { value } = await Swal.fire({
+        title: q ? `แก้ไขคำถามข้อ ${editIdx + 1}` : 'เพิ่มคำถามใหม่',
+        width: 600,
+        html: `
+          <div class="space-y-2.5 text-left text-sm">
+            <input id="sw-q-topic" class="w-full px-3 py-2 border rounded-xl" placeholder="หัวข้อ" value="${q ? q.topic : 'ระบบเศรษฐกิจและหน่วยเศรษฐกิจ'}"/>
+            <textarea id="sw-q-text" rows="2" class="w-full px-3 py-2 border rounded-xl" placeholder="โจทย์คำถาม">${q ? q.question : ''}</textarea>
+            <input id="sw-q-a" class="w-full px-3 py-1.5 border rounded-xl" placeholder="ตัวเลือก A" value="${q ? q.choices.A : ''}"/>
+            <input id="sw-q-b" class="w-full px-3 py-1.5 border rounded-xl" placeholder="ตัวเลือก B" value="${q ? q.choices.B : ''}"/>
+            <input id="sw-q-c" class="w-full px-3 py-1.5 border rounded-xl" placeholder="ตัวเลือก C" value="${q ? q.choices.C : ''}"/>
+            <input id="sw-q-d" class="w-full px-3 py-1.5 border rounded-xl" placeholder="ตัวเลือก D" value="${q ? q.choices.D : ''}"/>
+            <select id="sw-q-ans" class="w-full px-3 py-2 border rounded-xl font-bold">
+              ${['A', 'B', 'C', 'D'].map(l => `<option value="${l}" ${q && q.answer === l ? 'selected' : ''}>เฉลยข้อ ${l}</option>`).join('')}
+            </select>
+            <textarea id="sw-q-exp" rows="2" class="w-full px-3 py-2 border rounded-xl" placeholder="คำอธิบายเฉลย">${q ? q.explanation : ''}</textarea>
+          </div>`,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#4f46e5',
+        preConfirm: () => {
+          const obj = {
+            topic: document.getElementById('sw-q-topic').value.trim() || 'ทั่วไป',
+            question: document.getElementById('sw-q-text').value.trim(),
+            choices: {
+              A: document.getElementById('sw-q-a').value.trim(),
+              B: document.getElementById('sw-q-b').value.trim(),
+              C: document.getElementById('sw-q-c').value.trim(),
+              D: document.getElementById('sw-q-d').value.trim()
+            },
+            answer: document.getElementById('sw-q-ans').value,
+            explanation: document.getElementById('sw-q-exp').value.trim()
+          };
+          if (!obj.question || !obj.choices.A || !obj.choices.B) {
+            Swal.showValidationMessage('กรุณากรอกโจทย์และตัวเลือกให้ครบถ้วน');
+            return false;
+          }
+          return obj;
+        }
+      });
+
+      if (value) {
+        if (editIdx !== null) state.questions[editIdx] = value;
+        else state.questions.push(value);
+        pushRoomState();
+        renderAllActiveViews();
+      }
+    };
+
+    window.deleteQuestion = async (idx) => {
+      if (state.questions.length <= 1) return;
+      const res = await Swal.fire({
+        title: 'ลบคำถามข้อนี้?', icon: 'warning', showCancelButton: true,
+        confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48'
+      });
+      if (res.isConfirmed) {
+        state.questions.splice(idx, 1);
+        if (state.currentQIndex >= state.questions.length) state.currentQIndex = 0;
+        pushRoomState();
+        renderAllActiveViews();
+      }
+    };
+
+    window.resetDefaultQuestions = async () => {
+      state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      state.currentQIndex = 0;
+      state.answers = {};
+      state.revealed = false;
+      pushRoomState();
+      renderAllActiveViews();
+      Swal.fire('คืนค่าเรียบร้อย', 'โหลดคลังคำถาม 12 ข้อตั้งต้นเรียบร้อยแล้ว', 'success');
+    };
+
+    // ==================== 14. INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Populate Hero Avatars Preview
+      const heroBox = document.getElementById('hero-avatars-preview');
+      if (heroBox) {
+        heroBox.innerHTML = [0, 2, 3, 14, 19].map(id =>
+          `<div class="bg-white/20 backdrop-blur p-2 rounded-2xl shadow-lg">${getAnimalAvatarSVG(id, 66)}</div>`
+        ).join('');
+      }
+
+      // Check URL ?room=XXXX parameter for instant Mobile connection
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        state.roomCode = roomParam.toUpperCase();
+        switchView('mobile');
+      } else {
+        switchView('home');
+      }
+
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
