@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EcoCard 3D Pro (v5.0) — ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
+  <title>EcoCard 3D Pro (v5.1) — ระบบวัดและประเมินผลในชั้นเรียนแบบ Plickers</title>
 
-  <!-- Google Fonts: Sarabun -->
+  <!-- Google Fonts: Mali, Sarabun, Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,7 +17,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Sarabun', 'sans-serif'],
+            sans: ['Sarabun', 'Noto Sans Thai', 'sans-serif'],
+            display: ['Mali', 'Sarabun', 'sans-serif'],
           }
         }
       }
@@ -33,11 +34,12 @@
 
   <style>
     body {
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
       background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 50%, #fff7ed 100%);
       min-height: 100vh;
       overflow-x: hidden;
     }
+    .font-mali { font-family: 'Mali', 'Sarabun', sans-serif; }
 
     /* Claymorphic 3D Card Surface */
     .clay-card {
@@ -115,6 +117,31 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Custom Toast Notification Container */
+    #custom-toast-stack {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+      pointer-events: none;
+    }
+    .custom-toast {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: popBounce 0.28s ease-out;
+    }
+
     /* A4 Permanent Print Studio */
     .print-sheet {
       background: #ffffff;
@@ -175,6 +202,7 @@
       @page { size: A4 portrait; margin: 0; }
       body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
       .no-print { display: none !important; }
+      #custom-toast-stack { display: none !important; }
       main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #print-preview-container { display: block !important; padding: 0 !important; margin: 0 !important; }
       .print-sheet {
@@ -192,17 +220,20 @@
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-200">
 
+  <!-- Custom Toast Stack -->
+  <div id="custom-toast-stack" class="no-print"></div>
+
   <!-- ==================== STICKY HEADER ==================== -->
   <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
       <button onclick="switchView('home')" class="flex items-center gap-2 shrink-0 text-left group">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-extrabold text-base sm:text-lg shadow-md group-hover:scale-105 transition">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-mali font-bold text-base sm:text-lg shadow-md group-hover:scale-105 transition">
           E5
         </div>
         <div class="leading-tight">
-          <div class="font-extrabold text-base sm:text-lg text-slate-800">EcoCard <span class="text-indigo-600">3D Pro</span> <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 align-middle">v5.0</span></div>
-          <div class="text-[10px] text-slate-500 hidden sm:block">แยกการ์ดบุคคล (P01–P45) &amp; การ์ดกลุ่ม (G01–G10) • คลาวด์ออนไลน์</div>
+          <div class="font-mali font-bold text-base sm:text-lg text-slate-800">EcoCard <span class="text-indigo-600">3D Pro</span> <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 align-middle">v5.1</span></div>
+          <div class="text-[10px] text-slate-500 hidden sm:block">ซิงก์ Firebase 100% (classRosters Array) • การ์ดบุคคล &amp; การ์ดกลุ่ม</div>
         </div>
       </button>
 
@@ -218,11 +249,12 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openCloudSettingsModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] sm:text-xs font-bold transition" title="ตั้งค่าคลาวด์ออนไลน์">
-          ☁️ <span id="hdr-cloud-status" class="hidden sm:inline">คลาวด์</span>
+        <button onclick="openCloudSettingsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] sm:text-xs font-bold transition" title="ตั้งค่าคลาวด์และวินิจฉัย Firebase">
+          <span id="hdr-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="hdr-cloud-status" class="hidden sm:inline max-w-[160px] truncate">กำลังเชื่อมคลาวด์...</span>
         </button>
 
-        <button onclick="openSyncDiagnosticModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition max-w-[145px] sm:max-w-[205px]">
+        <button onclick="openSyncDiagnosticModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition max-w-[140px] sm:max-w-[195px]">
           <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
           <span id="sync-label" class="truncate">รอเชื่อมต่อ</span>
         </button>
@@ -250,13 +282,13 @@
       <div class="clay-card rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white relative overflow-hidden">
         <div class="relative z-10 max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs sm:text-sm font-bold mb-3">
-            ✨ EcoCard 3D Pro (v5.0) • การ์ดบุคคล P01–P45 &amp; การ์ดกลุ่ม G01–G10 แยกเด็ดขาด
+            ✨ EcoCard 3D Pro (v5.1) • แก้ปัญหาซิงก์รายชื่อ Excel ↔ Firebase ↔ แท็บเล็ต 100%
           </div>
-          <h1 class="font-extrabold text-3xl sm:text-5xl leading-tight mb-3">
+          <h1 class="font-mali font-bold text-3xl sm:text-5xl leading-tight mb-3">
             ระบบวัดและประเมินผล 3 มิติ
           </h1>
           <p class="text-indigo-100 text-sm sm:text-lg mb-6 leading-relaxed">
-            พิมพ์การ์ดครั้งเดียวใช้ได้ทุกวิชาและทุกชั้นเรียน ดึงรายชื่อนักเรียนอัตโนมัติตามระดับชั้นของข้อสอบที่เปิดสอน หรือสลับเป็นโหมดรายกลุ่ม (2–10 กลุ่ม) ที่ไม่ต้องอ้างอิงรายชื่อนักเรียน ซิงก์ข้อมูลคลาวด์ Firebase อัตโนมัติทุกเครื่อง
+            พิมพ์การ์ดครั้งเดียวใช้ได้ทุกวิชาและทุกชั้นเรียน นำเข้ารายชื่อ Excel ครั้งเดียวซิงก์ขึ้น Firebase ทันทีและอัปเดตลงแท็บเล็ตอัตโนมัติใน 4 วินาที พร้อมแยกการ์ดบุคคล (P01–P45) และการ์ดกลุ่ม (G01–G10) ชัดเจน
           </p>
           <div class="flex flex-wrap gap-3">
             <button onclick="switchView('tv')" class="px-6 py-3.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition">
@@ -266,21 +298,21 @@
               📱 เปิดกล้องครู (Scanner)
             </button>
             <button onclick="openCloudSettingsModal()" class="px-5 py-3.5 rounded-2xl bg-indigo-900/45 hover:bg-indigo-900/65 border border-white/30 text-white font-bold text-sm active:scale-95 transition">
-              ☁️ คลาวด์ออนไลน์
+              ☁️ วินิจฉัย &amp; ตั้งค่าคลาวด์
             </button>
           </div>
         </div>
         <div id="hero-avatar-strip" class="hidden xl:flex items-center gap-3 absolute right-8 bottom-7"></div>
       </div>
 
-      <!-- Quick Evaluation Mode Switcher on Home -->
+      <!-- Quick Evaluation Mode Switcher -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div onclick="setEvalMode('individual')" id="home-mode-ind" class="clay-card rounded-3xl p-5 cursor-pointer transition border-2">
           <div class="flex items-center justify-between mb-2">
             <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">การ์ด ECO:P01 – ECO:P45</span>
             <span id="home-ind-check" class="text-xs font-extrabold text-emerald-600"></span>
           </div>
-          <h3 class="font-extrabold text-xl text-slate-800 mb-1">👤 โหมดประเมินรายบุคคล</h3>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1">👤 โหมดประเมินรายบุคคล</h3>
           <p class="text-xs sm:text-sm text-slate-600">อ้างอิง <b>เลขที่นักเรียน</b> ตามระดับชั้นของข้อสอบที่เปิดสอนโดยอัตโนมัติ (เช่น เปิดข้อสอบ ป.5 ดึงรายชื่อ ป.5 ทันที)</p>
         </div>
 
@@ -289,7 +321,7 @@
             <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold">การ์ด ECO:G01 – ECO:G10</span>
             <span id="home-grp-check" class="text-xs font-extrabold text-emerald-600"></span>
           </div>
-          <h3 class="font-extrabold text-xl text-slate-800 mb-1">🚩 โหมดประเมินรายกลุ่ม (2–10 กลุ่ม)</h3>
+          <h3 class="font-mali font-bold text-xl text-slate-800 mb-1">🚩 โหมดประเมินรายกลุ่ม (2–10 กลุ่ม)</h3>
           <p class="text-xs sm:text-sm text-slate-600">แยกต่างหากจากรายชื่อนักเรียน แสดงเฉพาะ <b>ชื่อกลุ่ม + อวตาร์ประจำกลุ่ม</b> เหมาะกับการแบ่งกลุ่มออฟไลน์ในห้องเรียน</p>
         </div>
       </div>
@@ -299,9 +331,9 @@
         <div class="clay-card rounded-3xl p-5 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500">☁️ สถานะคลาวด์ออนไลน์</span>
-            <button onclick="openCloudSettingsModal()" class="text-xs font-bold text-indigo-600 hover:underline">ตั้งค่า</button>
+            <button onclick="openCloudSettingsModal()" class="text-xs font-bold text-indigo-600 hover:underline">วินิจฉัย / ตั้งค่า</button>
           </div>
-          <div id="dash-cloud-title" class="font-extrabold text-lg text-slate-800">🔥 Firebase Realtime DB</div>
+          <div id="dash-cloud-title" class="font-mali font-bold text-lg text-slate-800">🔥 Firebase Realtime DB</div>
           <p id="dash-cloud-sub" class="text-xs text-slate-500">กำลังเชื่อมต่อ...</p>
         </div>
 
@@ -310,7 +342,7 @@
             <span class="text-xs font-bold text-slate-500">📚 ชุดข้อสอบที่กำลังใช้งาน</span>
             <button onclick="switchView('questions')" class="text-xs font-bold text-indigo-600 hover:underline">เปลี่ยนชุด</button>
           </div>
-          <div id="dash-active-set" class="font-extrabold text-lg text-indigo-700 leading-snug">-</div>
+          <div id="dash-active-set" class="font-mali font-bold text-lg text-indigo-700 leading-snug">-</div>
           <p id="dash-active-meta" class="text-xs text-slate-500">-</p>
         </div>
 
@@ -319,7 +351,7 @@
             <span class="text-xs font-bold text-slate-500">👥 ชั้นเรียน / กลุ่มที่ใช้งาน</span>
             <button onclick="switchView('students')" class="text-xs font-bold text-indigo-600 hover:underline">จัดการ</button>
           </div>
-          <div id="dash-roster-title" class="font-extrabold text-lg text-emerald-700">-</div>
+          <div id="dash-roster-title" class="font-mali font-bold text-lg text-emerald-700">-</div>
           <p id="dash-roster-sub" class="text-xs text-slate-500">-</p>
         </div>
       </div>
@@ -327,18 +359,15 @@
 
     <!-- ==================== TAB 2: TV CLASSROOM DISPLAY ==================== -->
     <section id="view-tv" class="view-section hidden space-y-4">
-      <!-- TV Top Bar -->
       <div class="clay-card rounded-3xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <span id="tv-set-pill" class="px-3 py-1.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-xs sm:text-sm max-w-[260px] truncate">-</span>
 
-          <!-- Mode Switcher: Individual vs Group -->
           <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
             <button id="tv-btn-ind" onclick="setEvalMode('individual')" class="px-3 py-1 rounded-xl text-xs font-bold transition">👤 รายบุคคล (P01–P45)</button>
             <button id="tv-btn-grp" onclick="setEvalMode('group')" class="px-3 py-1 rounded-xl text-xs font-bold transition">🚩 รายกลุ่ม (G01–G10)</button>
           </div>
 
-          <!-- Class Override Dropdown (Only in Individual Mode) -->
           <div id="tv-class-wrap" class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-2xl">
             <span class="text-[11px] font-bold text-emerald-700">ชั้น:</span>
             <select id="tv-class-select" onchange="setActiveClass(this.value)" class="bg-transparent text-xs font-extrabold text-emerald-900 focus:outline-none"></select>
@@ -358,7 +387,7 @@
               <option value="30" selected>30 วิ</option>
               <option value="60">60 วิ</option>
             </select>
-            <span id="tv-timer-display" class="font-extrabold text-lg text-indigo-700 min-w-[30px] text-center">30</span>
+            <span id="tv-timer-display" class="font-mali font-bold text-lg text-indigo-700 min-w-[30px] text-center">30</span>
             <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">เริ่ม</button>
             <button onclick="resetTimer()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">↺</button>
           </div>
@@ -372,23 +401,23 @@
         <div class="clay-card rounded-3xl p-5 sm:p-8 bg-white">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span id="tv-q-badge" class="px-3.5 py-1 rounded-full bg-indigo-600 text-white font-extrabold text-sm">ข้อ 1 / 12</span>
+              <span id="tv-q-badge" class="px-3.5 py-1 rounded-full bg-indigo-600 text-white font-mali font-bold text-sm">ข้อ 1 / 12</span>
               <span id="tv-q-topic" class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs sm:text-sm font-bold">หัวข้อ</span>
             </div>
             <div class="flex items-center gap-2">
               <select id="tv-jump" onchange="goToQuestion(parseInt(this.value,10))" class="bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-bold"></select>
-              <span class="px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-extrabold text-sm">
+              <span class="px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-mali font-bold text-sm">
                 สแกนแล้ว <span id="tv-scanned-count">0</span> / <span id="tv-total-count">12</span> <span id="tv-unit-lbl">คน</span>
               </span>
             </div>
           </div>
 
-          <h2 id="tv-q-text" class="font-extrabold text-2xl sm:text-4xl text-slate-800 leading-snug mb-6">กำลังโหลดคำถาม...</h2>
+          <h2 id="tv-q-text" class="font-mali font-bold text-2xl sm:text-4xl text-slate-800 leading-snug mb-6">กำลังโหลดคำถาม...</h2>
 
           <!-- 4 Choices -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             <div id="tv-opt-A" class="rounded-2xl p-4 sm:p-5 bg-blue-50 border-2 border-blue-200 flex items-start gap-3.5 transition-all duration-300">
-              <div class="w-11 h-11 shrink-0 rounded-2xl bg-blue-600 text-white font-extrabold text-2xl flex items-center justify-center shadow">A</div>
+              <div class="w-11 h-11 shrink-0 rounded-2xl bg-blue-600 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">A</div>
               <div class="flex-1">
                 <p id="tv-opt-text-A" class="text-base sm:text-xl font-bold text-slate-800 leading-snug"></p>
                 <div id="tv-bar-wrap-A" class="hidden mt-2 h-3 bg-blue-100 rounded-full overflow-hidden"><div id="tv-bar-A" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width:0%"></div></div>
@@ -396,7 +425,7 @@
               <span id="tv-cnt-A" class="hidden text-xs sm:text-sm font-extrabold text-blue-700 shrink-0 pt-1">0</span>
             </div>
             <div id="tv-opt-B" class="rounded-2xl p-4 sm:p-5 bg-emerald-50 border-2 border-emerald-200 flex items-start gap-3.5 transition-all duration-300">
-              <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-600 text-white font-extrabold text-2xl flex items-center justify-center shadow">B</div>
+              <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-600 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">B</div>
               <div class="flex-1">
                 <p id="tv-opt-text-B" class="text-base sm:text-xl font-bold text-slate-800 leading-snug"></p>
                 <div id="tv-bar-wrap-B" class="hidden mt-2 h-3 bg-emerald-100 rounded-full overflow-hidden"><div id="tv-bar-B" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width:0%"></div></div>
@@ -404,7 +433,7 @@
               <span id="tv-cnt-B" class="hidden text-xs sm:text-sm font-extrabold text-emerald-700 shrink-0 pt-1">0</span>
             </div>
             <div id="tv-opt-C" class="rounded-2xl p-4 sm:p-5 bg-orange-50 border-2 border-orange-200 flex items-start gap-3.5 transition-all duration-300">
-              <div class="w-11 h-11 shrink-0 rounded-2xl bg-orange-500 text-white font-extrabold text-2xl flex items-center justify-center shadow">C</div>
+              <div class="w-11 h-11 shrink-0 rounded-2xl bg-orange-500 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">C</div>
               <div class="flex-1">
                 <p id="tv-opt-text-C" class="text-base sm:text-xl font-bold text-slate-800 leading-snug"></p>
                 <div id="tv-bar-wrap-C" class="hidden mt-2 h-3 bg-orange-100 rounded-full overflow-hidden"><div id="tv-bar-C" class="h-full bg-orange-500 rounded-full transition-all duration-500" style="width:0%"></div></div>
@@ -412,7 +441,7 @@
               <span id="tv-cnt-C" class="hidden text-xs sm:text-sm font-extrabold text-orange-700 shrink-0 pt-1">0</span>
             </div>
             <div id="tv-opt-D" class="rounded-2xl p-4 sm:p-5 bg-pink-50 border-2 border-pink-200 flex items-start gap-3.5 transition-all duration-300">
-              <div class="w-11 h-11 shrink-0 rounded-2xl bg-pink-500 text-white font-extrabold text-2xl flex items-center justify-center shadow">D</div>
+              <div class="w-11 h-11 shrink-0 rounded-2xl bg-pink-500 text-white font-mali font-bold text-2xl flex items-center justify-center shadow">D</div>
               <div class="flex-1">
                 <p id="tv-opt-text-D" class="text-base sm:text-xl font-bold text-slate-800 leading-snug"></p>
                 <div id="tv-bar-wrap-D" class="hidden mt-2 h-3 bg-pink-100 rounded-full overflow-hidden"><div id="tv-bar-D" class="h-full bg-pink-500 rounded-full transition-all duration-500" style="width:0%"></div></div>
@@ -423,7 +452,7 @@
 
           <!-- Explanation Box -->
           <div id="tv-exp-box" class="hidden mt-5 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300">
-            <div class="flex items-center gap-2 font-extrabold text-emerald-800 text-base sm:text-lg mb-1">
+            <div class="flex items-center gap-2 font-mali font-bold text-emerald-800 text-base sm:text-lg mb-1">
               <span>💡 เฉลยและคำอธิบาย</span>
               <span id="tv-exp-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-sm">ข้อ A</span>
             </div>
@@ -443,10 +472,10 @@
           </div>
         </div>
 
-        <!-- 3D Avatars Grid (Students OR Groups) -->
+        <!-- 3D Avatars Grid -->
         <div class="clay-card rounded-3xl p-4 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="font-extrabold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
+            <h3 class="font-mali font-bold text-lg sm:text-xl text-slate-800 flex items-center gap-2">
               <span id="tv-grid-title">🐾 สถานะการสแกนนักเรียน</span>
               <span id="tv-grid-status" class="px-3 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600">รอคำตอบ</span>
             </h3>
@@ -467,13 +496,13 @@
             </div>
           </div>
 
-          <h2 id="rank-heading" class="font-extrabold text-3xl sm:text-5xl text-amber-300 mb-1">🏆 สรุปอันดับคะแนนยอดเยี่ยม</h2>
+          <h2 id="rank-heading" class="font-mali font-bold text-3xl sm:text-5xl text-amber-300 mb-1">🏆 สรุปอันดับคะแนนยอดเยี่ยม</h2>
           <p id="rank-subheading" class="text-indigo-200 text-sm sm:text-base mb-8">-</p>
           <div id="ranking-podium" class="flex items-end justify-center gap-3 sm:gap-6 max-w-3xl mx-auto pt-3"></div>
         </div>
 
         <div class="clay-card rounded-3xl p-5 overflow-x-auto">
-          <h3 id="rank-table-title" class="font-extrabold text-xl text-slate-800 mb-3">📊 ตารางอันดับคะแนน</h3>
+          <h3 id="rank-table-title" class="font-mali font-bold text-xl text-slate-800 mb-3">📊 ตารางอันดับคะแนน</h3>
           <table class="w-full text-left border-collapse">
             <thead id="rank-thead"></thead>
             <tbody id="rank-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -548,7 +577,7 @@
 
       <!-- Manual Answer Override List -->
       <div class="clay-card rounded-3xl p-3.5 space-y-2.5">
-        <h3 id="mob-list-title" class="font-extrabold text-sm sm:text-base text-slate-800">📝 แตะบันทึก/แก้ไขคำตอบด้วยมือ</h3>
+        <h3 class="font-mali font-bold text-sm sm:text-base text-slate-800">📝 แตะบันทึก/แก้ไขคำตอบด้วยมือ</h3>
         <input id="mob-search" type="search" oninput="renderMobile()" placeholder="🔍 ค้นหาชื่อ เลขที่ หรือกลุ่ม..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
         <div id="mob-item-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
       </div>
@@ -559,7 +588,7 @@
       <div class="clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-2xl text-slate-800">📚 คลังข้อสอบหลายรายวิชา &amp; ระดับชั้น</h2>
+            <h2 class="font-mali font-bold text-2xl text-slate-800">📚 คลังข้อสอบหลายรายวิชา &amp; ระดับชั้น</h2>
             <p class="text-sm text-slate-500">เลือกเปิดชุดข้อสอบระดับชั้นใด ระบบจะดึงรายชื่อนักเรียนชั้นนั้นอัตโนมัติ (ในโหมดรายบุคคล)</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -586,7 +615,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span id="q-editor-meta" class="text-xs font-bold text-indigo-600">-</span>
-            <h3 id="q-editor-title" class="font-extrabold text-xl text-slate-800">-</h3>
+            <h3 id="q-editor-title" class="font-mali font-bold text-xl text-slate-800">-</h3>
           </div>
           <button onclick="openQuestionModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow">➕ เพิ่มข้อคำถามในชุดนี้</button>
         </div>
@@ -594,7 +623,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: STUDENTS (BY CLASS) & GROUPS (SEPARATED) ==================== -->
+    <!-- ==================== TAB 5: STUDENTS (BY CLASS) & GROUPS ==================== -->
     <section id="view-students" class="view-section hidden space-y-5">
       <!-- Sub-tab switcher -->
       <div class="flex flex-wrap gap-2">
@@ -602,28 +631,50 @@
         <button id="subtab-grp" onclick="setRosterSubtab('group')" class="px-5 py-3 rounded-2xl font-extrabold text-sm transition shadow">🚩 ตั้งค่ากลุ่มนักเรียน 2–10 กลุ่ม (สำหรับโหมดกลุ่มอิสระ)</button>
       </div>
 
-      <!-- Panel A: Students by Class -->
+      <!-- Panel A: Students by Class (classRosters Array) -->
       <div id="panel-roster-ind" class="clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-2xl text-slate-800">👤 ฐานข้อมูลรายชื่อนักเรียนแยกตามระดับชั้น</h2>
-            <p class="text-sm text-slate-500">นำเข้าไฟล์ Excel ครั้งเดียวใช้ได้ตลอด (รองรับหลายระดับชั้นในไฟล์เดียว) อ้างอิงเลขที่ 1–45 กับการ์ด ECO:P01–P45</p>
+            <h2 class="font-mali font-bold text-2xl text-slate-800">👤 ฐานข้อมูลรายชื่อนักเรียนแยกตามระดับชั้น</h2>
+            <p class="text-sm text-slate-500">นำเข้า Excel ครั้งเดียวบันทึกขึ้น Firebase ทันทีและซิงก์ลงแท็บเล็ตอัตโนมัติ (ผูกเลขที่ 1–45 กับการ์ด P01–P45)</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="downloadMultiClassStudentTemplate()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold">📥 แม่แบบ Excel รายชื่อหลายชั้น</button>
-            <label class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
-              📤 นำเข้า Excel รายชื่อ
+            <button onclick="downloadStudentTemplateExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold">📥 ไฟล์แม่แบบ template_students.xlsx</button>
+            <button onclick="exportAllRostersExcel()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold">💾 ส่งออกรายชื่อทั้งหมด</button>
+            <button onclick="openAddClassModal()" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs sm:text-sm font-bold">➕ เพิ่มระดับชั้น</button>
+            <button onclick="openStudentModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow">➕ เพิ่มนักเรียน</button>
+          </div>
+        </div>
+
+        <!-- Smart Excel Import Box -->
+        <div class="p-4 rounded-2xl bg-indigo-50/80 border-2 border-indigo-200 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-indigo-900 mb-1">ระดับชั้นเป้าหมาย (กรณีไฟล์ Excel ไม่มีคอลัมน์ชั้น)</label>
+            <input id="excel-target-class" list="target-class-list" value="ป.6" placeholder="เช่น ป.6 หรือ ป.6/1" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm font-bold text-slate-800" />
+            <datalist id="target-class-list"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-indigo-900 mb-1">โหมดการนำเข้า</label>
+            <select id="excel-import-mode" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm font-bold text-slate-800">
+              <option value="replace">แทนที่รายชื่อเดิมในชั้นนั้น</option>
+              <option value="merge">เพิ่ม/อัปเดตตามเลขที่ (ไม่ลบคนเดิม)</option>
+            </select>
+          </div>
+          <div>
+            <label class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow cursor-pointer flex items-center justify-center gap-2 transition">
+              📤 เลือกไฟล์ Excel (.xlsx / .xls / .csv)
               <input type="file" accept=".xlsx,.xls,.csv" onchange="importStudentsExcel(event)" class="hidden" />
             </label>
-            <button onclick="openAddClassModal()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold">➕ เพิ่มห้องเรียน</button>
-            <button onclick="openStudentModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow">➕ เพิ่มนักเรียนในชั้นนี้</button>
           </div>
         </div>
 
         <!-- Class Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <span class="text-xs font-bold text-slate-500 mr-1">เลือกระดับชั้น:</span>
-          <div id="class-pills-bar" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 mr-1">เลือกระดับชั้น:</span>
+            <div id="class-pills-bar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <button onclick="deleteEditingClass()" class="text-xs font-bold text-rose-600 hover:underline">🗑️ ลบระดับชั้นนี้</button>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -646,7 +697,7 @@
       <div id="panel-roster-grp" class="hidden clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-2xl text-slate-800">🚩 ตั้งค่ากลุ่มนักเรียนอิสระ (2–10 กลุ่ม)</h2>
+            <h2 class="font-mali font-bold text-2xl text-slate-800">🚩 ตั้งค่ากลุ่มนักเรียนอิสระ (2–10 กลุ่ม)</h2>
             <p class="text-sm text-slate-500">แยกต่างหากจากรายชื่อนักเรียน ไม่ต้องผูกกับเลขที่ (ครูแบ่งกลุ่มออฟไลน์) ใช้การ์ดกลุ่ม ECO:G01–ECO:G10</p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -664,19 +715,17 @@
       <div class="no-print clay-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-2xl text-slate-800">🖨️ สตูดิโอพิมพ์การ์ดถาวร A4 (พิมพ์ครั้งเดียวใช้ได้ตลอด)</h2>
+            <h2 class="font-mali font-bold text-2xl text-slate-800">🖨️ สตูดิโอพิมพ์การ์ดถาวร A4 (พิมพ์ครั้งเดียวใช้ได้ตลอด)</h2>
             <p class="text-sm text-slate-500">แยกแท็บการ์ดรายบุคคล (ECO:P01–P45) และการ์ดรายกลุ่ม (ECO:G01–G10) ชัดเจน</p>
           </div>
           <button onclick="window.print()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold text-sm sm:text-base shadow-lg">🖨️ สั่งพิมพ์กระดาษ A4</button>
         </div>
 
-        <!-- 2 Print Studio Tabs -->
         <div class="flex flex-wrap gap-2">
           <button id="ptab-ind" onclick="setPrintTab('individual')" class="px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm transition">👤 การ์ดรายบุคคล (เลขที่ 1–45 • ใช้ได้ทุกวิชา ทุกชั้น)</button>
           <button id="ptab-grp" onclick="setPrintTab('group')" class="px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm transition">🚩 การ์ดรายกลุ่ม (กลุ่มที่ 1–10 • ใช้ได้ทุกวิชา ทุกชั้น)</button>
         </div>
 
-        <!-- Rotation Guide -->
         <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-indigo-900">
           <span class="font-extrabold">🧭 วิธีชูการ์ด (เอาอักษรที่เลือกไว้ด้านบนสุด):</span>
           <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">A = ขอบบน</span>
@@ -685,7 +734,6 @@
           <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">D = ขอบซ้ายขึ้นบน</span>
         </div>
 
-        <!-- Options -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
           <div>
             <label id="print-from-lbl" class="block text-xs font-bold text-slate-600 mb-1">ตั้งแต่เลขที่</label>
@@ -713,11 +761,13 @@
 
   </main>
 
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <!-- ==================== APPLICATION SCRIPT (v5.1) ==================== -->
   <script>
-    // ==================== 0. DEFAULT CLOUD CONFIG ====================
+    // ==================== 0. CONFIG & CORE UTILITIES ====================
+    const APP_VERSION = '5.1';
     const DEFAULT_FIREBASE_URL = 'https://ecocard-3d-school-default-rtdb.asia-southeast1.firebasedatabase.app';
     const DEFAULT_WORKSPACE_ID = 'ecocard_main';
+    const STORAGE_KEY = 'ecocard3d_v51_pro_state';
 
     function cleanBaseUrl(url) {
       return String(url || '').trim().replace(/\/+$/, '');
@@ -738,6 +788,61 @@
       let out = '';
       for (let i = 0; i < len; i++) out += ch[Math.floor(Math.random() * ch.length)];
       return out;
+    }
+
+    // Normalize Thai digits & spaces in class names (e.g. "ป. ๖" -> "ป.6")
+    function normalizeClassName(raw) {
+      const thaiMap = { '๐':'0','๑':'1','๒':'2','๓':'3','๔':'4','๕':'5','๖':'6','๗':'7','๘':'8','๙':'9' };
+      let s = String(raw || '').trim().replace(/[๐-๙]/g, d => thaiMap[d]);
+      s = s.replace(/\s+/g, ' ').replace(/\.\s+/g, '.').replace(/\s+\//g, '/').replace(/\/\s+/g, '/');
+      return s || 'ป.6';
+    }
+
+    function makeSafeClassId(className) {
+      const clean = normalizeClassName(className).replace(/[^a-zA-Z0-9ก-๛]/g, '_');
+      return 'cls_' + clean + '_' + Math.abs(hashStr(className)).toString(36).slice(0, 4);
+    }
+
+    function hashStr(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      return h;
+    }
+
+    // Recursively sanitize object keys so Firebase NEVER rejects with HTTP 400 (no . # $ [ ] /)
+    function sanitizeForFirebase(val) {
+      if (val === null || val === undefined) return null;
+      if (Array.isArray(val)) return val.map(item => sanitizeForFirebase(item));
+      if (typeof val === 'object') {
+        const out = {};
+        Object.keys(val).forEach(k => {
+          const safeKey = String(k).replace(/[.#$\[\]\/]/g, '_');
+          if (val[k] !== undefined) out[safeKey] = sanitizeForFirebase(val[k]);
+        });
+        return out;
+      }
+      return val;
+    }
+
+    // Custom Toast Notification (No browser alert/confirm/prompt)
+    function showToast(message, type = 'info', duration = 3200) {
+      const stack = document.getElementById('custom-toast-stack');
+      if (!stack) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border border-emerald-400',
+        error:   'bg-rose-600 text-white border border-rose-400',
+        warning: 'bg-amber-500 text-slate-900 border border-amber-300',
+        info:    'bg-indigo-600 text-white border border-indigo-400'
+      };
+      const el = document.createElement('div');
+      el.className = `custom-toast ${styles[type] || styles.info}`;
+      el.innerHTML = `<span class="flex-1 leading-snug">${esc(message)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, duration);
     }
 
     // ==================== 1. 24 CUTE 3D GLOSSY SVG ANIMAL AVATARS ====================
@@ -785,12 +890,12 @@
         </svg>`;
     }
 
-    // ==================== 2. SUBJECTS, CLASSES & DEFAULT DATA ====================
+    // ==================== 2. DEFAULT DATA (ARRAY-BASED classRosters) ====================
     const SUBJECT_LIST = [
       'สังคมศึกษา', 'ประวัติศาสตร์', 'วิทยาการคำนวณ/Coding', 'วิทยาศาสตร์',
       'คณิตศาสตร์', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สุขศึกษาฯ', 'ศิลปะ', 'การงานอาชีพ', 'อื่นๆ'
     ];
-    const DEFAULT_CLASSES = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3'];
+    const PRESET_CLASSES = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3'];
 
     const DEFAULT_GROUPS = [
       { id: 'G01', no: 1,  name: 'กลุ่มที่ 1 (สิงโตทอง)',    avatar: 2,  color: '#ef4444', bg: '#fef2f2', border: '#fecaca' },
@@ -805,32 +910,40 @@
       { id: 'G10', no: 10, name: 'กลุ่มที่ 10 (ช้างน้อย)',   avatar: 14, color: '#84cc16', bg: '#f7fee7', border: '#d9f99d' }
     ];
 
-    const DEFAULT_STUDENTS_BY_CLASS = {
-      'ป.6': [
-        { no: 1,  name: 'ด.ช.ต้นกล้า ใจดี',     nickname: 'ต้นกล้า',  avatar: 0 },
-        { no: 2,  name: 'ด.ญ.มะลิ หอมหวาน',    nickname: 'มะลิ',     avatar: 1 },
-        { no: 3,  name: 'ด.ช.ภูผา กล้าหาญ',    nickname: 'ภูผา',     avatar: 2 },
-        { no: 4,  name: 'ด.ญ.ใบบัว รักษ์โลก',   nickname: 'ใบบัว',    avatar: 3 },
-        { no: 5,  name: 'ด.ช.กัปตัน รักเรียน',  nickname: 'กัปตัน',   avatar: 5 },
-        { no: 6,  name: 'ด.ญ.น้ำใส แจ่มใส',    nickname: 'น้ำใส',    avatar: 15 },
-        { no: 7,  name: 'ด.ช.ปันปัน มีสุข',     nickname: 'ปันปัน',   avatar: 6 },
-        { no: 8,  name: 'ด.ญ.ข้าวหอม สุขสันต์', nickname: 'ข้าวหอม',  avatar: 18 },
-        { no: 9,  name: 'ด.ช.ตะวัน ส่องแสง',    nickname: 'ตะวัน',    avatar: 11 },
-        { no: 10, name: 'ด.ญ.พลอยใส งามตา',    nickname: 'พลอยใส',   avatar: 8 },
-        { no: 11, name: 'ด.ช.อาร์ม เก่งกล้า',    nickname: 'อาร์ม',    avatar: 22 },
-        { no: 12, name: 'ด.ญ.ฟ้าใส ใจงาม',     nickname: 'ฟ้าใส',    avatar: 21 }
-      ],
-      'ป.5': [
-        { no: 1, name: 'ด.ช.ธันวา มั่นคง',     nickname: 'ธันวา',   avatar: 4 },
-        { no: 2, name: 'ด.ญ.ปริมล สุขใจ',     nickname: 'ปริมล',   avatar: 7 },
-        { no: 3, name: 'ด.ช.พีรพัฒน์ เก่งมาก', nickname: 'พีท',     avatar: 9 },
-        { no: 4, name: 'ด.ญ.ณิชา แสนดี',      nickname: 'ณิชา',    avatar: 10 },
-        { no: 5, name: 'ด.ช.ภูมิใจ รักไทย',    nickname: 'ภูมิ',    avatar: 12 },
-        { no: 6, name: 'ด.ญ.อิงฟ้า สดใส',     nickname: 'อิงฟ้า',  avatar: 16 },
-        { no: 7, name: 'ด.ช.กันต์ พากเพียร',   nickname: 'กันต์',   avatar: 19 },
-        { no: 8, name: 'ด.ญ.มีนา ใจดี',       nickname: 'มีนา',    avatar: 20 }
-      ]
-    };
+    const DEFAULT_CLASS_ROSTERS = [
+      {
+        id: 'cls_p6',
+        className: 'ป.6',
+        students: [
+          { number: 1,  cardId: 'P01', name: 'ด.ช.ต้นกล้า ใจดี',     nickname: 'ต้นกล้า',  avatarIdx: 0 },
+          { number: 2,  cardId: 'P02', name: 'ด.ญ.มะลิ หอมหวาน',    nickname: 'มะลิ',     avatarIdx: 1 },
+          { number: 3,  cardId: 'P03', name: 'ด.ช.ภูผา กล้าหาญ',    nickname: 'ภูผา',     avatarIdx: 2 },
+          { number: 4,  cardId: 'P04', name: 'ด.ญ.ใบบัว รักษ์โลก',   nickname: 'ใบบัว',    avatarIdx: 3 },
+          { number: 5,  cardId: 'P05', name: 'ด.ช.กัปตัน รักเรียน',  nickname: 'กัปตัน',   avatarIdx: 5 },
+          { number: 6,  cardId: 'P06', name: 'ด.ญ.น้ำใส แจ่มใส',    nickname: 'น้ำใส',    avatarIdx: 15 },
+          { number: 7,  cardId: 'P07', name: 'ด.ช.ปันปัน มีสุข',     nickname: 'ปันปัน',   avatarIdx: 6 },
+          { number: 8,  cardId: 'P08', name: 'ด.ญ.ข้าวหอม สุขสันต์', nickname: 'ข้าวหอม',  avatarIdx: 18 },
+          { number: 9,  cardId: 'P09', name: 'ด.ช.ตะวัน ส่องแสง',    nickname: 'ตะวัน',    avatarIdx: 11 },
+          { number: 10, cardId: 'P10', name: 'ด.ญ.พลอยใส งามตา',    nickname: 'พลอยใส',   avatarIdx: 8 },
+          { number: 11, cardId: 'P11', name: 'ด.ช.อาร์ม เก่งกล้า',    nickname: 'อาร์ม',    avatarIdx: 22 },
+          { number: 12, cardId: 'P12', name: 'ด.ญ.ฟ้าใส ใจงาม',     nickname: 'ฟ้าใส',    avatarIdx: 21 }
+        ]
+      },
+      {
+        id: 'cls_p5',
+        className: 'ป.5',
+        students: [
+          { number: 1, cardId: 'P01', name: 'ด.ช.ธันวา มั่นคง',     nickname: 'ธันวา',   avatarIdx: 4 },
+          { number: 2, cardId: 'P02', name: 'ด.ญ.ปริมล สุขใจ',     nickname: 'ปริมล',   avatarIdx: 7 },
+          { number: 3, cardId: 'P03', name: 'ด.ช.พีรพัฒน์ เก่งมาก', nickname: 'พีท',     avatarIdx: 9 },
+          { number: 4, cardId: 'P04', name: 'ด.ญ.ณิชา แสนดี',      nickname: 'ณิชา',    avatarIdx: 10 },
+          { number: 5, cardId: 'P05', name: 'ด.ช.ภูมิใจ รักไทย',    nickname: 'ภูมิ',    avatarIdx: 12 },
+          { number: 6, cardId: 'P06', name: 'ด.ญ.อิงฟ้า สดใส',     nickname: 'อิงฟ้า',  avatarIdx: 16 },
+          { number: 7, cardId: 'P07', name: 'ด.ช.กันต์ พากเพียร',   nickname: 'กันต์',   avatarIdx: 19 },
+          { number: 8, cardId: 'P08', name: 'ด.ญ.มีนา ใจดี',       nickname: 'มีนา',    avatarIdx: 20 }
+        ]
+      }
+    ];
 
     const DEFAULT_SET_P6_ID = 'set_soc_p6_u3';
     const DEFAULT_QUESTION_SETS = [
@@ -838,7 +951,7 @@
         id: DEFAULT_SET_P6_ID,
         subject: 'สังคมศึกษา',
         grade: 'ป.6',
-        title: 'หน่วยที่ 3: รู้จักระบบเศรษฐกิจ ความหมาย และหน้าที่ของหน่วยเศรษฐกิจ',
+        title: 'หน่วยที่ 3: รู้จักระบบเศรษฐกิจ และหน่วยเศรษฐกิจ',
         questions: [
           {
             topic: 'ความหมายของระบบเศรษฐกิจ',
@@ -1032,12 +1145,11 @@
       }
     ];
 
-    // ==================== 3. APP STATE ====================
-    const STORAGE_KEY = 'ecocard3d_v50_pro_state';
+    // ==================== 3. APP STATE & MIGRATION ====================
     const state = {
       view: 'home',
-      rosterSubtab: 'individual', // 'individual' | 'group'
-      printTab: 'individual',     // 'individual' | 'group'
+      rosterSubtab: 'individual',
+      printTab: 'individual',
       soundEnabled: true,
       roomCode: randToken(4),
       cloud: {
@@ -1046,20 +1158,21 @@
         workspaceId: DEFAULT_WORKSPACE_ID,
         gsheetUrl: ''
       },
-      lastSyncedAt: 0,
-      evalMode: 'individual',     // 'individual' | 'group'
+      updatedAt: 0,
+      revision: 0,
+      lastAction: 'เริ่มต้นระบบ',
+      evalMode: 'individual',
       activeClass: 'ป.6',
       editingClass: 'ป.6',
-      classList: [...DEFAULT_CLASSES],
-      studentsByClass: JSON.parse(JSON.stringify(DEFAULT_STUDENTS_BY_CLASS)),
-      groupCount: 4,              // 2..10
+      classRosters: JSON.parse(JSON.stringify(DEFAULT_CLASS_ROSTERS)),
+      groupCount: 4,
       groups: JSON.parse(JSON.stringify(DEFAULT_GROUPS)),
       questionSets: JSON.parse(JSON.stringify(DEFAULT_QUESTION_SETS)),
       activeSetId: DEFAULT_SET_P6_ID,
       editingSetId: DEFAULT_SET_P6_ID,
       currentQ: 0,
-      answersByKey: {},           // { [key]: { P01: 'A' } or { G01: 'B' } }
-      revealedByKey: {},          // { [key]: boolean }
+      answersByKey: {},
+      revealedByKey: {},
       showRanking: false,
       timerDuration: 30,
       timerRemaining: 30,
@@ -1067,13 +1180,71 @@
       timerInterval: null
     };
 
+    // Migrate old studentsByClass or flat students into classRosters Array
+    function migrateToClassRosters(data) {
+      if (Array.isArray(data.classRosters) && data.classRosters.length > 0) {
+        return data.classRosters.map(r => ({
+          id: r.id || makeSafeClassId(r.className || 'ป.6'),
+          className: normalizeClassName(r.className || 'ป.6'),
+          students: Array.isArray(r.students) ? r.students.map((s, idx) => {
+            const num = Number(s.number || s.no || (idx + 1));
+            return {
+              number: num,
+              cardId: s.cardId || ('P' + pad2(num)),
+              name: String(s.name || ''),
+              nickname: String(s.nickname || ''),
+              avatarIdx: Number(s.avatarIdx ?? s.avatar ?? ((num - 1) % ANIMALS.length))
+            };
+          }).sort((a, b) => a.number - b.number) : []
+        }));
+      }
+      if (data.studentsByClass && typeof data.studentsByClass === 'object') {
+        const out = [];
+        Object.entries(data.studentsByClass).forEach(([cls, arr]) => {
+          if (!Array.isArray(arr)) return;
+          const cname = normalizeClassName(cls);
+          out.push({
+            id: makeSafeClassId(cname),
+            className: cname,
+            students: arr.map((s, idx) => {
+              const num = Number(s.number || s.no || (idx + 1));
+              return {
+                number: num,
+                cardId: 'P' + pad2(num),
+                name: String(s.name || ''),
+                nickname: String(s.nickname || ''),
+                avatarIdx: Number(s.avatarIdx ?? s.avatar ?? ((num - 1) % ANIMALS.length))
+              };
+            }).sort((a, b) => a.number - b.number)
+          });
+        });
+        if (out.length) return out;
+      }
+      return null;
+    }
+
     function getActiveSet() {
       return state.questionSets.find(s => s.id === state.activeSetId) || state.questionSets[0];
     }
 
-    function getStudentsOfClass(cls = state.activeClass) {
-      if (!Array.isArray(state.studentsByClass[cls])) state.studentsByClass[cls] = [];
-      return state.studentsByClass[cls];
+    function findOrCreateRoster(className) {
+      const cname = normalizeClassName(className);
+      let roster = state.classRosters.find(r => r.className === cname);
+      if (!roster) {
+        roster = { id: makeSafeClassId(cname), className: cname, students: [] };
+        state.classRosters.push(roster);
+      }
+      return roster;
+    }
+
+    function getStudentsOfClass(className = state.activeClass) {
+      const cname = normalizeClassName(className);
+      const roster = state.classRosters.find(r => r.className === cname);
+      return roster ? roster.students : [];
+    }
+
+    function getTotalStudentsCount() {
+      return state.classRosters.reduce((sum, r) => sum + (r.students ? r.students.length : 0), 0);
     }
 
     function getActiveGroups() {
@@ -1082,7 +1253,7 @@
 
     function getAnswerKey(qIdx = state.currentQ) {
       const scope = state.evalMode === 'individual' ? state.activeClass : 'GROUP';
-      return `${state.activeSetId}|${state.evalMode}|${scope}|${qIdx}`;
+      return `${state.activeSetId}_${state.evalMode}_${scope}_${qIdx}`.replace(/[.#$\[\]\/]/g, '_');
     }
 
     function getQMap(qIdx = state.currentQ) {
@@ -1104,11 +1275,12 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           roomCode: state.roomCode,
           cloud: state.cloud,
-          lastSyncedAt: state.lastSyncedAt,
+          updatedAt: state.updatedAt,
+          revision: state.revision,
+          lastAction: state.lastAction,
           evalMode: state.evalMode,
           activeClass: state.activeClass,
-          classList: state.classList,
-          studentsByClass: state.studentsByClass,
+          classRosters: state.classRosters,
           groupCount: state.groupCount,
           groups: state.groups,
           questionSets: state.questionSets,
@@ -1122,7 +1294,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ecocard3d_v50_pro_state');
         if (!raw) return;
         const d = JSON.parse(raw);
         if (d.roomCode) state.roomCode = String(d.roomCode).toUpperCase().slice(0, 6);
@@ -1134,11 +1306,19 @@
             gsheetUrl: String(d.cloud.gsheetUrl || '').trim()
           };
         }
-        if (typeof d.lastSyncedAt === 'number') state.lastSyncedAt = d.lastSyncedAt;
+        if (typeof d.updatedAt === 'number') state.updatedAt = d.updatedAt;
+        else if (typeof d.lastSyncedAt === 'number') state.updatedAt = d.lastSyncedAt;
+        if (typeof d.revision === 'number') state.revision = d.revision;
+        if (d.lastAction) state.lastAction = String(d.lastAction);
         if (d.evalMode === 'group' || d.evalMode === 'individual') state.evalMode = d.evalMode;
-        if (Array.isArray(d.classList) && d.classList.length) state.classList = d.classList;
-        if (d.studentsByClass && typeof d.studentsByClass === 'object') state.studentsByClass = d.studentsByClass;
-        if (d.activeClass) { state.activeClass = d.activeClass; state.editingClass = d.activeClass; }
+
+        const migrated = migrateToClassRosters(d);
+        if (migrated) state.classRosters = migrated;
+
+        if (d.activeClass) {
+          state.activeClass = normalizeClassName(d.activeClass);
+          state.editingClass = state.activeClass;
+        }
         if (typeof d.groupCount === 'number') state.groupCount = Math.max(2, Math.min(10, d.groupCount));
         if (Array.isArray(d.groups) && d.groups.length === 10) state.groups = d.groups;
         if (Array.isArray(d.questionSets) && d.questionSets.length) state.questionSets = d.questionSets;
@@ -1195,221 +1375,310 @@
       document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
     }
 
-    // ==================== 5. CLOUD STORAGE ENGINE (FIREBASE RTDB + GOOGLE SHEETS + SSE + POLLING) ====================
-    let cloudPushTimer = null;
-    const CloudStore = {
-      statusText: 'กำลังเชื่อมต่อคลาวด์...',
+    // ==================== 5. CLOUD SYNC ENGINE v5.1 (data.json + meta.json + SANITIZER + AUTO-SYNC WATCHER) ====================
+    let autoPushTimer = null;
+    const CloudSync = {
+      online: false,
+      statusText: 'กำลังเชื่อมคลาวด์...',
       lastClock: '',
-      sse: null,
+      metaSse: null,
       pollTimer: null,
       isPushing: false,
+      isPulling: false,
 
-      getFbUrl() {
+      dataUrl() {
         const base = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
         const ws = encodeURIComponent((state.cloud.workspaceId || DEFAULT_WORKSPACE_ID).trim());
         return `${base}/ecocard_cloud/${ws}/data.json`;
       },
 
-      clock() { return new Date().toLocaleTimeString('th-TH', { hour12: false }); },
+      metaUrl() {
+        const base = cleanBaseUrl(state.cloud.firebaseUrl || DEFAULT_FIREBASE_URL);
+        const ws = encodeURIComponent((state.cloud.workspaceId || DEFAULT_WORKSPACE_ID).trim());
+        return `${base}/ecocard_cloud/${ws}/meta.json`;
+      },
 
-      buildPayload() {
-        return {
+      clock() {
+        return new Date().toLocaleTimeString('th-TH', { hour12: false });
+      },
+
+      buildDataPayload() {
+        return sanitizeForFirebase({
+          version: APP_VERSION,
+          updatedAt: state.updatedAt,
+          revision: state.revision,
+          lastAction: state.lastAction,
           questionSets: state.questionSets,
           activeSetId: state.activeSetId,
-          classList: state.classList,
-          studentsByClass: state.studentsByClass,
+          classRosters: state.classRosters,
           activeClass: state.activeClass,
           evalMode: state.evalMode,
           groupCount: state.groupCount,
-          groups: state.groups,
-          updatedAt: state.lastSyncedAt || Date.now()
-        };
+          groups: state.groups
+        });
       },
 
-      applyPayload(data) {
+      buildMetaPayload() {
+        return sanitizeForFirebase({
+          version: APP_VERSION,
+          updatedAt: state.updatedAt,
+          revision: state.revision,
+          lastAction: state.lastAction,
+          totalClasses: state.classRosters.length,
+          totalStudents: getTotalStudentsCount(),
+          totalSets: state.questionSets.length
+        });
+      },
+
+      applyCloudData(data) {
         if (!data || typeof data !== 'object') return false;
-        let applied = false;
+        let changed = false;
+        const migrated = migrateToClassRosters(data);
+        if (migrated && migrated.length) {
+          state.classRosters = migrated;
+          changed = true;
+        }
         if (Array.isArray(data.questionSets) && data.questionSets.length) {
           state.questionSets = data.questionSets;
-          applied = true;
+          changed = true;
         }
         if (data.activeSetId && state.questionSets.some(s => s.id === data.activeSetId)) {
           state.activeSetId = data.activeSetId;
+        } else if (state.questionSets.length) {
+          state.activeSetId = state.questionSets[0].id;
         }
         state.editingSetId = state.activeSetId;
-        if (Array.isArray(data.classList) && data.classList.length) state.classList = data.classList;
-        if (data.studentsByClass && typeof data.studentsByClass === 'object') {
-          state.studentsByClass = data.studentsByClass;
-          applied = true;
+
+        if (data.activeClass) {
+          state.activeClass = normalizeClassName(data.activeClass);
+          state.editingClass = state.activeClass;
+        } else if (state.classRosters.length) {
+          state.activeClass = state.classRosters[0].className;
+          state.editingClass = state.activeClass;
         }
-        if (data.activeClass) { state.activeClass = data.activeClass; state.editingClass = data.activeClass; }
         if (data.evalMode === 'group' || data.evalMode === 'individual') state.evalMode = data.evalMode;
         if (typeof data.groupCount === 'number') state.groupCount = Math.max(2, Math.min(10, data.groupCount));
-        if (Array.isArray(data.groups) && data.groups.length === 10) state.groups = data.groups;
-        if (typeof data.updatedAt === 'number') state.lastSyncedAt = data.updatedAt;
-        if (applied) saveLocal();
-        return applied;
+        if (Array.isArray(data.groups) && dGroupsValid(data.groups)) state.groups = data.groups;
+        if (typeof data.updatedAt === 'number') state.updatedAt = data.updatedAt;
+        if (typeof data.revision === 'number') state.revision = data.revision;
+        if (data.lastAction) state.lastAction = String(data.lastAction);
+
+        if (changed) saveLocal();
+        return changed;
       },
 
-      startRealtime() {
-        this.stopRealtime();
-        if (state.cloud.provider !== 'firebase') return;
-        try {
-          this.sse = new EventSource(this.getFbUrl());
-          this.sse.addEventListener('put', (evt) => {
-            try {
-              const p = JSON.parse(evt.data);
-              if (p && p.data && typeof p.data === 'object') {
-                const ts = Number(p.data.updatedAt) || 0;
-                if (ts > state.lastSyncedAt && !this.isPushing) {
-                  if (this.applyPayload(p.data)) {
-                    this.lastClock = this.clock();
-                    this.statusText = `Firebase ออนไลน์ (${this.lastClock})`;
-                    this.updateUI();
-                    renderActiveView();
-                  }
-                }
-              }
-            } catch (e) {}
-          });
-        } catch (e) {}
-
-        this.pollTimer = setInterval(() => {
-          if (document.visibilityState === 'visible' && !this.isPushing) this.checkRemote();
-        }, 6000);
-      },
-
-      stopRealtime() {
-        if (this.sse) { try { this.sse.close(); } catch (e) {} this.sse = null; }
-        if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
-      },
-
-      async checkRemote() {
-        if (state.cloud.provider !== 'firebase' || this.isPushing) return;
-        try {
-          const res = await fetch(this.getFbUrl(), { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data && typeof data === 'object' && (Number(data.updatedAt) || 0) > state.lastSyncedAt) {
-            if (this.applyPayload(data)) {
-              this.lastClock = this.clock();
-              this.statusText = `Firebase ออนไลน์ (${this.lastClock})`;
-              this.updateUI();
-              renderActiveView();
-            }
-          }
-        } catch (e) {}
-      },
-
-      scheduleAutoSync() {
-        state.lastSyncedAt = Date.now();
+      schedulePush(reason = 'อัปเดตข้อมูล') {
+        state.updatedAt = Date.now();
+        state.revision = (Number(state.revision) || 0) + 1;
+        state.lastAction = reason;
         saveLocal();
         if (state.cloud.provider === 'none') return;
-        this.statusText = 'กำลังซิงก์...';
+        this.statusText = 'กำลังบันทึกคลาวด์...';
         this.updateUI();
-        clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => this.push(true), 450);
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => this.pushToCloud(reason, true), 400);
       },
 
-      async push(silent = false) {
+      async pushToCloud(reason = 'บันทึกข้อมูล', silent = false) {
         const p = state.cloud.provider;
-        if (p === 'none') return { ok: false };
+        if (p === 'none') return { ok: false, msg: 'โหมด Local Only' };
+
+        state.updatedAt = Date.now();
+        state.revision = (Number(state.revision) || 0) + 1;
+        state.lastAction = reason;
+        saveLocal();
+
         this.isPushing = true;
-        this.statusText = 'กำลังซิงก์...';
+        this.statusText = 'กำลังบันทึกคลาวด์...';
         this.updateUI();
-        if (!state.lastSyncedAt) state.lastSyncedAt = Date.now();
 
         try {
           if (p === 'firebase') {
-            const res = await fetch(this.getFbUrl(), {
+            const dataRes = await fetch(this.dataUrl(), {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(this.buildPayload())
+              body: JSON.stringify(this.buildDataPayload())
             });
-            if (res.status === 401 || res.status === 403) throw new Error('Permission Denied (401/403) — กรุณาตั้งค่า Firebase Rules');
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (!dataRes.ok) {
+              const errTxt = await dataRes.text().catch(() => '');
+              throw new Error(`Firebase data.json HTTP ${dataRes.status}: ${errTxt || 'เขียนข้อมูลไม่สำเร็จ'}`);
+            }
+
+            const metaRes = await fetch(this.metaUrl(), {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.buildMetaPayload())
+            });
+            if (!metaRes.ok) {
+              const errTxt = await metaRes.text().catch(() => '');
+              throw new Error(`Firebase meta.json HTTP ${metaRes.status}: ${errTxt || 'เขียน meta ไม่สำเร็จ'}`);
+            }
           } else if (p === 'gsheet') {
             const url = state.cloud.gsheetUrl.trim();
-            if (!url) throw new Error('กรุณากรอก Google Apps Script URL');
+            if (!url) throw new Error('กรุณากรอก Google Apps Script Web App URL');
             const res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'save', workspaceId: state.cloud.workspaceId || DEFAULT_WORKSPACE_ID, data: this.buildPayload() })
+              body: JSON.stringify({
+                action: 'save',
+                workspaceId: state.cloud.workspaceId || DEFAULT_WORKSPACE_ID,
+                data: this.buildDataPayload()
+              })
             });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (!res.ok) throw new Error(`Google Sheets HTTP ${res.status}`);
           }
+
+          this.online = true;
           this.lastClock = this.clock();
           this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastClock})` : `Google Sheets (${this.lastClock})`;
           this.updateUI();
-          if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ บันทึกขึ้นคลาวด์สำเร็จ (${this.lastClock})`, showConfirmButton: false, timer: 1800 });
+          if (!silent) {
+            showToast(`☁️ บันทึกขึ้น Firebase สำเร็จ (${reason})`, 'success', 3600);
+          }
           return { ok: true };
         } catch (err) {
+          this.online = false;
           this.statusText = 'คลาวด์ขัดข้อง';
           this.updateUI();
-          if (!silent) Swal.fire('บันทึกคลาวด์ไม่สำเร็จ', err.message, 'error');
+          showToast(`❌ บันทึกคลาวด์ไม่สำเร็จ: ${err.message}`, 'error', 5500);
           return { ok: false, msg: err.message };
         } finally {
           this.isPushing = false;
         }
       },
 
-      async pull(silent = false, isInitialBoot = false) {
+      async pullFromCloud(silent = false, forceOverwrite = false) {
         const p = state.cloud.provider;
-        if (p === 'none') return { ok: false };
-        this.statusText = 'กำลังซิงก์...';
+        if (p === 'none' || this.isPulling) return { ok: false };
+        this.isPulling = true;
+        this.statusText = 'กำลังซิงก์ข้อมูล...';
         this.updateUI();
 
         try {
           let data = null;
+          const bust = `_t=${Date.now()}`;
           if (p === 'firebase') {
-            const res = await fetch(this.getFbUrl(), { cache: 'no-store' });
-            if (res.status === 401 || res.status === 403) throw new Error('Permission Denied (401/403)');
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const res = await fetch(`${this.dataUrl()}?${bust}`, { cache: 'no-store' });
+            if (!res.ok) {
+              const errTxt = await res.text().catch(() => '');
+              throw new Error(`Firebase HTTP ${res.status}: ${errTxt}`);
+            }
             data = await res.json();
           } else if (p === 'gsheet') {
             const url = state.cloud.gsheetUrl.trim();
             if (!url) throw new Error('กรุณากรอก Google Apps Script URL');
             const sep = url.includes('?') ? '&' : '?';
-            const res = await fetch(`${url}${sep}action=load&workspaceId=${encodeURIComponent(state.cloud.workspaceId || DEFAULT_WORKSPACE_ID)}`, { cache: 'no-store' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const res = await fetch(`${url}${sep}action=load&workspaceId=${encodeURIComponent(state.cloud.workspaceId || DEFAULT_WORKSPACE_ID)}&${bust}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
             data = json.data || json;
           }
 
-          if (data && this.applyPayload(data)) {
-            this.lastClock = this.clock();
-            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastClock})` : `Google Sheets (${this.lastClock})`;
-            this.updateUI();
-            renderActiveView();
-            if (!silent) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `☁️ ดึงข้อมูลล่าสุดสำเร็จ (${this.lastClock})`, showConfirmButton: false, timer: 1800 });
-            return { ok: true };
-          } else if (data === null && isInitialBoot) {
-            await this.push(true);
-            return { ok: true, seeded: true };
-          } else {
-            this.lastClock = this.clock();
-            this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastClock})` : `Google Sheets (${this.lastClock})`;
-            this.updateUI();
-            return { ok: true };
+          this.online = true;
+          this.lastClock = this.clock();
+          this.statusText = p === 'firebase' ? `Firebase ออนไลน์ (${this.lastClock})` : `Google Sheets (${this.lastClock})`;
+
+          if (data && typeof data === 'object') {
+            const remoteTs = Number(data.updatedAt) || 0;
+            const remoteRev = Number(data.revision) || 0;
+            if (forceOverwrite || remoteTs >= state.updatedAt || remoteRev > state.revision || state.updatedAt === 0) {
+              if (this.applyCloudData(data)) {
+                renderActiveView();
+                if (!silent) {
+                  showToast(`☁️ ซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จ (${state.classRosters.length} ชั้น, ${getTotalStudentsCount()} คน)`, 'success', 3200);
+                }
+              }
+            }
           }
+          this.updateUI();
+          return { ok: true, data };
         } catch (err) {
+          this.online = false;
           this.statusText = 'คลาวด์ขัดข้อง';
           this.updateUI();
-          if (!silent) Swal.fire('ดึงข้อมูลคลาวด์ไม่สำเร็จ', err.message, 'error');
+          if (!silent) showToast(`❌ ดึงข้อมูลคลาวด์ไม่สำเร็จ: ${err.message}`, 'error', 5000);
           return { ok: false, msg: err.message };
+        } finally {
+          this.isPulling = false;
         }
       },
 
+      async checkMetaAndPullIfNewer() {
+        if (state.cloud.provider !== 'firebase' || this.isPushing || this.isPulling) return;
+        try {
+          const res = await fetch(`${this.metaUrl()}?_t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const meta = await res.json();
+          this.online = true;
+          if (meta && typeof meta === 'object') {
+            const rTs = Number(meta.updatedAt) || 0;
+            const rRev = Number(meta.revision) || 0;
+            if (rTs > state.updatedAt || rRev > state.revision) {
+              const pulled = await this.pullFromCloud(true, true);
+              if (pulled.ok) {
+                showToast(`☁️ ซิงก์ข้อมูลล่าสุดจากคลาวด์อัตโนมัติแล้ว (${meta.lastAction || 'อัปเดต'})`, 'info', 3000);
+              }
+            }
+          }
+          this.updateUI();
+        } catch (e) {}
+      },
+
+      startWatcher() {
+        this.stopWatcher();
+        if (state.cloud.provider !== 'firebase') return;
+
+        // 1. EventSource (SSE) on lightweight meta.json
+        try {
+          this.metaSse = new EventSource(this.metaUrl());
+          this.metaSse.addEventListener('put', (evt) => {
+            try {
+              const payload = JSON.parse(evt.data);
+              const meta = payload && payload.data;
+              if (meta && typeof meta === 'object' && !this.isPushing) {
+                const rTs = Number(meta.updatedAt) || 0;
+                const rRev = Number(meta.revision) || 0;
+                if (rTs > state.updatedAt || rRev > state.revision) {
+                  this.pullFromCloud(true, true).then(res => {
+                    if (res.ok) showToast(`☁️ ซิงก์ข้อมูลล่าสุดจากคลาวด์อัตโนมัติแล้ว`, 'info', 2800);
+                  });
+                }
+              }
+            } catch (e) {}
+          });
+        } catch (e) {}
+
+        // 2. Smart Polling on meta.json every 4 seconds
+        this.pollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') this.checkMetaAndPullIfNewer();
+        }, 4000);
+      },
+
+      stopWatcher() {
+        if (this.metaSse) { try { this.metaSse.close(); } catch (e) {} this.metaSse = null; }
+        if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
+      },
+
       updateUI() {
-        const el = document.getElementById('hdr-cloud-status');
-        if (el) el.textContent = state.cloud.provider === 'none' ? 'คลาวด์ (Local)' : this.statusText;
+        const dot = document.getElementById('hdr-cloud-dot');
+        const lbl = document.getElementById('hdr-cloud-status');
+        if (dot) {
+          dot.className = this.online
+            ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0'
+            : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        }
+        if (lbl) lbl.textContent = state.cloud.provider === 'none' ? 'Local Only' : this.statusText;
         renderDashboard();
       }
     };
 
-    window.addEventListener('focus', () => CloudStore.checkRemote());
+    function dGroupsValid(arr) {
+      return Array.isArray(arr) && arr.length === 10 && arr[0] && arr[0].id;
+    }
+
+    window.addEventListener('focus', () => CloudSync.checkMetaAndPullIfNewer());
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') CloudStore.checkRemote();
+      if (document.visibilityState === 'visible') CloudSync.checkMetaAndPullIfNewer();
     });
 
     const APPS_SCRIPT_CODE = `function doGet(e) {
@@ -1436,16 +1705,61 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }`;
 
-    function openCloudSettingsModal() {
+    async function openCloudSettingsModal() {
+      let remoteMeta = null;
+      if (state.cloud.provider === 'firebase') {
+        try {
+          const r = await fetch(`${CloudSync.metaUrl()}?_t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) remoteMeta = await r.json();
+        } catch (e) {}
+      }
+
+      const fmtTime = (ts) => ts ? new Date(ts).toLocaleString('th-TH', { hour12: false }) : 'ยังไม่มีข้อมูล';
+
       Swal.fire({
-        title: '☁️ ตั้งค่าคลาวด์ออนไลน์ (ซิงก์อัตโนมัติทุกเครื่อง)',
-        width: 600,
+        title: '☁️ ตั้งค่าคลาวด์ & วินิจฉัย Firebase',
+        width: 650,
         html: `
           <div class="text-left text-xs sm:text-sm space-y-3">
+            <!-- Comparison Table -->
+            <div class="rounded-2xl border border-slate-200 overflow-hidden">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">รายการข้อมูล</th>
+                    <th class="py-2 px-3 text-center">ในเครื่องนี้ (Local)</th>
+                    <th class="py-2 px-3 text-center">บน Firebase (Cloud)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-bold">
+                  <tr>
+                    <td class="py-2 px-3">จำนวนระดับชั้น</td>
+                    <td class="py-2 px-3 text-center text-indigo-700">${state.classRosters.length} ชั้น</td>
+                    <td class="py-2 px-3 text-center text-emerald-700">${remoteMeta ? remoteMeta.totalClasses + ' ชั้น' : '-'}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3">จำนวนนักเรียนรวม</td>
+                    <td class="py-2 px-3 text-center text-indigo-700">${getTotalStudentsCount()} คน</td>
+                    <td class="py-2 px-3 text-center text-emerald-700">${remoteMeta ? remoteMeta.totalStudents + ' คน' : '-'}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3">จำนวนชุดข้อสอบ</td>
+                    <td class="py-2 px-3 text-center text-indigo-700">${state.questionSets.length} ชุด</td>
+                    <td class="py-2 px-3 text-center text-emerald-700">${remoteMeta ? remoteMeta.totalSets + ' ชุด' : '-'}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3">อัปเดตล่าสุด (Rev)</td>
+                    <td class="py-2 px-3 text-center text-slate-600">${fmtTime(state.updatedAt)} (#${state.revision})</td>
+                    <td class="py-2 px-3 text-center text-slate-600">${remoteMeta ? fmtTime(remoteMeta.updatedAt) + ' (#' + (remoteMeta.revision || 0) + ')' : 'ยังไม่มีบนคลาวด์'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
             <div>
               <label class="font-bold text-slate-700">ผู้ให้บริการคลาวด์</label>
               <select id="cl-provider" class="w-full mt-1 px-3 py-2 border-2 rounded-xl font-bold">
-                <option value="firebase" ${state.cloud.provider==='firebase'?'selected':''}>🔥 Firebase Realtime Database (ค่าเริ่มต้นโรงเรียน)</option>
+                <option value="firebase" ${state.cloud.provider==='firebase'?'selected':''}>🔥 Firebase Realtime Database (แนะนำ)</option>
                 <option value="gsheet" ${state.cloud.provider==='gsheet'?'selected':''}>📗 Google Sheets (Apps Script)</option>
                 <option value="none" ${state.cloud.provider==='none'?'selected':''}>💾 เก็บเฉพาะในเครื่อง (Local)</option>
               </select>
@@ -1466,9 +1780,11 @@ function doPost(e) {
               <input id="cl-gs-url" type="url" value="${esc(state.cloud.gsheetUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border rounded-xl bg-white text-xs" />
               <button id="btn-copy-gs" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">📋 คัดลอกโค้ด Code.gs</button>
             </div>
+
             <div class="flex flex-wrap gap-2 pt-2 border-t">
-              <button id="btn-cl-push" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">☁️ บันทึกขึ้นคลาวด์</button>
-              <button id="btn-cl-pull" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">⬇️ ดึงข้อมูลล่าสุด</button>
+              <button id="btn-cl-test" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">🧪 ทดสอบเขียน-อ่าน Firebase</button>
+              <button id="btn-cl-push" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">☁️ บันทึกขึ้นคลาวด์ทันที (Push)</button>
+              <button id="btn-cl-pull" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">⬇️ ดึงข้อมูลจากคลาวด์ทันที (Pull)</button>
             </div>
           </div>`,
         showConfirmButton: false,
@@ -1486,8 +1802,8 @@ function doPost(e) {
             state.cloud.firebaseUrl = cleanBaseUrl(document.getElementById('cl-fb-url').value) || DEFAULT_FIREBASE_URL;
             state.cloud.gsheetUrl = document.getElementById('cl-gs-url').value.trim();
             saveLocal();
-            CloudStore.startRealtime();
-            CloudStore.updateUI();
+            CloudSync.startWatcher();
+            CloudSync.updateUI();
             SyncEngine.start(SyncEngine.role);
           };
           document.getElementById('btn-cl-reset').onclick = () => {
@@ -1496,18 +1812,43 @@ function doPost(e) {
             document.getElementById('cl-ws').value = DEFAULT_WORKSPACE_ID;
             toggleBoxes();
             readForm();
+            showToast('คืนค่า Firebase โรงเรียนเรียบร้อย', 'success');
           };
           document.getElementById('btn-copy-gs').onclick = () => {
             if (navigator.clipboard) navigator.clipboard.writeText(APPS_SCRIPT_CODE);
-            Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอก Code.gs แล้ว', showConfirmButton: false, timer: 1400 });
+            showToast('คัดลอกโค้ด Code.gs แล้ว', 'success');
           };
-          document.getElementById('btn-cl-push').onclick = () => { readForm(); state.lastSyncedAt = Date.now(); CloudStore.push(false); };
-          document.getElementById('btn-cl-pull').onclick = () => { readForm(); CloudStore.pull(false, false); };
+          document.getElementById('btn-cl-test').onclick = async () => {
+            readForm();
+            try {
+              const testUrl = `${cleanBaseUrl(state.cloud.firebaseUrl)}/ecocard_cloud/${encodeURIComponent(state.cloud.workspaceId)}/ping_test.json`;
+              const ts = Date.now();
+              const w = await fetch(testUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: true, ts }) });
+              if (!w.ok) throw new Error(`Write HTTP ${w.status}`);
+              const r = await fetch(`${testUrl}?_t=${ts}`, { cache: 'no-store' });
+              if (!r.ok) throw new Error(`Read HTTP ${r.status}`);
+              const j = await r.json();
+              if (j && j.ts === ts) showToast('✅ ทดสอบเขียน-อ่าน Firebase สำเร็จ 100%!', 'success', 3500);
+              else throw new Error('ข้อมูลที่อ่านกลับมาไม่ตรงกัน');
+            } catch (err) {
+              showToast(`❌ ทดสอบไม่ผ่าน: ${err.message}`, 'error', 5000);
+            }
+          };
+          document.getElementById('btn-cl-push').onclick = async () => {
+            readForm();
+            await CloudSync.pushToCloud('บันทึกด้วยตนเอง (Manual Push)', false);
+            Swal.close();
+          };
+          document.getElementById('btn-cl-pull').onclick = async () => {
+            readForm();
+            await CloudSync.pullFromCloud(false, true);
+            Swal.close();
+          };
         }
       });
     }
 
-    // ==================== 6. LIVE ROOM SYNC ENGINE (FIREBASE RTDB + SSE + 1.2s POLLING + BROADCAST) ====================
+    // ==================== 6. LIVE ROOM SYNC ENGINE (TV ↔ MOBILE) ====================
     const SyncEngine = {
       role: 'tv',
       bc: null,
@@ -1519,7 +1860,7 @@ function doPost(e) {
       tvLastSeen: 0,
       mobilePhones: new Map(),
       pendingPings: new Map(),
-      myId: 'eco5_' + randToken(6),
+      myId: 'eco51_' + randToken(6),
       lastCmdTs: 0,
       lastPingId: '',
 
@@ -1537,7 +1878,7 @@ function doPost(e) {
         try {
           if (this.bc) this.bc.close();
           if (typeof BroadcastChannel !== 'undefined') {
-            this.bc = new BroadcastChannel('ecocard3d_v50_' + state.roomCode);
+            this.bc = new BroadcastChannel('ecocard3d_v51_' + state.roomCode);
             this.bc.onmessage = (e) => { if (e.data && e.data.t) this.handlePacket(e.data); };
           }
         } catch (e) {}
@@ -1545,7 +1886,7 @@ function doPost(e) {
         const url = this.liveUrl();
         const poll = async () => {
           try {
-            const res = await fetch(url, { cache: 'no-store' });
+            const res = await fetch(`${url}?_t=${Date.now()}`, { cache: 'no-store' });
             if (!res.ok) { this.fbOnline = false; this.updateUI(); return; }
             const data = await res.json();
             this.fbOnline = true;
@@ -1598,7 +1939,7 @@ function doPost(e) {
           this.lastPingId = data.ping.id;
           this.fbWrite('/pong', { id: data.ping.id, ts: Date.now() });
           playSound('ping');
-          Swal.fire({ toast: true, position: 'top', icon: 'info', title: '🔔 ได้รับ Ping จากมือถือครู!', showConfirmButton: false, timer: 1800 });
+          showToast('🔔 ได้รับ Ping จากมือถือครู!', 'info', 2000);
         }
         if (data.pong && this.pendingPings.has(data.pong.id)) {
           const e = this.pendingPings.get(data.pong.id);
@@ -1613,15 +1954,14 @@ function doPost(e) {
           const st = data.state;
           if (st.setId && state.questionSets.some(s => s.id === st.setId)) state.activeSetId = st.setId;
           if (st.evalMode === 'group' || st.evalMode === 'individual') state.evalMode = st.evalMode;
-          if (st.activeClass) state.activeClass = st.activeClass;
+          if (st.activeClass) state.activeClass = normalizeClassName(st.activeClass);
           const set = getActiveSet();
           state.currentQ = Math.max(0, Math.min(set.questions.length - 1, Number(st.q) || 0));
           setRevealed(!!st.rev, state.currentQ);
         }
         if (data.ansByKey && typeof data.ansByKey === 'object') {
           const curKey = getAnswerKey(state.currentQ);
-          const safeKey = curKey.replace(/[.#$\[\]\/]/g, '_');
-          const remoteMap = data.ansByKey[safeKey];
+          const remoteMap = data.ansByKey[curKey];
           if (remoteMap && typeof remoteMap === 'object') {
             const localMap = getQMap(state.currentQ);
             let changed = false;
@@ -1638,12 +1978,10 @@ function doPost(e) {
           await fetch(this.liveUrl(suffix), {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify(sanitizeForFirebase(body))
           });
         } catch (e) {}
       },
-
-      safeKey(k) { return String(k).replace(/[.#$\[\]\/]/g, '_'); },
 
       publish(pkt) {
         if (this.bc) { try { this.bc.postMessage(pkt); } catch (e) {} }
@@ -1651,13 +1989,13 @@ function doPost(e) {
           if (this.role === 'tv') this.fbWrite('/tvHb', pkt.ts);
           else this.fbWrite(`/mobHbs/${this.myId}`, pkt.ts);
         } else if (pkt.t === 'ans') {
-          this.fbWrite(`/ansByKey/${this.safeKey(pkt.key)}/${pkt.id}`, pkt.ans);
+          this.fbWrite(`/ansByKey/${pkt.key}/${pkt.id}`, pkt.ans);
         } else if (pkt.t === 'state') {
           this.fbWrite('/state', pkt);
-          this.fbWrite(`/ansByKey/${this.safeKey(pkt.key)}`, pkt.ansMap || {});
+          this.fbWrite(`/ansByKey/${pkt.key}`, pkt.ansMap || {});
         } else if (pkt.t === 'cmd') {
           this.fbWrite('/cmd', { ...pkt, src: this.myId });
-          if (pkt.cmd === 'resetQ') this.fbWrite(`/ansByKey/${this.safeKey(pkt.key)}`, {});
+          if (pkt.cmd === 'resetQ') this.fbWrite(`/ansByKey/${pkt.key}`, {});
         } else if (pkt.t === 'ping') {
           this.fbWrite('/ping', pkt);
         }
@@ -1774,8 +2112,8 @@ function doPost(e) {
 
     async function runPingTest() {
       const res = await SyncEngine.sendPing();
-      if (res.ok) Swal.fire('🔔 Ping สำเร็จ!', `เชื่อมต่อจอทีวีเรียบร้อย ความหน่วง ${res.ms} ms`, 'success');
-      else Swal.fire('Ping ไม่สำเร็จ', res.msg, 'warning');
+      if (res.ok) showToast(`🔔 Ping สำเร็จ! ความหน่วง ${res.ms} ms`, 'success', 3000);
+      else showToast(`⚠️ ${res.msg}`, 'warning', 3500);
     }
 
     function openSyncDiagnosticModal() {
@@ -1842,16 +2180,16 @@ function doPost(e) {
     function setEvalMode(mode) {
       state.evalMode = mode === 'group' ? 'group' : 'individual';
       state.showRanking = false;
-      CloudStore.scheduleAutoSync();
+      CloudSync.schedulePush(`สลับโหมดเป็น${state.evalMode === 'group' ? 'รายกลุ่ม' : 'รายบุคคล'}`);
       renderActiveView();
       SyncEngine.publish({ t: 'cmd', cmd: 'mode', mode: state.evalMode, ts: Date.now() });
       if (SyncEngine.role === 'tv') SyncEngine.broadcastState();
     }
 
     function setActiveClass(cls) {
-      state.activeClass = cls;
-      if (!state.classList.includes(cls)) state.classList.push(cls);
-      CloudStore.scheduleAutoSync();
+      state.activeClass = normalizeClassName(cls);
+      findOrCreateRoster(state.activeClass);
+      CloudSync.schedulePush(`เปลี่ยนชั้นเรียนเป็น ${state.activeClass}`);
       renderActiveView();
       if (SyncEngine.role === 'tv') SyncEngine.broadcastState();
     }
@@ -1867,7 +2205,7 @@ function doPost(e) {
       document.getElementById('dash-cloud-title').textContent =
         state.cloud.provider === 'firebase' ? '🔥 Firebase Realtime DB' :
         state.cloud.provider === 'gsheet' ? '📗 Google Sheets (Apps Script)' : '💾 บันทึกในเครื่อง (Local)';
-      document.getElementById('dash-cloud-sub').textContent = `Workspace: ${state.cloud.workspaceId} • ${CloudStore.statusText}`;
+      document.getElementById('dash-cloud-sub').textContent = `${CloudSync.statusText} • รวม ${state.classRosters.length} ชั้น (${getTotalStudentsCount()} คน)`;
       document.getElementById('dash-active-set').textContent = set ? set.title : '-';
       document.getElementById('dash-active-meta').textContent = set ? `${set.subject} • ${set.grade} • ${set.questions.length} ข้อ` : '-';
 
@@ -1929,7 +2267,7 @@ function doPost(e) {
       renderActiveView();
       SyncEngine.publish({ t: 'cmd', cmd: 'resetQ', key, q: state.currentQ, ts: Date.now() });
       if (SyncEngine.role === 'tv') SyncEngine.broadcastState();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: `🧹 รีเซ็ตคำตอบข้อที่ ${state.currentQ + 1} แล้ว`, showConfirmButton: false, timer: 1600 });
+      showToast(`🧹 รีเซ็ตคำตอบข้อที่ ${state.currentQ + 1} แล้ว`, 'info', 1800);
     }
 
     function recordAnswer(cardId, choice, fromCamera = false) {
@@ -1957,8 +2295,8 @@ function doPost(e) {
       const clsSel = document.getElementById('tv-class-select');
       if (isInd) {
         clsWrap.classList.remove('hidden');
-        const allCls = [...new Set([...state.classList, ...Object.keys(state.studentsByClass)])];
-        clsSel.innerHTML = allCls.map(c => `<option value="${esc(c)}" ${c === state.activeClass ? 'selected' : ''}>${esc(c)} (${getStudentsOfClass(c).length} คน)</option>`).join('');
+        const allNames = [...new Set([...state.classRosters.map(r => r.className), state.activeClass])];
+        clsSel.innerHTML = allNames.map(c => `<option value="${esc(c)}" ${c === state.activeClass ? 'selected' : ''}>${esc(c)} (${getStudentsOfClass(c).length} คน)</option>`).join('');
       } else {
         clsWrap.classList.add('hidden');
       }
@@ -1979,8 +2317,8 @@ function doPost(e) {
       const map = getQMap(qIdx);
       const rev = isRevealed(qIdx);
       const participants = isInd
-        ? getStudentsOfClass(state.activeClass).map(s => ({ id: 'P' + pad2(s.no), no: s.no, title: s.nickname || s.name, sub: `เลขที่ ${s.no}`, avatar: s.avatar }))
-        : getActiveGroups().map(g => ({ id: g.id, no: g.no, title: g.name, sub: g.id, avatar: g.avatar, bg: g.bg, border: g.border }));
+        ? getStudentsOfClass(state.activeClass).map(s => ({ id: s.cardId, no: s.number, title: s.nickname || s.name, sub: `เลขที่ ${s.number}`, avatar: s.avatarIdx }))
+        : getActiveGroups().map(g => ({ id: g.id, no: g.no, title: g.name, sub: g.id, avatar: g.avatar }));
 
       const scanned = participants.filter(p => !!map[p.id]).length;
 
@@ -2038,7 +2376,7 @@ function doPost(e) {
 
       const grid = document.getElementById('tv-avatar-grid');
       if (!participants.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 font-bold">ยังไม่มีรายชื่อนักเรียนในชั้น ${esc(state.activeClass)} — กดแท็บ "รายชื่อ & กลุ่ม" เพื่อนำเข้า Excel</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 font-bold">ยังไม่มีรายชื่อนักเรียนในชั้น ${esc(state.activeClass)} — กดแท็บ "รายชื่อ &amp; กลุ่ม" เพื่อนำเข้า Excel</div>`;
         return;
       }
 
@@ -2060,7 +2398,7 @@ function doPost(e) {
               <span>${p.id}</span><span>${esc(p.sub)}</span>
             </div>
             <div class="${avAnim} my-1">${avatarSVG(p.avatar, 58)}</div>
-            <div class="font-extrabold text-xs sm:text-sm text-slate-800 leading-tight mt-0.5">${esc(p.title)}</div>
+            <div class="font-mali font-bold text-xs sm:text-sm text-slate-800 leading-tight mt-0.5">${esc(p.title)}</div>
             <div class="mt-1.5">${badge}</div>
           </div>`;
       }).join('');
@@ -2093,7 +2431,7 @@ function doPost(e) {
       const map = {};
       const opts = ['A','B','C','D'];
       const ids = state.evalMode === 'individual'
-        ? getStudentsOfClass(state.activeClass).map(s => 'P' + pad2(s.no))
+        ? getStudentsOfClass(state.activeClass).map(s => s.cardId)
         : getActiveGroups().map(g => g.id);
       ids.forEach(id => { map[id] = Math.random() < 0.7 ? q.answer : opts[Math.floor(Math.random() * 4)]; });
       state.answersByKey[getAnswerKey(state.currentQ)] = map;
@@ -2128,7 +2466,7 @@ function doPost(e) {
           document.getElementById('btn-copy-pair').onclick = () => {
             if (url && navigator.clipboard) {
               navigator.clipboard.writeText(url);
-              Swal.fire({ toast: true, position: 'top', icon: 'success', title: 'คัดลอกลิงก์แล้ว', showConfirmButton: false, timer: 1300 });
+              showToast('คัดลอกลิงก์มือถือแล้ว', 'success', 1600);
             }
           };
         }
@@ -2141,7 +2479,7 @@ function doPost(e) {
       const total = set.questions.length;
       const isInd = state.evalMode === 'individual';
       const items = isInd
-        ? getStudentsOfClass(state.activeClass).map(s => ({ id: 'P' + pad2(s.no), no: s.no, name: s.name, display: s.nickname || s.name, avatar: s.avatar }))
+        ? getStudentsOfClass(state.activeClass).map(s => ({ id: s.cardId, no: s.number, name: s.name, display: s.nickname || s.name, avatar: s.avatarIdx }))
         : getActiveGroups().map(g => ({ id: g.id, no: g.no, name: g.name, display: g.name, avatar: g.avatar }));
 
       return items.map(it => {
@@ -2189,9 +2527,9 @@ function doPost(e) {
         <div class="flex flex-col items-center w-1/3 max-w-[190px]">
           ${r === 1 ? '<div class="text-4xl mb-1 animate-bounce">👑</div>' : ''}
           <div class="anim-win mb-2">${avatarSVG(it.avatar, r === 1 ? 82 : 66)}</div>
-          <div class="font-extrabold text-sm sm:text-base text-white">${esc(it.display)}</div>
+          <div class="font-mali font-bold text-sm sm:text-base text-white">${esc(it.display)}</div>
           <div class="text-xs font-bold text-amber-300 mb-2">${it.score} คะแนน (${it.correct} ข้อ)</div>
-          <div class="w-full ${h} ${cls} rounded-t-2xl flex flex-col items-center justify-center text-slate-900 font-extrabold">
+          <div class="w-full ${h} ${cls} rounded-t-2xl flex flex-col items-center justify-center text-slate-900 font-mali font-bold">
             <span class="text-3xl sm:text-4xl">${m}</span><span class="text-xs opacity-80">อันดับ ${r}</span>
           </div>
         </div>` : '';
@@ -2205,12 +2543,12 @@ function doPost(e) {
       document.getElementById('rank-thead').innerHTML = `<tr class="bg-slate-100 text-slate-600 text-xs uppercase"><th class="py-3 px-4 rounded-l-xl">อันดับ</th><th class="py-3 px-4">อวตาร์</th><th class="py-3 px-4">รหัสการ์ด</th><th class="py-3 px-4">${isInd ? 'ชื่อ-สกุล' : 'ชื่อกลุ่ม'}</th><th class="py-3 px-4 text-center">ตอบถูก</th><th class="py-3 px-4 text-center">คะแนน</th><th class="py-3 px-4 text-right rounded-r-xl">ร้อยละ</th></tr>`;
       document.getElementById('rank-tbody').innerHTML = ranked.map((it, i) => `
         <tr class="hover:bg-indigo-50/50">
-          <td class="py-3 px-4 font-extrabold text-indigo-700 text-base">${i + 1}</td>
+          <td class="py-3 px-4 font-mali font-bold text-indigo-700 text-base">${i + 1}</td>
           <td class="py-2 px-4">${avatarSVG(it.avatar, 40)}</td>
           <td class="py-3 px-4 font-bold text-slate-500">${it.id}</td>
           <td class="py-3 px-4 font-bold text-slate-800">${esc(it.name)}</td>
           <td class="py-3 px-4 text-center font-bold text-emerald-600">${it.correct} / ${set.questions.length}</td>
-          <td class="py-3 px-4 text-center font-extrabold text-indigo-700">${it.score}</td>
+          <td class="py-3 px-4 text-center font-mali font-bold text-indigo-700">${it.score}</td>
           <td class="py-3 px-4 text-right font-bold text-slate-700">${it.pct}%</td>
         </tr>`).join('');
     }
@@ -2230,11 +2568,11 @@ function doPost(e) {
         return row;
       });
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), isInd ? `คะแนน_${state.activeClass}` : 'คะแนนรายกลุ่ม');
-      XLSX.writeFile(wb, `EcoCard3D_v5_${isInd ? state.activeClass : 'Groups'}_${set.subject}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), isInd ? `คะแนน_${state.activeClass.replace(/\//g,'_')}` : 'คะแนนรายกลุ่ม');
+      XLSX.writeFile(wb, `EcoCard3D_v51_${isInd ? state.activeClass : 'Groups'}_${set.subject}.xlsx`);
     }
 
-    // ==================== 11. ROCK-SOLID MOBILE CAMERA SCANNER + WRONG-MODE GUARD ====================
+    // ==================== 11. MOBILE CAMERA SCANNER + WRONG-MODE GUARD ====================
     let camStream = null;
     let scanTimer = null;
     let currentFacing = 'environment';
@@ -2419,7 +2757,7 @@ function doPost(e) {
               recordAnswer(parsed.id, answer, true);
               let labelName = parsed.id;
               if (parsed.kind === 'individual') {
-                const st = getStudentsOfClass(state.activeClass).find(s => s.no === parsed.no);
+                const st = getStudentsOfClass(state.activeClass).find(s => s.number === parsed.no);
                 if (st) labelName = `${parsed.id} ${st.nickname || st.name}`;
               } else {
                 const g = state.groups.find(x => x.id === parsed.id);
@@ -2429,7 +2767,6 @@ function doPost(e) {
             }
           }
 
-          // AR Overlay
           octx.strokeStyle = wrongMode ? '#ef4444' : '#22c55e';
           octx.lineWidth = Math.max(4, Math.round(w / 180));
           octx.beginPath();
@@ -2467,7 +2804,7 @@ function doPost(e) {
       const term = (document.getElementById('mob-search')?.value || '').trim().toLowerCase();
 
       const items = isInd
-        ? getStudentsOfClass(state.activeClass).map(s => ({ id: 'P' + pad2(s.no), name: `เลขที่ ${s.no} • ${s.name}`, sub: s.nickname || '', avatar: s.avatar }))
+        ? getStudentsOfClass(state.activeClass).map(s => ({ id: s.cardId, name: `เลขที่ ${s.number} • ${s.name}`, sub: s.nickname || '', avatar: s.avatarIdx }))
         : getActiveGroups().map(g => ({ id: g.id, name: g.name, sub: g.id, avatar: g.avatar }));
 
       const scanned = items.filter(it => !!map[it.id]).length;
@@ -2511,7 +2848,7 @@ function doPost(e) {
       const term = (document.getElementById('q-filter-search').value || '').trim().toLowerCase();
 
       const subs = [...new Set([...SUBJECT_LIST, ...state.questionSets.map(s => s.subject)])];
-      const grds = [...new Set([...state.classList, ...state.questionSets.map(s => s.grade)])];
+      const grds = [...new Set([...PRESET_CLASSES, ...state.classRosters.map(r => r.className), ...state.questionSets.map(s => s.grade)])];
       fSub.innerHTML = `<option value="ALL">📚 ทุกรายวิชา</option>` + subs.map(s => `<option value="${esc(s)}" ${s === curSub ? 'selected' : ''}>${esc(s)}</option>`).join('');
       fGrd.innerHTML = `<option value="ALL">🎓 ทุกระดับชั้น</option>` + grds.map(g => `<option value="${esc(g)}" ${g === curGrd ? 'selected' : ''}>${esc(g)}</option>`).join('');
 
@@ -2531,7 +2868,7 @@ function doPost(e) {
                 <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">${esc(s.subject)} • ${esc(s.grade)}</span>
                 <span class="text-xs font-bold text-slate-500">${s.questions.length} ข้อ</span>
               </div>
-              <h3 class="font-extrabold text-base text-slate-800 leading-snug">${esc(s.title)}</h3>
+              <h3 class="font-mali font-bold text-base text-slate-800 leading-snug">${esc(s.title)}</h3>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
               <button onclick="selectActiveSet('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isAct ? 'bg-emerald-600 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">${isAct ? '✓ กำลังใช้สอน' : '▶ เลือกใช้สอน'}</button>
@@ -2575,39 +2912,36 @@ function doPost(e) {
       state.currentQ = 0;
       state.showRanking = false;
 
-      // AUTO-MATCH CLASS: Automatically switch activeClass to match question set grade!
       if (set.grade) {
-        state.activeClass = set.grade;
-        state.editingClass = set.grade;
-        if (!state.classList.includes(set.grade)) state.classList.push(set.grade);
+        const grd = normalizeClassName(set.grade);
+        state.activeClass = grd;
+        state.editingClass = grd;
+        findOrCreateRoster(grd);
       }
 
-      CloudStore.scheduleAutoSync();
+      CloudSync.schedulePush(`เลือกชุดข้อสอบ ${set.title}`);
       renderQuestionBank();
       SyncEngine.broadcastState();
       const cnt = getStudentsOfClass(state.activeClass).length;
-      Swal.fire({
-        toast: true, position: 'top-end', icon: 'success',
-        title: `เลือกข้อสอบ ${set.grade} แล้ว! ดึงรายชื่อชั้น ${state.activeClass} (${cnt} คน) อัตโนมัติ`,
-        showConfirmButton: false, timer: 2400
-      });
+      showToast(`✅ เลือกข้อสอบ ${set.grade} แล้ว! ดึงรายชื่อชั้น ${state.activeClass} (${cnt} คน) อัตโนมัติ`, 'success', 2800);
     }
 
     function selectEditingSet(id) { state.editingSetId = id; renderQuestionBank(); }
 
     async function openSetModal(editId = null) {
       const ex = editId ? state.questionSets.find(s => s.id === editId) : null;
+      const allCls = [...new Set([...PRESET_CLASSES, ...state.classRosters.map(r => r.className)])];
       const { value } = await Swal.fire({
         title: ex ? 'แก้ไขชุดข้อสอบ' : 'สร้างชุดข้อสอบใหม่',
         html: `<div class="space-y-2.5 text-left text-sm">
           <div><label class="text-xs font-bold">รายวิชา</label><input id="sw-set-sub" list="sub-dl" value="${ex ? esc(ex.subject) : 'สังคมศึกษา'}" class="w-full px-3 py-2 border rounded-xl mt-1"/><datalist id="sub-dl">${SUBJECT_LIST.map(s => `<option value="${esc(s)}">`).join('')}</datalist></div>
-          <div><label class="text-xs font-bold">ระดับชั้น</label><select id="sw-set-grd" class="w-full px-3 py-2 border rounded-xl mt-1">${state.classList.map(g => `<option value="${esc(g)}" ${(ex ? ex.grade : state.activeClass) === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></div>
+          <div><label class="text-xs font-bold">ระดับชั้น</label><input id="sw-set-grd" list="grd-dl" value="${ex ? esc(ex.grade) : esc(state.activeClass)}" class="w-full px-3 py-2 border rounded-xl mt-1"/><datalist id="grd-dl">${allCls.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
           <div><label class="text-xs font-bold">ชื่อชุดข้อสอบ</label><input id="sw-set-ttl" value="${ex ? esc(ex.title) : ''}" placeholder="เช่น หน่วยที่ 1..." class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
         </div>`,
         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#4f46e5',
         preConfirm: () => {
           const subject = document.getElementById('sw-set-sub').value.trim() || 'ทั่วไป';
-          const grade = document.getElementById('sw-set-grd').value;
+          const grade = normalizeClassName(document.getElementById('sw-set-grd').value);
           const title = document.getElementById('sw-set-ttl').value.trim();
           if (!title) { Swal.showValidationMessage('กรุณากรอกชื่อชุดข้อสอบ'); return false; }
           return { subject, grade, title };
@@ -2620,7 +2954,7 @@ function doPost(e) {
           state.questionSets.push({ id: nid, ...value, questions: [{ topic: value.subject, question: 'คำถามข้อที่ 1?', choices: { A: 'ตัวเลือก A', B: 'ตัวเลือก B', C: 'ตัวเลือก C', D: 'ตัวเลือก D' }, answer: 'A', explanation: '' }] });
           state.editingSetId = nid;
         }
-        CloudStore.scheduleAutoSync();
+        await CloudSync.pushToCloud(`บันทึกชุดข้อสอบ ${value.title}`, false);
         renderQuestionBank();
       }
     }
@@ -2632,7 +2966,7 @@ function doPost(e) {
         state.questionSets = state.questionSets.filter(s => s.id !== id);
         if (state.activeSetId === id) { state.activeSetId = state.questionSets[0].id; state.currentQ = 0; }
         state.editingSetId = state.activeSetId;
-        CloudStore.scheduleAutoSync();
+        await CloudSync.pushToCloud('ลบชุดข้อสอบ', false);
         renderQuestionBank();
       }
     }
@@ -2673,7 +3007,7 @@ function doPost(e) {
       if (value) {
         if (editIdx !== null) set.questions[editIdx] = value;
         else set.questions.push(value);
-        CloudStore.scheduleAutoSync();
+        await CloudSync.pushToCloud(`อัปเดตข้อสอบ ${set.title}`, false);
         renderQuestionBank();
       }
     }
@@ -2682,7 +3016,11 @@ function doPost(e) {
       const set = state.questionSets.find(s => s.id === state.editingSetId) || getActiveSet();
       if (set.questions.length <= 1) return;
       const r = await Swal.fire({ title: `ลบข้อที่ ${idx + 1}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48' });
-      if (r.isConfirmed) { set.questions.splice(idx, 1); CloudStore.scheduleAutoSync(); renderQuestionBank(); }
+      if (r.isConfirmed) {
+        set.questions.splice(idx, 1);
+        await CloudSync.pushToCloud(`ลบข้อสอบใน ${set.title}`, false);
+        renderQuestionBank();
+      }
     }
 
     function downloadQuestionTemplateExcel() {
@@ -2691,7 +3029,7 @@ function doPost(e) {
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Questions');
-      XLSX.writeFile(wb, 'template_questions_v5.xlsx');
+      XLSX.writeFile(wb, 'template_questions_v51.xlsx');
     }
 
     function exportAllQuestionsExcel() {
@@ -2701,13 +3039,13 @@ function doPost(e) {
       });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'All_Questions');
-      XLSX.writeFile(wb, 'EcoCard3D_v5_Questions.xlsx');
+      XLSX.writeFile(wb, 'EcoCard3D_v51_Questions.xlsx');
     }
 
     function importQuestionsExcel(e) {
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = (ev) => {
+      rd.onload = async (ev) => {
         try {
           const wb = XLSX.read(ev.target.result, { type: 'array' });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
@@ -2715,7 +3053,7 @@ function doPost(e) {
           let countQ = 0;
           rows.forEach(r => {
             const sub = String(r['รายวิชา'] || 'ทั่วไป').trim();
-            const grd = String(r['ระดับชั้น'] || 'ป.6').trim();
+            const grd = normalizeClassName(r['ระดับชั้น'] || 'ป.6');
             const ttl = String(r['ชื่อชุดข้อสอบ'] || `ชุดข้อสอบ ${sub}`).trim();
             const qTxt = String(r['คำถาม'] || '').trim();
             if (!qTxt) return;
@@ -2729,23 +3067,19 @@ function doPost(e) {
             });
             countQ++;
           });
-          if (!countQ) throw new Error('empty');
-          grouped.forEach(s => {
-            state.questionSets.push(s);
-            if (!state.classList.includes(s.grade)) state.classList.push(s.grade);
-          });
-          CloudStore.scheduleAutoSync();
+          if (!countQ) throw new Error('ไม่พบแถวคำถาม');
+          grouped.forEach(s => state.questionSets.push(s));
           renderQuestionBank();
-          Swal.fire('นำเข้าสำเร็จ!', `เพิ่มชุดข้อสอบ ${grouped.size} ชุด (รวม ${countQ} ข้อ) แล้ว`, 'success');
+          await CloudSync.pushToCloud(`นำเข้าข้อสอบ ${grouped.size} ชุด (${countQ} ข้อ)`, false);
         } catch (err) {
-          Swal.fire('นำเข้าไม่สำเร็จ', 'กรุณาใช้ไฟล์แม่แบบ template_questions_v5.xlsx', 'error');
+          showToast(`❌ นำเข้าข้อสอบไม่สำเร็จ: ${err.message}`, 'error', 4500);
         }
         e.target.value = '';
       };
       rd.readAsArrayBuffer(f);
     }
 
-    // ==================== 13. STUDENTS BY CLASS & INDEPENDENT GROUPS ====================
+    // ==================== 13. STUDENTS BY CLASS (classRosters) & SMART EXCEL IMPORT ====================
     function setRosterSubtab(tab) {
       state.rosterSubtab = tab;
       renderStudentsView();
@@ -2759,22 +3093,26 @@ function doPost(e) {
       document.getElementById('panel-roster-grp').classList.toggle('hidden', isInd);
 
       if (isInd) {
-        const allCls = [...new Set([...state.classList, ...Object.keys(state.studentsByClass)])];
-        document.getElementById('class-pills-bar').innerHTML = allCls.map(c => {
-          const cnt = getStudentsOfClass(c).length;
-          return `<button onclick="selectEditingClass('${esc(c)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.editingClass === c ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(c)} (${cnt})</button>`;
-        }).join('');
+        const allNames = [...new Set([...PRESET_CLASSES, ...state.classRosters.map(r => r.className)])];
+        document.getElementById('target-class-list').innerHTML = allNames.map(c => `<option value="${esc(c)}">`).join('');
+        const targetInput = document.getElementById('excel-target-class');
+        if (targetInput && !targetInput.value) targetInput.value = state.editingClass;
 
-        const list = getStudentsOfClass(state.editingClass).sort((a, b) => a.no - b.no);
+        document.getElementById('class-pills-bar').innerHTML = state.classRosters.map(r => `
+          <button onclick="selectEditingClass('${esc(r.className)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.editingClass === r.className ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+            ${esc(r.className)} (${r.students.length} คน)
+          </button>`).join('');
+
+        const list = getStudentsOfClass(state.editingClass).slice().sort((a, b) => a.number - b.number);
         document.getElementById('roster-tbody').innerHTML = list.map(st => `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-extrabold text-indigo-600">เลขที่ ${st.no} <span class="text-xs text-slate-400">(P${pad2(st.no)})</span></td>
-            <td class="py-2 px-4"><button onclick="openAvatarPicker('student', ${st.no})" class="hover:scale-105 transition">${avatarSVG(st.avatar, 40)}</button></td>
+            <td class="py-2.5 px-4 font-extrabold text-indigo-600">เลขที่ ${st.number} <span class="text-xs text-slate-400">(${st.cardId})</span></td>
+            <td class="py-2 px-4"><button onclick="openAvatarPicker('student', ${st.number})" class="hover:scale-105 transition">${avatarSVG(st.avatarIdx, 40)}</button></td>
             <td class="py-2.5 px-4 font-bold text-slate-800">${esc(st.name)}</td>
             <td class="py-2.5 px-4 text-slate-600">${esc(st.nickname || '-')}</td>
             <td class="py-2.5 px-4 text-right space-x-1">
-              <button onclick="openStudentModal(${st.no})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">แก้ไข</button>
-              <button onclick="deleteStudent(${st.no})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">ลบ</button>
+              <button onclick="openStudentModal(${st.number})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">แก้ไข</button>
+              <button onclick="deleteStudent(${st.number})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">ลบ</button>
             </td>
           </tr>`).join('') || `<tr><td colspan="5" class="py-8 text-center text-slate-400 font-bold">ยังไม่มีรายชื่อนักเรียนในชั้น ${esc(state.editingClass)}</td></tr>`;
       } else {
@@ -2786,14 +3124,24 @@ function doPost(e) {
           <div class="rounded-2xl p-4 border-2 flex flex-col items-center text-center gap-2" style="background:${g.bg};border-color:${g.border};">
             <span class="px-2.5 py-0.5 rounded-full text-white text-xs font-extrabold" style="background:${g.color};">การ์ด ${g.id}</span>
             <button onclick="openAvatarPicker('group', ${g.no})" class="hover:scale-105 transition my-1">${avatarSVG(g.avatar, 64)}</button>
-            <div class="font-extrabold text-sm text-slate-800">${esc(g.name)}</div>
+            <div class="font-mali font-bold text-sm text-slate-800">${esc(g.name)}</div>
             <button onclick="renameGroup(${g.no})" class="px-3 py-1 rounded-xl bg-white border text-xs font-bold text-slate-700 hover:bg-slate-50">✏️ แก้ไขชื่อกลุ่ม</button>
           </div>`).join('');
       }
     }
 
-    function selectEditingClass(cls) { state.editingClass = cls; renderStudentsView(); }
-    function setGroupCount(n) { state.groupCount = Math.max(2, Math.min(10, n)); CloudStore.scheduleAutoSync(); renderStudentsView(); }
+    function selectEditingClass(cls) {
+      state.editingClass = normalizeClassName(cls);
+      const tIn = document.getElementById('excel-target-class');
+      if (tIn) tIn.value = state.editingClass;
+      renderStudentsView();
+    }
+
+    function setGroupCount(n) {
+      state.groupCount = Math.max(2, Math.min(10, n));
+      CloudSync.schedulePush(`ตั้งจำนวนกลุ่มเป็น ${state.groupCount} กลุ่ม`);
+      renderStudentsView();
+    }
 
     async function renameGroup(no) {
       const g = state.groups.find(x => x.no === no);
@@ -2803,21 +3151,45 @@ function doPost(e) {
         input: 'text', inputValue: g.name,
         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#7c3aed'
       });
-      if (value && value.trim()) { g.name = value.trim(); CloudStore.scheduleAutoSync(); renderStudentsView(); }
+      if (value && value.trim()) {
+        g.name = value.trim();
+        await CloudSync.pushToCloud(`เปลี่ยนชื่อกลุ่ม ${g.id}`, false);
+        renderStudentsView();
+      }
     }
 
     async function openAddClassModal() {
       const { value } = await Swal.fire({
-        title: 'เพิ่มห้องเรียน / ระดับชั้นใหม่',
-        input: 'text', inputPlaceholder: 'เช่น ป.5/1, ป.6/2, ม.1/1',
+        title: 'เพิ่มระดับชั้น / ห้องเรียนใหม่',
+        input: 'text', inputPlaceholder: 'เช่น ป.4, ป.6/1, ม.1/2',
         showCancelButton: true, confirmButtonText: 'เพิ่ม', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#4f46e5'
       });
       if (value && value.trim()) {
-        const cls = value.trim();
-        if (!state.classList.includes(cls)) state.classList.push(cls);
-        if (!state.studentsByClass[cls]) state.studentsByClass[cls] = [];
-        state.editingClass = cls;
-        CloudStore.scheduleAutoSync();
+        const cname = normalizeClassName(value);
+        findOrCreateRoster(cname);
+        state.editingClass = cname;
+        await CloudSync.pushToCloud(`เพิ่มระดับชั้น ${cname}`, false);
+        renderStudentsView();
+      }
+    }
+
+    async function deleteEditingClass() {
+      if (state.classRosters.length <= 1) {
+        showToast('ต้องมีอย่างน้อย 1 ระดับชั้นในระบบ', 'warning');
+        return;
+      }
+      const r = await Swal.fire({
+        title: `ลบระดับชั้น ${state.editingClass}?`,
+        text: 'รายชื่อนักเรียนในชั้นนี้จะถูกลบออกทั้งหมด',
+        icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบเลย', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48'
+      });
+      if (r.isConfirmed) {
+        state.classRosters = state.classRosters.filter(x => x.className !== state.editingClass);
+        state.editingClass = state.classRosters[0].className;
+        if (state.activeClass === state.editingClass || !state.classRosters.some(x => x.className === state.activeClass)) {
+          state.activeClass = state.classRosters[0].className;
+        }
+        await CloudSync.pushToCloud(`ลบระดับชั้น`, false);
         renderStudentsView();
       }
     }
@@ -2836,58 +3208,59 @@ function doPost(e) {
       });
     }
 
-    function applyPickedAvatar(targetType, targetNo, aid) {
+    async function applyPickedAvatar(targetType, targetNo, aid) {
       if (targetType === 'student') {
-        const st = getStudentsOfClass(state.editingClass).find(s => s.no === targetNo);
-        if (st) st.avatar = aid;
+        const st = getStudentsOfClass(state.editingClass).find(s => s.number === targetNo);
+        if (st) st.avatarIdx = aid;
       } else {
         const g = state.groups.find(x => x.no === targetNo);
         if (g) g.avatar = aid;
       }
-      CloudStore.scheduleAutoSync();
-      renderStudentsView();
       Swal.close();
+      renderStudentsView();
+      CloudSync.schedulePush('เปลี่ยนอวตาร์');
     }
 
     async function openStudentModal(editNo = null) {
-      const list = getStudentsOfClass(state.editingClass);
-      const ex = editNo !== null ? list.find(s => s.no === editNo) : null;
-      const nextNo = list.length ? Math.min(45, Math.max(...list.map(s => s.no)) + 1) : 1;
+      const roster = findOrCreateRoster(state.editingClass);
+      const ex = editNo !== null ? roster.students.find(s => s.number === editNo) : null;
+      const nextNo = roster.students.length ? Math.min(45, Math.max(...roster.students.map(s => s.number)) + 1) : 1;
       const { value } = await Swal.fire({
         title: ex ? `แก้ไขนักเรียน (${state.editingClass})` : `เพิ่มนักเรียนใหม่ (${state.editingClass})`,
         html: `<div class="space-y-2.5 text-left text-sm">
-          <div><label class="text-xs font-bold">เลขที่ (1–45)</label><input id="sw-no" type="number" min="1" max="45" value="${ex ? ex.no : nextNo}" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
+          <div><label class="text-xs font-bold">เลขที่ (1–45)</label><input id="sw-no" type="number" min="1" max="45" value="${ex ? ex.number : nextNo}" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
           <div><label class="text-xs font-bold">ชื่อ-สกุล</label><input id="sw-nm" value="${ex ? esc(ex.name) : ''}" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
           <div><label class="text-xs font-bold">ชื่อเล่น</label><input id="sw-nk" value="${ex ? esc(ex.nickname || '') : ''}" class="w-full px-3 py-2 border rounded-xl mt-1"/></div>
         </div>`,
         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#4f46e5',
         preConfirm: () => {
-          const no = parseInt(document.getElementById('sw-no').value, 10);
+          const number = parseInt(document.getElementById('sw-no').value, 10);
           const name = document.getElementById('sw-nm').value.trim();
           const nickname = document.getElementById('sw-nk').value.trim();
-          if (!no || no < 1 || no > 45 || !name) { Swal.showValidationMessage('กรุณากรอกเลขที่ 1–45 และชื่อ-สกุล'); return false; }
-          return { no, name, nickname: nickname || name.split(' ')[0] };
+          if (!number || number < 1 || number > 45 || !name) { Swal.showValidationMessage('กรุณากรอกเลขที่ 1–45 และชื่อ-สกุล'); return false; }
+          return { number, cardId: 'P' + pad2(number), name, nickname: nickname || name.split(' ')[0] };
         }
       });
       if (value) {
         if (ex) Object.assign(ex, value);
-        else list.push({ ...value, avatar: (value.no - 1) % ANIMALS.length });
-        list.sort((a, b) => a.no - b.no);
-        CloudStore.scheduleAutoSync();
+        else roster.students.push({ ...value, avatarIdx: (value.number - 1) % ANIMALS.length });
+        roster.students.sort((a, b) => a.number - b.number);
         renderStudentsView();
+        await CloudSync.pushToCloud(`อัปเดตรายชื่อชั้น ${state.editingClass}`, false);
       }
     }
 
     async function deleteStudent(no) {
       const r = await Swal.fire({ title: `ลบนักเรียนเลขที่ ${no}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48' });
       if (r.isConfirmed) {
-        state.studentsByClass[state.editingClass] = getStudentsOfClass(state.editingClass).filter(s => s.no !== no);
-        CloudStore.scheduleAutoSync();
+        const roster = findOrCreateRoster(state.editingClass);
+        roster.students = roster.students.filter(s => s.number !== no);
         renderStudentsView();
+        await CloudSync.pushToCloud(`ลบนักเรียนชั้น ${state.editingClass}`, false);
       }
     }
 
-    function downloadMultiClassStudentTemplate() {
+    function downloadStudentTemplateExcel() {
       const rows = [
         { 'ระดับชั้น': 'ป.5', 'เลขที่': 1, 'ชื่อ-สกุล': 'ด.ช.ธันวา มั่นคง', 'ชื่อเล่น': 'ธันวา' },
         { 'ระดับชั้น': 'ป.5', 'เลขที่': 2, 'ชื่อ-สกุล': 'ด.ญ.ปริมล สุขใจ', 'ชื่อเล่น': 'ปริมล' },
@@ -2896,45 +3269,106 @@ function doPost(e) {
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Students');
-      XLSX.writeFile(wb, 'template_students_multiclass_v5.xlsx');
+      XLSX.writeFile(wb, 'template_students.xlsx');
     }
 
+    function exportAllRostersExcel() {
+      const rows = [];
+      state.classRosters.forEach(r => {
+        r.students.forEach(s => {
+          rows.push({ 'ระดับชั้น': r.className, 'เลขที่': s.number, 'รหัสการ์ด': s.cardId, 'ชื่อ-สกุล': s.name, 'ชื่อเล่น': s.nickname || '' });
+        });
+      });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'All_Students');
+      XLSX.writeFile(wb, 'EcoCard3D_v51_AllStudents.xlsx');
+    }
+
+    // Smart Excel Import + Immediate Firebase Push
     function importStudentsExcel(e) {
-      const f = e.target.files[0]; if (!f) return;
+      const f = e.target.files[0];
+      if (!f) return;
+
+      const targetClassFallback = normalizeClassName(document.getElementById('excel-target-class')?.value || state.editingClass);
+      const importMode = document.getElementById('excel-import-mode')?.value || 'replace';
+
       const rd = new FileReader();
-      rd.onload = (ev) => {
+      rd.onload = async (ev) => {
         try {
           const wb = XLSX.read(ev.target.result, { type: 'array' });
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-          const grouped = {};
-          let total = 0;
-          rows.forEach((r, i) => {
-            const cls = String(r['ระดับชั้น'] || r['ชั้น'] || state.editingClass).trim();
-            const no = parseInt(r['เลขที่'] || r['No'] || (i + 1), 10);
-            const name = String(r['ชื่อ-สกุล'] || r['ชื่อ-นามสกุล'] || r['ชื่อ'] || r['Name'] || '').trim();
-            const nickname = String(r['ชื่อเล่น'] || r['Nickname'] || name.split(' ')[0] || '').trim();
-            if (!name || isNaN(no) || no < 1 || no > 45) return;
-            if (!grouped[cls]) grouped[cls] = [];
-            grouped[cls].push({ no, name, nickname, avatar: (no - 1) % ANIMALS.length });
-            total++;
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+
+          const pickCol = (row, keys) => {
+            for (const k of keys) {
+              if (row[k] !== undefined && String(row[k]).trim() !== '') return String(row[k]).trim();
+            }
+            const lowerKeys = Object.keys(row);
+            for (const target of keys) {
+              const found = lowerKeys.find(lk => lk.trim().toLowerCase() === target.toLowerCase());
+              if (found && String(row[found]).trim() !== '') return String(row[found]).trim();
+            }
+            return '';
+          };
+
+          const byClass = new Map();
+          let totalImported = 0;
+
+          rows.forEach((r, idx) => {
+            const rawCls = pickCol(r, ['ระดับชั้น', 'ชั้น', 'ห้อง', 'ชั้นเรียน', 'Class', 'Grade']);
+            const cname = normalizeClassName(rawCls || targetClassFallback);
+
+            const rawNo = pickCol(r, ['เลขที่', 'ลำดับ', 'No', 'Number', 'Card', 'รหัสการ์ด']);
+            const digitsOnly = rawNo.replace(/[^0-9]/g, '');
+            const num = digitsOnly ? parseInt(digitsOnly, 10) : (idx + 1);
+
+            const name = pickCol(r, ['ชื่อ-สกุล', 'ชื่อ-นามสกุล', 'ชื่อ สกุล', 'ชื่อ', 'Name', 'Student']);
+            if (!name || isNaN(num) || num < 1 || num > 45) return;
+
+            const nickname = pickCol(r, ['ชื่อเล่น', 'Nickname', 'Nick']) || name.replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว)\s*/i, '').split(' ')[0];
+
+            if (!byClass.has(cname)) byClass.set(cname, []);
+            byClass.get(cname).push({
+              number: num,
+              cardId: 'P' + pad2(num),
+              name,
+              nickname,
+              avatarIdx: (num - 1) % ANIMALS.length
+            });
+            totalImported++;
           });
-          if (!total) throw new Error('empty');
-          Object.entries(grouped).forEach(([cls, arr]) => {
-            if (!state.classList.includes(cls)) state.classList.push(cls);
-            state.studentsByClass[cls] = arr.sort((a, b) => a.no - b.no);
+
+          if (!totalImported) throw new Error('ไม่พบข้อมูลรายชื่อนักเรียนในไฟล์ Excel');
+
+          const importedClassNames = [];
+          byClass.forEach((newStudents, cname) => {
+            importedClassNames.push(cname);
+            const roster = findOrCreateRoster(cname);
+            if (importMode === 'replace') {
+              roster.students = newStudents.sort((a, b) => a.number - b.number);
+            } else {
+              const map = new Map(roster.students.map(s => [s.number, s]));
+              newStudents.forEach(s => map.set(s.number, s));
+              roster.students = Array.from(map.values()).sort((a, b) => a.number - b.number);
+            }
           });
-          CloudStore.scheduleAutoSync();
+
+          // Switch UI immediately to the first imported class
+          state.editingClass = importedClassNames[0];
+          state.activeClass = importedClassNames[0];
           renderStudentsView();
-          Swal.fire('นำเข้าสำเร็จ!', `นำเข้ารายชื่อนักเรียน ${total} คน (${Object.keys(grouped).length} ระดับชั้น) และบันทึกขึ้นคลาวด์แล้ว`, 'success');
+
+          // Push to Firebase IMMEDIATELY (no debounce!)
+          const summary = `นำเข้ารายชื่อ ${importedClassNames.join(', ')} จำนวน ${totalImported} คน`;
+          await CloudSync.pushToCloud(summary, false);
         } catch (err) {
-          Swal.fire('นำเข้าไม่สำเร็จ', 'กรุณาใช้คอลัมน์ ระดับชั้น, เลขที่, ชื่อ-สกุล, ชื่อเล่น', 'error');
+          showToast(`❌ นำเข้า Excel ไม่สำเร็จ: ${err.message}`, 'error', 5000);
         }
         e.target.value = '';
       };
       rd.readAsArrayBuffer(f);
     }
 
-    // ==================== 14. PERMANENT A4 PRINT STUDIO (2 DISTINCT TABS) ====================
+    // ==================== 14. PERMANENT A4 PRINT STUDIO (2 TABS) ====================
     function setPrintTab(tab) {
       state.printTab = tab;
       const isInd = tab === 'individual';
@@ -2977,14 +3411,14 @@ function doPost(e) {
             card.className = `plicker-card plicker-card-ind plicker-card-${perPage}up`;
             card.innerHTML = `
               <div class="absolute top-3 left-4 text-left">
-                <div class="font-extrabold text-slate-900 text-base">เลขที่ ${n} / ${cid}</div>
+                <div class="font-mali font-bold text-slate-900 text-base">เลขที่ ${n} / ${cid}</div>
                 <div class="text-[10px] font-bold text-slate-500">การ์ดรายบุคคล • ใช้ได้ทุกชั้นทุกวิชา</div>
               </div>
               <span class="absolute bottom-3 right-4 font-extrabold text-slate-400 text-xs rotate-180">เลขที่ ${n} / ${cid}</span>
-              <div class="absolute top-2 left-1/2 -translate-x-1/2 font-extrabold ${lSize} text-slate-900">A</div>
-              <div class="absolute right-3 top-1/2 -translate-y-1/2 font-extrabold ${lSize} text-slate-900 rotate-90">B</div>
-              <div class="absolute bottom-2 left-1/2 -translate-x-1/2 font-extrabold ${lSize} text-slate-900 rotate-180">C</div>
-              <div class="absolute left-3 top-1/2 -translate-y-1/2 font-extrabold ${lSize} text-slate-900 -rotate-90">D</div>
+              <div class="absolute top-2 left-1/2 -translate-x-1/2 font-mali font-bold ${lSize} text-slate-900">A</div>
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 font-mali font-bold ${lSize} text-slate-900 rotate-90">B</div>
+              <div class="absolute bottom-2 left-1/2 -translate-x-1/2 font-mali font-bold ${lSize} text-slate-900 rotate-180">C</div>
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 font-mali font-bold ${lSize} text-slate-900 -rotate-90">D</div>
               <div class="qr-holder p-4 bg-white"></div>
             `;
             sheet.appendChild(card);
@@ -2994,14 +3428,14 @@ function doPost(e) {
             card.className = `plicker-card plicker-card-grp plicker-card-${perPage}up`;
             card.innerHTML = `
               <div class="absolute top-3 left-4 text-left">
-                <div class="font-extrabold text-indigo-800 text-base">${esc(g.name)} (${g.id})</div>
+                <div class="font-mali font-bold text-indigo-800 text-base">${esc(g.name)} (${g.id})</div>
                 <div class="text-[10px] font-bold text-purple-600">🚩 การ์ดรายกลุ่ม • ใช้ได้ทุกชั้นทุกวิชา</div>
               </div>
               <span class="absolute bottom-3 right-4 font-extrabold text-indigo-400 text-xs rotate-180">${g.id}</span>
-              <div class="absolute top-2 left-1/2 -translate-x-1/2 font-extrabold ${lSize} text-indigo-900">A</div>
-              <div class="absolute right-3 top-1/2 -translate-y-1/2 font-extrabold ${lSize} text-indigo-900 rotate-90">B</div>
-              <div class="absolute bottom-2 left-1/2 -translate-x-1/2 font-extrabold ${lSize} text-indigo-900 rotate-180">C</div>
-              <div class="absolute left-3 top-1/2 -translate-y-1/2 font-extrabold ${lSize} text-indigo-900 -rotate-90">D</div>
+              <div class="absolute top-2 left-1/2 -translate-x-1/2 font-mali font-bold ${lSize} text-indigo-900">A</div>
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 font-mali font-bold ${lSize} text-indigo-900 rotate-90">B</div>
+              <div class="absolute bottom-2 left-1/2 -translate-x-1/2 font-mali font-bold ${lSize} text-indigo-900 rotate-180">C</div>
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 font-mali font-bold ${lSize} text-indigo-900 -rotate-90">D</div>
               <div class="qr-holder p-4 bg-white rounded-xl"></div>
             `;
             sheet.appendChild(card);
@@ -3027,10 +3461,11 @@ function doPost(e) {
       if (params.get('ws')) state.cloud.workspaceId = params.get('ws').trim();
       saveLocal();
 
-      CloudStore.updateUI();
+      CloudSync.updateUI();
       if (state.cloud.provider !== 'none') {
-        await CloudStore.pull(true, true);
-        CloudStore.startRealtime();
+        // ALWAYS Pull from Firebase FIRST on boot (never overwrite cloud with seed data)
+        await CloudSync.pullFromCloud(true, false);
+        CloudSync.startWatcher();
       }
 
       const mode = params.get('mode');
