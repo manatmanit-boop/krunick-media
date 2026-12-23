@@ -1060,6 +1060,19 @@ function doPost(e) {
         let clientPeer = null;
         let clientConn = null;
         let connectedTvRoomCode = '';
+        let isLocalPreviewConnected = false;
+
+        // Detect restricted iframe/Canvas preview where external WebSockets are blocked
+        function isWebSocketRestrictedEnv() {
+            try {
+                if (window.self !== window.top) return true;
+                const proto = window.location.protocol;
+                if (proto === 'about:' || proto === 'blob:' || window.location.origin === 'null') return true;
+                return false;
+            } catch (e) {
+                return true;
+            }
+        }
 
         // Initialize Default Data if empty
         function initData() {
@@ -2307,6 +2320,8 @@ function doPost(e) {
             if (clientConn && clientConn.open) {
                 clientConn.send(broadcastPayload);
                 showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว!`);
+            } else if (isLocalPreviewConnected) {
+                showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว! (โหมดทดสอบ)`);
             } else {
                 // Standalone mode: sync directly to Google Sheets from this device
                 if (appState.googleSheetUrl) {
@@ -2464,11 +2479,17 @@ function doPost(e) {
         // Listen for Live Score updates from Scanner (even across separate browser tabs)
         if (bc) {
             bc.onmessage = (event) => {
-                if (event.data && event.data.type === 'NEW_SCORE') {
+                if (!event.data) return;
+                if (event.data.type === 'NEW_SCORE') {
                     // Reload state from localStorage so Dashboard stays in sync
                     initData();
                     if (currentTab === 'dashboard') renderDashboard();
                     handleLiveScoreBroadcast(event.data);
+                } else if (event.data.type === 'TV_REMOTE') {
+                    if (currentTab !== 'tv') switchTab('tv');
+                    if (event.data.action === 'next') nextTvQuestion();
+                    if (event.data.action === 'prev') prevTvQuestion();
+                    if (event.data.action === 'toggleKey') toggleTvAnswerKey();
                 }
             };
         }
@@ -2508,7 +2529,7 @@ function doPost(e) {
         });
 
         // =========================================================================
-        // 8. REAL-TIME PHONE-TO-TV CONNECTION (PeerJS WebRTC)
+        // 8. REAL-TIME PHONE-TO-TV CONNECTION (PeerJS WebRTC + Preview Fallback)
         // =========================================================================
         function updateConnectionUI() {
             const count = hostConnections.filter(c => c.open).length;
@@ -2516,10 +2537,11 @@ function doPost(e) {
             const headerCount = document.getElementById('header-conn-count');
             const tvBadge = document.getElementById('tv-conn-badge');
             const modalCount = document.getElementById('modal-connected-count');
+            const isClientActive = (clientConn && clientConn.open) || isLocalPreviewConnected;
 
-            if (count > 0 || (clientConn && clientConn.open)) {
+            if (count > 0 || isClientActive) {
                 headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-            } else if (hostPeer && !hostPeer.destroyed) {
+            } else if ((hostPeer && !hostPeer.destroyed) || hostRoomCode) {
                 headerDot.className = 'w-2 h-2 rounded-full bg-amber-400';
             } else {
                 headerDot.className = 'w-2 h-2 rounded-full bg-slate-400';
@@ -2541,7 +2563,7 @@ function doPost(e) {
             // Update Mobile Scanner Connection Bar
             const discBar = document.getElementById('mobile-conn-disconnected');
             const connBar = document.getElementById('mobile-conn-connected');
-            if (clientConn && clientConn.open) {
+            if (isClientActive) {
                 discBar.classList.add('hidden');
                 connBar.classList.remove('hidden');
                 document.getElementById('mobile-connected-room').textContent = connectedTvRoomCode;
@@ -2553,30 +2575,46 @@ function doPost(e) {
 
         function openPhoneConnectModal() {
             openModal('modal-phone-connect');
-            if (!hostPeer || hostPeer.destroyed) {
+            if (!hostRoomCode || (!isWebSocketRestrictedEnv() && (!hostPeer || hostPeer.destroyed))) {
                 initHostPeer();
             }
             updateConnectionUI();
         }
 
         function initHostPeer() {
+            hostRoomCode = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('host-room-code').textContent = hostRoomCode;
+            renderHostQrCode();
+
+            // Prevent SecurityError in Canvas Preview where WebSockets are blocked
+            if (isWebSocketRestrictedEnv()) {
+                document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                document.getElementById('modal-host-status-text').textContent = 'โหมด Preview (เชื่อมต่อข้ามเครื่องได้เมื่อเปิดบน GitHub Pages)';
+                updateConnectionUI();
+                return;
+            }
+
             if (typeof Peer === 'undefined') {
                 showToast('ไม่สามารถโหลดระบบเชื่อมต่อได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
                 return;
             }
-            hostRoomCode = String(Math.floor(100000 + Math.random() * 900000));
-            const peerId = PEER_PREFIX + hostRoomCode;
 
-            document.getElementById('host-room-code').textContent = hostRoomCode;
+            const peerId = PEER_PREFIX + hostRoomCode;
             document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
             document.getElementById('modal-host-status-text').textContent = 'กำลังเชื่อมต่อเซิร์ฟเวอร์ห้อง...';
 
-            hostPeer = new Peer(peerId, { debug: 0 });
+            try {
+                hostPeer = new Peer(peerId, { debug: 0 });
+            } catch (e) {
+                document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                document.getElementById('modal-host-status-text').textContent = 'เบราว์เซอร์จำกัด WebSocket (ใช้งานแบบออฟไลน์/แท็บเดียวกัน)';
+                updateConnectionUI();
+                return;
+            }
 
             hostPeer.on('open', () => {
                 document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
                 document.getElementById('modal-host-status-text').textContent = 'พร้อมรับการเชื่อมต่อจากมือถือแล้ว';
-                renderHostQrCode();
                 updateConnectionUI();
             });
 
@@ -2698,6 +2736,17 @@ function doPost(e) {
                 showToast('กรุณากรอกรหัสห้องตัวเลข 6 หลักให้ถูกต้อง', 'warning');
                 return;
             }
+
+            // Local Preview Fallback (no WebSocket SecurityError in Canvas)
+            if (isWebSocketRestrictedEnv()) {
+                connectedTvRoomCode = code;
+                isLocalPreviewConnected = true;
+                playBeep(1046, 0.15);
+                updateConnectionUI();
+                showToast(`เชื่อมต่อห้อง ${code} ในโหมดทดสอบเรียบร้อย!`, 'success');
+                return;
+            }
+
             if (typeof Peer === 'undefined') {
                 showToast('ไม่สามารถโหลดระบบเชื่อมต่อได้', 'error');
                 return;
@@ -2706,7 +2755,13 @@ function doPost(e) {
             if (clientPeer && !clientPeer.destroyed) clientPeer.destroy();
             showToast(`กำลังเชื่อมต่อห้อง ${code}...`, 'info');
 
-            clientPeer = new Peer({ debug: 0 });
+            try {
+                clientPeer = new Peer({ debug: 0 });
+            } catch (e) {
+                showToast('เบราว์เซอร์จำกัดการเชื่อมต่อ WebSocket ในหน้าต่างนี้', 'warning');
+                return;
+            }
+
             clientPeer.on('open', () => {
                 const conn = clientPeer.connect(PEER_PREFIX + code, { reliable: true });
                 clientConn = conn;
@@ -2762,6 +2817,7 @@ function doPost(e) {
             if (clientPeer) clientPeer.destroy();
             clientConn = null;
             clientPeer = null;
+            isLocalPreviewConnected = false;
             connectedTvRoomCode = '';
             updateConnectionUI();
             showToast('ตัดการเชื่อมต่อจากหน้าจอทีวีแล้ว', 'info');
@@ -2770,6 +2826,12 @@ function doPost(e) {
         function sendTvRemote(action) {
             if (clientConn && clientConn.open) {
                 clientConn.send({ type: 'TV_REMOTE', action });
+            } else if (isLocalPreviewConnected) {
+                if (bc) bc.postMessage({ type: 'TV_REMOTE', action });
+                if (action === 'next') nextTvQuestion();
+                if (action === 'prev') prevTvQuestion();
+                if (action === 'toggleKey') toggleTvAnswerKey();
+                showToast('ส่งคำสั่งรีโมตไปยังจอทีวีแล้ว', 'info');
             } else {
                 showToast('ยังไม่ได้เชื่อมต่อกับหน้าจอทีวี', 'warning');
             }
