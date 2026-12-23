@@ -173,6 +173,10 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
+            .omr-svg-box, .omr-svg-box * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
     </style>
 </head>
@@ -443,7 +447,8 @@
                         <div>
                             <label class="block text-xs text-indigo-200 mb-1">จำนวนข้อบนกระดาษคำตอบ</label>
                             <select id="print-qcount-select" class="w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-sm text-white outline-none focus:bg-white/20">
-                                <option value="10" class="text-slate-900">10 ข้อ (เหมาะสำหรับก่อน-หลังเรียน)</option>
+                                <option value="5" class="text-slate-900">5 ข้อ (ชุดทดสอบสั้น / ตัวอย่าง)</option>
+                                <option value="10" selected class="text-slate-900">10 ข้อ (เหมาะสำหรับก่อน-หลังเรียน)</option>
                                 <option value="15" class="text-slate-900">15 ข้อ</option>
                                 <option value="20" class="text-slate-900">20 ข้อ</option>
                             </select>
@@ -540,9 +545,9 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-camera text-indigo-600"></i> ระบบสแกนตรวจข้อสอบผ่านกล้องมือถือ
+                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> ระบบสแกนตรวจข้อสอบอัตโนมัติ (Auto OMR)
                         </h2>
-                        <p class="text-sm text-slate-500">สแกน QR/บาร์โค้ดบนกระดาษคำตอบเพื่อระบุตัวตนนักเรียน แล้วตรวจคำตอบทันที คะแนนจะส่งขึ้นจอทีวีอัตโนมัติ</p>
+                        <p class="text-sm text-slate-500">ส่องกล้องหรือถ่ายรูปกระดาษคำตอบ ระบบจะอ่าน QR Code + ตรวจจับช่องที่นักเรียนฝนและคำนวณคะแนนให้อัตโนมัติทันที</p>
                     </div>
                     <!-- Pre / Post Toggle -->
                     <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
@@ -555,18 +560,27 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
                     <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">เลือกชุดข้อสอบที่กำลังตรวจ (วิชา / สาระ / ชั้น)</label>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">ชุดข้อสอบที่กำลังตรวจ (วิชา / สาระ / ชั้น)</label>
                         <select id="scan-exam-select" onchange="onScanExamChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                             <!-- Populated dynamically -->
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">หรือค้นหา/ป้อนรหัสนักเรียนด้วยตนเอง (กรณีไม่มีกล้อง)</label>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">รูปแบบกระดาษคำตอบ (กรณีไม่ผ่าน QR)</label>
+                        <select id="scan-sheet-qcount" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="5">แบบ 5 ข้อ</option>
+                            <option value="10" selected>แบบ 10 ข้อ</option>
+                            <option value="15">แบบ 15 ข้อ</option>
+                            <option value="20">แบบ 20 ข้อ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">หรือเลือกนักเรียนด้วยตนเอง</label>
                         <div class="flex gap-2">
                             <select id="manual-student-select" class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none">
-                                <option value="">-- เลือกนักเรียนเพื่อตรวจ --</option>
+                                <option value="">-- เลือกนักเรียน --</option>
                             </select>
                             <button onclick="selectManualStudent()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-medium transition">
                                 เลือก
@@ -574,48 +588,84 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Auto-OMR Controls Strip -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100 bg-indigo-50/60 -mx-5 -mb-5 px-5 py-3 rounded-b-2xl">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="omr-auto-save" checked class="w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800">
+                            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> ตรวจและบันทึกส่งขึ้นจอทีวีอัตโนมัติเมื่อล็อกภาพสำเร็จ
+                        </span>
+                    </label>
+                    <div class="flex items-center gap-2.5">
+                        <label for="omr-sensitivity" class="text-xs font-medium text-slate-600 whitespace-nowrap">ความไวในการอ่านดินสอ/ปากกา:</label>
+                        <input type="range" id="omr-sensitivity" min="0.08" max="0.30" step="0.01" value="0.16" oninput="document.getElementById('omr-sens-val').textContent = Math.round(this.value*100) + '%'" class="w-24 sm:w-28 accent-indigo-600">
+                        <span id="omr-sens-val" class="text-xs font-mono font-bold text-indigo-700 w-9">16%</span>
+                    </div>
+                </div>
             </div>
 
             <!-- Main Scanner & Grading Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left: Camera Feed -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-lg relative aspect-[4/3] flex items-center justify-center border-2 border-slate-800">
+                <!-- Left: Camera Feed & AR OMR Overlay -->
+                <div class="lg:col-span-5 space-y-3">
+                    <div class="bg-slate-950 rounded-2xl overflow-hidden shadow-lg relative aspect-[4/3] flex items-center justify-center border-2 border-slate-800">
                         <video id="camera-video" class="w-full h-full object-cover hidden" playsinline autoplay muted></video>
+                        <!-- Hidden processing canvas -->
                         <canvas id="camera-canvas" class="hidden"></canvas>
+                        <!-- Real-time AR Alignment & Lock Overlay Canvas -->
+                        <canvas id="camera-ar-canvas" class="hidden absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                        <!-- Snapshot Preview Canvas (shown after auto-grading or photo upload) -->
+                        <canvas id="omr-snapshot-canvas" class="hidden absolute inset-0 w-full h-full object-contain bg-slate-950"></canvas>
                         
                         <!-- Camera Placeholder -->
                         <div id="camera-placeholder" class="text-center p-6 text-slate-400">
-                            <i class="fa-solid fa-qrcode text-5xl mb-3 text-slate-600"></i>
-                            <p class="font-medium text-slate-300">กล้องยังไม่เปิดใช้งาน</p>
-                            <p class="text-xs mt-1">กดปุ่ม "เปิดกล้องสแกน" เพื่อส่อง QR Code บนกระดาษคำตอบ</p>
+                            <i class="fa-solid fa-expand text-5xl mb-3 text-indigo-400/70"></i>
+                            <p class="font-display font-semibold text-slate-200">พร้อมสแกนตรวจกระดาษคำตอบอัตโนมัติ</p>
+                            <p class="text-xs mt-1 text-slate-400">กด "เปิดกล้องสแกน OMR" หรือ "ถ่าย/อัปโหลดรูป" เพื่อตรวจจับจุด 4 มุมและให้คะแนนทันที</p>
                         </div>
 
-                        <!-- Scanning Overlay -->
-                        <div id="camera-overlay" class="hidden absolute inset-0 pointer-events-none">
-                            <div class="scan-laser"></div>
-                            <div class="absolute inset-6 border-2 border-emerald-400/70 rounded-xl">
-                                <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg"></div>
-                                <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg"></div>
-                                <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg"></div>
-                                <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-lg"></div>
-                            </div>
-                            <div class="absolute bottom-3 left-0 right-0 text-center">
-                                <span class="bg-black/70 text-emerald-300 text-xs px-3 py-1 rounded-full">เล็งกล้องไปที่ QR Code บนกระดาษคำตอบ</span>
-                            </div>
+                        <!-- Live OMR Status Pill -->
+                        <div id="omr-status-pill" class="hidden absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                            <span id="omr-status-text" class="bg-slate-900/85 text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/15 backdrop-blur-sm">
+                                เล็งกรอบสี่เหลี่ยมให้ตรงจุดดำ 4 มุมบนกระดาษ
+                            </span>
+                            <span id="omr-lock-badge" class="hidden bg-emerald-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-full shadow">
+                                ล็อก 4 มุมแล้ว!
+                            </span>
                         </div>
+
+                        <!-- Snapshot Close/Resume Overlay Button -->
+                        <button id="btn-resume-live" onclick="resumeLiveScanner()" class="hidden absolute bottom-3 right-3 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-1.5 z-10">
+                            <i class="fa-solid fa-rotate"></i> สแกนใบถัดไป
+                        </button>
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <button id="btn-start-camera" onclick="startCamera()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-video"></i> เปิดกล้องสแกน
+                    <!-- Scanner Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-start-camera" onclick="startCamera()" class="col-span-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-camera"></i> เปิดกล้องสแกนตรวจอัตโนมัติ (OMR)
                         </button>
-                        <button id="btn-stop-camera" onclick="stopCamera()" class="hidden flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <button id="btn-stop-camera" onclick="stopCamera()" class="hidden py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm">
                             <i class="fa-solid fa-video-slash"></i> ปิดกล้อง
                         </button>
-                        <button onclick="simulateScanDemo()" class="px-4 py-3 bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold rounded-xl transition flex items-center justify-center gap-2 text-sm" title="จำลองการสแกนกระดาษคำตอบเพื่อทดสอบระบบ">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> จำลองสแกน
+                        <button id="btn-manual-snap" onclick="captureCurrentFrameOmr()" class="hidden py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm">
+                            <i class="fa-solid fa-bullseye"></i> จับภาพตรวจทันที
                         </button>
+                        <label class="py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+                            <i class="fa-solid fa-image"></i> ถ่าย/อัปโหลดรูป
+                            <input type="file" id="omr-photo-input" accept="image/*" capture="environment" class="hidden" onchange="handleOmrPhotoUpload(event)">
+                        </label>
+                        <button onclick="simulateScanDemo()" class="py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold rounded-xl transition flex items-center justify-center gap-1.5 text-xs sm:text-sm" title="สร้างภาพกระดาษคำตอบจำลองแล้วทดสอบระบบ Auto OMR จริง">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> ทดสอบ Auto OMR
+                        </button>
+                    </div>
+
+                    <!-- Auto-OMR Tips -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+                        <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i> เคล็ดลับสแกนให้แม่นยำ 100%:</p>
+                        <p>• วางกระดาษบนพื้นเรียบ แสงสว่างพอดี ให้เห็น <strong>จุดดำ 4 มุม</strong> และ <strong>QR Code</strong> ชัดเจน</p>
+                        <p>• แนะให้นักเรียนใช้ปากกาสีเข้มหรือดินสอ 2B ฝนทึบในวงกลม (วงกลมสีเขียว = ถูก, สีแดง = ผิด)</p>
                     </div>
                 </div>
 
@@ -651,7 +701,7 @@
 
                         <!-- Quick Actions for OMR Bubbles -->
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span class="text-slate-500"><i class="fa-solid fa-hand-pointer mr-1"></i> แตะตัวเลือกที่นักเรียนฝน (สีเขียว = ถูก, สีแดง = ผิด)</span>
+                            <span id="omr-grader-hint" class="text-slate-500"><i class="fa-solid fa-robot text-indigo-500 mr-1"></i> ระบบอ่านคำตอบให้อัตโนมัติแล้ว (สามารถแตะแก้ไขเพิ่มเติมได้หากฝนจาง)</span>
                             <div class="flex gap-2">
                                 <button onclick="autoFillCorrectAnswers()" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium transition">
                                     <i class="fa-solid fa-check-double mr-1"></i> ถูกทุกข้อ
@@ -923,6 +973,9 @@
                     <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
                         <li>เปิด Google Sheet ของคุณ ไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
                         <li>ลบโค้ดเดิมออก แล้ววางโค้ดด้านล่างนี้ลงไป จากนั้นกดบันทึก</li>
+                        <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong> เลือกประเภท <strong>เว็บแอป (Web app)</strong> และตั้งค่าผู้มีสิทธิ์เข้าถึงเป็น <strong>ทุกคน (Anyone)</strong></li>
+                        <li>คัดลอก URL ที่ได้มาวางในช่องด้านบนแล้วกดบันทึก</li>
+                    </ol>
                     <pre id="apps-script-code" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">function doGet(e) {
   return ContentService.createTextOutput("✅ ระบบเชื่อมต่อ Google Sheets พร้อมใช้งานแล้ว!");
 }
@@ -1039,9 +1092,16 @@ function doPost(e) {
         let currentTab = 'dashboard';
         let currentScanMode = 'pre'; // 'pre' or 'post'
         let currentScannedStudent = null;
+        let currentSheetQCount = 10;
         let currentGraderAnswers = {}; // { qIndex: choiceIndex }
         let cameraStream = null;
         let scanLoopId = null;
+        let omrPausedForSnapshot = false;
+        let omrLastAnswersSig = '';
+        let omrStableFrames = 0;
+        let omrCooldownUntil = 0;
+        let omrLastAutoGradedStudentId = '';
+        let omrLastFrameTime = 0;
 
         // TV Mode State
         let tvExamQuestions = [];
@@ -1181,136 +1241,65 @@ function doPost(e) {
         }
 
         // =========================================================================
-        // 2. NAVIGATION & UI HELPERS
+        // 2. UI NAVIGATION, MODALS, TOAST, AUDIO & DROPDOWN SYNC
         // =========================================================================
         function switchTab(tabName) {
             currentTab = tabName;
-            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(`tab-${tabName}`);
-            if (target) target.classList.remove('hidden');
 
-            // Update Desktop Nav active states
+            // Hide all tab sections & show active one
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSection = document.getElementById(`tab-${tabName}`);
+            if (activeSection) activeSection.classList.remove('hidden');
+
+            // Update desktop nav active styles
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isTarget = btn.dataset.tab === tabName;
-                if (btn.dataset.tab === 'tv') {
-                    btn.className = `nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${isTarget ? 'bg-indigo-700 text-white ring-2 ring-indigo-300' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'}`;
+                const isTv = btn.dataset.tab === 'tv';
+                if (btn.dataset.tab === tabName) {
+                    btn.className = isTv
+                        ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-700 text-white shadow-md ring-2 ring-indigo-300'
+                        : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-white text-indigo-700 shadow-sm';
                 } else {
-                    btn.className = `nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${isTarget ? 'bg-white text-indigo-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}`;
+                    btn.className = isTv
+                        ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
+                        : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white/60';
                 }
             });
 
-            // Update Mobile Nav active states
+            // Update mobile nav active styles
             document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-                const isTarget = btn.dataset.tab === tabName;
-                if (btn.dataset.tab !== 'tv') {
-                    btn.className = `nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 ${isTarget ? 'bg-indigo-100 text-indigo-700 font-bold' : 'text-slate-600 bg-white border border-slate-200'}`;
+                const isTv = btn.dataset.tab === 'tv';
+                if (btn.dataset.tab === tabName) {
+                    btn.className = isTv
+                        ? 'nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-indigo-700 text-white shadow-sm'
+                        : 'nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-indigo-100 text-indigo-700';
+                } else {
+                    btn.className = isTv
+                        ? 'nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-indigo-600 text-white'
+                        : 'nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-600 bg-white border border-slate-200';
                 }
             });
 
-            // Stop camera when leaving scanner tab
-            if (tabName !== 'scanner') {
+            // Stop camera automatically when leaving scanner tab
+            if (tabName !== 'scanner' && cameraStream) {
                 stopCamera();
             }
 
-            // Refresh view data
-            populateAllDropdowns();
+            // Refresh view data for selected tab
             if (tabName === 'dashboard') renderDashboard();
             if (tabName === 'questions') renderQuestions();
             if (tabName === 'students') renderStudents();
-            if (tabName === 'scanner') onScanExamChange();
             if (tabName === 'tv') loadTvExam();
-        }
-
-        function populateAllDropdowns() {
-            const examKeys = getUniqueExamKeys();
-            const classes = getUniqueClasses();
-
-            // Helper to preserve selected value
-            const fillSelect = (id, items, includeAllLabel = null) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value;
-                el.innerHTML = '';
-                if (includeAllLabel) {
-                    const opt = document.createElement('option');
-                    opt.value = 'ALL';
-                    opt.textContent = includeAllLabel;
-                    if (id.startsWith('print-')) opt.className = 'text-slate-900';
-                    el.appendChild(opt);
-                }
-                items.forEach(item => {
-                    const opt = document.createElement('option');
-                    opt.value = item;
-                    opt.textContent = item;
-                    if (id.startsWith('print-')) opt.className = 'text-slate-900';
-                    el.appendChild(opt);
-                });
-                if (prev && Array.from(el.options).some(o => o.value === prev)) {
-                    el.value = prev;
-                }
-            };
-
-            fillSelect('dash-filter-class', classes, 'ทุกชั้นเรียน');
-            fillSelect('dash-filter-exam', examKeys, 'ทุกรายวิชา/สาระ');
-            fillSelect('print-class-select', classes, 'ทุกชั้นเรียน');
-            fillSelect('print-exam-select', examKeys.length ? examKeys : ['แบบทดสอบทั่วไป']);
-            fillSelect('scan-exam-select', examKeys);
-            fillSelect('tv-exam-select', examKeys);
-
-            // Question Bank Filters
-            const subjects = [...new Set(appState.questions.map(q => q.subject))];
-            const strands = [...new Set(appState.questions.map(q => q.strand))];
-            const grades = [...new Set(appState.questions.map(q => q.grade))];
-            fillSelect('q-filter-subject', subjects, 'ทุกรายวิชา');
-            fillSelect('q-filter-strand', strands, 'ทุกสาระการเรียนรู้');
-            fillSelect('q-filter-grade', grades, 'ทุกชั้นเรียน');
-
-            // Manual Student Select in Scanner
-            const msEl = document.getElementById('manual-student-select');
-            if (msEl) {
-                const prev = msEl.value;
-                msEl.innerHTML = '<option value="">-- เลือกนักเรียนเพื่อตรวจ --</option>';
-                [...appState.students].sort((a, b) => a.className.localeCompare(b.className) || a.no - b.no).forEach(st => {
-                    const opt = document.createElement('option');
-                    opt.value = st.id;
-                    opt.textContent = `[${st.className} เลขที่ ${st.no}] ${st.name} (${st.id})`;
-                    msEl.appendChild(opt);
-                });
-                if (prev) msEl.value = prev;
-            }
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                info: 'bg-indigo-600 text-white',
-                warning: 'bg-amber-500 text-slate-950'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                error: 'fa-circle-exclamation',
-                info: 'fa-circle-info',
-                warning: 'fa-triangle-exclamation'
-            };
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-pop ${colors[type] || colors.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(10px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            if (tabName === 'scanner') updateConnectionUI();
         }
 
         function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
         }
+
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
         }
 
         function showConfirmModal(title, message, onConfirm) {
@@ -1321,20 +1310,50 @@ function doPost(e) {
             okBtn.parentNode.replaceChild(newBtn, okBtn);
             newBtn.addEventListener('click', () => {
                 closeModal('modal-confirm');
-                onConfirm();
+                if (typeof onConfirm === 'function') onConfirm();
             });
             openModal('modal-confirm');
         }
 
-        // Play simple Web Audio Beep for Scanner Feedback
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-xmark',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium animate-pop max-w-sm ${styles[type] || styles.success}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        }
+
         function playBeep(freq = 880, duration = 0.12) {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
@@ -1343,17 +1362,74 @@ function doPost(e) {
             } catch (e) {}
         }
 
+        function populateAllDropdowns() {
+            const classes = getUniqueClasses();
+            const examKeys = getUniqueExamKeys();
+            const subjects = Array.from(new Set(appState.questions.map(q => q.subject))).sort();
+            const strands = Array.from(new Set(appState.questions.map(q => q.strand))).sort();
+            const grades = Array.from(new Set(appState.questions.map(q => q.grade))).sort();
+
+            const fillSelect = (id, items, defaultLabel = null, optClass = '') => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const prev = sel.value;
+                sel.innerHTML = '';
+                if (defaultLabel !== null) {
+                    const opt = document.createElement('option');
+                    opt.value = 'ALL';
+                    opt.textContent = defaultLabel;
+                    if (optClass) opt.className = optClass;
+                    sel.appendChild(opt);
+                }
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item;
+                    opt.textContent = item;
+                    if (optClass) opt.className = optClass;
+                    sel.appendChild(opt);
+                });
+                if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+                    sel.value = prev;
+                }
+            };
+
+            fillSelect('dash-filter-class', classes, 'ทุกชั้นเรียน');
+            fillSelect('dash-filter-exam', examKeys, 'ทุกรายวิชา/สาระ');
+            fillSelect('q-filter-subject', subjects, 'ทุกรายวิชา');
+            fillSelect('q-filter-strand', strands, 'ทุกสาระการเรียนรู้');
+            fillSelect('q-filter-grade', grades, 'ทุกชั้นเรียน');
+            fillSelect('print-class-select', classes, 'ทุกชั้นเรียน', 'text-slate-900');
+            fillSelect('print-exam-select', examKeys, null, 'text-slate-900');
+            fillSelect('scan-exam-select', examKeys);
+            fillSelect('tv-exam-select', examKeys);
+
+            // Populate manual student selector in Scanner tab
+            const manualSel = document.getElementById('manual-student-select');
+            if (manualSel) {
+                const prevSt = manualSel.value;
+                manualSel.innerHTML = '<option value="">-- เลือกนักเรียน --</option>';
+                [...appState.students]
+                    .sort((a, b) => a.className.localeCompare(b.className) || a.no - b.no)
+                    .forEach(st => {
+                        const opt = document.createElement('option');
+                        opt.value = st.id;
+                        opt.textContent = `[${st.className}] เลขที่ ${st.no} - ${st.name} (${st.id})`;
+                        manualSel.appendChild(opt);
+                    });
+                if (prevSt) manualSel.value = prevSt;
+            }
+        }
+
         // =========================================================================
-        // 3. DASHBOARD & ANALYTICS + EXCEL / GOOGLE SHEETS
+        // 3. DASHBOARD, EXCEL EXPORT & GOOGLE SHEETS SYNC
         // =========================================================================
         function renderDashboard() {
-            const filterClass = document.getElementById('dash-filter-class').value;
-            const filterExam = document.getElementById('dash-filter-exam').value;
+            const filterClass = document.getElementById('dash-filter-class')?.value || 'ALL';
+            const filterExam = document.getElementById('dash-filter-exam')?.value || 'ALL';
 
             const filteredStudents = appState.students.filter(s => filterClass === 'ALL' || s.className === filterClass);
             const studentMap = new Map(appState.students.map(s => [s.id, s]));
 
-            // Filter score records
             const rows = [];
             appState.scores.forEach(sc => {
                 const st = studentMap.get(sc.studentId);
@@ -1365,63 +1441,58 @@ function doPost(e) {
 
             rows.sort((a, b) => a.st.className.localeCompare(b.st.className) || a.st.no - b.st.no);
 
-            // Calculate KPIs
-            let preSum = 0, preCount = 0;
-            let postSum = 0, postCount = 0;
-            let gainSum = 0, gainCount = 0;
-
+            // Calculate KPI Metrics
+            let preSum = 0, preCnt = 0, postSum = 0, postCnt = 0, gainSum = 0, gainCnt = 0;
             rows.forEach(({ sc }) => {
-                if (sc.pre) { preSum += sc.pre.score; preCount++; }
-                if (sc.post) { postSum += sc.post.score; postCount++; }
-                if (sc.pre && sc.post) { gainSum += (sc.post.score - sc.pre.score); gainCount++; }
+                if (sc.pre) { preSum += sc.pre.score; preCnt++; }
+                if (sc.post) { postSum += sc.post.score; postCnt++; }
+                if (sc.pre && sc.post) { gainSum += (sc.post.score - sc.pre.score); gainCnt++; }
             });
 
             document.getElementById('kpi-students').textContent = `${filteredStudents.length} คน`;
-            document.getElementById('kpi-pre').textContent = preCount ? (preSum / preCount).toFixed(2) : '-';
-            document.getElementById('kpi-post').textContent = postCount ? (postSum / postCount).toFixed(2) : '-';
-            
-            const avgGain = gainCount ? (gainSum / gainCount) : 0;
+            document.getElementById('kpi-pre').textContent = preCnt ? (preSum / preCnt).toFixed(1) : '0.0';
+            document.getElementById('kpi-post').textContent = postCnt ? (postSum / postCnt).toFixed(1) : '0.0';
+            const avgGain = gainCnt ? (gainSum / gainCnt) : 0;
             const gainEl = document.getElementById('kpi-gain');
-            gainEl.textContent = gainCount ? `${avgGain >= 0 ? '+' : ''}${avgGain.toFixed(2)}` : '-';
+            gainEl.textContent = `${avgGain >= 0 ? '+' : ''}${avgGain.toFixed(1)}`;
             gainEl.className = `font-display text-2xl font-bold ${avgGain >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
-            // Render Table
             const tbody = document.getElementById('dashboard-table-body');
             if (rows.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="9" class="py-10 text-center text-slate-400">
-                            <i class="fa-solid fa-clipboard-list text-3xl mb-2 block"></i>
-                            ยังไม่มีข้อมูลผลคะแนนในเงื่อนไขที่เลือก เริ่มสแกนตรวจข้อสอบได้ที่เมนู "สแกนตรวจข้อสอบ"
-                        </td>
-                    </tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนในชุดที่เลือก (สามารถเริ่มสแกนตรวจข้อสอบได้ในเมนู "สแกนตรวจข้อสอบ")</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = rows.map(({ st, sc }) => {
-                const preText = sc.pre ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold">${sc.pre.score}/${sc.pre.total}</span>` : `<span class="text-slate-300">-</span>`;
-                const postText = sc.post ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">${sc.post.score}/${sc.post.total}</span>` : `<span class="text-slate-300">-</span>`;
-                
-                let gainBadge = `<span class="text-slate-300">-</span>`;
+                const preHtml = sc.pre
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">${sc.pre.score} / ${sc.pre.total}</span>`
+                    : `<span class="text-slate-300">-</span>`;
+                const postHtml = sc.post
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold">${sc.post.score} / ${sc.post.total}</span>`
+                    : `<span class="text-slate-300">-</span>`;
+
+                let gainHtml = `<span class="text-slate-300">-</span>`;
                 if (sc.pre && sc.post) {
                     const diff = sc.post.score - sc.pre.score;
-                    if (diff > 0) gainBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">+${diff} ดีขึ้น</span>`;
-                    else if (diff === 0) gainBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0 คงที่</span>`;
-                    else gainBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">${diff}</span>`;
+                    const badgeCls = diff > 0
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : (diff < 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600');
+                    gainHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${diff > 0 ? '+' : ''}${diff}</span>`;
                 }
 
+                const safeExamKey = sc.examKey.replace(/'/g, "\\'");
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-4 font-semibold text-slate-700">${st.no}</td>
-                        <td class="py-3 px-4 font-mono text-xs text-slate-500">${st.id}</td>
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 font-bold text-slate-700">${st.no}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-indigo-700 font-semibold">${st.id}</td>
                         <td class="py-3 px-4 font-medium text-slate-900">${st.name}</td>
-                        <td class="py-3 px-4"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold">${st.className}</span></td>
-                        <td class="py-3 px-4 text-xs text-slate-600 max-w-[220px] truncate" title="${sc.examKey}">${sc.examKey}</td>
-                        <td class="py-3 px-4 text-center">${preText}</td>
-                        <td class="py-3 px-4 text-center">${postText}</td>
-                        <td class="py-3 px-4 text-center">${gainBadge}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${st.className}</span></td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${sc.examKey}</td>
+                        <td class="py-3 px-4 text-center">${preHtml}</td>
+                        <td class="py-3 px-4 text-center">${postHtml}</td>
+                        <td class="py-3 px-4 text-center">${gainHtml}</td>
                         <td class="py-3 px-4 text-right">
-                            <button onclick="deleteScoreRecord('${sc.studentId}', '${encodeURIComponent(sc.examKey)}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="ลบรายการนี้">
+                            <button onclick="deleteScoreRecord('${st.id}', '${safeExamKey}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="ลบคะแนนรายการนี้">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -1430,61 +1501,65 @@ function doPost(e) {
             }).join('');
         }
 
-        function deleteScoreRecord(studentId, encodedExamKey) {
-            const examKey = decodeURIComponent(encodedExamKey);
-            showConfirmModal('ลบผลคะแนน', 'ต้องการลบผลคะแนนรายการนี้ใช่หรือไม่?', () => {
+        function deleteScoreRecord(studentId, examKey) {
+            showConfirmModal('ลบข้อมูลคะแนน', 'ต้องการลบคะแนนก่อน-หลังเรียนของนักเรียนคนนี้ใช่หรือไม่?', () => {
                 appState.scores = appState.scores.filter(s => !(s.studentId === studentId && s.examKey === examKey));
                 saveState();
                 renderDashboard();
-                showToast('ลบผลคะแนนเรียบร้อยแล้ว');
+                showToast('ลบข้อมูลคะแนนเรียบร้อยแล้ว');
             });
         }
 
         function confirmClearScores() {
-            showConfirmModal('ล้างผลคะแนนทั้งหมด', 'ข้อมูลคะแนนก่อนและหลังเรียนทั้งหมดจะถูกลบ ไม่สามารถกู้คืนได้', () => {
+            showConfirmModal('ล้างข้อมูลคะแนนทั้งหมด', 'การดำเนินการนี้จะลบคะแนนที่บันทึกไว้ทั้งหมดในเครื่องนี้ ต้องการดำเนินการต่อใช่หรือไม่?', () => {
                 appState.scores = [];
                 saveState();
                 renderDashboard();
-                showToast('ล้างข้อมูลผลคะแนนทั้งหมดแล้ว', 'warning');
+                showToast('ล้างข้อมูลคะแนนทั้งหมดแล้ว');
             });
         }
 
         function exportResultsToExcel() {
-            if (appState.scores.length === 0) {
-                showToast('ยังไม่มีข้อมูลคะแนนสำหรับส่งออก', 'warning');
+            const filterClass = document.getElementById('dash-filter-class')?.value || 'ALL';
+            const filterExam = document.getElementById('dash-filter-exam')?.value || 'ALL';
+            const studentMap = new Map(appState.students.map(s => [s.id, s]));
+
+            const exportData = appState.scores
+                .map(sc => {
+                    const st = studentMap.get(sc.studentId);
+                    if (!st) return null;
+                    if (filterClass !== 'ALL' && st.className !== filterClass) return null;
+                    if (filterExam !== 'ALL' && sc.examKey !== filterExam) return null;
+                    const gain = (sc.pre && sc.post) ? (sc.post.score - sc.pre.score) : '';
+                    return {
+                        'เลขที่': st.no,
+                        'รหัสนักเรียน': st.id,
+                        'ชื่อ-นามสกุล': st.name,
+                        'ชั้นเรียน': st.className,
+                        'ชุดข้อสอบ': sc.examKey,
+                        'คะแนนก่อนเรียน (Pre)': sc.pre ? sc.pre.score : '',
+                        'เต็มก่อนเรียน': sc.pre ? sc.pre.total : '',
+                        'คะแนนหลังเรียน (Post)': sc.post ? sc.post.score : '',
+                        'เต็มหลังเรียน': sc.post ? sc.post.total : '',
+                        'พัฒนาการ (Gain)': gain
+                    };
+                })
+                .filter(Boolean);
+
+            if (exportData.length === 0) {
+                showToast('ไม่มีข้อมูลคะแนนสำหรับส่งออก Excel', 'warning');
                 return;
             }
-            const studentMap = new Map(appState.students.map(s => [s.id, s]));
-            const exportData = appState.scores.map(sc => {
-                const st = studentMap.get(sc.studentId) || { no: '-', name: 'ไม่พบชื่อ', className: '-' };
-                const preScore = sc.pre ? sc.pre.score : '';
-                const postScore = sc.post ? sc.post.score : '';
-                const total = sc.post ? sc.post.total : (sc.pre ? sc.pre.total : '');
-                const gain = (sc.pre && sc.post) ? (sc.post.score - sc.pre.score) : '';
-                return {
-                    'เลขที่': st.no,
-                    'รหัสนักเรียน': sc.studentId,
-                    'ชื่อ-นามสกุล': st.name,
-                    'ชั้นเรียน': st.className,
-                    'ชุดข้อสอบ (รายวิชา/สาระ/ชั้น)': sc.examKey,
-                    'คะแนนก่อนเรียน (Pre)': preScore,
-                    'คะแนนหลังเรียน (Post)': postScore,
-                    'คะแนนเต็ม': total,
-                    'พัฒนาการ (Gain)': gain
-                };
-            });
 
             const ws = XLSX.utils.json_to_sheet(exportData);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'ผลคะแนนก่อน-หลังเรียน');
-            const dateStr = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `รายงานผลคะแนนก่อนหลังเรียน_${dateStr}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, 'Pre_Post_Results');
+            XLSX.writeFile(wb, `ผลคะแนนก่อนหลังเรียน_${new Date().toISOString().slice(0, 10)}.xlsx`);
             showToast('ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว');
         }
 
-        // Google Sheets Sync
         function openGoogleSheetModal() {
-            document.getElementById('gsheet-url-input').value = appState.googleSheetUrl || '';
+            document.getElementById('gsheet-url-input').value = appState.googleSheetUrl || DEFAULT_GSHEET_URL;
             openModal('modal-gsheet');
         }
 
@@ -1493,7 +1568,7 @@ function doPost(e) {
             appState.googleSheetUrl = url;
             saveState();
             closeModal('modal-gsheet');
-            showToast(url ? 'บันทึก URL เชื่อมต่อ Google Sheets เรียบร้อยแล้ว' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว');
+            showToast(url ? 'บันทึก URL Google Sheets เรียบร้อยแล้ว!' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว');
         }
 
         function copyAppsScriptCode() {
@@ -1504,7 +1579,7 @@ function doPost(e) {
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-            showToast('คัดลอกโค้ด Apps Script แล้ว!');
+            showToast('คัดลอกโค้ด Google Apps Script แล้ว!');
         }
 
         async function sendToGoogleSheet(payload) {
@@ -1526,86 +1601,90 @@ function doPost(e) {
         async function syncAllToGoogleSheets() {
             if (!appState.googleSheetUrl) {
                 openGoogleSheetModal();
-                showToast('กรุณาตั้งค่า URL ของ Google Sheets ก่อนส่งข้อมูล', 'warning');
-                return;
-            }
-            if (appState.scores.length === 0) {
-                showToast('ไม่มีข้อมูลคะแนนให้ส่ง', 'warning');
+                showToast('กรุณาตั้งค่า Google Apps Script URL ก่อนส่งข้อมูล', 'warning');
                 return;
             }
             const studentMap = new Map(appState.students.map(s => [s.id, s]));
-            const batch = [];
+            const rows = [];
             appState.scores.forEach(sc => {
-                const st = studentMap.get(sc.studentId) || { no: '-', name: 'ไม่ทราบชื่อ', className: '-' };
+                const st = studentMap.get(sc.studentId);
+                if (!st) return;
                 if (sc.pre) {
-                    batch.push({
-                        studentId: sc.studentId, studentNo: st.no, studentName: st.name, studentClass: st.className,
-                        examKey: sc.examKey, mode: 'ก่อนเรียน (Pre)', score: sc.pre.score, total: sc.pre.total
+                    rows.push({
+                        studentId: st.id, studentNo: st.no, studentName: st.name,
+                        studentClass: st.className, examKey: sc.examKey,
+                        mode: 'ก่อนเรียน (Pre)', score: sc.pre.score, total: sc.pre.total
                     });
                 }
                 if (sc.post) {
-                    batch.push({
-                        studentId: sc.studentId, studentNo: st.no, studentName: st.name, studentClass: st.className,
-                        examKey: sc.examKey, mode: 'หลังเรียน (Post)', score: sc.post.score, total: sc.post.total
+                    rows.push({
+                        studentId: st.id, studentNo: st.no, studentName: st.name,
+                        studentClass: st.className, examKey: sc.examKey,
+                        mode: 'หลังเรียน (Post)', score: sc.post.score, total: sc.post.total
                     });
                 }
             });
-            showToast('กำลังส่งข้อมูลไปยัง Google Sheets...', 'info');
-            const ok = await sendToGoogleSheet(batch);
-            if (ok) showToast(`ส่งข้อมูล ${batch.length} รายการเข้า Google Sheets สำเร็จ!`);
-            else showToast('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาตรวจสอบ URL', 'error');
-        }
 
-        // =========================================================================
-        // 4. QUESTION BANK MANAGEMENT
-        // =========================================================================
-        function renderQuestions() {
-            const fSub = document.getElementById('q-filter-subject').value;
-            const fStr = document.getElementById('q-filter-strand').value;
-            const fGrd = document.getElementById('q-filter-grade').value;
-
-            const filtered = appState.questions.filter(q =>
-                (fSub === 'ALL' || q.subject === fSub) &&
-                (fStr === 'ALL' || q.strand === fStr) &&
-                (fGrd === 'ALL' || q.grade === fGrd)
-            );
-
-            const container = document.getElementById('questions-list');
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-400">
-                        <i class="fa-solid fa-file-circle-question text-4xl mb-2"></i>
-                        <p>ไม่พบคำถามในหมวดหมู่ที่เลือก กดปุ่ม "เพิ่มคำถามใหม่" หรือ "นำเข้า Excel" ได้เลย</p>
-                    </div>`;
+            if (rows.length === 0) {
+                showToast('ไม่มีข้อมูลคะแนนสำหรับส่งเข้า Google Sheets', 'warning');
                 return;
             }
 
-            container.innerHTML = filtered.map((q, idx) => `
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            showToast(`กำลังส่งข้อมูล ${rows.length} รายการเข้า Google Sheets...`, 'info');
+            const ok = await sendToGoogleSheet(rows);
+            if (ok) {
+                showToast(`ส่งข้อมูล ${rows.length} รายการเข้า Google Sheets สำเร็จ!`, 'success');
+            } else {
+                showToast('ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือ URL', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 4. QUESTION BANK MANAGEMENT (CRUD & EXCEL IMPORT)
+        // =========================================================================
+        function renderQuestions() {
+            const sub = document.getElementById('q-filter-subject')?.value || 'ALL';
+            const strand = document.getElementById('q-filter-strand')?.value || 'ALL';
+            const grade = document.getElementById('q-filter-grade')?.value || 'ALL';
+
+            const list = appState.questions.filter(q =>
+                (sub === 'ALL' || q.subject === sub) &&
+                (strand === 'ALL' || q.strand === strand) &&
+                (grade === 'ALL' || q.grade === grade)
+            );
+
+            const container = document.getElementById('questions-list');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400">ไม่พบคำถามในหมวดหมู่ที่เลือก</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((q, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3">
                     <div class="space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold">${q.subject}</span>
-                                <span class="px-2.5 py-0.5 bg-violet-50 text-violet-700 rounded-md text-xs font-medium">${q.strand}</span>
-                                <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${q.grade}</span>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${q.subject}</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700">${q.strand}</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${q.grade}</span>
                             </div>
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 flex-shrink-0">
                                 <button onclick="openQuestionModal('${q.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition" title="แก้ไข">
-                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <i class="fa-solid fa-pen"></i>
                                 </button>
                                 <button onclick="deleteQuestion('${q.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="ลบ">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
                         </div>
-                        <h4 class="font-display font-semibold text-slate-900 text-base leading-snug">
+                        <h4 class="font-display font-bold text-slate-900 text-base leading-snug">
                             <span class="text-indigo-600 mr-1">${idx + 1}.</span> ${q.text}
                         </h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                            ${q.choices.map((c, cIdx) => `
-                                <div class="px-3 py-2 rounded-xl border ${q.answer === cIdx ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'}">
-                                    <span class="inline-block w-5 font-bold">${CHOICE_LABELS[cIdx]}.</span> ${c}
-                                    ${q.answer === cIdx ? '<i class="fa-solid fa-circle-check text-emerald-600 float-right mt-0.5"></i>' : ''}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            ${q.choices.map((ch, cIdx) => `
+                                <div class="px-3 py-2 rounded-xl border ${cIdx === q.answer ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                                    <span class="font-bold mr-1">${CHOICE_LABELS[cIdx]}.</span> ${ch}
+                                    ${cIdx === q.answer ? '<i class="fa-solid fa-circle-check text-emerald-600 float-right mt-0.5"></i>' : ''}
                                 </div>
                             `).join('')}
                         </div>
@@ -1625,11 +1704,11 @@ function doPost(e) {
                 document.getElementById('q-strand').value = q.strand;
                 document.getElementById('q-grade').value = q.grade;
                 document.getElementById('q-text').value = q.text;
-                document.getElementById('q-c0').value = q.choices[0];
-                document.getElementById('q-c1').value = q.choices[1];
-                document.getElementById('q-c2').value = q.choices[2];
-                document.getElementById('q-c3').value = q.choices[3];
-                document.getElementById('q-answer').value = q.answer;
+                document.getElementById('q-c0').value = q.choices[0] || '';
+                document.getElementById('q-c1').value = q.choices[1] || '';
+                document.getElementById('q-c2').value = q.choices[2] || '';
+                document.getElementById('q-c3').value = q.choices[3] || '';
+                document.getElementById('q-answer').value = String(q.answer);
             } else {
                 document.getElementById('modal-q-title').textContent = 'เพิ่มคำถามใหม่';
                 document.getElementById('q-id').value = '';
@@ -1639,9 +1718,9 @@ function doPost(e) {
 
         function saveQuestionForm(e) {
             e.preventDefault();
-            const id = document.getElementById('q-id').value || ('q_' + Date.now());
+            const id = document.getElementById('q-id').value;
             const qObj = {
-                id,
+                id: id || ('q_' + Date.now()),
                 subject: document.getElementById('q-subject').value.trim(),
                 strand: document.getElementById('q-strand').value.trim(),
                 grade: document.getElementById('q-grade').value.trim(),
@@ -1655,9 +1734,12 @@ function doPost(e) {
                 answer: parseInt(document.getElementById('q-answer').value, 10)
             };
 
-            const existingIdx = appState.questions.findIndex(item => item.id === id);
-            if (existingIdx >= 0) appState.questions[existingIdx] = qObj;
-            else appState.questions.push(qObj);
+            if (id) {
+                const idx = appState.questions.findIndex(q => q.id === id);
+                if (idx >= 0) appState.questions[idx] = qObj;
+            } else {
+                appState.questions.push(qObj);
+            }
 
             saveState();
             closeModal('modal-question');
@@ -1667,33 +1749,33 @@ function doPost(e) {
         }
 
         function deleteQuestion(id) {
-            showConfirmModal('ลบคำถาม', 'คุณต้องการลบคำถามข้อนี้ใช่หรือไม่?', () => {
+            showConfirmModal('ลบคำถาม', 'ต้องการลบคำถามข้อนี้ใช่หรือไม่?', () => {
                 appState.questions = appState.questions.filter(q => q.id !== id);
                 saveState();
                 populateAllDropdowns();
                 renderQuestions();
-                showToast('ลบคำถามแล้ว');
+                showToast('ลบคำถามเรียบร้อยแล้ว');
             });
         }
 
         function downloadQuestionTemplate() {
             const sample = [
                 {
-                    'รายวิชา': 'ภาษาไทย',
-                    'สาระการเรียนรู้': 'สาระที่ 4 หลักการใช้ภาษาไทย',
+                    'รายวิชา': 'วิทยาศาสตร์',
+                    'สาระการเรียนรู้': 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ',
                     'ชั้นเรียน': 'ป.6',
-                    'โจทย์คำถาม': 'คำในข้อใดเป็นคำราชาศัพท์ทั้งหมด?',
-                    'ก': 'เสวย บรรทม',
-                    'ข': 'รับประทาน นอน',
-                    'ค': 'ฉัน จำวัด',
-                    'ง': 'กิน หลับ',
-                    'เฉลย': 'ก'
+                    'โจทย์': 'พืชสร้างอาหารด้วยกระบวนการใด?',
+                    'ก': 'การหายใจ',
+                    'ข': 'การสังเคราะห์ด้วยแสง',
+                    'ค': 'การคายน้ำ',
+                    'ง': 'การลำเลียง',
+                    'เฉลย': 'ข'
                 }
             ];
             const ws = XLSX.utils.json_to_sheet(sample);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Template_Questions');
-            XLSX.writeFile(wb, 'ตัวอย่างไฟล์นำเข้าข้อสอบ.xlsx');
+            XLSX.writeFile(wb, 'ตัวอย่างไฟล์นำเข้าคลังข้อสอบ.xlsx');
         }
 
         function handleImportQuestions(event) {
@@ -1709,25 +1791,25 @@ function doPost(e) {
                     let added = 0;
 
                     rows.forEach((r, i) => {
-                        const text = r['โจทย์คำถาม'] || r['โจทย์'] || r['question'];
+                        const text = r['โจทย์'] || r['คำถาม'] || r['question'];
                         if (!text) return;
-                        const ansRaw = String(r['เฉลย'] || r['answer'] || 'ก').trim().toUpperCase();
-                        let ansIdx = 0;
-                        if (ansRaw === 'ข' || ansRaw === 'B' || ansRaw === '2') ansIdx = 1;
-                        else if (ansRaw === 'ค' || ansRaw === 'C' || ansRaw === '3') ansIdx = 2;
-                        else if (ansRaw === 'ง' || ansRaw === 'D' || ansRaw === '4') ansIdx = 3;
-
+                        const rawAns = String(r['เฉลย'] ?? r['answer'] ?? 'ก').trim().toUpperCase();
+                        let ansIdx = CHOICE_LABELS.indexOf(rawAns);
+                        if (ansIdx < 0) {
+                            const engMap = { A: 0, B: 1, C: 2, D: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+                            ansIdx = engMap[rawAns] !== undefined ? engMap[rawAns] : 0;
+                        }
                         appState.questions.push({
                             id: 'q_imp_' + Date.now() + '_' + i,
-                            subject: String(r['รายวิชา'] || 'ทั่วไป').trim(),
-                            strand: String(r['สาระการเรียนรู้'] || 'สาระที่ 1').trim(),
-                            grade: String(r['ชั้นเรียน'] || 'ป.6').trim(),
+                            subject: String(r['รายวิชา'] || r['วิชา'] || 'ทั่วไป').trim(),
+                            strand: String(r['สาระการเรียนรู้'] || r['สาระ'] || 'สาระที่ 1').trim(),
+                            grade: String(r['ชั้นเรียน'] || r['ชั้น'] || 'ป.6').trim(),
                             text: String(text).trim(),
                             choices: [
-                                String(r['ก'] || r['A'] || '-').trim(),
-                                String(r['ข'] || r['B'] || '-').trim(),
-                                String(r['ค'] || r['C'] || '-').trim(),
-                                String(r['ง'] || r['D'] || '-').trim()
+                                String(r['ก'] || r['ตัวเลือก ก'] || r['A'] || '-').trim(),
+                                String(r['ข'] || r['ตัวเลือก ข'] || r['B'] || '-').trim(),
+                                String(r['ค'] || r['ตัวเลือก ค'] || r['C'] || '-').trim(),
+                                String(r['ง'] || r['ตัวเลือก ง'] || r['D'] || '-').trim()
                             ],
                             answer: ansIdx
                         });
@@ -1739,7 +1821,7 @@ function doPost(e) {
                     renderQuestions();
                     showToast(`นำเข้าคำถามสำเร็จ ${added} ข้อ`);
                 } catch (err) {
-                    showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาใช้ไฟล์ตัวอย่าง Excel', 'error');
+                    showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์', 'error');
                 }
                 event.target.value = '';
             };
@@ -1747,8 +1829,101 @@ function doPost(e) {
         }
 
         // =========================================================================
-        // 5. STUDENTS MANAGEMENT & 2-UP A4 ANSWER SHEET GENERATOR
+        // 5. STUDENTS MANAGEMENT & 2-UP A4 ANSWER SHEET GENERATOR (OMR READY)
         // =========================================================================
+        // Shared Exact Coordinate Geometry for BOTH Printing & Computer Vision OMR
+        const OMR_SVG_W = 600;
+        const OMR_SVG_H = 240;
+        const OMR_FID = {
+            tl: { x: 24, y: 24 },
+            tr: { x: 576, y: 24 },
+            bl: { x: 24, y: 216 },
+            br: { x: 576, y: 216 },
+            size: 24
+        };
+
+        function getOmrLayout(qCount) {
+            const count = [5, 10, 15, 20].includes(Number(qCount)) ? Number(qCount) : 10;
+            const rowsPerCol = 5;
+            const yRows = [44, 82, 120, 158, 196];
+            let cfg;
+            if (count === 5) {
+                cfg = { colStarts: [195], bubbleR: 12, bubbleStep: 38, numOffsetX: 18, firstBubbleX: 52 };
+            } else if (count === 10) {
+                cfg = { colStarts: [88, 332], bubbleR: 11, bubbleStep: 34, numOffsetX: 18, firstBubbleX: 46 };
+            } else if (count === 15) {
+                cfg = { colStarts: [60, 224, 388], bubbleR: 10, bubbleStep: 28, numOffsetX: 16, firstBubbleX: 38 };
+            } else {
+                cfg = { colStarts: [48, 174, 300, 426], bubbleR: 9.2, bubbleStep: 23.5, numOffsetX: 15, firstBubbleX: 33 };
+            }
+
+            const fidW = OMR_FID.tr.x - OMR_FID.tl.x; // 552
+            const fidH = OMR_FID.bl.y - OMR_FID.tl.y; // 192
+            const questions = [];
+
+            for (let q = 0; q < count; q++) {
+                const colIdx = Math.floor(q / rowsPerCol);
+                const rowIdx = q % rowsPerCol;
+                const colX = cfg.colStarts[colIdx];
+                const y = yRows[rowIdx];
+                const bubbles = [];
+                for (let c = 0; c < 4; c++) {
+                    const bx = colX + cfg.firstBubbleX + c * cfg.bubbleStep;
+                    bubbles.push({
+                        choiceIdx: c,
+                        label: CHOICE_LABELS[c],
+                        x: bx,
+                        y: y,
+                        u: (bx - OMR_FID.tl.x) / fidW,
+                        v: (y - OMR_FID.tl.y) / fidH
+                    });
+                }
+                questions.push({
+                    qIndex: q,
+                    qNumber: q + 1,
+                    numX: colX + cfg.numOffsetX,
+                    y: y,
+                    bubbles
+                });
+            }
+
+            return {
+                qCount: count,
+                width: OMR_SVG_W,
+                height: OMR_SVG_H,
+                fidW,
+                fidH,
+                bubbleR: cfg.bubbleR,
+                bubbleRu: cfg.bubbleR / fidW,
+                questions
+            };
+        }
+
+        function generateOmrSvg(qCount) {
+            const layout = getOmrLayout(qCount);
+            const half = OMR_FID.size / 2;
+            const fidRects = [OMR_FID.tl, OMR_FID.tr, OMR_FID.bl, OMR_FID.br]
+                .map(p => `<rect x="${p.x - half}" y="${p.y - half}" width="${OMR_FID.size}" height="${OMR_FID.size}" fill="#000000" />`)
+                .join('');
+
+            const qSvg = layout.questions.map(q => {
+                const numText = `<text x="${q.numX}" y="${q.y + 4}" text-anchor="end" font-family="Sarabun, sans-serif" font-size="13" font-weight="700" fill="#0f172a">${q.qNumber}.</text>`;
+                const circles = q.bubbles.map(b => `
+                    <circle cx="${b.x}" cy="${b.y}" r="${layout.bubbleR}" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+                    <text x="${b.x}" y="${b.y + 3.5}" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="10.5" font-weight="600" fill="#94a3b8">${b.label}</text>
+                `).join('');
+                return numText + circles;
+            }).join('');
+
+            return `
+                <svg class="omr-svg-box" viewBox="0 0 ${OMR_SVG_W} ${OMR_SVG_H}" style="width:100%; height:100%; max-height:76mm; display:block; background:#ffffff;">
+                    <rect x="0" y="0" width="${OMR_SVG_W}" height="${OMR_SVG_H}" fill="#ffffff" />
+                    ${fidRects}
+                    ${qSvg}
+                </svg>
+            `;
+        }
+
         function renderStudents() {
             const filterClass = document.getElementById('print-class-select').value;
             const list = appState.students
@@ -1930,79 +2105,43 @@ function doPost(e) {
                     const sheet = document.createElement('div');
                     sheet.className = 'student-sheet';
 
-                    // Generate OMR Bubble columns (5 questions per column to fit A5 landscape height cleanly)
-                    const renderColumn = (start, end) => {
-                        let col = '<div style="flex:1; display:flex; flex-direction:column; gap:5px; align-items:center;">';
-                        for (let q = start; q <= end; q++) {
-                            col += `
-                                <div style="display:flex; align-items:center; gap:5px; font-size:11.5px;">
-                                    <span style="width:20px; text-align:right; font-weight:700;">${q}.</span>
-                                    <div style="display:flex; gap:6px;">
-                                        <span class="bubble-circle">ก</span>
-                                        <span class="bubble-circle">ข</span>
-                                        <span class="bubble-circle">ค</span>
-                                        <span class="bubble-circle">ง</span>
-                                    </div>
-                                </div>`;
-                        }
-                        col += '</div>';
-                        return col;
-                    };
-
-                    let colsHtml = '';
-                    const perCol = 5;
-                    for (let start = 1; start <= qCount; start += perCol) {
-                        const end = Math.min(start + perCol - 1, qCount);
-                        colsHtml += renderColumn(start, end);
-                    }
-                    const bubblesHtml = `<div style="display:flex; justify-content:space-around; align-items:flex-start; gap:10px; width:100%;">${colsHtml}</div>`;
-
+                    const omrSvgHtml = generateOmrSvg(qCount);
                     const barcodeId = `bc-${st.id}-${i}-${pairIdx}`;
                     const qrId = `qr-${st.id}-${i}-${pairIdx}`;
 
                     sheet.innerHTML = `
-                        <!-- Fiducial Corner Markers -->
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-                            <div class="fiducial"></div>
-                            <div style="font-size:10px; color:#64748b; font-weight:600;">กระดาษคำตอบเฉพาะบุคคล • SMART EXAM</div>
-                            <div class="fiducial"></div>
-                        </div>
-
                         <!-- Header Info + QR Code -->
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1.5px solid #cbd5e1; padding-bottom:4px;">
                             <div style="flex:1;">
-                                <div style="font-family:'Prompt',sans-serif; font-size:13px; font-weight:700; color:#0f172a; line-height:1.25;">${examTitle}</div>
-                                <div style="margin-top:3px; font-size:12px; line-height:1.45;">
-                                    <strong>ชื่อ-สกุล:</strong> ${st.name} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>ชั้น:</strong> ${st.className} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>เลขที่:</strong> ${st.no} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>รหัส:</strong> ${st.id}
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span style="font-size:9px; background:#0f172a; color:#ffffff; padding:1px 6px; border-radius:3px; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;">AUTO OMR</span>
+                                    <span style="font-family:'Prompt',sans-serif; font-size:12.5px; font-weight:700; color:#0f172a; line-height:1.25;">${examTitle}</span>
                                 </div>
-                                <div style="margin-top:2px; display:flex; align-items:center; gap:16px; font-size:11px;">
+                                <div style="margin-top:3px; font-size:12px; line-height:1.4;">
+                                    <strong>ชื่อ-สกุล:</strong> ${st.name} &nbsp;|&nbsp; <strong>ชั้น:</strong> ${st.className} &nbsp;|&nbsp; <strong>เลขที่:</strong> ${st.no} &nbsp;|&nbsp; <strong>รหัส:</strong> ${st.id}
+                                </div>
+                                <div style="margin-top:2px; display:flex; align-items:center; gap:14px; font-size:10.5px;">
                                     <span style="font-weight:600;">&#9744; ก่อนเรียน (Pre-test) &nbsp;&nbsp; &#9744; หลังเรียน (Post-test)</span>
-                                    <span style="color:#475569; font-size:10px;">* ระบายทึบลงในวงกลมเพียงข้อเดียว (ห้ามขีดทับบาร์โค้ด)</span>
+                                    <span style="color:#475569; font-size:9.5px;">* ฝนทึบในวงกลมด้วยปากกา/ดินสอ 2B (ห้ามขีดทับจุดดำ 4 มุม)</span>
                                 </div>
                             </div>
-                            <div id="${qrId}" style="width:62px; height:62px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"></div>
+                            <div id="${qrId}" style="width:60px; height:60px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"></div>
                         </div>
 
-                        <!-- OMR Bubbles Area -->
-                        <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:6px 8px; border:1px solid #e2e8f0; border-radius:6px; margin:5px 0;">
-                            ${bubblesHtml}
+                        <!-- Exact Fixed-Geometry OMR Bubbles SVG with 4 Corner Fiducial Squares -->
+                        <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:2px 0; overflow:hidden;">
+                            ${omrSvgHtml}
                         </div>
 
                         <!-- Footer: 1D Barcode + Score Box -->
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px; border-top:1px dashed #cbd5e1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:3px; border-top:1px dashed #cbd5e1;">
                             <div style="display:flex; align-items:center; gap:10px;">
                                 <svg id="${barcodeId}"></svg>
                             </div>
-                            <div style="border:1.5px solid #1e293b; border-radius:6px; padding:3px 14px; text-align:center;">
+                            <div style="border:1.5px solid #1e293b; border-radius:6px; padding:2px 14px; text-align:center;">
                                 <div style="font-size:9px; font-weight:600;">คะแนนที่ได้</div>
-                                <div style="font-size:14px; font-weight:700;">_____ / ${qCount}</div>
+                                <div style="font-size:13.5px; font-weight:700;">_____ / ${qCount}</div>
                             </div>
-                        </div>
-
-                        <!-- Bottom Fiducials -->
-                        <div style="display:flex; justify-content:space-between; margin-top:2px;">
-                            <div class="fiducial"></div>
-                            <div class="fiducial"></div>
                         </div>
                     `;
 
@@ -2013,8 +2152,8 @@ function doPost(e) {
                         try {
                             JsBarcode(`#${barcodeId}`, st.id, {
                                 format: 'CODE128',
-                                width: 1.5,
-                                height: 24,
+                                width: 1.4,
+                                height: 22,
                                 fontSize: 10,
                                 margin: 0,
                                 displayValue: true
@@ -2025,9 +2164,9 @@ function doPost(e) {
                             const qrEl = document.getElementById(qrId);
                             if (qrEl) {
                                 new QRCode(qrEl, {
-                                    text: `SMARTEXAM:${st.id}`,
-                                    width: 56,
-                                    height: 56,
+                                    text: `SMARTEXAM:${st.id}:${qCount}`,
+                                    width: 54,
+                                    height: 54,
                                     correctLevel: QRCode.CorrectLevel.M
                                 });
                             }
@@ -2038,15 +2177,503 @@ function doPost(e) {
                 printArea.appendChild(pageDiv);
             }
 
-            showToast(`กำลังเตรียมกระดาษคำตอบ ${studentsToPrint.length} คน (${Math.ceil(studentsToPrint.length / 2)} แผ่น A4 แนวตั้ง)...`, 'info');
+            showToast(`กำลังเตรียมกระดาษคำตอบ Auto OMR ${studentsToPrint.length} คน (${Math.ceil(studentsToPrint.length / 2)} แผ่น A4 แนวตั้ง)...`, 'info');
             setTimeout(() => {
                 window.print();
             }, 450);
         }
 
         // =========================================================================
-        // 6. MOBILE CAMERA SCANNER & OMR GRADER
+        // 6. AUTO OMR COMPUTER VISION ENGINE & MOBILE CAMERA SCANNER
         // =========================================================================
+        // Closed-form Projective Homography: Unit Square (0,0)-(1,1) -> 4 Image Corners
+        function computeHomography(tl, tr, br, bl) {
+            const x0 = tl.x, y0 = tl.y;
+            const x1 = tr.x, y1 = tr.y;
+            const x2 = br.x, y2 = br.y;
+            const x3 = bl.x, y3 = bl.y;
+
+            const dx1 = x1 - x2, dy1 = y1 - y2;
+            const dx2 = x3 - x2, dy2 = y3 - y2;
+            const sx = x0 - x1 + x2 - x3;
+            const sy = y0 - y1 + y2 - y3;
+            const det = dx1 * dy2 - dx2 * dy1;
+
+            if (Math.abs(det) < 1e-6) {
+                return (u, v) => ({
+                    x: (1 - u) * (1 - v) * x0 + u * (1 - v) * x1 + u * v * x2 + (1 - u) * v * x3,
+                    y: (1 - u) * (1 - v) * y0 + u * (1 - v) * y1 + u * v * y2 + (1 - u) * v * y3
+                });
+            }
+
+            const g = (sx * dy2 - sy * dx2) / det;
+            const h = (dx1 * sy - dy1 * sx) / det;
+            const a = x1 - x0 + g * x1;
+            const b = x3 - x0 + h * x3;
+            const c = x0;
+            const d = y1 - y0 + g * y1;
+            const e = y3 - y0 + h * y3;
+            const f = y0;
+
+            return (u, v) => {
+                const denom = g * u + h * v + 1;
+                return {
+                    x: (a * u + b * v + c) / denom,
+                    y: (d * u + e * v + f) / denom
+                };
+            };
+        }
+
+        // Build Grayscale & Summed-Area Table (Integral Image) for Lighting-Invariant Thresholding
+        function buildGrayAndIntegral(rgba, w, h) {
+            const gray = new Uint8Array(w * h);
+            const sat = new Float64Array((w + 1) * (h + 1));
+            for (let y = 0; y < h; y++) {
+                let rowSum = 0;
+                const yOff = y * w;
+                const satRow = (y + 1) * (w + 1);
+                const satPrev = y * (w + 1);
+                for (let x = 0; x < w; x++) {
+                    const p = (yOff + x) << 2;
+                    const g = (rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29) >> 8;
+                    gray[yOff + x] = g;
+                    rowSum += g;
+                    sat[satRow + x + 1] = sat[satPrev + x + 1] + rowSum;
+                }
+            }
+            return { gray, sat };
+        }
+
+        function getLocalMean(sat, w, h, x, y, r) {
+            const x1 = Math.max(0, x - r);
+            const y1 = Math.max(0, y - r);
+            const x2 = Math.min(w - 1, x + r);
+            const y2 = Math.min(h - 1, y + r);
+            const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+            const w1 = w + 1;
+            const sum = sat[(y2 + 1) * w1 + (x2 + 1)]
+                      - sat[y1 * w1 + (x2 + 1)]
+                      - sat[(y2 + 1) * w1 + x1]
+                      + sat[y1 * w1 + x1];
+            return sum / count;
+        }
+
+        // Find Square Black Fiducial Blobs inside a Region of Interest (ROI)
+        function findSquareBlobsInRoi(gray, sat, w, h, roi, minSide, maxSide) {
+            const x0 = Math.max(2, Math.floor(roi.x));
+            const y0 = Math.max(2, Math.floor(roi.y));
+            const x1 = Math.min(w - 3, Math.ceil(roi.x + roi.w));
+            const y1 = Math.min(h - 3, Math.ceil(roi.y + roi.h));
+            const rw = x1 - x0;
+            const rh = y1 - y0;
+            if (rw <= 4 || rh <= 4) return [];
+
+            const threshR = Math.max(12, Math.round(maxSide * 1.1));
+            const bin = new Uint8Array(rw * rh);
+            for (let y = 0; y < rh; y++) {
+                const gy = y0 + y;
+                const gRow = gy * w;
+                const bRow = y * rw;
+                for (let x = 0; x < rw; x++) {
+                    const gx = x0 + x;
+                    const mean = getLocalMean(sat, w, h, gx, gy, threshR);
+                    if (gray[gRow + gx] < mean * 0.72 && gray[gRow + gx] < 165) {
+                        bin[bRow + x] = 1;
+                    }
+                }
+            }
+
+            const visited = new Uint8Array(rw * rh);
+            const qx = new Int32Array(rw * rh);
+            const qy = new Int32Array(rw * rh);
+            const minArea = minSide * minSide * 0.65;
+            const maxArea = maxSide * maxSide * 1.45;
+            const blobs = [];
+
+            for (let y = 0; y < rh; y++) {
+                for (let x = 0; x < rw; x++) {
+                    const idx = y * rw + x;
+                    if (!bin[idx] || visited[idx]) continue;
+
+                    let head = 0, tail = 0;
+                    qx[tail] = x; qy[tail] = y; tail++;
+                    visited[idx] = 1;
+
+                    let area = 0, sumX = 0, sumY = 0;
+                    let bMinX = x, bMaxX = x, bMinY = y, bMaxY = y;
+
+                    while (head < tail) {
+                        const cx = qx[head], cy = qy[head]; head++;
+                        area++;
+                        sumX += cx; sumY += cy;
+                        if (cx < bMinX) bMinX = cx;
+                        if (cx > bMaxX) bMaxX = cx;
+                        if (cy < bMinY) bMinY = cy;
+                        if (cy > bMaxY) bMaxY = cy;
+
+                        if (cx > 0) { const ni = cy * rw + (cx - 1); if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx - 1; qy[tail] = cy; tail++; } }
+                        if (cx + 1 < rw) { const ni = cy * rw + (cx + 1); if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx + 1; qy[tail] = cy; tail++; } }
+                        if (cy > 0) { const ni = (cy - 1) * rw + cx; if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx; qy[tail] = cy - 1; tail++; } }
+                        if (cy + 1 < rh) { const ni = (cy + 1) * rw + cx; if (bin[ni] && !visited[ni]) { visited[ni] = 1; qx[tail] = cx; qy[tail] = cy + 1; tail++; } }
+                    }
+
+                    if (area < minArea || area > maxArea) continue;
+                    const bw = bMaxX - bMinX + 1;
+                    const bh = bMaxY - bMinY + 1;
+                    if (bw < minSide || bh < minSide || bw > maxSide || bh > maxSide) continue;
+
+                    const aspect = bw / bh;
+                    if (aspect < 0.58 || aspect > 1.72) continue;
+
+                    const extent = area / (bw * bh);
+                    if (extent < 0.60) continue;
+
+                    // Verify white quiet zone ring around the square marker
+                    const pad = Math.max(3, Math.round(Math.min(bw, bh) * 0.25));
+                    const ox1 = Math.max(0, x0 + bMinX - pad);
+                    const oy1 = Math.max(0, y0 + bMinY - pad);
+                    const ox2 = Math.min(w - 1, x0 + bMaxX + pad);
+                    const oy2 = Math.min(h - 1, y0 + bMaxY + pad);
+
+                    let ringTotal = 0, ringWhite = 0;
+                    const centerX = x0 + sumX / area;
+                    const centerY = y0 + sumY / area;
+                    const localBg = getLocalMean(sat, w, h, Math.round(centerX), Math.round(centerY), threshR);
+                    const whiteThresh = Math.max(95, localBg * 0.80);
+
+                    for (let rx = ox1; rx <= ox2; rx += 2) {
+                        ringTotal += 2;
+                        if (gray[oy1 * w + rx] >= whiteThresh) ringWhite++;
+                        if (gray[oy2 * w + rx] >= whiteThresh) ringWhite++;
+                    }
+                    for (let ry = oy1; ry <= oy2; ry += 2) {
+                        ringTotal += 2;
+                        if (gray[ry * w + ox1] >= whiteThresh) ringWhite++;
+                        if (gray[ry * w + ox2] >= whiteThresh) ringWhite++;
+                    }
+
+                    const whiteRatio = ringTotal > 0 ? ringWhite / ringTotal : 0;
+                    if (whiteRatio < 0.65) continue;
+
+                    const squareScore = (1 - Math.abs(1 - aspect)) * extent * whiteRatio;
+                    blobs.push({
+                        x: centerX,
+                        y: centerY,
+                        bw, bh, area,
+                        score: squareScore
+                    });
+                }
+            }
+
+            return blobs.sort((a, b) => b.score - a.score);
+        }
+
+        function isValidOmrQuad(tl, tr, br, bl) {
+            if (!(tl.x < tr.x && bl.x < br.x && tl.y < bl.y && tr.y < br.y)) return null;
+            const wTop = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+            const wBot = Math.hypot(br.x - bl.x, br.y - bl.y);
+            const hLeft = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+            const hRight = Math.hypot(br.x - tr.x, br.y - tr.y);
+
+            if (wTop < 80 || wBot < 80 || hLeft < 28 || hRight < 28) return null;
+
+            const wBal = Math.min(wTop, wBot) / Math.max(wTop, wBot);
+            const hBal = Math.min(hLeft, hRight) / Math.max(hLeft, hRight);
+            if (wBal < 0.68 || hBal < 0.68) return null;
+
+            const avgW = (wTop + wBot) / 2;
+            const avgH = (hLeft + hRight) / 2;
+            const aspect = avgW / avgH; // Ideal printed ratio: 552 / 192 = 2.875
+            if (aspect < 1.85 || aspect > 4.15) return null;
+
+            // Check corner markers have roughly similar sizes
+            const sizes = [tl.bw, tr.bw, br.bw, bl.bw];
+            const minS = Math.min(...sizes), maxS = Math.max(...sizes);
+            if (minS / maxS < 0.45) return null;
+
+            const aspectErr = Math.abs(aspect - 2.875) / 2.875;
+            const quadScore = (tl.score + tr.score + br.score + bl.score) * (1 - aspectErr) * wBal * hBal * Math.sqrt(avgW * avgH);
+            return { tl, tr, br, bl, quadScore };
+        }
+
+        // Guided 4-Corner Fiducial Search (Fast for Real-time Camera)
+        function findOmrCornersGuided(gray, sat, w, h, guide) {
+            const minSide = Math.max(6, Math.round(guide.w * 0.018));
+            const maxSide = Math.max(22, Math.round(guide.w * 0.11));
+            const sw = guide.w * 0.34;
+            const sh = guide.h * 0.44;
+
+            const rois = {
+                tl: { x: guide.x - sw * 0.38, y: guide.y - sh * 0.38, w: sw, h: sh },
+                tr: { x: guide.x + guide.w - sw * 0.62, y: guide.y - sh * 0.38, w: sw, h: sh },
+                bl: { x: guide.x - sw * 0.38, y: guide.y + guide.h - sh * 0.62, w: sw, h: sh },
+                br: { x: guide.x + guide.w - sw * 0.62, y: guide.y + guide.h - sh * 0.62, w: sw, h: sh }
+            };
+
+            const cTL = findSquareBlobsInRoi(gray, sat, w, h, rois.tl, minSide, maxSide).slice(0, 4);
+            const cTR = findSquareBlobsInRoi(gray, sat, w, h, rois.tr, minSide, maxSide).slice(0, 4);
+            const cBL = findSquareBlobsInRoi(gray, sat, w, h, rois.bl, minSide, maxSide).slice(0, 4);
+            const cBR = findSquareBlobsInRoi(gray, sat, w, h, rois.br, minSide, maxSide).slice(0, 4);
+
+            let best = null;
+            for (const tl of cTL) {
+                for (const tr of cTR) {
+                    for (const br of cBR) {
+                        for (const bl of cBL) {
+                            const res = isValidOmrQuad(tl, tr, br, bl);
+                            if (res && (!best || res.quadScore > best.quadScore)) best = res;
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+
+        // Full-Image Fiducial Search (Used for Uploaded Photos & Demo)
+        function findOmrCornersFullImage(gray, sat, w, h) {
+            const minSide = Math.max(6, Math.round(Math.min(w, h) * 0.015));
+            const maxSide = Math.max(26, Math.round(Math.min(w, h) * 0.12));
+            const candidates = findSquareBlobsInRoi(gray, sat, w, h, { x: 0, y: 0, w, h }, minSide, maxSide).slice(0, 18);
+            if (candidates.length < 4) return null;
+
+            let best = null;
+            const n = candidates.length;
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    for (let k = j + 1; k < n; k++) {
+                        for (let l = k + 1; l < n; l++) {
+                            const pts = [candidates[i], candidates[j], candidates[k], candidates[l]];
+                            // Sort by y to separate top pair and bottom pair
+                            pts.sort((a, b) => a.y - b.y);
+                            const top = pts.slice(0, 2).sort((a, b) => a.x - b.x);
+                            const bot = pts.slice(2, 4).sort((a, b) => a.x - b.x);
+                            const res = isValidOmrQuad(top[0], top[1], bot[1], bot[0]);
+                            if (res && (!best || res.quadScore > best.quadScore)) best = res;
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+
+        // Sample Every Bubble via Projective Homography & Classify Student's Answers
+        function evaluateOmrBubbles(gray, w, h, corners, qCount, sensitivity) {
+            const layout = getOmrLayout(qCount);
+            const mapPt = computeHomography(corners.tl, corners.tr, corners.br, corners.bl);
+            const detected = {}; // { qIdx: choiceIdx }
+            const bubbleStats = []; // For AR drawing
+
+            const sampleCircleMean = (cx, cy, r) => {
+                let sum = 0, cnt = 0;
+                const r2 = r * r;
+                const xMin = Math.max(0, Math.floor(cx - r));
+                const xMax = Math.min(w - 1, Math.ceil(cx + r));
+                const yMin = Math.max(0, Math.floor(cy - r));
+                const yMax = Math.min(h - 1, Math.ceil(cy + r));
+                for (let py = yMin; py <= yMax; py++) {
+                    const dy = py - cy;
+                    const row = py * w;
+                    for (let px = xMin; px <= xMax; px++) {
+                        const dx = px - cx;
+                        if (dx * dx + dy * dy <= r2) {
+                            sum += gray[row + px];
+                            cnt++;
+                        }
+                    }
+                }
+                return cnt > 0 ? sum / cnt : 255;
+            };
+
+            layout.questions.forEach((q) => {
+                const scores = [];
+                const pts = [];
+
+                q.bubbles.forEach((b) => {
+                    const p = mapPt(b.u, b.v);
+                    const pEdge = mapPt(b.u + layout.bubbleRu, b.v);
+                    const pr = Math.max(2.5, Math.hypot(pEdge.x - p.x, pEdge.y - p.y));
+
+                    // Sample inner core (avoid printed border ring)
+                    const coreMean = sampleCircleMean(p.x, p.y, pr * 0.58);
+
+                    // Sample 4 diagonal white paper points outside the bubble for local background brightness
+                    const bgSamples = [];
+                    const bgDist = pr * 1.38;
+                    const diag = 0.7071 * bgDist;
+                    const offsets = [[-diag, -diag], [diag, -diag], [-diag, diag], [diag, diag]];
+                    offsets.forEach(([ox, oy]) => {
+                        const sx = Math.round(p.x + ox);
+                        const sy = Math.round(p.y + oy);
+                        if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
+                            bgSamples.push(gray[sy * w + sx]);
+                        }
+                    });
+                    bgSamples.sort((a, b) => a - b);
+                    const localPaper = bgSamples.length ? bgSamples[Math.floor(bgSamples.length * 0.75)] : 220;
+
+                    const fillScore = Math.max(0, (localPaper - coreMean) / Math.max(localPaper, 50));
+                    scores.push({ c: b.choiceIdx, fillScore });
+                    pts.push({ x: p.x, y: p.y, r: pr, fillScore, choiceIdx: b.choiceIdx });
+                });
+
+                const sorted = [...scores].sort((a, b) => b.fillScore - a.fillScore);
+                const best = sorted[0];
+                const second = sorted[1];
+
+                let picked = null;
+                if (best.fillScore >= sensitivity && (best.fillScore - second.fillScore >= 0.045 || best.fillScore >= sensitivity + 0.12)) {
+                    picked = best.c;
+                    detected[q.qIndex] = picked;
+                }
+
+                bubbleStats.push({ qIndex: q.qIndex, picked, pts });
+            });
+
+            return { detected, bubbleStats, layout };
+        }
+
+        // Draw AR Graded Overlay (Green Quad + Green Correct / Red Wrong Circles)
+        function drawOmrResultOverlay(ctx, corners, omrRes, examQuestions) {
+            // Draw Locked 4-Corner Quadrilateral
+            ctx.save();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(corners.tl.x, corners.tl.y);
+            ctx.lineTo(corners.tr.x, corners.tr.y);
+            ctx.lineTo(corners.br.x, corners.br.y);
+            ctx.lineTo(corners.bl.x, corners.bl.y);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Corner Dots
+            [corners.tl, corners.tr, corners.br, corners.bl].forEach(pt => {
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw Bubble Grading Circles
+            omrRes.bubbleStats.forEach(row => {
+                const qObj = examQuestions[row.qIndex];
+                if (!qObj) return; // Ignore extra bubbles beyond current exam length
+
+                row.pts.forEach(pt => {
+                    const isPicked = row.picked === pt.choiceIdx;
+                    const isCorrect = qObj.answer === pt.choiceIdx;
+
+                    if (isPicked && isCorrect) {
+                        ctx.strokeStyle = '#22c55e';
+                        ctx.fillStyle = 'rgba(34, 197, 94, 0.35)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r * 1.15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else if (isPicked && !isCorrect) {
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r * 1.15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else if (!isPicked && isCorrect) {
+                        // Show correct answer key ring in dashed emerald
+                        ctx.strokeStyle = '#10b981';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 3]);
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r * 1.15, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+                });
+            });
+            ctx.restore();
+        }
+
+        function getGuideRect(w, h) {
+            const gw = w * 0.84;
+            const gh = Math.min(h * 0.46, gw / 2.65);
+            const gx = (w - gw) / 2;
+            const gy = h * 0.42;
+            return { x: gx, y: gy, w: gw, h: gh };
+        }
+
+        function drawLiveGuideOverlay(arCanvas, w, h, corners, stabilityRatio) {
+            if (arCanvas.width !== w || arCanvas.height !== h) {
+                arCanvas.width = w;
+                arCanvas.height = h;
+            }
+            const ctx = arCanvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            const g = getGuideRect(w, h);
+            const locked = !!corners;
+            const color = locked ? '#22c55e' : '#f59e0b';
+
+            // Top-Right QR Guide Hint
+            const qrSize = Math.min(w, h) * 0.24;
+            const qrX = g.x + g.w - qrSize;
+            const qrY = Math.max(18, g.y - qrSize - 14);
+            ctx.save();
+            ctx.strokeStyle = currentScannedStudent ? '#22c55e' : 'rgba(255,255,255,0.65)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+            ctx.setLineDash([]);
+            ctx.fillStyle = currentScannedStudent ? 'rgba(34,197,94,0.85)' : 'rgba(15,23,42,0.75)';
+            ctx.fillRect(qrX, qrY - 18, qrSize, 18);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Sarabun, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(currentScannedStudent ? `✓ เลขที่ ${currentScannedStudent.no}` : 'QR นักเรียน', qrX + qrSize / 2, qrY - 5);
+
+            // OMR Main Guide Frame + 4 Corner Target Brackets
+            ctx.strokeStyle = locked ? 'rgba(34,197,94,0.4)' : 'rgba(255,255,255,0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(g.x, g.y, g.w, g.h);
+
+            const bLen = 22;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            const drawCorner = (x, y, dx, dy) => {
+                ctx.beginPath();
+                ctx.moveTo(x + dx * bLen, y);
+                ctx.lineTo(x, y);
+                ctx.lineTo(x, y + dy * bLen);
+                ctx.stroke();
+            };
+            drawCorner(g.x, g.y, 1, 1);
+            drawCorner(g.x + g.w, g.y, -1, 1);
+            drawCorner(g.x, g.y + g.h, 1, -1);
+            drawCorner(g.x + g.w, g.y + g.h, -1, -1);
+
+            // Draw real-time locked polygon if found
+            if (corners) {
+                ctx.strokeStyle = '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(corners.tl.x, corners.tl.y);
+                ctx.lineTo(corners.tr.x, corners.tr.y);
+                ctx.lineTo(corners.br.x, corners.br.y);
+                ctx.lineTo(corners.bl.x, corners.bl.y);
+                ctx.closePath();
+                ctx.stroke();
+
+                // Progress bar at bottom of guide
+                if (stabilityRatio > 0) {
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(g.x, g.y + g.h + 10, g.w, 8);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fillRect(g.x, g.y + g.h + 10, g.w * Math.min(1, stabilityRatio), 8);
+                }
+            }
+            ctx.restore();
+        }
+
         function setScanMode(mode) {
             currentScanMode = mode;
             const preBtn = document.getElementById('scan-mode-pre');
@@ -2085,29 +2712,40 @@ function doPost(e) {
         async function startCamera() {
             const video = document.getElementById('camera-video');
             const placeholder = document.getElementById('camera-placeholder');
-            const overlay = document.getElementById('camera-overlay');
+            const arCanvas = document.getElementById('camera-ar-canvas');
+            const snapCanvas = document.getElementById('omr-snapshot-canvas');
+            const statusPill = document.getElementById('omr-status-pill');
             const btnStart = document.getElementById('btn-start-camera');
             const btnStop = document.getElementById('btn-stop-camera');
+            const btnSnap = document.getElementById('btn-manual-snap');
 
             try {
                 cameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment' }
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
                 });
                 video.srcObject = cameraStream;
                 video.classList.remove('hidden');
                 placeholder.classList.add('hidden');
-                overlay.classList.remove('hidden');
+                snapCanvas.classList.add('hidden');
+                document.getElementById('btn-resume-live').classList.add('hidden');
+                arCanvas.classList.remove('hidden');
+                statusPill.classList.remove('hidden');
                 btnStart.classList.add('hidden');
                 btnStop.classList.remove('hidden');
+                btnSnap.classList.remove('hidden');
+
+                omrPausedForSnapshot = false;
+                omrStableFrames = 0;
+                omrLastAnswersSig = '';
 
                 video.onloadedmetadata = () => {
                     video.play();
                     scanQrFrame();
                 };
-                showToast('เปิดกล้องเรียบร้อย เล็งไปที่ QR Code บนกระดาษคำตอบได้เลย', 'info');
+                showToast('เปิดกล้อง Auto OMR แล้ว เล็งกรอบให้ตรงจุดดำ 4 มุมได้เลย', 'info');
             } catch (err) {
                 console.error('Camera Error:', err);
-                showToast('ไม่สามารถเปิดกล้องได้ (กรุณาอนุญาตสิทธิ์กล้อง หรือใช้ปุ่ม "จำลองสแกน")', 'error');
+                showToast('ไม่สามารถเปิดกล้องได้ (ใช้ปุ่ม "ถ่าย/อัปโหลดรูป" หรือ "ทดสอบ Auto OMR" แทนได้ครับ)', 'error');
             }
         }
 
@@ -2125,39 +2763,282 @@ function doPost(e) {
                 video.srcObject = null;
                 video.classList.add('hidden');
             }
-            document.getElementById('camera-placeholder')?.classList.remove('hidden');
-            document.getElementById('camera-overlay')?.classList.add('hidden');
+            document.getElementById('camera-ar-canvas')?.classList.add('hidden');
+            document.getElementById('omr-status-pill')?.classList.add('hidden');
+            if (document.getElementById('omr-snapshot-canvas')?.classList.contains('hidden')) {
+                document.getElementById('camera-placeholder')?.classList.remove('hidden');
+            }
             document.getElementById('btn-start-camera')?.classList.remove('hidden');
             document.getElementById('btn-stop-camera')?.classList.add('hidden');
+            document.getElementById('btn-manual-snap')?.classList.add('hidden');
+        }
+
+        function resumeLiveScanner() {
+            omrPausedForSnapshot = false;
+            omrStableFrames = 0;
+            omrLastAnswersSig = '';
+            omrLastAutoGradedStudentId = '';
+            document.getElementById('omr-snapshot-canvas').classList.add('hidden');
+            document.getElementById('btn-resume-live').classList.add('hidden');
+            if (cameraStream) {
+                document.getElementById('camera-ar-canvas').classList.remove('hidden');
+                document.getElementById('omr-status-pill').classList.remove('hidden');
+                document.getElementById('omr-status-text').textContent = 'พร้อมสแกนใบถัดไป — เล็งจุดดำ 4 มุมให้ตรงกรอบ';
+            } else {
+                document.getElementById('camera-placeholder').classList.remove('hidden');
+            }
+        }
+
+        function parseSmartExamQr(rawText) {
+            if (!rawText) return null;
+            const cleaned = rawText.trim();
+            if (cleaned.startsWith('SMARTEXAM:')) {
+                const parts = cleaned.split(':');
+                return {
+                    studentId: (parts[1] || '').trim(),
+                    qCount: parts[2] ? parseInt(parts[2], 10) : null
+                };
+            }
+            return { studentId: cleaned, qCount: null };
         }
 
         let lastScannedCode = '';
         let lastScanTime = 0;
 
-        function scanQrFrame() {
+        function scanQrFrame(timestamp = 0) {
             const video = document.getElementById('camera-video');
             const canvas = document.getElementById('camera-canvas');
+            const arCanvas = document.getElementById('camera-ar-canvas');
             if (!video || !cameraStream) return;
 
-            if (video.readyState === video.HAVE_ENOUGH_DATA) {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+            // Process at ~12 FPS for smooth mobile battery & CPU
+            if (!omrPausedForSnapshot && video.readyState === video.HAVE_ENOUGH_DATA && (timestamp - omrLastFrameTime) > 85) {
+                omrLastFrameTime = timestamp;
 
+                const targetW = 640;
+                const scale = targetW / video.videoWidth;
+                const targetH = Math.round(video.videoHeight * scale);
+                if (canvas.width !== targetW || canvas.height !== targetH) {
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                }
+
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(video, 0, 0, targetW, targetH);
+                const imgData = ctx.getImageData(0, 0, targetW, targetH);
+
+                // Step 1: Detect Student QR Code automatically
+                const code = jsQR(imgData.data, targetW, targetH, { inversionAttempts: 'dontInvert' });
                 if (code && code.data) {
                     const now = Date.now();
-                    if (code.data !== lastScannedCode || (now - lastScanTime) > 3000) {
+                    const parsed = parseSmartExamQr(code.data);
+                    if (parsed && parsed.studentId && (code.data !== lastScannedCode || (now - lastScanTime) > 2500)) {
                         lastScannedCode = code.data;
                         lastScanTime = now;
-                        const stId = code.data.replace('SMARTEXAM:', '').trim();
-                        loadStudentForGrading(stId);
+                        if (parsed.qCount && [5, 10, 15, 20].includes(parsed.qCount)) {
+                            currentSheetQCount = parsed.qCount;
+                            document.getElementById('scan-sheet-qcount').value = String(parsed.qCount);
+                        }
+                        if (!currentScannedStudent || currentScannedStudent.id !== parsed.studentId) {
+                            loadStudentForGrading(parsed.studentId);
+                        }
                     }
+                }
+
+                // Step 2: Detect 4 Corner OMR Fiducial Squares inside Guide Box
+                const guide = getGuideRect(targetW, targetH);
+                const { gray, sat } = buildGrayAndIntegral(imgData.data, targetW, targetH);
+                const corners = findOmrCornersGuided(gray, sat, targetW, targetH, guide);
+
+                const statusEl = document.getElementById('omr-status-text');
+                const lockBadge = document.getElementById('omr-lock-badge');
+
+                if (corners) {
+                    lockBadge.classList.remove('hidden');
+                    const qCount = currentSheetQCount || parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
+                    const sens = parseFloat(document.getElementById('omr-sensitivity').value) || 0.16;
+                    const omrRes = evaluateOmrBubbles(gray, targetW, targetH, corners, qCount, sens);
+                    const sig = JSON.stringify(omrRes.detected);
+
+                    if (sig === omrLastAnswersSig) {
+                        omrStableFrames++;
+                    } else {
+                        omrLastAnswersSig = sig;
+                        omrStableFrames = 1;
+                    }
+
+                    if (!currentScannedStudent) {
+                        statusEl.textContent = 'ล็อก 4 มุมแล้ว! ขยับให้เห็น QR Code มุมขวาบนเพื่อระบุชื่อนักเรียน';
+                    } else if (Date.now() < omrCooldownUntil && currentScannedStudent.id === omrLastAutoGradedStudentId) {
+                        statusEl.textContent = `ตรวจ ${currentScannedStudent.name} แล้ว — เปลี่ยนกระดาษใบถัดไปได้เลย`;
+                    } else {
+                        statusEl.textContent = `กำลังอ่านคำตอบ ${currentScannedStudent.name}... (${Math.min(omrStableFrames, 3)}/3)`;
+                    }
+
+                    drawLiveGuideOverlay(arCanvas, targetW, targetH, corners, omrStableFrames / 3);
+
+                    // Lock & Auto-Grade when stable for 3 consecutive frames!
+                    if (currentScannedStudent && omrStableFrames >= 3 && (Date.now() >= omrCooldownUntil || currentScannedStudent.id !== omrLastAutoGradedStudentId)) {
+                        applyAutoOmrResult(canvas, corners, omrRes, true);
+                    }
+                } else {
+                    lockBadge.classList.add('hidden');
+                    omrStableFrames = 0;
+                    omrLastAnswersSig = '';
+                    statusEl.textContent = currentScannedStudent
+                        ? `พบชื่อ ${currentScannedStudent.name} แล้ว — เล็งจุดดำ 4 มุมให้ตรงกรอบ`
+                        : 'เล็งให้เห็น QR Code และจุดดำ 4 มุมในกรอบ';
+                    drawLiveGuideOverlay(arCanvas, targetW, targetH, null, 0);
                 }
             }
             scanLoopId = requestAnimationFrame(scanQrFrame);
+        }
+
+        // Manual Snapshot Trigger while camera is active
+        function captureCurrentFrameOmr() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            if (!video || !cameraStream || video.readyState !== video.HAVE_ENOUGH_DATA) {
+                showToast('กล้องยังไม่พร้อมใช้งาน', 'warning');
+                return;
+            }
+            const targetW = 720;
+            const targetH = Math.round(video.videoHeight * (targetW / video.videoWidth));
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, targetW, targetH);
+            processStaticCanvasOmr(canvas, false);
+        }
+
+        // Handle Uploaded Photo / Native Camera Snapshot
+        function handleOmrPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('camera-canvas');
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    processStaticCanvasOmr(canvas, false);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // Process any Static Canvas (Uploaded Photo / Manual Capture / Demo Simulator)
+        function processStaticCanvasOmr(sourceCanvas, isDemo = false) {
+            const w = sourceCanvas.width;
+            const h = sourceCanvas.height;
+            const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+            const imgData = ctx.getImageData(0, 0, w, h);
+
+            // 1. Try QR detection first
+            const code = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+                const parsed = parseSmartExamQr(code.data);
+                if (parsed && parsed.qCount && [5, 10, 15, 20].includes(parsed.qCount)) {
+                    currentSheetQCount = parsed.qCount;
+                    document.getElementById('scan-sheet-qcount').value = String(parsed.qCount);
+                }
+                if (parsed && parsed.studentId) {
+                    loadStudentForGrading(parsed.studentId);
+                }
+            }
+
+            if (!currentScannedStudent) {
+                showToast('ไม่พบ QR Code นักเรียนในภาพ กรุณาเลือกชื่อนักเรียนด้านบนก่อนแล้วสแกนใหม่', 'warning');
+                return;
+            }
+
+            // 2. Full-Image 4-Corner Fiducial Detection
+            const { gray, sat } = buildGrayAndIntegral(imgData.data, w, h);
+            const corners = findOmrCornersFullImage(gray, sat, w, h);
+            if (!corners) {
+                showToast('ไม่พบจุดมาร์กเกอร์สีดำ 4 มุมบนกระดาษ กรุณาถ่ายให้เห็นกรอบคำตอบครบทั้ง 4 มุม', 'error');
+                return;
+            }
+
+            const qCount = currentSheetQCount || parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
+            const sens = parseFloat(document.getElementById('omr-sensitivity').value) || 0.16;
+            const omrRes = evaluateOmrBubbles(gray, w, h, corners, qCount, sens);
+
+            applyAutoOmrResult(sourceCanvas, corners, omrRes, !isDemo);
+        }
+
+        // Apply Detected OMR Answers, Show Graded AR Snapshot, and Auto-Save if Enabled
+        function applyAutoOmrResult(sourceCanvas, corners, omrRes, allowAutoSave) {
+            const qs = getSelectedScanQuestions();
+            if (qs.length === 0) {
+                showToast('กรุณาเลือกชุดข้อสอบที่มีคำถามก่อนตรวจ', 'warning');
+                return;
+            }
+
+            // Populate detected answers into grader
+            currentGraderAnswers = {};
+            qs.forEach((q, idx) => {
+                if (omrRes.detected[idx] !== undefined) {
+                    currentGraderAnswers[idx] = omrRes.detected[idx];
+                }
+            });
+            renderGraderBubbles();
+            const { score, total } = updateLiveScoreCount();
+
+            // Render Graded Snapshot with Green/Red AR Circles
+            const snapCanvas = document.getElementById('omr-snapshot-canvas');
+            snapCanvas.width = sourceCanvas.width;
+            snapCanvas.height = sourceCanvas.height;
+            const sCtx = snapCanvas.getContext('2d');
+            sCtx.drawImage(sourceCanvas, 0, 0);
+            drawOmrResultOverlay(sCtx, corners, omrRes, qs);
+
+            // Draw Score Banner directly on Snapshot
+            sCtx.save();
+            sCtx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            sCtx.fillRect(10, 10, snapCanvas.width - 20, 40);
+            sCtx.fillStyle = '#34d399';
+            sCtx.font = 'bold 18px Prompt, Sarabun, sans-serif';
+            sCtx.textAlign = 'left';
+            sCtx.fillText(`✓ ${currentScannedStudent.name}`, 22, 36);
+            sCtx.fillStyle = '#fbbf24';
+            sCtx.textAlign = 'right';
+            sCtx.fillText(`คะแนน ${score} / ${total}`, snapCanvas.width - 22, 36);
+            sCtx.restore();
+
+            snapCanvas.classList.remove('hidden');
+            document.getElementById('camera-placeholder').classList.add('hidden');
+            document.getElementById('camera-ar-canvas').classList.add('hidden');
+            document.getElementById('omr-status-pill').classList.add('hidden');
+            document.getElementById('btn-resume-live').classList.remove('hidden');
+
+            omrPausedForSnapshot = true;
+            omrLastAutoGradedStudentId = currentScannedStudent.id;
+            omrCooldownUntil = Date.now() + 3500;
+
+            playBeep(1046, 0.1);
+            setTimeout(() => playBeep(1396, 0.15), 110);
+
+            const autoSaveOn = document.getElementById('omr-auto-save')?.checked;
+            if (autoSaveOn && allowAutoSave) {
+                const stName = currentScannedStudent.name;
+                saveScannedScore(true); // Keep graded snapshot visible briefly
+                showToast(`ตรวจอัตโนมัติสำเร็จ! ${stName} ได้ ${score}/${total} คะแนน (ส่งขึ้นจอทีวีแล้ว)`, 'success');
+                if (cameraStream) {
+                    setTimeout(() => {
+                        if (omrPausedForSnapshot && cameraStream) resumeLiveScanner();
+                    }, 2600);
+                }
+            } else {
+                showToast(`อ่านกระดาษคำตอบอัตโนมัติสำเร็จ! ได้ ${score}/${total} คะแนน ตรวจสอบแล้วกดบันทึกได้เลย`, 'success');
+            }
         }
 
         function selectManualStudent() {
@@ -2166,24 +3047,113 @@ function doPost(e) {
                 showToast('กรุณาเลือกรายชื่อนักเรียน', 'warning');
                 return;
             }
+            currentSheetQCount = parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
             loadStudentForGrading(stId);
         }
 
+        // Realistic Auto-OMR Simulator: Generates an actual filled answer sheet image and runs REAL CV OMR on it!
         function simulateScanDemo() {
             if (appState.students.length === 0) {
                 showToast('ไม่มีรายชื่อนักเรียนในระบบ', 'warning');
                 return;
             }
-            const randomSt = appState.students[Math.floor(Math.random() * appState.students.length)];
-            loadStudentForGrading(randomSt.id);
-            // Randomly pre-fill simulated OMR answers
             const qs = getSelectedScanQuestions();
-            qs.forEach((q, idx) => {
-                // 75% chance correct for realistic demo
-                currentGraderAnswers[idx] = Math.random() < 0.75 ? q.answer : Math.floor(Math.random() * 4);
+            if (qs.length === 0) {
+                showToast('ไม่พบคำถามในชุดข้อสอบที่เลือก', 'warning');
+                return;
+            }
+
+            const randomSt = appState.students[Math.floor(Math.random() * appState.students.length)];
+            const sheetQCount = qs.length <= 5 ? 5 : (qs.length <= 10 ? 10 : (qs.length <= 15 ? 15 : 20));
+            currentSheetQCount = sheetQCount;
+            document.getElementById('scan-sheet-qcount').value = String(sheetQCount);
+            loadStudentForGrading(randomSt.id);
+
+            // Render a realistic slightly tilted photographed answer sheet onto canvas
+            const canvas = document.getElementById('camera-canvas');
+            const w = 720, h = 540;
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+
+            // Desk background
+            ctx.fillStyle = '#d6cfc2';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.save();
+            ctx.translate(w / 2, h / 2);
+            ctx.rotate((Math.random() - 0.5) * 0.05); // Slight realistic hand tilt
+            ctx.translate(-w / 2, -h / 2);
+
+            // White A5 sheet
+            ctx.fillStyle = '#fbfbf9';
+            ctx.shadowColor = 'rgba(0,0,0,0.25)';
+            ctx.shadowBlur = 16;
+            ctx.fillRect(42, 42, w - 84, h - 84);
+            ctx.shadowBlur = 0;
+
+            // Header text on simulated paper
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 16px Prompt, Sarabun, sans-serif';
+            ctx.fillText(`กระดาษคำตอบจำลอง (AUTO OMR) — ${randomSt.name}`, 65, 84);
+            ctx.font = '13px Sarabun, sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(`ชั้น ${randomSt.className}  เลขที่ ${randomSt.no}  รหัส ${randomSt.id}`, 65, 108);
+
+            // Draw the exact OMR Grid with 4 black fiducial squares
+            const layout = getOmrLayout(sheetQCount);
+            const ox = 60, oy = 145;
+            const scale = (w - 120) / OMR_SVG_W;
+
+            const half = OMR_FID.size / 2;
+            ctx.fillStyle = '#000000';
+            [OMR_FID.tl, OMR_FID.tr, OMR_FID.bl, OMR_FID.br].forEach(p => {
+                ctx.fillRect(ox + (p.x - half) * scale, oy + (p.y - half) * scale, OMR_FID.size * scale, OMR_FID.size * scale);
             });
-            renderGraderBubbles();
-            showToast(`จำลองสแกนกระดาษคำตอบของ ${randomSt.name} สำเร็จ!`, 'info');
+
+            // Draw questions & fill simulated pencil marks
+            layout.questions.forEach((q, idx) => {
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 13px Sarabun, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${q.qNumber}.`, ox + q.numX * scale, oy + (q.y + 4) * scale);
+
+                // Pick a simulated student mark (75% chance correct)
+                const simMark = idx < qs.length
+                    ? (Math.random() < 0.75 ? qs[idx].answer : Math.floor(Math.random() * 4))
+                    : -1;
+
+                q.bubbles.forEach(b => {
+                    const bx = ox + b.x * scale;
+                    const by = oy + b.y * scale;
+                    const br = layout.bubbleR * scale;
+
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.lineWidth = 1.6;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Sarabun, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(b.label, bx, by + 3.5);
+
+                    // Fill dark 2B pencil mark
+                    if (b.choiceIdx === simMark) {
+                        ctx.beginPath();
+                        ctx.arc(bx, by, br * 0.82, 0, Math.PI * 2);
+                        ctx.fillStyle = '#262626';
+                        ctx.fill();
+                    }
+                });
+            });
+            ctx.restore();
+
+            // Run the REAL OMR computer vision engine on the simulated sheet!
+            processStaticCanvasOmr(canvas, false);
         }
 
         function loadStudentForGrading(studentId) {
@@ -2276,7 +3246,7 @@ function doPost(e) {
             return { score, total: qs.length };
         }
 
-        async function saveScannedScore() {
+        async function saveScannedScore(keepSnapshot = false) {
             if (!currentScannedStudent) return;
             const examKey = document.getElementById('scan-exam-select').value;
             const { score, total } = updateLiveScoreCount();
@@ -2298,7 +3268,7 @@ function doPost(e) {
                 time: new Date().toISOString()
             };
             saveState();
-            playBeep(1318, 0.18);
+            if (!keepSnapshot) playBeep(1318, 0.18);
 
             // Broadcast to TV Screen (same tab & other tabs via BroadcastChannel)
             const broadcastPayload = {
@@ -2319,9 +3289,9 @@ function doPost(e) {
             // If connected to a Host TV/PC via Phone Connection, send directly to TV/PC
             if (clientConn && clientConn.open) {
                 clientConn.send(broadcastPayload);
-                showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว!`);
+                if (!keepSnapshot) showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว!`);
             } else if (isLocalPreviewConnected) {
-                showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว! (โหมดทดสอบ)`);
+                if (!keepSnapshot) showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว! (โหมดทดสอบ)`);
             } else {
                 // Standalone mode: sync directly to Google Sheets from this device
                 if (appState.googleSheetUrl) {
@@ -2336,14 +3306,17 @@ function doPost(e) {
                         total
                     });
                 }
-                showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) เรียบร้อยแล้ว!`);
+                if (!keepSnapshot) showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) เรียบร้อยแล้ว!`);
             }
 
-            // Reset for next student
-            currentScannedStudent = null;
-            currentGraderAnswers = {};
-            document.getElementById('scanned-student-panel').classList.add('hidden');
-            document.getElementById('scanned-student-empty').classList.remove('hidden');
+            // Reset for next student when manually saving
+            if (!keepSnapshot) {
+                currentScannedStudent = null;
+                currentGraderAnswers = {};
+                document.getElementById('scanned-student-panel').classList.add('hidden');
+                document.getElementById('scanned-student-empty').classList.remove('hidden');
+                if (omrPausedForSnapshot) resumeLiveScanner();
+            }
         }
 
         // =========================================================================
@@ -2370,6 +3343,7 @@ function doPost(e) {
         function renderTvQuestion() {
             const emptyEl = document.getElementById('tv-empty-state');
             const contentEl = document.getElementById('tv-question-content');
+            const keyBtn = document.getElementById('tv-key-btn');
 
             if (tvExamQuestions.length === 0) {
                 emptyEl.classList.remove('hidden');
@@ -2385,43 +3359,60 @@ function doPost(e) {
             document.getElementById('tv-q-meta').textContent = `${q.subject} • ${q.strand} • ${q.grade}`;
             document.getElementById('tv-q-text').textContent = q.text;
 
+            if (keyBtn) {
+                keyBtn.className = tvShowAnswer
+                    ? 'px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-white'
+                    : 'px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium flex items-center gap-1.5';
+                keyBtn.innerHTML = tvShowAnswer
+                    ? '<i class="fa-solid fa-eye-slash"></i> ซ่อนเฉลย'
+                    : '<i class="fa-solid fa-eye"></i> เฉลย';
+            }
+
             const choiceColors = [
-                'from-indigo-600/30 to-indigo-900/40 border-indigo-500/40',
-                'from-sky-600/30 to-sky-900/40 border-sky-500/40',
-                'from-amber-600/30 to-amber-900/40 border-amber-500/40',
-                'from-fuchsia-600/30 to-fuchsia-900/40 border-fuchsia-500/40'
+                'from-indigo-600/20 to-indigo-900/30 border-indigo-500/40',
+                'from-sky-600/20 to-sky-900/30 border-sky-500/40',
+                'from-amber-600/20 to-amber-900/30 border-amber-500/40',
+                'from-violet-600/20 to-violet-900/30 border-violet-500/40'
             ];
 
-            document.getElementById('tv-choices-grid').innerHTML = q.choices.map((c, idx) => {
-                const isCorrect = tvShowAnswer && q.answer === idx;
+            document.getElementById('tv-choices-grid').innerHTML = q.choices.map((ch, cIdx) => {
+                const isCorrect = tvShowAnswer && cIdx === q.answer;
                 const boxStyle = isCorrect
-                    ? 'bg-emerald-600 border-emerald-300 ring-4 ring-emerald-400/40 scale-[1.02]'
-                    : `bg-gradient-to-br ${choiceColors[idx]}`;
-
+                    ? 'bg-emerald-600/30 border-emerald-400 ring-2 ring-emerald-400 scale-[1.01]'
+                    : `bg-gradient-to-br ${choiceColors[cIdx]} hover:brightness-110`;
+                const badgeStyle = isCorrect
+                    ? 'bg-emerald-400 text-slate-950'
+                    : 'bg-white/15 text-white';
                 return `
                     <div class="p-5 sm:p-6 rounded-2xl border-2 transition-all flex items-center gap-4 ${boxStyle}">
-                        <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/15 flex items-center justify-center font-display text-2xl sm:text-3xl font-bold flex-shrink-0">
-                            ${CHOICE_LABELS[idx]}
+                        <span class="w-12 h-12 rounded-xl flex items-center justify-center font-display font-bold text-2xl flex-shrink-0 ${badgeStyle}">
+                            ${CHOICE_LABELS[cIdx]}
                         </span>
-                        <span class="font-display text-xl sm:text-2xl lg:text-3xl font-medium leading-snug">${c}</span>
-                        ${isCorrect ? '<i class="fa-solid fa-circle-check text-3xl text-amber-300 ml-auto"></i>' : ''}
+                        <span class="font-display text-xl sm:text-2xl lg:text-3xl font-medium text-white leading-snug flex-1">${ch}</span>
+                        ${isCorrect ? '<i class="fa-solid fa-circle-check text-3xl text-emerald-400 flex-shrink-0"></i>' : ''}
                     </div>
                 `;
             }).join('');
         }
 
-        function prevTvQuestion() {
-            if (tvExamQuestions.length === 0) return;
-            tvCurrentIndex = (tvCurrentIndex - 1 + tvExamQuestions.length) % tvExamQuestions.length;
-            tvShowAnswer = false;
-            renderTvQuestion();
-        }
-
         function nextTvQuestion() {
             if (tvExamQuestions.length === 0) return;
-            tvCurrentIndex = (tvCurrentIndex + 1) % tvExamQuestions.length;
-            tvShowAnswer = false;
-            renderTvQuestion();
+            if (tvCurrentIndex < tvExamQuestions.length - 1) {
+                tvCurrentIndex++;
+                tvShowAnswer = false;
+                renderTvQuestion();
+            } else {
+                showToast('แสดงครบทุกข้อแล้ว', 'info');
+            }
+        }
+
+        function prevTvQuestion() {
+            if (tvExamQuestions.length === 0) return;
+            if (tvCurrentIndex > 0) {
+                tvCurrentIndex--;
+                tvShowAnswer = false;
+                renderTvQuestion();
+            }
         }
 
         function toggleTvAnswerKey() {
@@ -2436,16 +3427,17 @@ function doPost(e) {
                 tvTimerInterval = null;
                 btn.textContent = 'เริ่ม';
             } else {
+                if (tvTimerSeconds <= 0) tvTimerSeconds = 60;
                 btn.textContent = 'หยุด';
                 tvTimerInterval = setInterval(() => {
-                    if (tvTimerSeconds > 0) {
-                        tvTimerSeconds--;
-                        updateTvTimerDisplay();
-                    } else {
+                    tvTimerSeconds--;
+                    updateTvTimerDisplay();
+                    if (tvTimerSeconds <= 0) {
                         clearInterval(tvTimerInterval);
                         tvTimerInterval = null;
                         btn.textContent = 'เริ่ม';
-                        playBeep(660, 0.4);
+                        playBeep(660, 0.35);
+                        showToast('หมดเวลาทำข้อสอบข้อนี้แล้ว!', 'warning');
                     }
                 }, 1000);
             }
