@@ -86,7 +86,7 @@
         }
 
         /* =========================================================
-           PRINT STYLES: 2 Students per 1 A4 Landscape Sheet (2x A5)
+           PRINT STYLES: 2 Students per 1 A4 Portrait Sheet (Top/Bottom)
            ========================================================= */
         #print-area {
             display: none;
@@ -94,8 +94,13 @@
 
         @media print {
             @page {
-                size: A4 landscape;
+                size: A4 portrait;
                 margin: 6mm;
+            }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
             }
             body * {
                 visibility: hidden;
@@ -112,10 +117,11 @@
                 background: white;
             }
             .a4-page {
-                width: 285mm;
-                height: 196mm;
+                width: 196mm;
+                height: 282mm;
+                margin: 0 auto;
                 display: flex;
-                flex-direction: row;
+                flex-direction: column;
                 justify-content: space-between;
                 align-items: stretch;
                 page-break-after: always;
@@ -127,22 +133,24 @@
                 break-after: auto;
             }
             .student-sheet {
-                width: 48.5%;
-                height: 100%;
+                width: 100%;
+                height: 136mm;
                 border: 1.5px solid #1e293b;
                 border-radius: 6px;
-                padding: 5mm;
+                padding: 4.5mm 6mm;
                 box-sizing: border-box;
                 display: flex;
                 flex-direction: column;
+                justify-content: space-between;
                 position: relative;
                 background: #ffffff;
             }
             .cut-line {
-                width: 0;
-                border-left: 1.5px dashed #94a3b8;
-                height: 100%;
+                width: 100%;
+                height: 0;
+                border-top: 1.5px dashed #94a3b8;
                 position: relative;
+                margin: 2mm 0;
             }
             .bubble-circle {
                 width: 18px;
@@ -157,8 +165,8 @@
                 color: #334155;
             }
             .fiducial {
-                width: 12px;
-                height: 12px;
+                width: 11px;
+                height: 11px;
                 background: #000000 !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
@@ -434,11 +442,11 @@
                         </div>
                     </div>
                     <button onclick="printAnswerSheets()" class="w-full lg:w-auto px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 whitespace-nowrap">
-                        <i class="fa-solid fa-print text-lg"></i> พิมพ์กระดาษคำตอบ (A4 แนวนอน 2 คน/แผ่น)
+                        <i class="fa-solid fa-print text-lg"></i> พิมพ์กระดาษคำตอบ (A4 แนวตั้ง 2 คน/แผ่น)
                     </button>
                 </div>
                 <p class="text-xs text-indigo-200 mt-3 flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-info"></i> แนะนำ: เมื่อหน้าต่างพิมพ์เปิดขึ้น ให้ตรวจสอบว่าตั้งค่าเป็น <strong>แนวนอน (Landscape)</strong> และขนาดกระดาษ <strong>A4</strong> ระบบจะจัดเรียงนักเรียน 2 คนต่อ 1 แผ่นพร้อมเส้นประสำหรับตัดแบ่งอัตโนมัติ
+                    <i class="fa-solid fa-circle-info"></i> แนะนำ: เมื่อหน้าต่างพิมพ์เปิดขึ้น ให้ตรวจสอบว่าตั้งค่าเป็น <strong>แนวตั้ง (Portrait)</strong> ขนาดกระดาษ <strong>A4</strong> และ Scale เป็น <strong>Default (100%)</strong> ระบบจะจัดเรียงนักเรียน 2 คนต่อ 1 แผ่น (บน-ล่าง) พร้อมเส้นประสำหรับตัดแบ่งอัตโนมัติ
                 </p>
             </div>
 
@@ -1746,6 +1754,11 @@
             const filterClass = document.getElementById('print-class-select').value;
             const examTitle = document.getElementById('print-exam-select').value || 'แบบทดสอบวัดผลก่อน-หลังเรียน';
             const qCount = parseInt(document.getElementById('print-qcount-select').value, 10) || 10;
+        // Generate 2 Students per 1 A4 Portrait Page (Top & Bottom) & Trigger Print
+        function printAnswerSheets() {
+            const filterClass = document.getElementById('print-class-select').value;
+            const examTitle = document.getElementById('print-exam-select').value || 'แบบทดสอบวัดผลก่อน-หลังเรียน';
+            const qCount = parseInt(document.getElementById('print-qcount-select').value, 10) || 10;
 
             const studentsToPrint = appState.students
                 .filter(s => filterClass === 'ALL' || s.className === filterClass)
@@ -1759,7 +1772,7 @@
             const printArea = document.getElementById('print-area');
             printArea.innerHTML = '';
 
-            // Group students into pairs (2 per A4 sheet)
+            // Group students into pairs (2 per A4 Portrait sheet: Top & Bottom)
             for (let i = 0; i < studentsToPrint.length; i += 2) {
                 const pair = [studentsToPrint[i], studentsToPrint[i + 1]];
                 const pageDiv = document.createElement('div');
@@ -1773,9 +1786,10 @@
                     }
 
                     if (!st) {
-                        // Empty half if odd number of students
+                        // Empty bottom half if odd number of students
                         const emptyHalf = document.createElement('div');
-                        emptyHalf.style.width = '48.5%';
+                        emptyHalf.style.width = '100%';
+                        emptyHalf.style.height = '136mm';
                         pageDiv.appendChild(emptyHalf);
                         return;
                     }
@@ -1783,16 +1797,14 @@
                     const sheet = document.createElement('div');
                     sheet.className = 'student-sheet';
 
-                    // Generate OMR Bubble rows (Split into 2 columns if > 10 questions)
-                    let bubblesHtml = '';
-                    const halfQ = Math.ceil(qCount / 2);
+                    // Generate OMR Bubble columns (5 questions per column to fit A5 landscape height cleanly)
                     const renderColumn = (start, end) => {
-                        let col = '<div style="flex:1; display:flex; flex-direction:column; gap:7px;">';
+                        let col = '<div style="flex:1; display:flex; flex-direction:column; gap:5px; align-items:center;">';
                         for (let q = start; q <= end; q++) {
                             col += `
-                                <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+                                <div style="display:flex; align-items:center; gap:5px; font-size:11.5px;">
                                     <span style="width:20px; text-align:right; font-weight:700;">${q}.</span>
-                                    <div style="display:flex; gap:8px;">
+                                    <div style="display:flex; gap:6px;">
                                         <span class="bubble-circle">ก</span>
                                         <span class="bubble-circle">ข</span>
                                         <span class="bubble-circle">ค</span>
@@ -1804,62 +1816,58 @@
                         return col;
                     };
 
-                    if (qCount <= 10) {
-                        bubblesHtml = `<div style="display:flex; gap:16px; margin-top:8px;">${renderColumn(1, 5)}${renderColumn(6, qCount)}</div>`;
-                    } else {
-                        bubblesHtml = `<div style="display:flex; gap:16px; margin-top:8px;">${renderColumn(1, halfQ)}${renderColumn(halfQ + 1, qCount)}</div>`;
+                    let colsHtml = '';
+                    const perCol = 5;
+                    for (let start = 1; start <= qCount; start += perCol) {
+                        const end = Math.min(start + perCol - 1, qCount);
+                        colsHtml += renderColumn(start, end);
                     }
+                    const bubblesHtml = `<div style="display:flex; justify-content:space-around; align-items:flex-start; gap:10px; width:100%;">${colsHtml}</div>`;
 
                     const barcodeId = `bc-${st.id}-${i}-${pairIdx}`;
                     const qrId = `qr-${st.id}-${i}-${pairIdx}`;
 
                     sheet.innerHTML = `
                         <!-- Fiducial Corner Markers -->
-                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
                             <div class="fiducial"></div>
                             <div style="font-size:10px; color:#64748b; font-weight:600;">กระดาษคำตอบเฉพาะบุคคล • SMART EXAM</div>
                             <div class="fiducial"></div>
                         </div>
 
                         <!-- Header Info + QR Code -->
-                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:1.5px solid #cbd5e1; padding-bottom:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1.5px solid #cbd5e1; padding-bottom:4px;">
                             <div style="flex:1;">
                                 <div style="font-family:'Prompt',sans-serif; font-size:13px; font-weight:700; color:#0f172a; line-height:1.25;">${examTitle}</div>
-                                <div style="margin-top:4px; font-size:12px; line-height:1.5;">
-                                    <div><strong>ชื่อ-สกุล:</strong> ${st.name}</div>
-                                    <div><strong>ชั้น:</strong> ${st.className} &nbsp;&nbsp; <strong>เลขที่:</strong> ${st.no} &nbsp;&nbsp; <strong>รหัส:</strong> ${st.id}</div>
+                                <div style="margin-top:3px; font-size:12px; line-height:1.45;">
+                                    <strong>ชื่อ-สกุล:</strong> ${st.name} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>ชั้น:</strong> ${st.className} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>เลขที่:</strong> ${st.no} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>รหัส:</strong> ${st.id}
                                 </div>
-                                <div style="margin-top:4px; display:flex; gap:12px; font-size:11px; font-weight:600;">
-                                    <span>&#9744; ก่อนเรียน (Pre-test)</span>
-                                    <span>&#9744; หลังเรียน (Post-test)</span>
+                                <div style="margin-top:2px; display:flex; align-items:center; gap:16px; font-size:11px;">
+                                    <span style="font-weight:600;">&#9744; ก่อนเรียน (Pre-test) &nbsp;&nbsp; &#9744; หลังเรียน (Post-test)</span>
+                                    <span style="color:#475569; font-size:10px;">* ระบายทึบลงในวงกลมเพียงข้อเดียว (ห้ามขีดทับบาร์โค้ด)</span>
                                 </div>
                             </div>
-                            <div id="${qrId}" style="width:68px; height:68px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; flex-shrink:0;"></div>
-                        </div>
-
-                        <!-- Instruction -->
-                        <div style="font-size:10px; color:#475569; margin-top:5px;">
-                            <strong>คำชี้แจง:</strong> ใช้ปากกาหรือดินสอระบายทึบลงในวงกลมตัวเลือกที่ถูกต้องเพียงข้อเดียว (ห้ามขีดเขียนทับบาร์โค้ด)
+                            <div id="${qrId}" style="width:62px; height:62px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"></div>
                         </div>
 
                         <!-- OMR Bubbles Area -->
-                        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:4px 6px; border:1px solid #e2e8f0; border-radius:6px; margin-top:6px;">
+                        <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:6px 8px; border:1px solid #e2e8f0; border-radius:6px; margin:5px 0;">
                             ${bubblesHtml}
                         </div>
 
                         <!-- Footer: 1D Barcode + Score Box -->
-                        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1;">
-                            <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px; border-top:1px dashed #cbd5e1;">
+                            <div style="display:flex; align-items:center; gap:10px;">
                                 <svg id="${barcodeId}"></svg>
                             </div>
-                            <div style="border:1.5px solid #1e293b; border-radius:6px; padding:4px 10px; text-align:center;">
+                            <div style="border:1.5px solid #1e293b; border-radius:6px; padding:3px 14px; text-align:center;">
                                 <div style="font-size:9px; font-weight:600;">คะแนนที่ได้</div>
-                                <div style="font-size:14px; font-weight:700; margin-top:2px;">_____ / ${qCount}</div>
+                                <div style="font-size:14px; font-weight:700;">_____ / ${qCount}</div>
                             </div>
                         </div>
 
                         <!-- Bottom Fiducials -->
-                        <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                        <div style="display:flex; justify-content:space-between; margin-top:2px;">
                             <div class="fiducial"></div>
                             <div class="fiducial"></div>
                         </div>
@@ -1872,8 +1880,8 @@
                         try {
                             JsBarcode(`#${barcodeId}`, st.id, {
                                 format: 'CODE128',
-                                width: 1.4,
-                                height: 28,
+                                width: 1.5,
+                                height: 24,
                                 fontSize: 10,
                                 margin: 0,
                                 displayValue: true
@@ -1885,8 +1893,8 @@
                             if (qrEl) {
                                 new QRCode(qrEl, {
                                     text: `SMARTEXAM:${st.id}`,
-                                    width: 62,
-                                    height: 62,
+                                    width: 56,
+                                    height: 56,
                                     correctLevel: QRCode.CorrectLevel.M
                                 });
                             }
@@ -1897,7 +1905,7 @@
                 printArea.appendChild(pageDiv);
             }
 
-            showToast(`กำลังเตรียมกระดาษคำตอบ ${studentsToPrint.length} คน (${Math.ceil(studentsToPrint.length / 2)} แผ่น A4)...`, 'info');
+            showToast(`กำลังเตรียมกระดาษคำตอบ ${studentsToPrint.length} คน (${Math.ceil(studentsToPrint.length / 2)} แผ่น A4 แนวตั้ง)...`, 'info');
             setTimeout(() => {
                 window.print();
             }, 450);
