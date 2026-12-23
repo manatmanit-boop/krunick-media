@@ -1749,11 +1749,6 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // Generate 2 Students per 1 A4 Landscape Page & Trigger Print
-        function printAnswerSheets() {
-            const filterClass = document.getElementById('print-class-select').value;
-            const examTitle = document.getElementById('print-exam-select').value || 'แบบทดสอบวัดผลก่อน-หลังเรียน';
-            const qCount = parseInt(document.getElementById('print-qcount-select').value, 10) || 10;
         // Generate 2 Students per 1 A4 Portrait Page (Top & Bottom) & Trigger Print
         function printAnswerSheets() {
             const filterClass = document.getElementById('print-class-select').value;
