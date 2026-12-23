@@ -21,6 +21,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- PeerJS for Real-time Phone to PC/TV Connection -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -212,6 +214,12 @@
 
                 <!-- Quick Actions -->
                 <div class="flex items-center gap-2">
+                    <button onclick="openPhoneConnectModal()" id="btn-connect-phone-header" class="px-3 py-2 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 border border-indigo-200" title="เชื่อมต่อโทรศัพท์มือถือกับหน้าจอทีวี">
+                        <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span class="hidden sm:inline">เชื่อมมือถือ</span>
+                        <span id="header-conn-count" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-600 text-white font-bold">0</span>
+                    </button>
                     <button onclick="openGoogleSheetModal()" class="p-2.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 border border-emerald-200" title="ตั้งค่าเชื่อมต่อ Google Sheets">
                         <i class="fa-solid fa-table"></i>
                         <span class="hidden lg:inline">Google Sheet</span>
@@ -475,6 +483,58 @@
              TAB 4: MOBILE SCANNER & GRADER (สแกนตรวจข้อสอบ)
              ========================================================= -->
         <section id="tab-scanner" class="tab-section hidden space-y-6">
+            <!-- Phone-to-TV Connection Bar -->
+            <div id="mobile-tv-connect-bar" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-4 rounded-2xl shadow-md border border-indigo-800/60">
+                <!-- Disconnected State -->
+                <div id="mobile-conn-disconnected" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 flex-shrink-0">
+                            <i class="fa-solid fa-link text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm sm:text-base">เชื่อมต่อกับหน้าจอทีวี / คอมพิวเตอร์</h3>
+                            <p class="text-xs text-indigo-200">กรอกรหัสห้อง 6 หลักจากหน้าจอทีวี เพื่อส่งคะแนนขึ้นจอแบบเรียลไทม์</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="mobile-room-input" maxlength="6" placeholder="รหัส 6 หลัก" class="w-32 px-3 py-2 bg-white/10 border border-white/20 rounded-xl text-sm font-mono font-bold text-center tracking-widest text-white placeholder-indigo-300 outline-none focus:bg-white/20">
+                        <button onclick="connectToTvRoom()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm rounded-xl transition whitespace-nowrap">
+                            เชื่อมต่อ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Connected State + Mini TV Remote -->
+                <div id="mobile-conn-connected" class="hidden flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                            <i class="fa-solid fa-wifi text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">เชื่อมต่อหน้าจอทีวีแล้ว (ห้อง <span id="mobile-connected-room" class="font-mono"></span>)</h3>
+                            </div>
+                            <p class="text-xs text-slate-300">ซิงค์ข้อสอบและรายชื่อแล้ว • คะแนนที่บันทึกจะเด้งขึ้นจอทีวีทันที</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="sendTvRemote('prev')" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium transition flex items-center gap-1" title="คุมจอทีวี: ข้อก่อนหน้า">
+                            <i class="fa-solid fa-chevron-left"></i> ข้อก่อนหน้า
+                        </button>
+                        <button onclick="sendTvRemote('next')" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium transition flex items-center gap-1" title="คุมจอทีวี: ข้อถัดไป">
+                            ข้อถัดไป <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button onclick="sendTvRemote('toggleKey')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 rounded-lg text-xs font-medium transition flex items-center gap-1" title="คุมจอทีวี: แสดง/ซ่อนเฉลย">
+                            <i class="fa-solid fa-eye"></i> เฉลย
+                        </button>
+                        <button onclick="disconnectFromTv()" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 rounded-lg text-xs font-medium transition">
+                            ตัดการเชื่อมต่อ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Setup Bar -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -646,6 +706,9 @@
                         </div>
                         <button onclick="toggleTvAnswerKey()" id="tv-key-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium flex items-center gap-1.5">
                             <i class="fa-solid fa-eye"></i> เฉลย
+                        </button>
+                        <button onclick="openPhoneConnectModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                            <i class="fa-solid fa-qrcode"></i> เชื่อมมือถือ <span id="tv-conn-badge" class="hidden bg-white text-emerald-700 px-1.5 rounded-full font-bold">0</span>
                         </button>
                         <button onclick="toggleTvFullscreen()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-medium flex items-center gap-1.5">
                             <i class="fa-solid fa-expand"></i> เต็มจอทีวี
@@ -902,6 +965,56 @@ function doPost(e) {
         </div>
     </div>
 
+    <!-- Modal 5: Connect Mobile Phone to TV/PC (Host QR Code Modal) -->
+    <div id="modal-phone-connect" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-display font-bold text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-mobile-screen-button"></i> เชื่อมต่อโทรศัพท์มือถือครู
+                    </h3>
+                    <p class="text-xs text-indigo-100">ใช้มือถือสแกน QR Code นี้เพื่อเชื่อมต่อกับหน้าจอทีวีทันที</p>
+                </div>
+                <button onclick="closeModal('modal-phone-connect')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 text-center space-y-4">
+                <!-- QR Code Box -->
+                <div class="flex flex-col items-center justify-center">
+                    <div id="host-qr-container" class="p-3 bg-white border-2 border-indigo-100 rounded-2xl shadow-inner min-h-[206px] min-w-[206px] flex items-center justify-center">
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังสร้างรหัสห้อง...</span>
+                    </div>
+                </div>
+
+                <!-- Room Code Display -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <p class="text-xs text-slate-500">หรือเปิดเว็บนี้บนมือถือ แล้วกรอกรหัสห้อง:</p>
+                    <div class="flex items-center justify-center gap-3 mt-1">
+                        <span id="host-room-code" class="font-mono text-3xl font-extrabold tracking-widest text-indigo-700">------</span>
+                        <button onclick="copyConnectLink()" class="px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg text-xs font-semibold transition" title="คัดลอกลิงก์เชื่อมต่อ">
+                            <i class="fa-regular fa-copy mr-1"></i> คัดลอกลิงก์
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Connection Status -->
+                <div class="flex items-center justify-between text-xs px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700">
+                    <span class="flex items-center gap-2 font-medium">
+                        <span id="modal-host-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span id="modal-host-status-text">กำลังเปิดห้องรอเชื่อมต่อ...</span>
+                    </span>
+                    <span class="font-bold text-indigo-700">มือถือเชื่อมต่อ: <span id="modal-connected-count">0</span> เครื่อง</span>
+                </div>
+
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    เมื่อเชื่อมต่อสำเร็จ รายชื่อนักเรียนและคลังข้อสอบจะถูกส่งไปที่มือถืออัตโนมัติ คะแนนที่ครูสแกนจากมือถือจะเด้งขึ้นหน้าจอทีวีและบันทึกลง Google Sheets ทันที
+                </p>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -938,6 +1051,15 @@ function doPost(e) {
         let tvTimerSeconds = 60;
         let tvTimerInterval = null;
         let tvRecentScores = [];
+
+        // Real-time Phone-to-TV Connection State (PeerJS WebRTC)
+        const PEER_PREFIX = 'smartexam-room-';
+        let hostPeer = null;
+        let hostRoomCode = '';
+        let hostConnections = []; // Array of connected mobile DataConnections
+        let clientPeer = null;
+        let clientConn = null;
+        let connectedTvRoomCode = '';
 
         // Initialize Default Data if empty
         function initData() {
@@ -2168,9 +2290,12 @@ function doPost(e) {
             // Broadcast to TV Screen (same tab & other tabs via BroadcastChannel)
             const broadcastPayload = {
                 type: 'NEW_SCORE',
+                studentId: currentScannedStudent.id,
                 studentName: currentScannedStudent.name,
                 studentNo: currentScannedStudent.no,
                 studentClass: currentScannedStudent.className,
+                examKey,
+                modeKey: currentScanMode,
                 mode: currentScanMode === 'pre' ? 'ก่อนเรียน (Pre)' : 'หลังเรียน (Post)',
                 score,
                 total
@@ -2178,21 +2303,26 @@ function doPost(e) {
             handleLiveScoreBroadcast(broadcastPayload);
             if (bc) bc.postMessage(broadcastPayload);
 
-            // Auto-sync to Google Sheets if configured
-            if (appState.googleSheetUrl) {
-                sendToGoogleSheet({
-                    studentId: currentScannedStudent.id,
-                    studentNo: currentScannedStudent.no,
-                    studentName: currentScannedStudent.name,
-                    studentClass: currentScannedStudent.className,
-                    examKey,
-                    mode: broadcastPayload.mode,
-                    score,
-                    total
-                });
+            // If connected to a Host TV/PC via Phone Connection, send directly to TV/PC
+            if (clientConn && clientConn.open) {
+                clientConn.send(broadcastPayload);
+                showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว!`);
+            } else {
+                // Standalone mode: sync directly to Google Sheets from this device
+                if (appState.googleSheetUrl) {
+                    sendToGoogleSheet({
+                        studentId: currentScannedStudent.id,
+                        studentNo: currentScannedStudent.no,
+                        studentName: currentScannedStudent.name,
+                        studentClass: currentScannedStudent.className,
+                        examKey,
+                        mode: broadcastPayload.mode,
+                        score,
+                        total
+                    });
+                }
+                showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) เรียบร้อยแล้ว!`);
             }
-
-            showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) และส่งขึ้นจอทีวีแล้ว!`);
 
             // Reset for next student
             currentScannedStudent = null;
@@ -2378,12 +2508,291 @@ function doPost(e) {
         });
 
         // =========================================================================
-        // 8. BOOTSTRAP APPLICATION
+        // 8. REAL-TIME PHONE-TO-TV CONNECTION (PeerJS WebRTC)
+        // =========================================================================
+        function updateConnectionUI() {
+            const count = hostConnections.filter(c => c.open).length;
+            const headerDot = document.getElementById('header-conn-dot');
+            const headerCount = document.getElementById('header-conn-count');
+            const tvBadge = document.getElementById('tv-conn-badge');
+            const modalCount = document.getElementById('modal-connected-count');
+
+            if (count > 0 || (clientConn && clientConn.open)) {
+                headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+            } else if (hostPeer && !hostPeer.destroyed) {
+                headerDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            } else {
+                headerDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+            }
+
+            if (count > 0) {
+                headerCount.textContent = count;
+                headerCount.classList.remove('hidden');
+                if (tvBadge) {
+                    tvBadge.textContent = count;
+                    tvBadge.classList.remove('hidden');
+                }
+            } else {
+                headerCount.classList.add('hidden');
+                if (tvBadge) tvBadge.classList.add('hidden');
+            }
+            if (modalCount) modalCount.textContent = count;
+
+            // Update Mobile Scanner Connection Bar
+            const discBar = document.getElementById('mobile-conn-disconnected');
+            const connBar = document.getElementById('mobile-conn-connected');
+            if (clientConn && clientConn.open) {
+                discBar.classList.add('hidden');
+                connBar.classList.remove('hidden');
+                document.getElementById('mobile-connected-room').textContent = connectedTvRoomCode;
+            } else {
+                discBar.classList.remove('hidden');
+                connBar.classList.add('hidden');
+            }
+        }
+
+        function openPhoneConnectModal() {
+            openModal('modal-phone-connect');
+            if (!hostPeer || hostPeer.destroyed) {
+                initHostPeer();
+            }
+            updateConnectionUI();
+        }
+
+        function initHostPeer() {
+            if (typeof Peer === 'undefined') {
+                showToast('ไม่สามารถโหลดระบบเชื่อมต่อได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
+                return;
+            }
+            hostRoomCode = String(Math.floor(100000 + Math.random() * 900000));
+            const peerId = PEER_PREFIX + hostRoomCode;
+
+            document.getElementById('host-room-code').textContent = hostRoomCode;
+            document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+            document.getElementById('modal-host-status-text').textContent = 'กำลังเชื่อมต่อเซิร์ฟเวอร์ห้อง...';
+
+            hostPeer = new Peer(peerId, { debug: 0 });
+
+            hostPeer.on('open', () => {
+                document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                document.getElementById('modal-host-status-text').textContent = 'พร้อมรับการเชื่อมต่อจากมือถือแล้ว';
+                renderHostQrCode();
+                updateConnectionUI();
+            });
+
+            hostPeer.on('connection', (conn) => {
+                conn.on('open', () => {
+                    hostConnections.push(conn);
+                    updateConnectionUI();
+                    playBeep(1174, 0.12);
+                    showToast('เชื่อมต่อโทรศัพท์มือถือครูสำเร็จ!', 'success');
+
+                    // Send current questions, students, and active exam settings to the phone
+                    conn.send({
+                        type: 'SYNC_DATA',
+                        questions: appState.questions,
+                        students: appState.students,
+                        activeExamKey: document.getElementById('tv-exam-select')?.value || '',
+                        activeMode: tvMode
+                    });
+                });
+
+                conn.on('data', (data) => {
+                    handleHostIncomingData(data);
+                });
+
+                conn.on('close', () => {
+                    hostConnections = hostConnections.filter(c => c !== conn);
+                    updateConnectionUI();
+                    showToast('โทรศัพท์มือถือตัดการเชื่อมต่อแล้ว', 'info');
+                });
+            });
+
+            hostPeer.on('error', (err) => {
+                console.error('Host Peer Error:', err);
+                document.getElementById('modal-host-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                document.getElementById('modal-host-status-text').textContent = 'เกิดข้อผิดพลาดในการสร้างห้อง กรุณาลองใหม่';
+            });
+        }
+
+        function getConnectUrl() {
+            const base = window.location.origin + window.location.pathname;
+            return `${base}?room=${hostRoomCode}`;
+        }
+
+        function renderHostQrCode() {
+            const qrContainer = document.getElementById('host-qr-container');
+            qrContainer.innerHTML = '';
+            const connectUrl = getConnectUrl();
+            new QRCode(qrContainer, {
+                text: connectUrl,
+                width: 185,
+                height: 185,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        function copyConnectLink() {
+            if (!hostRoomCode) return;
+            const url = getConnectUrl();
+            const textarea = document.createElement('textarea');
+            textarea.value = url;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('คัดลอกลิงก์เชื่อมต่อมือถือแล้ว!');
+        }
+
+        // Handle data received on PC/TV Host from Mobile Phone
+        function handleHostIncomingData(data) {
+            if (!data || !data.type) return;
+
+            if (data.type === 'NEW_SCORE') {
+                // Save score into Host state
+                let record = appState.scores.find(s => s.studentId === data.studentId && s.examKey === data.examKey);
+                if (!record) {
+                    record = { studentId: data.studentId, examKey: data.examKey, pre: null, post: null };
+                    appState.scores.push(record);
+                }
+                const mKey = data.modeKey || 'pre';
+                record[mKey] = {
+                    score: data.score,
+                    total: data.total,
+                    time: new Date().toISOString()
+                };
+                saveState();
+                playBeep(1318, 0.18);
+
+                // Display on TV popup & update dashboard
+                handleLiveScoreBroadcast(data);
+                if (currentTab === 'dashboard') renderDashboard();
+
+                // Auto-sync to Google Sheets from Host
+                if (appState.googleSheetUrl) {
+                    sendToGoogleSheet({
+                        studentId: data.studentId,
+                        studentNo: data.studentNo,
+                        studentName: data.studentName,
+                        studentClass: data.studentClass,
+                        examKey: data.examKey,
+                        mode: data.mode,
+                        score: data.score,
+                        total: data.total
+                    });
+                }
+                showToast(`ได้รับคะแนนจากมือถือ: ${data.studentName} (${data.score}/${data.total})`, 'success');
+            } else if (data.type === 'TV_REMOTE') {
+                if (currentTab !== 'tv') switchTab('tv');
+                if (data.action === 'next') nextTvQuestion();
+                if (data.action === 'prev') prevTvQuestion();
+                if (data.action === 'toggleKey') toggleTvAnswerKey();
+            }
+        }
+
+        // Mobile Phone: Connect to Host TV/PC Room
+        function connectToTvRoom(codeOverride = null) {
+            const inputEl = document.getElementById('mobile-room-input');
+            const code = (codeOverride || inputEl?.value || '').trim();
+            if (!/^\d{6}$/.test(code)) {
+                showToast('กรุณากรอกรหัสห้องตัวเลข 6 หลักให้ถูกต้อง', 'warning');
+                return;
+            }
+            if (typeof Peer === 'undefined') {
+                showToast('ไม่สามารถโหลดระบบเชื่อมต่อได้', 'error');
+                return;
+            }
+
+            if (clientPeer && !clientPeer.destroyed) clientPeer.destroy();
+            showToast(`กำลังเชื่อมต่อห้อง ${code}...`, 'info');
+
+            clientPeer = new Peer({ debug: 0 });
+            clientPeer.on('open', () => {
+                const conn = clientPeer.connect(PEER_PREFIX + code, { reliable: true });
+                clientConn = conn;
+                connectedTvRoomCode = code;
+
+                conn.on('open', () => {
+                    playBeep(1046, 0.15);
+                    updateConnectionUI();
+                    showToast(`เชื่อมต่อหน้าจอทีวี (ห้อง ${code}) สำเร็จ!`, 'success');
+                });
+
+                conn.on('data', (data) => {
+                    if (data && data.type === 'SYNC_DATA') {
+                        // Sync questions & students from Host PC/TV to Mobile Phone
+                        if (Array.isArray(data.questions) && data.questions.length > 0) {
+                            appState.questions = data.questions;
+                        }
+                        if (Array.isArray(data.students) && data.students.length > 0) {
+                            appState.students = data.students;
+                        }
+                        saveState();
+                        populateAllDropdowns();
+                        if (data.activeExamKey) {
+                            const sel = document.getElementById('scan-exam-select');
+                            if (sel) sel.value = data.activeExamKey;
+                        }
+                        if (data.activeMode) setScanMode(data.activeMode);
+                        onScanExamChange();
+                        showToast('ซิงค์คลังข้อสอบและรายชื่อนักเรียนจากหน้าจอทีวีเรียบร้อย!', 'info');
+                    }
+                });
+
+                conn.on('close', () => {
+                    clientConn = null;
+                    connectedTvRoomCode = '';
+                    updateConnectionUI();
+                    showToast('การเชื่อมต่อกับหน้าจอทีวีถูกตัด', 'warning');
+                });
+
+                conn.on('error', () => {
+                    showToast('ไม่สามารถเชื่อมต่อห้องนี้ได้ กรุณาตรวจสอบรหัสห้อง', 'error');
+                });
+            });
+
+            clientPeer.on('error', (err) => {
+                console.error('Client Peer Error:', err);
+                showToast('ไม่พบห้องหมายเลขนี้ หรือหน้าจอทีวียังไม่ได้เปิดห้อง', 'error');
+            });
+        }
+
+        function disconnectFromTv() {
+            if (clientConn) clientConn.close();
+            if (clientPeer) clientPeer.destroy();
+            clientConn = null;
+            clientPeer = null;
+            connectedTvRoomCode = '';
+            updateConnectionUI();
+            showToast('ตัดการเชื่อมต่อจากหน้าจอทีวีแล้ว', 'info');
+        }
+
+        function sendTvRemote(action) {
+            if (clientConn && clientConn.open) {
+                clientConn.send({ type: 'TV_REMOTE', action });
+            } else {
+                showToast('ยังไม่ได้เชื่อมต่อกับหน้าจอทีวี', 'warning');
+            }
+        }
+
+        // =========================================================================
+        // 9. BOOTSTRAP APPLICATION
         // =========================================================================
         window.onload = function() {
             initData();
             populateAllDropdowns();
-            switchTab('dashboard');
+
+            // Check if opened via Mobile QR Connect link (?room=XXXXXX)
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+            if (roomParam && /^\d{6}$/.test(roomParam)) {
+                switchTab('scanner');
+                const inputEl = document.getElementById('mobile-room-input');
+                if (inputEl) inputEl.value = roomParam;
+                setTimeout(() => connectToTvRoom(roomParam), 400);
+            } else {
+                switchTab('dashboard');
+            }
         };
     </script>
 </body>
