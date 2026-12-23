@@ -561,28 +561,28 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-medium text-slate-500 mb-1">ชุดข้อสอบที่กำลังตรวจ (วิชา / สาระ / ชั้น)</label>
-                        <select id="scan-exam-select" onchange="onScanExamChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        <select id="scan-exam-select" onchange="onScanExamChange()" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                             <!-- Populated dynamically -->
                         </select>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนข้อบนกระดาษคำตอบ (กรณีไม่มี QR)</label>
-                        <select id="scan-sheet-qcount" onchange="onSheetQCountChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        <select id="scan-sheet-qcount" onchange="onSheetQCountChange()" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                             <option value="5">แบบ 5 ข้อ</option>
                             <option value="10" selected>แบบ 10 ข้อ</option>
                             <option value="15">แบบ 15 ข้อ</option>
                             <option value="20">แบบ 20 ข้อ</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-medium text-slate-500 mb-1">หรือเลือกนักเรียนด้วยตนเอง (กรณี QR ไม่ชัด)</label>
-                        <div class="flex gap-2">
-                            <select id="manual-student-select" class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none">
+                        <div class="flex gap-2 w-full">
+                            <select id="manual-student-select" onchange="selectManualStudent(true)" class="flex-1 min-w-0 w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="">-- เลือกนักเรียน --</option>
                             </select>
-                            <button onclick="selectManualStudent()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-medium transition">
+                            <button onclick="selectManualStudent(false)" class="flex-shrink-0 px-3.5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-medium transition">
                                 เลือก
                             </button>
                         </div>
@@ -651,19 +651,24 @@
                     </div>
 
                     <!-- Quick Score Banner on Mobile right below Photo -->
-                    <div id="omr-quick-result-bar" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-4 py-3 shadow-md flex items-center justify-between gap-2 cursor-pointer transition" onclick="document.getElementById('scanned-student-panel').scrollIntoView({ behavior: 'smooth', block: 'start' })">
-                        <div class="min-w-0">
-                            <p id="omr-quick-name" class="font-display font-bold text-sm truncate">ชื่อนักเรียน</p>
-                            <p class="text-[11px] text-emerald-100">แตะเพื่อดูและแก้ไขผลตรวจรายข้อด้านล่าง</p>
+                    <div id="omr-quick-result-bar" class="hidden bg-emerald-600 text-white rounded-xl p-3 shadow-md space-y-2">
+                        <div class="flex items-center justify-between gap-2 cursor-pointer" onclick="document.getElementById('scanned-student-panel').scrollIntoView({ behavior: 'smooth', block: 'start' })">
+                            <div class="min-w-0">
+                                <p id="omr-quick-name" class="font-display font-bold text-sm truncate">ชื่อนักเรียน</p>
+                                <p class="text-[11px] text-emerald-100">แตะเพื่อดูและแก้ไขผลตรวจรายข้อด้านล่าง</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <span id="omr-quick-score" class="font-display font-extrabold text-lg bg-white/20 px-3 py-1 rounded-lg">0/0</span>
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2 flex-shrink-0">
-                            <span id="omr-quick-score" class="font-display font-extrabold text-lg bg-white/20 px-3 py-1 rounded-lg">0/0</span>
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </div>
+                        <button onclick="saveScannedScore()" class="w-full py-2 bg-white text-emerald-700 hover:bg-emerald-50 font-display font-bold text-xs sm:text-sm rounded-lg shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane"></i> บันทึกคะแนน & ส่งขึ้นหน้าจอทีวี
+                        </button>
                     </div>
 
-                    <!-- Photo Adjustment Toolbar (Visible once a photo is loaded) -->
-                    <div id="omr-photo-tools" class="hidden bg-white border border-slate-200 rounded-xl p-2.5 space-y-2 shadow-sm">
+                    <!-- Photo Adjustment Tools (Shown when a photo is loaded) -->
+                    <div id="omr-photo-tools" class="hidden bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
                         <div class="grid grid-cols-3 gap-2">
                             <button onclick="rotateCurrentPhoto()" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-rotate-right"></i> หมุนภาพ 90°
@@ -675,96 +680,94 @@
                                 <i class="fa-solid fa-trash-can"></i> ล้างรูป
                             </button>
                         </div>
-                        <p id="omr-adjust-hint" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-center font-medium">
-                            <i class="fa-solid fa-hand-pointer mr-1"></i> ใช้นิ้วหรือเมาส์ลากจุดสีส้มทั้ง 4 มุม ให้ตรงกึ่งกลางสี่เหลี่ยมสีดำบนกระดาษ ระบบจะคำนวณคะแนนใหม่ทันที
+                        <p id="omr-adjust-hint" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i> <strong>โหมดปรับมุม:</strong> ลากวงกลมสีส้มทั้ง 4 มุมให้วางทับตรงกลางจุดสี่เหลี่ยมสีดำทั้ง 4 มุมบนกระดาษ แล้วกด <strong>"ยืนยัน 4 มุม"</strong>
                         </p>
-                    </div>
-
-                    <!-- Quick Photography Tips -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
-                        <p class="font-semibold text-slate-800"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ข้อดีของการถ่ายรูปตรวจ:</p>
-                        <p>• กล้องมือถือจะโฟกัสอัตโนมัติ ภาพคมชัดกว่าสแกนสด และไม่เสียเวลารอล็อกภาพ</p>
-                        <p>• หากแสงเงาบังจุดดำจนระบบหาไม่เจอ สามารถกด <strong>"ปรับมุม 4 จุด"</strong> ลากวางทับจุดดำได้เองทันที</p>
                     </div>
                 </div>
 
-                <!-- Right: Scanned Student & Analysis / Grading Result Sheet -->
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
-                    <!-- Student Info Empty Banner -->
-                    <div id="scanned-student-empty" class="flex-1 flex flex-col items-center justify-center text-center py-12 text-slate-400">
-                        <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-2xl text-slate-400">
-                            <i class="fa-solid fa-chart-pie"></i>
+                <!-- Right: Analysis Results & Per-Question Grader Panel -->
+                <div class="lg:col-span-7">
+                    <!-- Empty State -->
+                    <div id="scanned-student-empty" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3 h-full flex flex-col items-center justify-center">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-qrcode"></i>
                         </div>
-                        <p class="font-display font-semibold text-slate-600">รอรับรูปถ่ายกระดาษคำตอบเพื่อวิเคราะห์</p>
-                        <p class="text-xs mt-1 max-w-xs">เมื่อถ่ายรูปหรืออัปโหลดภาพ ระบบจะระบุตัวตนนักเรียน ตรวจคำตอบรายข้อ และสรุปคะแนนให้ทันที</p>
+                        <h3 class="font-display font-bold text-lg text-slate-800">รอรับภาพกระดาษคำตอบเพื่อวิเคราะห์</h3>
+                        <p class="text-sm text-slate-500 max-w-md">
+                            กดปุ่ม <strong>"ถ่ายรูปกระดาษคำตอบเพื่อตรวจทันที"</strong> ระบบจะอ่าน QR Code ดึงชื่อนักเรียนอัตโนมัติ วิเคราะห์วงกลมที่ฝน และคำนวณคะแนนให้ทันทีโดยไม่ต้องเลือกชื่อเอง
+                        </p>
                     </div>
 
-                    <div id="scanned-student-panel" class="hidden space-y-4">
-                        <!-- Student Header & Total Score -->
-                        <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
-                            <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-lg" id="scan-st-no">1</div>
+                    <!-- Active Graded Student Panel -->
+                    <div id="scanned-student-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <!-- Student Header -->
+                        <div class="p-5 bg-gradient-to-r from-indigo-50 to-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-display font-bold text-xl flex items-center justify-center shadow-sm">
+                                    <span id="scan-st-no">1</span>
+                                </div>
                                 <div>
-                                    <h3 class="font-display font-bold text-slate-900 text-lg leading-tight" id="scan-st-name">ชื่อนักเรียน</h3>
-                                    <p class="text-xs text-slate-600">
-                                        รหัส: <span id="scan-st-id" class="font-mono font-semibold"></span> | ชั้น: <span id="scan-st-class" class="font-semibold"></span>
+                                    <span id="scan-mode-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-1">ก่อนเรียน (Pre-test)</span>
+                                    <h3 id="scan-st-name" class="font-display font-bold text-lg text-slate-900 leading-tight">ชื่อ-นามสกุลนักเรียน</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        ชั้น <span id="scan-st-class" class="font-semibold text-slate-700">-</span> • รหัส <span id="scan-st-id" class="font-mono font-semibold text-indigo-700">-</span>
                                     </p>
                                 </div>
                             </div>
-                            <div class="text-right">
-                                <span id="scan-mode-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-1">ก่อนเรียน</span>
-                                <div class="font-display font-bold text-2xl text-indigo-700">
-                                    <span id="live-calc-score">0</span> / <span id="live-calc-total">0</span>
+                            <div class="text-right bg-white px-4 py-2.5 rounded-2xl border border-indigo-100 shadow-sm">
+                                <p class="text-[11px] font-semibold text-slate-500">คะแนนที่วิเคราะห์ได้</p>
+                                <p class="font-display text-3xl font-extrabold text-indigo-700 leading-none mt-0.5">
+                                    <span id="live-calc-score">0</span><span class="text-base font-semibold text-slate-400"> / <span id="live-calc-total">0</span></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Analysis Summary Cards -->
+                        <div class="grid grid-cols-4 gap-2 p-4 bg-slate-50 border-b border-slate-100 text-center">
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+                                <p class="text-[11px] text-slate-500">ตอบถูก</p>
+                                <p id="analysis-correct" class="font-display text-lg font-bold text-emerald-600">0</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-rose-200">
+                                <p class="text-[11px] text-slate-500">ตอบผิด</p>
+                                <p id="analysis-wrong" class="font-display text-lg font-bold text-rose-600">0</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <p class="text-[11px] text-slate-500">ไม่ฝน</p>
+                                <p id="analysis-blank" class="font-display text-lg font-bold text-slate-500">0</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-indigo-200">
+                                <p class="text-[11px] text-slate-500">ร้อยละ</p>
+                                <p id="analysis-percent" class="font-display text-lg font-bold text-indigo-600">0%</p>
+                            </div>
+                        </div>
+
+                        <!-- Per-Question Bubble Review & Quick Override -->
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="font-display font-semibold text-sm text-slate-800">
+                                    <i class="fa-solid fa-list-check text-indigo-600 mr-1"></i> ผลการตรวจรายข้อ (แตะเพื่อแก้ไขคำตอบได้)
+                                </h4>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="autoFillCorrectAnswers()" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold transition">
+                                        <i class="fa-solid fa-check-double mr-1"></i> ถูกทุกข้อ
+                                    </button>
+                                    <button onclick="clearGraderAnswers()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold transition">
+                                        <i class="fa-solid fa-eraser mr-1"></i> ล้างคำตอบ
+                                    </button>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Instant Item Analysis Summary Strip -->
-                        <div class="grid grid-cols-4 gap-2 text-center">
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-1">
-                                <div class="text-[11px] text-emerald-700 font-medium">ตอบถูก</div>
-                                <div id="analysis-correct" class="font-display font-bold text-lg text-emerald-700">0</div>
+                            <div id="grader-bubble-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                                <!-- Rendered by JS -->
                             </div>
-                            <div class="bg-rose-50 border border-rose-200 rounded-xl py-2 px-1">
-                                <div class="text-[11px] text-rose-700 font-medium">ตอบผิด</div>
-                                <div id="analysis-wrong" class="font-display font-bold text-lg text-rose-700">0</div>
-                            </div>
-                            <div class="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1">
-                                <div class="text-[11px] text-slate-600 font-medium">ไม่ได้ฝน</div>
-                                <div id="analysis-blank" class="font-display font-bold text-lg text-slate-700">0</div>
-                            </div>
-                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl py-2 px-1">
-                                <div class="text-[11px] text-indigo-700 font-medium">ร้อยละ</div>
-                                <div id="analysis-percent" class="font-display font-bold text-lg text-indigo-700">0%</div>
-                            </div>
-                        </div>
 
-                        <!-- Quick Actions for OMR Bubbles -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span id="omr-grader-hint" class="text-slate-500"><i class="fa-solid fa-robot text-indigo-500 mr-1"></i> ผลวิเคราะห์คำตอบรายข้อ (สามารถแตะแก้ไขได้หากนักเรียนฝนจาง)</span>
-                            <div class="flex gap-2">
-                                <button onclick="autoFillCorrectAnswers()" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium transition">
-                                    <i class="fa-solid fa-check-double mr-1"></i> ถูกทุกข้อ
-                                </button>
-                                <button onclick="clearGraderAnswers()" class="px-2.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition">
-                                    ล้างคำตอบ
+                            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+                                <button onclick="saveScannedScore(false)" class="flex-1 py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-floppy-disk"></i> บันทึกคะแนน & ส่งขึ้นหน้าจอทีวี (พร้อมตรวจคนถัดไป)
                                 </button>
                             </div>
-                        </div>
-
-                        <!-- Bubble Grid -->
-                        <div id="grader-bubble-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[310px] overflow-y-auto pr-1">
-                            <!-- Populated by JS -->
-                        </div>
-
-                        <!-- Submit & Next Photo Action Buttons -->
-                        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
-                            <button onclick="saveScannedScore()" class="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-paper-plane"></i> บันทึกคะแนน & แสดงขึ้นหน้าจอทีวี
-                            </button>
-                            <button onclick="document.getElementById('omr-camera-input').click()" class="py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
-                                <i class="fa-solid fa-camera"></i> ถ่ายใบถัดไป
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -772,39 +775,42 @@
         </section>
 
         <!-- =========================================================
-             TAB 5: TV PRESENTATION MODE (แสดงโจทย์และตัวเลือกบนหน้าจอทีวี)
+             TAB 5: TV PRESENTATION MODE (โหมดแสดงโจทย์บนหน้าจอทีวี)
              ========================================================= -->
         <section id="tab-tv" class="tab-section hidden">
             <div id="tv-container" class="bg-slate-950 text-white rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col min-h-[78vh] relative">
-                
-                <!-- TV Top Bar -->
-                <div class="bg-slate-900/90 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <select id="tv-exam-select" onchange="loadTvExam()" class="bg-slate-800 border border-slate-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                <!-- TV Top Control Bar -->
+                <div class="bg-slate-900/95 border-b border-slate-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="tv-exam-select" onchange="loadTvExam()" class="px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm font-medium text-white outline-none focus:ring-2 focus:ring-indigo-500 max-w-xs sm:max-w-md">
                             <!-- Populated dynamically -->
                         </select>
                         <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700">
-                            <button id="tv-badge-pre" onclick="setTvMode('pre')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">ทดสอบก่อนเรียน</button>
-                            <button id="tv-badge-post" onclick="setTvMode('post')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 transition">ทดสอบหลังเรียน</button>
+                            <button id="tv-badge-pre" onclick="setTvMode('pre')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">ก่อนเรียน</button>
+                            <button id="tv-badge-post" onclick="setTvMode('post')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 transition">หลังเรียน</button>
                         </div>
                     </div>
 
-                    <!-- Timer & Fullscreen -->
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-2 bg-slate-800 px-3.5 py-1.5 rounded-xl border border-slate-700">
-                            <i class="fa-regular fa-clock text-amber-400"></i>
-                            <span id="tv-timer-display" class="font-mono text-lg font-bold text-amber-300">01:00</span>
-                            <button onclick="toggleTvTimer()" id="tv-timer-btn" class="ml-1 text-xs bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 rounded-lg font-medium">เริ่ม</button>
-                            <button onclick="resetTvTimer()" class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded-lg"><i class="fa-solid fa-rotate-right"></i></button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Countdown Timer -->
+                        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl">
+                            <i class="fa-regular fa-clock text-amber-400 text-xs"></i>
+                            <span id="tv-timer-display" class="font-mono font-bold text-sm text-amber-300 w-12 text-center">01:00</span>
+                            <button id="tv-timer-btn" onclick="toggleTvTimer()" class="px-2 py-0.5 bg-indigo-600 hover:bg-indigo-500 rounded-md text-xs font-semibold">เริ่ม</button>
+                            <button onclick="resetTvTimer()" class="px-1.5 py-0.5 bg-slate-700 hover:bg-slate-600 rounded-md text-xs" title="รีเซ็ตเวลา">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
                         </div>
-                        <button onclick="toggleTvAnswerKey()" id="tv-key-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium flex items-center gap-1.5">
+
+                        <button id="tv-key-btn" onclick="toggleTvAnswerKey()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium flex items-center gap-1.5">
                             <i class="fa-solid fa-eye"></i> เฉลย
                         </button>
-                        <button onclick="openPhoneConnectModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-medium flex items-center gap-1.5">
-                            <i class="fa-solid fa-qrcode"></i> เชื่อมมือถือ <span id="tv-conn-badge" class="hidden bg-white text-emerald-700 px-1.5 rounded-full font-bold">0</span>
+                        <button onclick="openPhoneConnectModal()" class="px-3.5 py-2 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-mobile-screen-button"></i> เชื่อมมือถือ
+                            <span id="tv-conn-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold text-[10px]">0</span>
                         </button>
-                        <button onclick="toggleTvFullscreen()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-medium flex items-center gap-1.5">
-                            <i class="fa-solid fa-expand"></i> เต็มจอทีวี
+                        <button onclick="toggleTvFullscreen()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium" title="ขยายเต็มจอ">
+                            <i class="fa-solid fa-expand"></i>
                         </button>
                     </div>
                 </div>
@@ -820,7 +826,7 @@
                     <div id="tv-question-content" class="max-w-5xl w-full mx-auto space-y-8">
                         <div class="flex items-center justify-between text-indigo-300 font-display">
                             <span id="tv-q-counter" class="text-lg sm:text-xl font-bold bg-indigo-500/20 border border-indigo-400/30 px-4 py-1.5 rounded-full">ข้อที่ 1 / 5</span>
-                            <span id="tv-q-meta" class="text-sm sm:text-base text-slate-400">รายวิชา • สาระ • ชั้น</span>
+                            <div id="${qrId}" style="width:68px; height:68px; padding:3px; background:#ffffff; border:1px solid #cbd5e1; border-radius:4px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"></div>
                         </div>
 
                         <!-- Question Text -->
@@ -2220,8 +2226,8 @@ function doPost(e) {
                             if (qrEl) {
                                 new QRCode(qrEl, {
                                     text: `SMARTEXAM:${st.id}:${qCount}`,
-                                    width: 54,
-                                    height: 54,
+                                    width: 60,
+                                    height: 60,
                                     correctLevel: QRCode.CorrectLevel.M
                                 });
                             }
@@ -2314,35 +2320,6 @@ function doPost(e) {
         }
 
         // Robust Multi-Region QR Detection for High-Res Mobile Photos
-        function detectQrRobust(sourceCanvas) {
-            const w = sourceCanvas.width;
-            const h = sourceCanvas.height;
-            const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
-
-            // 1. Try full image first
-            const fullData = ctx.getImageData(0, 0, w, h);
-            let code = jsQR(fullData.data, w, h, { inversionAttempts: 'attemptBoth' });
-            if (code && code.data) {
-                return { data: code.data, box: getQrBoundingBox(code.location, 0, 0) };
-            }
-
-            // 2. Try cropped high-interest regions (Top-Right, Top-Half, Bottom-Left) for small QR codes
-            const regions = [
-                { x: Math.floor(w * 0.50), y: 0, rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.45) },
-                { x: 0, y: 0, rw: w, rh: Math.floor(h * 0.45) },
-                { x: 0, y: Math.floor(h * 0.55), rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.45) }
-            ];
-            for (const r of regions) {
-                if (r.rw < 40 || r.rh < 40) continue;
-                const subData = ctx.getImageData(r.x, r.y, r.rw, r.rh);
-                code = jsQR(subData.data, r.rw, r.rh, { inversionAttempts: 'attemptBoth' });
-                if (code && code.data) {
-                    return { data: code.data, box: getQrBoundingBox(code.location, r.x, r.y) };
-                }
-            }
-            return null;
-        }
-
         function getQrBoundingBox(loc, offsetX, offsetY) {
             if (!loc) return null;
             const xs = [loc.topLeftCorner.x, loc.topRightCorner.x, loc.bottomLeftCorner.x, loc.bottomRightCorner.x];
@@ -2355,15 +2332,271 @@ function doPost(e) {
             return { minX: minX - pad, maxX: maxX + pad, minY: minY - pad, maxY: maxY + pad };
         }
 
-        // Find Square Black Fiducial Blobs inside a Region of Interest (Excluding QR Code Box)
+        // Enhance Contrast / Binarize a Small Cropped Canvas so jsQR Reads Shadows, Blur & Warm Lighting Easily
+        function enhanceImageDataForQr(imgData, mode = 'contrast') {
+            const w = imgData.width, h = imgData.height;
+            const src = imgData.data;
+            const out = new Uint8ClampedArray(src.length);
+            const gray = new Uint8Array(w * h);
+
+            let minG = 255, maxG = 0;
+            for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+                const g = (src[p] * 77 + src[p + 1] * 150 + src[p + 2] * 29) >> 8;
+                gray[i] = g;
+                if (g < minG) minG = g;
+                if (g > maxG) maxG = g;
+            }
+
+            if (mode === 'contrast') {
+                const range = Math.max(1, maxG - minG);
+                for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+                    const v = Math.min(255, Math.max(0, Math.round(((gray[i] - minG) * 255) / range)));
+                    out[p] = out[p + 1] = out[p + 2] = v;
+                    out[p + 3] = 255;
+                }
+            } else {
+                // Local adaptive binarization (handles uneven lighting across paper)
+                const { sat } = buildGrayAndIntegral(src, w, h);
+                const r = Math.max(6, Math.round(Math.min(w, h) * 0.06));
+                for (let y = 0; y < h; y++) {
+                    const row = y * w;
+                    for (let x = 0; x < w; x++) {
+                        const mean = getLocalMean(sat, w, h, x, y, r);
+                        const v = gray[row + x] < mean * 0.88 ? 0 : 255;
+                        const p = (row + x) << 2;
+                        out[p] = out[p + 1] = out[p + 2] = v;
+                        out[p + 3] = 255;
+                    }
+                }
+            }
+            return new ImageData(out, w, h);
+        }
+
+        // Run jsQR on a Canvas with Automatic Fallback to Contrast-Stretched & Adaptive-Thresholded Passes
+        function tryDecodeQrOnCanvas(canvas) {
+            const w = canvas.width, h = canvas.height;
+            if (w < 30 || h < 30) return null;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const raw = ctx.getImageData(0, 0, w, h);
+
+            let code = jsQR(raw.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) return code;
+
+            const stretched = enhanceImageDataForQr(raw, 'contrast');
+            code = jsQR(stretched.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) return code;
+
+            const binary = enhanceImageDataForQr(raw, 'adaptive');
+            code = jsQR(binary.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) return code;
+
+            return null;
+        }
+
+        // Layer 0: Hardware-Accelerated Native Browser BarcodeDetector (Chrome Android / Edge)
+        // Reads BOTH QR Code ("SMARTEXAM:id:qCount") AND 1D CODE128 Barcode ("id") directly from Full-Res Photo!
+        async function detectCodesWithNativeApi(imageSource, workW, workH, preferredPoint = null) {
+            if (!('BarcodeDetector' in window) || !imageSource) return null;
+            try {
+                const supported = await BarcodeDetector.getSupportedFormats();
+                const formats = ['qr_code', 'code_128'].filter(f => supported.includes(f));
+                if (formats.length === 0) return null;
+
+                const detector = new BarcodeDetector({ formats });
+                const detections = await detector.detect(imageSource);
+                if (!detections || detections.length === 0) return null;
+
+                const srcW = imageSource.naturalWidth || imageSource.width || workW;
+                const srcH = imageSource.naturalHeight || imageSource.height || workH;
+                const scaleX = workW / srcW;
+                const scaleY = workH / srcH;
+
+                // Score & prioritize detections matching SMARTEXAM QR or known Student ID closest to detected OMR sheet
+                const scored = [];
+                detections.forEach(det => {
+                    const val = (det.rawValue || '').trim();
+                    if (!val) return;
+                    const parsed = parseSmartExamQr(val);
+                    const isSmartQr = val.startsWith('SMARTEXAM:');
+                    const matchedStudent = parsed && appState.students.some(s => s.id === parsed.studentId);
+                    if (!isSmartQr && !matchedStudent) return;
+
+                    const bb = det.boundingBox;
+                    const box = bb ? {
+                        minX: bb.x * scaleX - 12,
+                        maxX: (bb.x + bb.width) * scaleX + 12,
+                        minY: bb.y * scaleY - 12,
+                        maxY: (bb.y + bb.height) * scaleY + 12
+                    } : null;
+                    const cx = box ? (box.minX + box.maxX) / 2 : workW * 0.5;
+                    const cy = box ? (box.minY + box.maxY) / 2 : workH * 0.25;
+                    const dist = preferredPoint ? Math.hypot(cx - preferredPoint.x, cy - preferredPoint.y) : cy;
+
+                    scored.push({
+                        data: val,
+                        box,
+                        isSmartQr,
+                        dist
+                    });
+                });
+
+                if (scored.length === 0) return null;
+                // Prefer SMARTEXAM QR closest to target sheet; fallback to 1D barcode closest to sheet
+                scored.sort((a, b) => {
+                    if (a.isSmartQr !== b.isSmartQr) return a.isSmartQr ? -1 : 1;
+                    return a.dist - b.dist;
+                });
+                return scored[0];
+            } catch (err) {
+                console.warn('Native BarcodeDetector fallback:', err);
+                return null;
+            }
+        }
+
+        // Layer 1: Multi-Region QR Detection on Working Canvas (+ Optional High-Res Image)
+        function detectQrRobust(sourceCanvas, origImg = null) {
+            const w = sourceCanvas.width;
+            const h = sourceCanvas.height;
+            const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+
+            // 1. Try full working canvas first
+            const fullData = ctx.getImageData(0, 0, w, h);
+            let code = jsQR(fullData.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+                return { data: code.data, box: getQrBoundingBox(code.location, 0, 0) };
+            }
+
+            // 2. Try cropped regions directly from FULL-RESOLUTION original image (if available)
+            const src = (origImg && origImg.width > w) ? origImg : sourceCanvas;
+            const sw = src.naturalWidth || src.width;
+            const sh = src.naturalHeight || src.height;
+            const scaleToWorkX = w / sw;
+            const scaleToWorkY = h / sh;
+
+            const regions = [
+                { rx: 0.45, ry: 0.00, rw: 0.55, rh: 0.45 }, // Top-Right (primary QR location)
+                { rx: 0.00, ry: 0.00, rw: 1.00, rh: 0.42 }, // Full Top Header
+                { rx: 0.45, ry: 0.30, rw: 0.55, rh: 0.45 }, // Mid-Right (when photographed far back)
+                { rx: 0.00, ry: 0.55, rw: 0.55, rh: 0.45 }  // Bottom-Left (upside down)
+            ];
+
+            const tmp = document.createElement('canvas');
+            const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+
+            for (const r of regions) {
+                const x = Math.floor(sw * r.rx);
+                const y = Math.floor(sh * r.ry);
+                const cw = Math.floor(sw * r.rw);
+                const ch = Math.floor(sh * r.rh);
+                if (cw < 40 || ch < 40) continue;
+
+                const s = Math.min(1, 720 / Math.max(cw, ch));
+                tmp.width = Math.round(cw * s);
+                tmp.height = Math.round(ch * s);
+                tCtx.drawImage(src, x, y, cw, ch, 0, 0, tmp.width, tmp.height);
+
+                code = tryDecodeQrOnCanvas(tmp);
+                if (code && code.data) {
+                    const boxRaw = getQrBoundingBox(code.location, 0, 0);
+                    const boxWork = boxRaw ? {
+                        minX: (x + boxRaw.minX / s) * scaleToWorkX,
+                        maxX: (x + boxRaw.maxX / s) * scaleToWorkX,
+                        minY: (y + boxRaw.minY / s) * scaleToWorkY,
+                        maxY: (y + boxRaw.maxY / s) * scaleToWorkY
+                    } : null;
+                    return { data: code.data, box: boxWork };
+                }
+            }
+            return null;
+        }
+
+        // Layer 2: High-Resolution Geometry-Targeted QR Crop right above the Top-Right Corner Fiducial
+        function detectQrFromOriginalImage(origImg, corners, workW, workH) {
+            if (!origImg || !corners) return null;
+            const origW = origImg.naturalWidth || origImg.width;
+            const origH = origImg.naturalHeight || origImg.height;
+            if (!origW || !origH) return null;
+
+            try {
+                const sx = origW / workW;
+                const sy = origH / workH;
+                const tl = { x: corners.tl.x * sx, y: corners.tl.y * sy };
+                const tr = { x: corners.tr.x * sx, y: corners.tr.y * sy };
+                const bl = { x: corners.bl.x * sx, y: corners.bl.y * sy };
+
+                const sheetW = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+                const sheetH = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+                if (sheetW < 80 || sheetH < 30) return null;
+
+                // Exact unit vectors along the printed answer sheet axes (handles tilted photos!)
+                const upX = (tl.x - bl.x) / sheetH;
+                const upY = (tl.y - bl.y) / sheetH;
+                const leftX = (tl.x - tr.x) / sheetW;
+                const leftY = (tl.y - tr.y) / sheetW;
+                const angle = Math.atan2(tr.y - tl.y, tr.x - tl.x);
+
+                // Candidate QR centers relative to fiducials:
+                // 1) Directly above TR corner (normal orientation)
+                // 2) Slightly higher / shifted inward above TR
+                // 3) Below BL corner (if sheet photo is upside down)
+                const targets = [
+                    {
+                        x: tr.x + upX * (sheetH * 0.44) + leftX * (sheetW * 0.04),
+                        y: tr.y + upY * (sheetH * 0.44) + leftY * (sheetW * 0.04),
+                        half: Math.max(90, sheetW * 0.18)
+                    },
+                    {
+                        x: tr.x + upX * (sheetH * 0.56) + leftX * (sheetW * 0.08),
+                        y: tr.y + upY * (sheetH * 0.56) + leftY * (sheetW * 0.08),
+                        half: Math.max(120, sheetW * 0.25)
+                    },
+                    {
+                        x: bl.x - upX * (sheetH * 0.44) - leftX * (sheetW * 0.04),
+                        y: bl.y - upY * (sheetH * 0.44) - leftY * (sheetW * 0.04),
+                        half: Math.max(100, sheetW * 0.22)
+                    }
+                ];
+
+                const tmp = document.createElement('canvas');
+                const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+
+                for (const t of targets) {
+                    const size = Math.min(520, Math.max(260, Math.round(t.half * 2.2)));
+                    tmp.width = size;
+                    tmp.height = size;
+                    tCtx.fillStyle = '#ffffff';
+                    tCtx.fillRect(0, 0, size, size);
+
+                    // De-rotate the crop around the QR center so QR modules align squarely with pixels
+                    const zoom = size / (t.half * 2);
+                    tCtx.save();
+                    tCtx.translate(size / 2, size / 2);
+                    tCtx.rotate(-angle);
+                    tCtx.scale(zoom, zoom);
+                    tCtx.translate(-t.x, -t.y);
+                    tCtx.drawImage(origImg, 0, 0, origW, origH);
+                    tCtx.restore();
+
+                    const code = tryDecodeQrOnCanvas(tmp);
+                    if (code && code.data) {
+                        return { data: code.data, box: null };
+                    }
+                }
+            } catch (err) {
+                console.warn('High-res targeted QR crop error:', err);
+            }
+            return null;
+        }
+
+        // Detect Solid Black Square Fiducial Markers within a Region of Interest
         function findSquareBlobsInRoi(gray, sat, w, h, roi, minSide, maxSide, excludeBox = null) {
-            const x0 = Math.max(2, Math.floor(roi.x));
-            const y0 = Math.max(2, Math.floor(roi.y));
-            const x1 = Math.min(w - 3, Math.ceil(roi.x + roi.w));
-            const y1 = Math.min(h - 3, Math.ceil(roi.y + roi.h));
+            const x0 = Math.max(0, Math.floor(roi.x));
+            const y0 = Math.max(0, Math.floor(roi.y));
+            const x1 = Math.min(w, Math.ceil(roi.x + roi.w));
+            const y1 = Math.min(h, Math.ceil(roi.y + roi.h));
             const rw = x1 - x0;
             const rh = y1 - y0;
-            if (rw <= 4 || rh <= 4) return [];
+            if (rw < 10 || rh < 10) return [];
 
             const threshR = Math.max(14, Math.round(maxSide * 1.15));
             const bin = new Uint8Array(rw * rh);
@@ -2374,7 +2607,7 @@ function doPost(e) {
                 for (let x = 0; x < rw; x++) {
                     const gx = x0 + x;
                     const mean = getLocalMean(sat, w, h, gx, gy, threshR);
-                    if (gray[gRow + gx] < mean * 0.72 && gray[gRow + gx] < 165) {
+                    if (gray[gRow + gx] < Math.min(135, mean * 0.72)) {
                         bin[bRow + x] = 1;
                     }
                 }
@@ -2782,7 +3015,7 @@ function doPost(e) {
         function handleOmrPhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            showToast('กำลังวิเคราะห์รูปกระดาษคำตอบ...', 'info');
+            showToast('กำลังอ่าน QR Code และวิเคราะห์กระดาษคำตอบ...', 'info');
             const objUrl = URL.createObjectURL(file);
             const img = new Image();
             img.onload = () => {
@@ -2796,11 +3029,19 @@ function doPost(e) {
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     omrHasPhoto = true;
                     omrCachedGray = null;
-                } finally {
+                } catch (err) {
                     URL.revokeObjectURL(objUrl);
+                    showToast('เกิดข้อผิดพลาดในการโหลดภาพ กรุณาลองใหม่', 'error');
+                    return;
                 }
-                // Yield briefly so mobile browser finishes closing camera UI before CPU processing
-                setTimeout(() => analyzeLoadedPhoto(true), 40);
+                // Yield briefly so mobile browser finishes closing camera UI, then run async full-res QR + OMR pipeline
+                setTimeout(async () => {
+                    try {
+                        await analyzeLoadedPhoto(true, img);
+                    } finally {
+                        URL.revokeObjectURL(objUrl);
+                    }
+                }, 40);
             };
             img.onerror = () => {
                 URL.revokeObjectURL(objUrl);
@@ -2810,8 +3051,11 @@ function doPost(e) {
             event.target.value = '';
         }
 
-        // Full Analysis Pipeline on Loaded Photo: QR Detect -> 4-Corner Auto Detect -> Bubble Grading
-        function analyzeLoadedPhoto(allowAutoSave = false) {
+        // Full Analysis Pipeline on Loaded Photo:
+        // 1) Detect 4 Black Corner Fiducials
+        // 2) Read QR Code & 1D Barcode from FULL-RES Photo (Native BarcodeDetector + Geometry-Targeted De-Rotated Crop + Multi-Region jsQR)
+        // 3) Auto-Load Student -> Evaluate Bubbles -> Auto-Save & Send to TV!
+        async function analyzeLoadedPhoto(allowAutoSave = false, origImg = null) {
             const sourceCanvas = document.getElementById('camera-canvas');
             const w = sourceCanvas.width;
             const h = sourceCanvas.height;
@@ -2823,9 +3067,41 @@ function doPost(e) {
             document.getElementById('omr-photo-tools').classList.remove('hidden');
             document.getElementById('omr-photo-badge').classList.remove('hidden');
 
-            // Step 1: Detect Student QR Code (Multi-region)
-            const qrResult = detectQrRobust(sourceCanvas);
+            const fullResSrc = origImg || sourceCanvas;
+
+            // Step 1: Hardware-Accelerated Native QR/Barcode Scan on FULL-RESOLUTION photo (fast & handles tilt/blur!)
+            let qrResult = await detectCodesWithNativeApi(fullResSrc, w, h, null);
+
+            // Step 2: Fast jsQR fallback if native API unavailable or didn't find anything yet
+            if (!qrResult || !qrResult.data) {
+                qrResult = detectQrRobust(sourceCanvas, origImg);
+            }
+
+            // Step 3: Detect 4 Black Corner Fiducials (Excluding QR region) & Cache Grayscale Buffer
+            const { gray, sat } = buildGrayAndIntegral(imgData.data, w, h);
+            omrCachedGray = gray;
+            omrCachedW = w;
+            omrCachedH = h;
+            const detectedCorners = findOmrCornersFullImage(gray, sat, w, h, qrResult ? qrResult.box : null);
+
+            // Step 4: If 4 corners are found, re-verify QR right above THIS sheet's Top-Right corner!
+            // (Guarantees accurate QR reading even from far away OR when 2 sheets appear in the same photo)
+            if (detectedCorners) {
+                const trRef = detectedCorners.tr;
+                const nativeNearSheet = await detectCodesWithNativeApi(fullResSrc, w, h, trRef);
+                if (nativeNearSheet && nativeNearSheet.data) {
+                    qrResult = nativeNearSheet;
+                } else if (!qrResult || !qrResult.data) {
+                    const targetedQr = detectQrFromOriginalImage(fullResSrc, detectedCorners, w, h);
+                    if (targetedQr && targetedQr.data) {
+                        qrResult = targetedQr;
+                    }
+                }
+            }
+
+            // Step 5: Resolve Student automatically from QR Code / 1D Barcode (Zero manual selection needed!)
             let qrFound = false;
+            let usedManualFallback = false;
             if (qrResult && qrResult.data) {
                 const parsed = parseSmartExamQr(qrResult.data);
                 if (parsed && parsed.qCount && [5, 10, 15, 20].includes(parsed.qCount)) {
@@ -2835,14 +3111,12 @@ function doPost(e) {
                 if (parsed && parsed.studentId) {
                     qrFound = loadStudentForGrading(parsed.studentId, true);
                 }
+            } else {
+                const manualId = document.getElementById('manual-student-select')?.value;
+                if (manualId) {
+                    usedManualFallback = loadStudentForGrading(manualId, true);
+                }
             }
-
-            // Step 2: Detect 4 Black Corner Fiducials (Excluding QR region) & Cache Grayscale Buffer
-            const { gray, sat } = buildGrayAndIntegral(imgData.data, w, h);
-            omrCachedGray = gray;
-            omrCachedW = w;
-            omrCachedH = h;
-            const detectedCorners = findOmrCornersFullImage(gray, sat, w, h, qrResult ? qrResult.box : null);
 
             const statusBadge = document.getElementById('omr-photo-status');
 
@@ -2854,15 +3128,19 @@ function doPost(e) {
                     bl: { x: detectedCorners.bl.x, y: detectedCorners.bl.y }
                 };
                 setCornerAdjustMode(false);
-                statusBadge.textContent = qrFound
-                    ? '✓ พบ QR Code + ล็อก 4 มุมอัตโนมัติสำเร็จ'
-                    : '✓ ล็อก 4 มุมสำเร็จ (กรุณาเลือกชื่อนักเรียนด้านบน)';
+                if (qrFound && currentScannedStudent) {
+                    statusBadge.textContent = `✓ อ่าน QR สำเร็จ: ${currentScannedStudent.name} + ล็อก 4 มุม`;
+                } else if (usedManualFallback && currentScannedStudent) {
+                    statusBadge.textContent = `✓ ล็อก 4 มุมสำเร็จ • ตรวจให้ ${currentScannedStudent.name}`;
+                } else {
+                    statusBadge.textContent = '✓ ล็อก 4 มุมสำเร็จ (ไม่พบ QR Code กรุณาถ่ายให้เห็น QR ชัดขึ้น)';
+                }
                 statusBadge.className = 'bg-slate-900/85 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-400/30 backdrop-blur-sm';
 
                 reanalyzeCurrentPhoto(allowAutoSave && !!currentScannedStudent);
 
                 if (!currentScannedStudent) {
-                    showToast('วิเคราะห์ช่องคำตอบเรียบร้อยแล้ว แต่ไม่พบ QR Code กรุณาเลือกชื่อนักเรียนด้านบนแล้วกดบันทึก', 'warning');
+                    showToast('ล็อก 4 มุมและอ่านช่องคำตอบได้แล้ว แต่ภาพ QR Code มุมขวาบนไม่ชัด กรุณาถ่ายให้เห็น QR ชัดขึ้นหรือเลือกชื่อนักเรียนด้านบน', 'warning');
                 }
             } else {
                 // Fallback: Place default adjustable 4-corner handles so teacher can snap them onto the 4 black dots
@@ -2873,8 +3151,8 @@ function doPost(e) {
                     bl: { x: w * 0.10, y: h * 0.78 }
                 };
                 setCornerAdjustMode(true);
-                statusBadge.textContent = qrFound
-                    ? 'พบ QR Code แล้ว • กรุณาลากจุดส้ม 4 มุมให้ตรงจุดดำ'
+                statusBadge.textContent = (qrFound && currentScannedStudent)
+                    ? `✓ อ่าน QR: ${currentScannedStudent.name} • ลากจุดส้ม 4 มุมให้ตรงจุดดำ`
                     : 'ไม่พบจุดดำ 4 มุมอัตโนมัติ • กรุณาลากจุดส้ม 4 มุมให้ตรงจุดดำ';
                 statusBadge.className = 'bg-slate-900/85 text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-amber-400/30 backdrop-blur-sm';
 
@@ -2917,18 +3195,36 @@ function doPost(e) {
             }
             renderPhotoCanvasOverlay();
 
-            if (allowAutoSave && currentScannedStudent && qs.length > 0) {
+            if (allowAutoSave && currentScannedStudent) {
                 const { score, total } = updateLiveScoreCount();
-                playBeep(1046, 0.1);
-                setTimeout(() => playBeep(1396, 0.14), 110);
-
-                const autoSaveOn = document.getElementById('omr-auto-save')?.checked;
-                if (autoSaveOn) {
+                const autoSaveEnabled = document.getElementById('omr-auto-save')?.checked;
+                playBeep(1318, 0.18);
+                if (autoSaveEnabled) {
                     saveScannedScore(true);
-                    showToast(`วิเคราะห์สำเร็จ! ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน (บันทึกและส่งขึ้นจอทีวีแล้ว)`, 'success');
+                    showToast(`ตรวจอัตโนมัติสำเร็จ! ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน (บันทึกและส่งขึ้นจอทีวีแล้ว)`, 'success');
                 } else {
-                    showToast(`วิเคราะห์รูปสำเร็จ! ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน ตรวจสอบแล้วกดบันทึกได้เลย`, 'success');
+                    showToast(`วิเคราะห์สำเร็จ! ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน (กดปุ่มบันทึกเพื่อส่งขึ้นจอทีวี)`, 'success');
                 }
+            }
+        }
+
+        function selectManualStudent(fromDropdown = false) {
+            const stId = document.getElementById('manual-student-select').value;
+            if (!stId) {
+                if (!fromDropdown) showToast('กรุณาเลือกรายชื่อนักเรียน', 'warning');
+                return;
+            }
+            currentSheetQCount = parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
+            const loaded = loadStudentForGrading(stId);
+            if (loaded && omrHasPhoto && omrCorners) {
+                const statusBadge = document.getElementById('omr-photo-status');
+                if (statusBadge) {
+                    statusBadge.textContent = `✓ ล็อก 4 มุมสำเร็จ • ตรวจให้ ${currentScannedStudent.name}`;
+                    statusBadge.className = 'bg-slate-900/85 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-400/30 backdrop-blur-sm';
+                }
+                reanalyzeCurrentPhoto(false);
+                const { score, total } = updateLiveScoreCount();
+                showToast(`ตรวจข้อสอบของ ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน! กดปุ่มบันทึกเพื่อส่งขึ้นจอทีวี`, 'success');
             }
         }
 
@@ -2947,6 +3243,7 @@ function doPost(e) {
             src.width = tmp.width;
             src.height = tmp.height;
             src.getContext('2d').drawImage(tmp, 0, 0);
+            omrCachedGray = null;
             analyzeLoadedPhoto(false);
         }
 
@@ -3052,19 +3349,6 @@ function doPost(e) {
             };
             canvas.addEventListener('pointerup', stopDrag);
             canvas.addEventListener('pointercancel', stopDrag);
-        }
-
-        function selectManualStudent() {
-            const stId = document.getElementById('manual-student-select').value;
-            if (!stId) {
-                showToast('กรุณาเลือกรายชื่อนักเรียน', 'warning');
-                return;
-            }
-            currentSheetQCount = parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
-            loadStudentForGrading(stId);
-            if (omrHasPhoto && omrCorners) {
-                reanalyzeCurrentPhoto(false);
-            }
         }
 
         // Photo OMR Simulator: Generates a realistic photographed answer sheet & runs REAL Photo OMR on it
@@ -3175,6 +3459,12 @@ function doPost(e) {
             if (!silent) playBeep(1046, 0.12);
             currentScannedStudent = st;
             currentGraderAnswers = {};
+
+            // Keep dropdown synced with active student
+            const manualSel = document.getElementById('manual-student-select');
+            if (manualSel && manualSel.value !== st.id) {
+                manualSel.value = st.id;
+            }
 
             document.getElementById('scanned-student-empty').classList.add('hidden');
             document.getElementById('scanned-student-panel').classList.remove('hidden');
