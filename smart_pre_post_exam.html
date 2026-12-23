@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบวัดผลก่อนและหลังเรียนอัจฉริยะ | Smart Pre-Post Exam</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Libraries for Barcode, QR Code, Camera QR Scanning, and Excel Export/Import -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Scanner Laser Animation */
+        @keyframes scanLine {
+            0% { top: 10%; opacity: 0.2; }
+            50% { top: 85%; opacity: 1; }
+            100% { top: 10%; opacity: 0.2; }
+        }
+        .scan-laser {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #22c55e, #4ade80, #22c55e, transparent);
+            box-shadow: 0 0 12px #22c55e;
+            animation: scanLine 2.2s infinite ease-in-out;
+        }
+
+        /* Live Score Pop Animation */
+        @keyframes popIn {
+            0% { transform: translateY(30px) scale(0.9); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* =========================================================
+           PRINT STYLES: 2 Students per 1 A4 Landscape Sheet (2x A5)
+           ========================================================= */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 6mm;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+            }
+            .a4-page {
+                width: 285mm;
+                height: 196mm;
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: stretch;
+                page-break-after: always;
+                break-after: page;
+                box-sizing: border-box;
+            }
+            .a4-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .student-sheet {
+                width: 48.5%;
+                height: 100%;
+                border: 1.5px solid #1e293b;
+                border-radius: 6px;
+                padding: 5mm;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
+                position: relative;
+                background: #ffffff;
+            }
+            .cut-line {
+                width: 0;
+                border-left: 1.5px dashed #94a3b8;
+                height: 100%;
+                position: relative;
+            }
+            .bubble-circle {
+                width: 18px;
+                height: 18px;
+                border: 1.5px solid #1e293b;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                font-weight: 600;
+                color: #334155;
+            }
+            .fiducial {
+                width: 12px;
+                height: 12px;
+                background: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">Smart Pre-Post Exam</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">ระบบวัดผลก่อน-หลังเรียน จอทีวี & สแกนกระดาษคำตอบ</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line"></i> ผลคะแนน
+                    </button>
+                    <button onclick="switchTab('questions')" data-tab="questions" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> คลังข้อสอบ
+                    </button>
+                    <button onclick="switchTab('students')" data-tab="students" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i> นักเรียน & พิมพ์กระดาษ
+                    </button>
+                    <button onclick="switchTab('scanner')" data-tab="scanner" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode"></i> สแกนตรวจข้อสอบ
+                    </button>
+                    <button onclick="switchTab('tv')" data-tab="tv" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">
+                        <i class="fa-solid fa-tv"></i> โหมดหน้าจอทีวี
+                    </button>
+                </nav>
+
+                <!-- Quick Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="openGoogleSheetModal()" class="p-2.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 border border-emerald-200" title="ตั้งค่าเชื่อมต่อ Google Sheets">
+                        <i class="fa-solid fa-table"></i>
+                        <span class="hidden lg:inline">Google Sheet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom/Sub Nav -->
+        <div class="md:hidden flex overflow-x-auto gap-1 px-3 py-2 bg-slate-50 border-t border-slate-200 no-scrollbar">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-line"></i> ผลคะแนน
+            </button>
+            <button onclick="switchTab('questions')" data-tab="questions" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-book-open"></i> คลังข้อสอบ
+            </button>
+            <button onclick="switchTab('students')" data-tab="students" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> นักเรียน/พิมพ์
+            </button>
+            <button onclick="switchTab('scanner')" data-tab="scanner" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-camera"></i> สแกนตรวจ
+            </button>
+            <button onclick="switchTab('tv')" data-tab="tv" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-indigo-600 text-white">
+                <i class="fa-solid fa-tv"></i> จอทีวี
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =========================================================
+             TAB 1: DASHBOARD & RESULTS (ผลคะแนนก่อน-หลังเรียน)
+             ========================================================= -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+            <!-- Header & Filters -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-slate-900">รายงานผลการวัดผลก่อนเรียนและหลังเรียน</h2>
+                    <p class="text-sm text-slate-500">ติดตามพัฒนาการนักเรียนแบบเรียลไทม์ พร้อมส่งออกไฟล์ Excel หรือบันทึกขึ้น Google Sheets</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select id="dash-filter-class" onchange="renderDashboard()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="ALL">ทุกชั้นเรียน</option>
+                    </select>
+                    <select id="dash-filter-exam" onchange="renderDashboard()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="ALL">ทุกรายวิชา/สาระ</option>
+                    </select>
+                    <button onclick="exportResultsToExcel()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel"></i> ดาวน์โหลด Excel
+                    </button>
+                    <button onclick="syncAllToGoogleSheets()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> ส่งเข้า Google Sheet
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">จำนวนนักเรียนทั้งหมด</p>
+                        <p id="kpi-students" class="font-display text-2xl font-bold text-slate-900">0 คน</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-hourglass-start"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">คะแนนเฉลี่ยก่อนเรียน (Pre)</p>
+                        <p id="kpi-pre" class="font-display text-2xl font-bold text-slate-900">0.0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">คะแนนเฉลี่ยหลังเรียน (Post)</p>
+                        <p id="kpi-post" class="font-display text-2xl font-bold text-slate-900">0.0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">พัฒนาการเฉลี่ย (Gain)</p>
+                        <p id="kpi-gain" class="font-display text-2xl font-bold text-emerald-600">+0.0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-display font-semibold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-indigo-600"></i> ตารางเปรียบเทียบคะแนนรายบุคคล
+                    </h3>
+                    <button onclick="confirmClearScores()" class="text-xs text-rose-600 hover:text-rose-700 font-medium px-3 py-1.5 rounded-lg hover:bg-rose-50 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> ล้างข้อมูลคะแนนทั้งหมด
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-semibold">เลขที่</th>
+                                <th class="py-3.5 px-4 font-semibold">รหัส/บาร์โค้ด</th>
+                                <th class="py-3.5 px-4 font-semibold">ชื่อ-นามสกุล</th>
+                                <th class="py-3.5 px-4 font-semibold">ชั้นเรียน</th>
+                                <th class="py-3.5 px-4 font-semibold">ชุดข้อสอบ (วิชา/สาระ)</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">ก่อนเรียน (Pre)</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">หลังเรียน (Post)</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">พัฒนาการ</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: QUESTION BANK (คลังข้อสอบ แยกรายวิชา สาระ ชั้นเรียน)
+             ========================================================= -->
+        <section id="tab-questions" class="tab-section hidden space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-slate-900">จัดการคลังข้อสอบ</h2>
+                    <p class="text-sm text-slate-500">เพิ่ม แก้ไข หรือนำเข้าคำถามจาก Excel แยกตามรายวิชา สาระการเรียนรู้ และชั้นเรียนได้อย่างอิสระ</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadQuestionTemplate()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> ไฟล์ตัวอย่าง Excel
+                    </button>
+                    <label class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-file-import"></i> นำเข้า Excel/CSV
+                        <input type="file" id="import-questions-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportQuestions(event)">
+                    </label>
+                    <button onclick="openQuestionModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-plus"></i> เพิ่มคำถามใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">กรองตามรายวิชา</label>
+                    <select id="q-filter-subject" onchange="renderQuestions()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">ทุกรายวิชา</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">กรองตามสาระการเรียนรู้</label>
+                    <select id="q-filter-strand" onchange="renderQuestions()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">ทุกสาระการเรียนรู้</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">กรองตามชั้นเรียน</label>
+                    <select id="q-filter-grade" onchange="renderQuestions()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">ทุกชั้นเรียน</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Question List -->
+            <div id="questions-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: STUDENTS & A4 ANSWER SHEET PRINT (นักเรียน & พิมพ์กระดาษคำตอบ)
+             ========================================================= -->
+        <section id="tab-students" class="tab-section hidden space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-slate-900">รายชื่อนักเรียน & พิมพ์กระดาษคำตอบ (2 คน / แผ่น A4)</h2>
+                    <p class="text-sm text-slate-500">นำเข้ารายชื่อนักเรียน และสั่งพิมพ์กระดาษคำตอบเฉพาะบุคคลที่มีบาร์โค้ดและ QR Code เชื่อมโยงกับระบบตรวจอัตโนมัติ</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadStudentTemplate()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> ไฟล์ตัวอย่างรายชื่อ
+                    </button>
+                    <label class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-file-import"></i> นำเข้า Excel/CSV
+                        <input type="file" id="import-students-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportStudents(event)">
+                    </label>
+                    <button onclick="openStudentModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-user-plus"></i> เพิ่มนักเรียน
+                    </button>
+                </div>
+            </div>
+
+            <!-- Print Control Panel -->
+            <div class="bg-gradient-to-r from-indigo-900 to-violet-900 text-white p-5 rounded-2xl shadow-md">
+                <div class="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto flex-1">
+                        <div>
+                            <label class="block text-xs text-indigo-200 mb-1">เลือกชั้นเรียนที่จะพิมพ์</label>
+                            <select id="print-class-select" onchange="renderStudents()" class="w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-sm text-white outline-none focus:bg-white/20">
+                                <option value="ALL" class="text-slate-900">ทุกชั้นเรียน</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-indigo-200 mb-1">ระบุรายวิชา/ชุดข้อสอบบนหัวกระดาษ</label>
+                            <select id="print-exam-select" class="w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-sm text-white outline-none focus:bg-white/20">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-indigo-200 mb-1">จำนวนข้อบนกระดาษคำตอบ</label>
+                            <select id="print-qcount-select" class="w-full px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl text-sm text-white outline-none focus:bg-white/20">
+                                <option value="10" class="text-slate-900">10 ข้อ (เหมาะสำหรับก่อน-หลังเรียน)</option>
+                                <option value="15" class="text-slate-900">15 ข้อ</option>
+                                <option value="20" class="text-slate-900">20 ข้อ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="printAnswerSheets()" class="w-full lg:w-auto px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-print text-lg"></i> พิมพ์กระดาษคำตอบ (A4 แนวนอน 2 คน/แผ่น)
+                    </button>
+                </div>
+                <p class="text-xs text-indigo-200 mt-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i> แนะนำ: เมื่อหน้าต่างพิมพ์เปิดขึ้น ให้ตรวจสอบว่าตั้งค่าเป็น <strong>แนวนอน (Landscape)</strong> และขนาดกระดาษ <strong>A4</strong> ระบบจะจัดเรียงนักเรียน 2 คนต่อ 1 แผ่นพร้อมเส้นประสำหรับตัดแบ่งอัตโนมัติ
+                </p>
+            </div>
+
+            <!-- Students Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-semibold">เลขที่</th>
+                                <th class="py-3.5 px-4 font-semibold">รหัสประจำตัว (บาร์โค้ด)</th>
+                                <th class="py-3.5 px-4 font-semibold">ชื่อ-นามสกุล</th>
+                                <th class="py-3.5 px-4 font-semibold">ชั้นเรียน</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: MOBILE SCANNER & GRADER (สแกนตรวจข้อสอบ)
+             ========================================================= -->
+        <section id="tab-scanner" class="tab-section hidden space-y-6">
+            <!-- Setup Bar -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-camera text-indigo-600"></i> ระบบสแกนตรวจข้อสอบผ่านกล้องมือถือ
+                        </h2>
+                        <p class="text-sm text-slate-500">สแกน QR/บาร์โค้ดบนกระดาษคำตอบเพื่อระบุตัวตนนักเรียน แล้วตรวจคำตอบทันที คะแนนจะส่งขึ้นจอทีวีอัตโนมัติ</p>
+                    </div>
+                    <!-- Pre / Post Toggle -->
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+                        <button id="scan-mode-pre" onclick="setScanMode('pre')" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-amber-500 text-white shadow-sm">
+                            ก่อนเรียน (Pre-test)
+                        </button>
+                        <button id="scan-mode-post" onclick="setScanMode('post')" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600">
+                            หลังเรียน (Post-test)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">เลือกชุดข้อสอบที่กำลังตรวจ (วิชา / สาระ / ชั้น)</label>
+                        <select id="scan-exam-select" onchange="onScanExamChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">หรือค้นหา/ป้อนรหัสนักเรียนด้วยตนเอง (กรณีไม่มีกล้อง)</label>
+                        <div class="flex gap-2">
+                            <select id="manual-student-select" class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none">
+                                <option value="">-- เลือกนักเรียนเพื่อตรวจ --</option>
+                            </select>
+                            <button onclick="selectManualStudent()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-medium transition">
+                                เลือก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Scanner & Grading Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Camera Feed -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-lg relative aspect-[4/3] flex items-center justify-center border-2 border-slate-800">
+                        <video id="camera-video" class="w-full h-full object-cover hidden" playsinline autoplay muted></video>
+                        <canvas id="camera-canvas" class="hidden"></canvas>
+                        
+                        <!-- Camera Placeholder -->
+                        <div id="camera-placeholder" class="text-center p-6 text-slate-400">
+                            <i class="fa-solid fa-qrcode text-5xl mb-3 text-slate-600"></i>
+                            <p class="font-medium text-slate-300">กล้องยังไม่เปิดใช้งาน</p>
+                            <p class="text-xs mt-1">กดปุ่ม "เปิดกล้องสแกน" เพื่อส่อง QR Code บนกระดาษคำตอบ</p>
+                        </div>
+
+                        <!-- Scanning Overlay -->
+                        <div id="camera-overlay" class="hidden absolute inset-0 pointer-events-none">
+                            <div class="scan-laser"></div>
+                            <div class="absolute inset-6 border-2 border-emerald-400/70 rounded-xl">
+                                <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg"></div>
+                                <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg"></div>
+                                <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg"></div>
+                                <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-lg"></div>
+                            </div>
+                            <div class="absolute bottom-3 left-0 right-0 text-center">
+                                <span class="bg-black/70 text-emerald-300 text-xs px-3 py-1 rounded-full">เล็งกล้องไปที่ QR Code บนกระดาษคำตอบ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btn-start-camera" onclick="startCamera()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-video"></i> เปิดกล้องสแกน
+                        </button>
+                        <button id="btn-stop-camera" onclick="stopCamera()" class="hidden flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-video-slash"></i> ปิดกล้อง
+                        </button>
+                        <button onclick="simulateScanDemo()" class="px-4 py-3 bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold rounded-xl transition flex items-center justify-center gap-2 text-sm" title="จำลองการสแกนกระดาษคำตอบเพื่อทดสอบระบบ">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> จำลองสแกน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Scanned Student & OMR Grading Sheet -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+                    <!-- Student Info Banner -->
+                    <div id="scanned-student-empty" class="flex-1 flex flex-col items-center justify-center text-center py-12 text-slate-400">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-2xl text-slate-400">
+                            <i class="fa-solid fa-id-card"></i>
+                        </div>
+                        <p class="font-display font-semibold text-slate-600">รอสแกนกระดาษคำตอบนักเรียน</p>
+                        <p class="text-xs mt-1 max-w-xs">เมื่อสแกน QR Code สำเร็จ ชื่อ-นามสกุล เลขที่ และแผงตรวจคำตอบจะปรากฏขึ้นที่นี่ทันที</p>
+                    </div>
+
+                    <div id="scanned-student-panel" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-lg" id="scan-st-no">1</div>
+                                <div>
+                                    <h3 class="font-display font-bold text-slate-900 text-lg leading-tight" id="scan-st-name">ชื่อนักเรียน</h3>
+                                    <p class="text-xs text-slate-600">
+                                        รหัส: <span id="scan-st-id" class="font-mono font-semibold"></span> | ชั้น: <span id="scan-st-class" class="font-semibold"></span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="scan-mode-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-1">ก่อนเรียน</span>
+                                <div class="font-display font-bold text-2xl text-indigo-700">
+                                    <span id="live-calc-score">0</span> / <span id="live-calc-total">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions for OMR Bubbles -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-500"><i class="fa-solid fa-hand-pointer mr-1"></i> แตะตัวเลือกที่นักเรียนฝน (สีเขียว = ถูก, สีแดง = ผิด)</span>
+                            <div class="flex gap-2">
+                                <button onclick="autoFillCorrectAnswers()" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium transition">
+                                    <i class="fa-solid fa-check-double mr-1"></i> ถูกทุกข้อ
+                                </button>
+                                <button onclick="clearGraderAnswers()" class="px-2.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition">
+                                    ล้างคำตอบ
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bubble Grid -->
+                        <div id="grader-bubble-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Submit & Broadcast Button -->
+                        <div class="pt-3 border-t border-slate-100 flex gap-3">
+                            <button onclick="saveScannedScore()" class="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> บันทึกคะแนน & แสดงขึ้นหน้าจอทีวี
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 5: TV PRESENTATION MODE (แสดงโจทย์และตัวเลือกบนหน้าจอทีวี)
+             ========================================================= -->
+        <section id="tab-tv" class="tab-section hidden">
+            <div id="tv-container" class="bg-slate-950 text-white rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col min-h-[78vh] relative">
+                
+                <!-- TV Top Bar -->
+                <div class="bg-slate-900/90 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="tv-exam-select" onchange="loadTvExam()" class="bg-slate-800 border border-slate-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                        <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                            <button id="tv-badge-pre" onclick="setTvMode('pre')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">ทดสอบก่อนเรียน</button>
+                            <button id="tv-badge-post" onclick="setTvMode('post')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 transition">ทดสอบหลังเรียน</button>
+                        </div>
+                    </div>
+
+                    <!-- Timer & Fullscreen -->
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 bg-slate-800 px-3.5 py-1.5 rounded-xl border border-slate-700">
+                            <i class="fa-regular fa-clock text-amber-400"></i>
+                            <span id="tv-timer-display" class="font-mono text-lg font-bold text-amber-300">01:00</span>
+                            <button onclick="toggleTvTimer()" id="tv-timer-btn" class="ml-1 text-xs bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 rounded-lg font-medium">เริ่ม</button>
+                            <button onclick="resetTvTimer()" class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded-lg"><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                        <button onclick="toggleTvAnswerKey()" id="tv-key-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i> เฉลย
+                        </button>
+                        <button onclick="toggleTvFullscreen()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                            <i class="fa-solid fa-expand"></i> เต็มจอทีวี
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TV Question Body -->
+                <div class="flex-1 p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
+                    <div id="tv-empty-state" class="hidden text-center py-16">
+                        <i class="fa-solid fa-folder-open text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="font-display text-2xl font-bold text-slate-400">ไม่พบข้อสอบในชุดที่เลือก</h3>
+                        <p class="text-slate-500 mt-2">กรุณาเพิ่มคำถามในเมนู "คลังข้อสอบ" ก่อนใช้งานโหมดหน้าจอทีวี</p>
+                    </div>
+
+                    <div id="tv-question-content" class="max-w-5xl w-full mx-auto space-y-8">
+                        <div class="flex items-center justify-between text-indigo-300 font-display">
+                            <span id="tv-q-counter" class="text-lg sm:text-xl font-bold bg-indigo-500/20 border border-indigo-400/30 px-4 py-1.5 rounded-full">ข้อที่ 1 / 5</span>
+                            <span id="tv-q-meta" class="text-sm sm:text-base text-slate-400">รายวิชา • สาระ • ชั้น</span>
+                        </div>
+
+                        <!-- Question Text -->
+                        <h2 id="tv-q-text" class="font-display text-2xl sm:text-4xl lg:text-5xl font-bold leading-snug text-white">
+                            กำลังโหลดโจทย์...
+                        </h2>
+
+                        <!-- Choices Grid -->
+                        <div id="tv-choices-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-2">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TV Bottom Navigation & Live Score Ticker -->
+                <div class="bg-slate-900 border-t border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="prevTvQuestion()" class="px-5 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-display font-semibold flex items-center gap-2 transition">
+                            <i class="fa-solid fa-chevron-left"></i> ข้อก่อนหน้า
+                        </button>
+                        <button onclick="nextTvQuestion()" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-display font-semibold flex items-center gap-2 transition">
+                            ข้อถัดไป <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Live Recent Scores Bar -->
+                    <div id="tv-live-ticker" class="flex items-center gap-2 overflow-x-auto max-w-full sm:max-w-md lg:max-w-xl py-1">
+                        <span class="text-xs text-slate-400 whitespace-nowrap flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> คะแนนล่าสุด:
+                        </span>
+                        <div id="tv-recent-scores" class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">รอรับคะแนนจากการสแกน...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Pop-up Score Overlay on TV -->
+                <div id="tv-score-popup" class="hidden absolute top-20 right-6 z-40 bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 rounded-2xl shadow-2xl border-2 border-emerald-300/60 max-w-sm animate-pop">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100" id="popup-mode">ตรวจข้อสอบสำเร็จ!</p>
+                            <h4 class="font-display text-xl font-bold leading-tight" id="popup-name">เด็กชายสมชาย ใจดี</h4>
+                            <p class="text-sm text-emerald-50 mt-0.5">ได้คะแนน <span id="popup-score" class="font-display text-2xl font-extrabold text-amber-300">8/10</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== PRINTABLE A4 CONTAINER (HIDDEN ON SCREEN) ==================== -->
+    <div id="print-area"></div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Add/Edit Question -->
+    <div id="modal-question" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 id="modal-q-title" class="font-display font-bold text-lg text-slate-900">เพิ่มคำถามใหม่</h3>
+                <button onclick="closeModal('modal-question')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-question" onsubmit="saveQuestionForm(event)" class="p-5 space-y-4">
+                <input type="hidden" id="q-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">รายวิชา *</label>
+                        <input type="text" id="q-subject" required placeholder="เช่น วิทยาศาสตร์" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">สาระการเรียนรู้ *</label>
+                        <input type="text" id="q-strand" required placeholder="เช่น สาระที่ 1 ชีววิทยา" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ชั้นเรียน *</label>
+                        <input type="text" id="q-grade" required placeholder="เช่น ป.6" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">โจทย์คำถาม *</label>
+                    <textarea id="q-text" rows="3" required placeholder="พิมพ์โจทย์คำถามที่นี่..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือก ก *</label>
+                        <input type="text" id="q-c0" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือก ข *</label>
+                        <input type="text" id="q-c1" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือก ค *</label>
+                        <input type="text" id="q-c2" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวเลือก ง *</label>
+                        <input type="text" id="q-c3" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">เฉลยคำตอบที่ถูกต้อง *</label>
+                    <select id="q-answer" class="w-full px-3 py-2.5 bg-emerald-50 border border-emerald-300 rounded-xl text-sm font-semibold text-emerald-800 outline-none">
+                        <option value="0">ข้อ ก</option>
+                        <option value="1">ข้อ ข</option>
+                        <option value="2">ข้อ ค</option>
+                        <option value="3">ข้อ ง</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-question')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-sm">บันทึกคำถาม</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Add/Edit Student -->
+    <div id="modal-student" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <h3 id="modal-st-title" class="font-display font-bold text-lg text-slate-900">เพิ่มรายชื่อนักเรียน</h3>
+                <button onclick="closeModal('modal-student')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-student" onsubmit="saveStudentForm(event)" class="p-5 space-y-4">
+                <input type="hidden" id="st-edit-key">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสนักเรียน (บาร์โค้ด) *</label>
+                        <input type="text" id="st-id" required placeholder="เช่น 67001" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">เลขที่ *</label>
+                        <input type="number" id="st-no" required min="1" placeholder="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล *</label>
+                    <input type="text" id="st-name" required placeholder="เช่น เด็กชายธนกร รักเรียน" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชั้นเรียน *</label>
+                    <input type="text" id="st-class" required placeholder="เช่น ป.6/1" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-student')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-sm">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Google Sheets Integration Setup -->
+    <div id="modal-gsheet" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-table text-emerald-600"></i> เชื่อมต่อบันทึกคะแนนลง Google Sheets อัตโนมัติ
+                </h3>
+                <button onclick="closeModal('modal-gsheet')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/...../exec" class="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button onclick="saveGoogleSheetUrl()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition">บันทึก URL</button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">เมื่อใส่ URL แล้ว ทุกครั้งที่ครูสแกนตรวจข้อสอบ ระบบจะส่งคะแนนไปบันทึกใน Google Sheet ทันที</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-semibold text-slate-800">ขั้นตอนสร้างตัวรับข้อมูลใน Google Sheets (ทำครั้งเดียว):</h4>
+                        <button onclick="copyAppsScriptCode()" class="text-xs px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg font-semibold transition">
+                            <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด
+                        </button>
+                    </div>
+                    <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
+                        <li>เปิด Google Sheet ของคุณ ไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
+                        <li>ลบโค้ดเดิมออก แล้ววางโค้ดด้านล่างนี้ลงไป จากนั้นกดบันทึก</li>
+                        <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้ใหม่ (New deployment)</strong> เลือกประเภท <strong>เว็บแอป (Web app)</strong></li>
+                        <li>ตั้งค่าผู้มีสิทธิ์เข้าถึงเป็น <strong>ทุกคน (Anyone)</strong> แล้วคัดลอก URL มาวางในช่องด้านบน</li>
+                    </ol>
+                    <pre id="apps-script-code" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["วันที่-เวลา", "รหัสนักเรียน", "เลขที่", "ชื่อ-นามสกุล", "ชั้นเรียน", "ชุดข้อสอบ", "ประเภท", "คะแนนที่ได้", "คะแนนเต็ม"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  var rows = Array.isArray(data) ? data : [data];
+  rows.forEach(function(item) {
+    sheet.appendRow([
+      new Date().toLocaleString("th-TH"),
+      item.studentId, item.studentNo, item.studentName,
+      item.studentClass, item.examKey, item.mode, item.score, item.total
+    ]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-900">ยืนยันการทำรายการ</h3>
+                <p id="confirm-message" class="text-sm text-slate-500 mt-1">คุณต้องการดำเนินการต่อใช่หรือไม่?</p>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">ยกเลิก</button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        // =========================================================================
+        // 1. STATE MANAGEMENT & DEFAULT SEED DATA
+        // =========================================================================
+        const STORAGE_KEY = 'smart_pre_post_exam_v1';
+        const CHOICE_LABELS = ['ก', 'ข', 'ค', 'ง'];
+        const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('smart_exam_live_sync') : null;
+
+        let appState = {
+            questions: [],
+            students: [],
+            scores: [], // { id, studentId, examKey, pre: {score, total, time}, post: {score, total, time} }
+            googleSheetUrl: ''
+        };
+
+        // Runtime UI State
+        let currentTab = 'dashboard';
+        let currentScanMode = 'pre'; // 'pre' or 'post'
+        let currentScannedStudent = null;
+        let currentGraderAnswers = {}; // { qIndex: choiceIndex }
+        let cameraStream = null;
+        let scanLoopId = null;
+
+        // TV Mode State
+        let tvExamQuestions = [];
+        let tvCurrentIndex = 0;
+        let tvMode = 'pre';
+        let tvShowAnswer = false;
+        let tvTimerSeconds = 60;
+        let tvTimerInterval = null;
+        let tvRecentScores = [];
+
+        // Initialize Default Data if empty
+        function initData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                    if (!appState.questions) appState.questions = [];
+                    if (!appState.students) appState.students = [];
+                    if (!appState.scores) appState.scores = [];
+                    return;
+                } catch (e) {
+                    console.error('Error parsing saved data:', e);
+                }
+            }
+
+            // Seed realistic Thai sample data for immediate demonstration
+            appState = {
+                googleSheetUrl: '',
+                questions: [
+                    {
+                        id: 'q1', subject: 'วิทยาศาสตร์', strand: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ', grade: 'ป.6',
+                        text: 'อวัยวะใดในระบบย่อยอาหารที่ทำหน้าที่ย่อยและดูดซึมสารอาหารมากที่สุด?',
+                        choices: ['กระเพาะอาหาร', 'ลำไส้เล็ก', 'ลำไส้ใหญ่', 'หลอดอาหาร'], answer: 1
+                    },
+                    {
+                        id: 'q2', subject: 'วิทยาศาสตร์', strand: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ', grade: 'ป.6',
+                        text: 'สารอาหารประเภทใดที่ให้พลังงานแก่ร่างกายสูงที่สุดเมื่อเทียบในปริมาณที่เท่ากัน?',
+                        choices: ['โปรตีน', 'คาร์โบไฮเดรต', 'ไขมัน', 'วิตามิน'], answer: 2
+                    },
+                    {
+                        id: 'q3', subject: 'วิทยาศาสตร์', strand: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ', grade: 'ป.6',
+                        text: 'เอนไซม์อะไมเลสในน้ำลายทำหน้าที่ย่อยสารอาหารชนิดใดเป็นอันดับแรก?',
+                        choices: ['แป้ง', 'เนื้อสัตว์', 'น้ำมันพืช', 'เกลือแร่'], answer: 0
+                    },
+                    {
+                        id: 'q4', subject: 'วิทยาศาสตร์', strand: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ', grade: 'ป.6',
+                        text: 'อวัยวะใดที่ผลิตน้ำดีเพื่อช่วยให้ไขมันแตกตัวเป็นเม็ดเล็กๆ?',
+                        choices: ['ตับอ่อน', 'ถุงน้ำดี', 'กระเพาะอาหาร', 'ตับ'], answer: 3
+                    },
+                    {
+                        id: 'q5', subject: 'วิทยาศาสตร์', strand: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ', grade: 'ป.6',
+                        text: 'การขาดวิตามินซีเป็นเวลานานอาจทำให้เกิดโรคใดได้ง่ายที่สุด?',
+                        choices: ['โรคเหน็บชา', 'โรคลักปิดลักเปิด', 'โรคตาฟาง', 'โรคคอพอก'], answer: 1
+                    },
+                    {
+                        id: 'q6', subject: 'คณิตศาสตร์', strand: 'สาระที่ 1 จำนวนและพีชคณิต', grade: 'ป.6',
+                        text: 'ห.ร.ม. ของ 24 และ 36 คือจำนวนใด?',
+                        choices: ['6', '8', '12', '18'], answer: 2
+                    },
+                    {
+                        id: 'q7', subject: 'คณิตศาสตร์', strand: 'สาระที่ 1 จำนวนและพีชคณิต', grade: 'ป.6',
+                        text: 'ค.ร.น. ของ 12 และ 18 คือจำนวนใด?',
+                        choices: ['24', '36', '48', '72'], answer: 1
+                    },
+                    {
+                        id: 'q8', subject: 'คณิตศาสตร์', strand: 'สาระที่ 1 จำนวนและพีชคณิต', grade: 'ป.6',
+                        text: 'ร้อยละ 25 ของ 400 มีค่าเท่ากับข้อใด?',
+                        choices: ['80', '100', '120', '150'], answer: 1
+                    }
+                ],
+                students: [
+                    { id: '67001', no: 1, name: 'เด็กชายธนกร รักเรียน', className: 'ป.6/1' },
+                    { id: '67002', no: 2, name: 'เด็กหญิงปวีณา สดใส', className: 'ป.6/1' },
+                    { id: '67003', no: 3, name: 'เด็กชายณัฐวุฒิ มั่นคง', className: 'ป.6/1' },
+                    { id: '67004', no: 4, name: 'เด็กหญิงกัญญารัตน์ ใจดี', className: 'ป.6/1' },
+                    { id: '67005', no: 5, name: 'เด็กชายศุภกร เก่งกาจ', className: 'ป.6/1' },
+                    { id: '67006', no: 6, name: 'เด็กหญิงพิมพ์ชนก ฉลาดล้ำ', className: 'ป.6/1' }
+                ],
+                scores: [
+                    {
+                        studentId: '67001',
+                        examKey: 'วิทยาศาสตร์ | สาระที่ 1 วิทยาศาสตร์ชีวภาพ | ป.6',
+                        pre: { score: 3, total: 5, time: new Date().toISOString() },
+                        post: { score: 5, total: 5, time: new Date().toISOString() }
+                    },
+                    {
+                        studentId: '67002',
+                        examKey: 'วิทยาศาสตร์ | สาระที่ 1 วิทยาศาสตร์ชีวภาพ | ป.6',
+                        pre: { score: 2, total: 5, time: new Date().toISOString() },
+                        post: { score: 4, total: 5, time: new Date().toISOString() }
+                    }
+                ]
+            };
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        // Helper: Generate Exam Key String
+        function getExamKey(q) {
+            return `${q.subject} | ${q.strand} | ${q.grade}`;
+        }
+
+        function getUniqueExamKeys() {
+            const set = new Set(appState.questions.map(q => getExamKey(q)));
+            return Array.from(set);
+        }
+
+        function getUniqueClasses() {
+            const set = new Set(appState.students.map(s => s.className));
+            return Array.from(set).sort();
+        }
+
+        // =========================================================================
+        // 2. NAVIGATION & UI HELPERS
+        // =========================================================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update Desktop Nav active states
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                if (btn.dataset.tab === 'tv') {
+                    btn.className = `nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${isTarget ? 'bg-indigo-700 text-white ring-2 ring-indigo-300' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'}`;
+                } else {
+                    btn.className = `nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${isTarget ? 'bg-white text-indigo-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}`;
+                }
+            });
+
+            // Update Mobile Nav active states
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                if (btn.dataset.tab !== 'tv') {
+                    btn.className = `nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 ${isTarget ? 'bg-indigo-100 text-indigo-700 font-bold' : 'text-slate-600 bg-white border border-slate-200'}`;
+                }
+            });
+
+            // Stop camera when leaving scanner tab
+            if (tabName !== 'scanner') {
+                stopCamera();
+            }
+
+            // Refresh view data
+            populateAllDropdowns();
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'questions') renderQuestions();
+            if (tabName === 'students') renderStudents();
+            if (tabName === 'scanner') onScanExamChange();
+            if (tabName === 'tv') loadTvExam();
+        }
+
+        function populateAllDropdowns() {
+            const examKeys = getUniqueExamKeys();
+            const classes = getUniqueClasses();
+
+            // Helper to preserve selected value
+            const fillSelect = (id, items, includeAllLabel = null) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = '';
+                if (includeAllLabel) {
+                    const opt = document.createElement('option');
+                    opt.value = 'ALL';
+                    opt.textContent = includeAllLabel;
+                    if (id.startsWith('print-')) opt.className = 'text-slate-900';
+                    el.appendChild(opt);
+                }
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item;
+                    opt.textContent = item;
+                    if (id.startsWith('print-')) opt.className = 'text-slate-900';
+                    el.appendChild(opt);
+                });
+                if (prev && Array.from(el.options).some(o => o.value === prev)) {
+                    el.value = prev;
+                }
+            };
+
+            fillSelect('dash-filter-class', classes, 'ทุกชั้นเรียน');
+            fillSelect('dash-filter-exam', examKeys, 'ทุกรายวิชา/สาระ');
+            fillSelect('print-class-select', classes, 'ทุกชั้นเรียน');
+            fillSelect('print-exam-select', examKeys.length ? examKeys : ['แบบทดสอบทั่วไป']);
+            fillSelect('scan-exam-select', examKeys);
+            fillSelect('tv-exam-select', examKeys);
+
+            // Question Bank Filters
+            const subjects = [...new Set(appState.questions.map(q => q.subject))];
+            const strands = [...new Set(appState.questions.map(q => q.strand))];
+            const grades = [...new Set(appState.questions.map(q => q.grade))];
+            fillSelect('q-filter-subject', subjects, 'ทุกรายวิชา');
+            fillSelect('q-filter-strand', strands, 'ทุกสาระการเรียนรู้');
+            fillSelect('q-filter-grade', grades, 'ทุกชั้นเรียน');
+
+            // Manual Student Select in Scanner
+            const msEl = document.getElementById('manual-student-select');
+            if (msEl) {
+                const prev = msEl.value;
+                msEl.innerHTML = '<option value="">-- เลือกนักเรียนเพื่อตรวจ --</option>';
+                [...appState.students].sort((a, b) => a.className.localeCompare(b.className) || a.no - b.no).forEach(st => {
+                    const opt = document.createElement('option');
+                    opt.value = st.id;
+                    opt.textContent = `[${st.className} เลขที่ ${st.no}] ${st.name} (${st.id})`;
+                    msEl.appendChild(opt);
+                });
+                if (prev) msEl.value = prev;
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-indigo-600 text-white',
+                warning: 'bg-amber-500 text-slate-950'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-pop ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const newBtn = okBtn.cloneNode(true);
+            okBtn.parentNode.replaceChild(newBtn, okBtn);
+            newBtn.addEventListener('click', () => {
+                closeModal('modal-confirm');
+                onConfirm();
+            });
+            openModal('modal-confirm');
+        }
+
+        // Play simple Web Audio Beep for Scanner Feedback
+        function playBeep(freq = 880, duration = 0.12) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 3. DASHBOARD & ANALYTICS + EXCEL / GOOGLE SHEETS
+        // =========================================================================
+        function renderDashboard() {
+            const filterClass = document.getElementById('dash-filter-class').value;
+            const filterExam = document.getElementById('dash-filter-exam').value;
+
+            const filteredStudents = appState.students.filter(s => filterClass === 'ALL' || s.className === filterClass);
+            const studentMap = new Map(appState.students.map(s => [s.id, s]));
+
+            // Filter score records
+            const rows = [];
+            appState.scores.forEach(sc => {
+                const st = studentMap.get(sc.studentId);
+                if (!st) return;
+                if (filterClass !== 'ALL' && st.className !== filterClass) return;
+                if (filterExam !== 'ALL' && sc.examKey !== filterExam) return;
+                rows.push({ st, sc });
+            });
+
+            rows.sort((a, b) => a.st.className.localeCompare(b.st.className) || a.st.no - b.st.no);
+
+            // Calculate KPIs
+            let preSum = 0, preCount = 0;
+            let postSum = 0, postCount = 0;
+            let gainSum = 0, gainCount = 0;
+
+            rows.forEach(({ sc }) => {
+                if (sc.pre) { preSum += sc.pre.score; preCount++; }
+                if (sc.post) { postSum += sc.post.score; postCount++; }
+                if (sc.pre && sc.post) { gainSum += (sc.post.score - sc.pre.score); gainCount++; }
+            });
+
+            document.getElementById('kpi-students').textContent = `${filteredStudents.length} คน`;
+            document.getElementById('kpi-pre').textContent = preCount ? (preSum / preCount).toFixed(2) : '-';
+            document.getElementById('kpi-post').textContent = postCount ? (postSum / postCount).toFixed(2) : '-';
+            
+            const avgGain = gainCount ? (gainSum / gainCount) : 0;
+            const gainEl = document.getElementById('kpi-gain');
+            gainEl.textContent = gainCount ? `${avgGain >= 0 ? '+' : ''}${avgGain.toFixed(2)}` : '-';
+            gainEl.className = `font-display text-2xl font-bold ${avgGain >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            // Render Table
+            const tbody = document.getElementById('dashboard-table-body');
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-10 text-center text-slate-400">
+                            <i class="fa-solid fa-clipboard-list text-3xl mb-2 block"></i>
+                            ยังไม่มีข้อมูลผลคะแนนในเงื่อนไขที่เลือก เริ่มสแกนตรวจข้อสอบได้ที่เมนู "สแกนตรวจข้อสอบ"
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(({ st, sc }) => {
+                const preText = sc.pre ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold">${sc.pre.score}/${sc.pre.total}</span>` : `<span class="text-slate-300">-</span>`;
+                const postText = sc.post ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">${sc.post.score}/${sc.post.total}</span>` : `<span class="text-slate-300">-</span>`;
+                
+                let gainBadge = `<span class="text-slate-300">-</span>`;
+                if (sc.pre && sc.post) {
+                    const diff = sc.post.score - sc.pre.score;
+                    if (diff > 0) gainBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">+${diff} ดีขึ้น</span>`;
+                    else if (diff === 0) gainBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0 คงที่</span>`;
+                    else gainBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">${diff}</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-semibold text-slate-700">${st.no}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-500">${st.id}</td>
+                        <td class="py-3 px-4 font-medium text-slate-900">${st.name}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold">${st.className}</span></td>
+                        <td class="py-3 px-4 text-xs text-slate-600 max-w-[220px] truncate" title="${sc.examKey}">${sc.examKey}</td>
+                        <td class="py-3 px-4 text-center">${preText}</td>
+                        <td class="py-3 px-4 text-center">${postText}</td>
+                        <td class="py-3 px-4 text-center">${gainBadge}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="deleteScoreRecord('${sc.studentId}', '${encodeURIComponent(sc.examKey)}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="ลบรายการนี้">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteScoreRecord(studentId, encodedExamKey) {
+            const examKey = decodeURIComponent(encodedExamKey);
+            showConfirmModal('ลบผลคะแนน', 'ต้องการลบผลคะแนนรายการนี้ใช่หรือไม่?', () => {
+                appState.scores = appState.scores.filter(s => !(s.studentId === studentId && s.examKey === examKey));
+                saveState();
+                renderDashboard();
+                showToast('ลบผลคะแนนเรียบร้อยแล้ว');
+            });
+        }
+
+        function confirmClearScores() {
+            showConfirmModal('ล้างผลคะแนนทั้งหมด', 'ข้อมูลคะแนนก่อนและหลังเรียนทั้งหมดจะถูกลบ ไม่สามารถกู้คืนได้', () => {
+                appState.scores = [];
+                saveState();
+                renderDashboard();
+                showToast('ล้างข้อมูลผลคะแนนทั้งหมดแล้ว', 'warning');
+            });
+        }
+
+        function exportResultsToExcel() {
+            if (appState.scores.length === 0) {
+                showToast('ยังไม่มีข้อมูลคะแนนสำหรับส่งออก', 'warning');
+                return;
+            }
+            const studentMap = new Map(appState.students.map(s => [s.id, s]));
+            const exportData = appState.scores.map(sc => {
+                const st = studentMap.get(sc.studentId) || { no: '-', name: 'ไม่พบชื่อ', className: '-' };
+                const preScore = sc.pre ? sc.pre.score : '';
+                const postScore = sc.post ? sc.post.score : '';
+                const total = sc.post ? sc.post.total : (sc.pre ? sc.pre.total : '');
+                const gain = (sc.pre && sc.post) ? (sc.post.score - sc.pre.score) : '';
+                return {
+                    'เลขที่': st.no,
+                    'รหัสนักเรียน': sc.studentId,
+                    'ชื่อ-นามสกุล': st.name,
+                    'ชั้นเรียน': st.className,
+                    'ชุดข้อสอบ (รายวิชา/สาระ/ชั้น)': sc.examKey,
+                    'คะแนนก่อนเรียน (Pre)': preScore,
+                    'คะแนนหลังเรียน (Post)': postScore,
+                    'คะแนนเต็ม': total,
+                    'พัฒนาการ (Gain)': gain
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'ผลคะแนนก่อน-หลังเรียน');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `รายงานผลคะแนนก่อนหลังเรียน_${dateStr}.xlsx`);
+            showToast('ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว');
+        }
+
+        // Google Sheets Sync
+        function openGoogleSheetModal() {
+            document.getElementById('gsheet-url-input').value = appState.googleSheetUrl || '';
+            openModal('modal-gsheet');
+        }
+
+        function saveGoogleSheetUrl() {
+            const url = document.getElementById('gsheet-url-input').value.trim();
+            appState.googleSheetUrl = url;
+            saveState();
+            closeModal('modal-gsheet');
+            showToast(url ? 'บันทึก URL เชื่อมต่อ Google Sheets เรียบร้อยแล้ว' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว');
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('apps-script-code').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('คัดลอกโค้ด Apps Script แล้ว!');
+        }
+
+        async function sendToGoogleSheet(payload) {
+            if (!appState.googleSheetUrl) return false;
+            try {
+                await fetch(appState.googleSheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.error('Google Sheet Sync Error:', err);
+                return false;
+            }
+        }
+
+        async function syncAllToGoogleSheets() {
+            if (!appState.googleSheetUrl) {
+                openGoogleSheetModal();
+                showToast('กรุณาตั้งค่า URL ของ Google Sheets ก่อนส่งข้อมูล', 'warning');
+                return;
+            }
+            if (appState.scores.length === 0) {
+                showToast('ไม่มีข้อมูลคะแนนให้ส่ง', 'warning');
+                return;
+            }
+            const studentMap = new Map(appState.students.map(s => [s.id, s]));
+            const batch = [];
+            appState.scores.forEach(sc => {
+                const st = studentMap.get(sc.studentId) || { no: '-', name: 'ไม่ทราบชื่อ', className: '-' };
+                if (sc.pre) {
+                    batch.push({
+                        studentId: sc.studentId, studentNo: st.no, studentName: st.name, studentClass: st.className,
+                        examKey: sc.examKey, mode: 'ก่อนเรียน (Pre)', score: sc.pre.score, total: sc.pre.total
+                    });
+                }
+                if (sc.post) {
+                    batch.push({
+                        studentId: sc.studentId, studentNo: st.no, studentName: st.name, studentClass: st.className,
+                        examKey: sc.examKey, mode: 'หลังเรียน (Post)', score: sc.post.score, total: sc.post.total
+                    });
+                }
+            });
+            showToast('กำลังส่งข้อมูลไปยัง Google Sheets...', 'info');
+            const ok = await sendToGoogleSheet(batch);
+            if (ok) showToast(`ส่งข้อมูล ${batch.length} รายการเข้า Google Sheets สำเร็จ!`);
+            else showToast('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาตรวจสอบ URL', 'error');
+        }
+
+        // =========================================================================
+        // 4. QUESTION BANK MANAGEMENT
+        // =========================================================================
+        function renderQuestions() {
+            const fSub = document.getElementById('q-filter-subject').value;
+            const fStr = document.getElementById('q-filter-strand').value;
+            const fGrd = document.getElementById('q-filter-grade').value;
+
+            const filtered = appState.questions.filter(q =>
+                (fSub === 'ALL' || q.subject === fSub) &&
+                (fStr === 'ALL' || q.strand === fStr) &&
+                (fGrd === 'ALL' || q.grade === fGrd)
+            );
+
+            const container = document.getElementById('questions-list');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-400">
+                        <i class="fa-solid fa-file-circle-question text-4xl mb-2"></i>
+                        <p>ไม่พบคำถามในหมวดหมู่ที่เลือก กดปุ่ม "เพิ่มคำถามใหม่" หรือ "นำเข้า Excel" ได้เลย</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((q, idx) => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold">${q.subject}</span>
+                                <span class="px-2.5 py-0.5 bg-violet-50 text-violet-700 rounded-md text-xs font-medium">${q.strand}</span>
+                                <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${q.grade}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openQuestionModal('${q.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition" title="แก้ไข">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteQuestion('${q.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="ลบ">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h4 class="font-display font-semibold text-slate-900 text-base leading-snug">
+                            <span class="text-indigo-600 mr-1">${idx + 1}.</span> ${q.text}
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            ${q.choices.map((c, cIdx) => `
+                                <div class="px-3 py-2 rounded-xl border ${q.answer === cIdx ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                                    <span class="inline-block w-5 font-bold">${CHOICE_LABELS[cIdx]}.</span> ${c}
+                                    ${q.answer === cIdx ? '<i class="fa-solid fa-circle-check text-emerald-600 float-right mt-0.5"></i>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openQuestionModal(editId = null) {
+            document.getElementById('form-question').reset();
+            if (editId) {
+                const q = appState.questions.find(item => item.id === editId);
+                if (!q) return;
+                document.getElementById('modal-q-title').textContent = 'แก้ไขคำถาม';
+                document.getElementById('q-id').value = q.id;
+                document.getElementById('q-subject').value = q.subject;
+                document.getElementById('q-strand').value = q.strand;
+                document.getElementById('q-grade').value = q.grade;
+                document.getElementById('q-text').value = q.text;
+                document.getElementById('q-c0').value = q.choices[0];
+                document.getElementById('q-c1').value = q.choices[1];
+                document.getElementById('q-c2').value = q.choices[2];
+                document.getElementById('q-c3').value = q.choices[3];
+                document.getElementById('q-answer').value = q.answer;
+            } else {
+                document.getElementById('modal-q-title').textContent = 'เพิ่มคำถามใหม่';
+                document.getElementById('q-id').value = '';
+            }
+            openModal('modal-question');
+        }
+
+        function saveQuestionForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('q-id').value || ('q_' + Date.now());
+            const qObj = {
+                id,
+                subject: document.getElementById('q-subject').value.trim(),
+                strand: document.getElementById('q-strand').value.trim(),
+                grade: document.getElementById('q-grade').value.trim(),
+                text: document.getElementById('q-text').value.trim(),
+                choices: [
+                    document.getElementById('q-c0').value.trim(),
+                    document.getElementById('q-c1').value.trim(),
+                    document.getElementById('q-c2').value.trim(),
+                    document.getElementById('q-c3').value.trim()
+                ],
+                answer: parseInt(document.getElementById('q-answer').value, 10)
+            };
+
+            const existingIdx = appState.questions.findIndex(item => item.id === id);
+            if (existingIdx >= 0) appState.questions[existingIdx] = qObj;
+            else appState.questions.push(qObj);
+
+            saveState();
+            closeModal('modal-question');
+            populateAllDropdowns();
+            renderQuestions();
+            showToast('บันทึกคำถามเรียบร้อยแล้ว');
+        }
+
+        function deleteQuestion(id) {
+            showConfirmModal('ลบคำถาม', 'คุณต้องการลบคำถามข้อนี้ใช่หรือไม่?', () => {
+                appState.questions = appState.questions.filter(q => q.id !== id);
+                saveState();
+                populateAllDropdowns();
+                renderQuestions();
+                showToast('ลบคำถามแล้ว');
+            });
+        }
+
+        function downloadQuestionTemplate() {
+            const sample = [
+                {
+                    'รายวิชา': 'ภาษาไทย',
+                    'สาระการเรียนรู้': 'สาระที่ 4 หลักการใช้ภาษาไทย',
+                    'ชั้นเรียน': 'ป.6',
+                    'โจทย์คำถาม': 'คำในข้อใดเป็นคำราชาศัพท์ทั้งหมด?',
+                    'ก': 'เสวย บรรทม',
+                    'ข': 'รับประทาน นอน',
+                    'ค': 'ฉัน จำวัด',
+                    'ง': 'กิน หลับ',
+                    'เฉลย': 'ก'
+                }
+            ];
+            const ws = XLSX.utils.json_to_sheet(sample);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template_Questions');
+            XLSX.writeFile(wb, 'ตัวอย่างไฟล์นำเข้าข้อสอบ.xlsx');
+        }
+
+        function handleImportQuestions(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    let added = 0;
+
+                    rows.forEach((r, i) => {
+                        const text = r['โจทย์คำถาม'] || r['โจทย์'] || r['question'];
+                        if (!text) return;
+                        const ansRaw = String(r['เฉลย'] || r['answer'] || 'ก').trim().toUpperCase();
+                        let ansIdx = 0;
+                        if (ansRaw === 'ข' || ansRaw === 'B' || ansRaw === '2') ansIdx = 1;
+                        else if (ansRaw === 'ค' || ansRaw === 'C' || ansRaw === '3') ansIdx = 2;
+                        else if (ansRaw === 'ง' || ansRaw === 'D' || ansRaw === '4') ansIdx = 3;
+
+                        appState.questions.push({
+                            id: 'q_imp_' + Date.now() + '_' + i,
+                            subject: String(r['รายวิชา'] || 'ทั่วไป').trim(),
+                            strand: String(r['สาระการเรียนรู้'] || 'สาระที่ 1').trim(),
+                            grade: String(r['ชั้นเรียน'] || 'ป.6').trim(),
+                            text: String(text).trim(),
+                            choices: [
+                                String(r['ก'] || r['A'] || '-').trim(),
+                                String(r['ข'] || r['B'] || '-').trim(),
+                                String(r['ค'] || r['C'] || '-').trim(),
+                                String(r['ง'] || r['D'] || '-').trim()
+                            ],
+                            answer: ansIdx
+                        });
+                        added++;
+                    });
+
+                    saveState();
+                    populateAllDropdowns();
+                    renderQuestions();
+                    showToast(`นำเข้าคำถามสำเร็จ ${added} ข้อ`);
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาใช้ไฟล์ตัวอย่าง Excel', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // =========================================================================
+        // 5. STUDENTS MANAGEMENT & 2-UP A4 ANSWER SHEET GENERATOR
+        // =========================================================================
+        function renderStudents() {
+            const filterClass = document.getElementById('print-class-select').value;
+            const list = appState.students
+                .filter(s => filterClass === 'ALL' || s.className === filterClass)
+                .sort((a, b) => a.className.localeCompare(b.className) || a.no - b.no);
+
+            const tbody = document.getElementById('students-table-body');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">ยังไม่มีรายชื่อนักเรียน</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(st => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 font-bold text-slate-700">${st.no}</td>
+                    <td class="py-3 px-4 font-mono text-xs text-indigo-700 font-semibold">${st.id}</td>
+                    <td class="py-3 px-4 font-medium text-slate-900">${st.name}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${st.className}</span></td>
+                    <td class="py-3 px-4 text-right space-x-1">
+                        <button onclick="openStudentModal('${st.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition" title="แก้ไข">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deleteStudent('${st.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="ลบ">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openStudentModal(editId = null) {
+            document.getElementById('form-student').reset();
+            if (editId) {
+                const st = appState.students.find(s => s.id === editId);
+                if (!st) return;
+                document.getElementById('modal-st-title').textContent = 'แก้ไขข้อมูลนักเรียน';
+                document.getElementById('st-edit-key').value = st.id;
+                document.getElementById('st-id').value = st.id;
+                document.getElementById('st-no').value = st.no;
+                document.getElementById('st-name').value = st.name;
+                document.getElementById('st-class').value = st.className;
+            } else {
+                document.getElementById('modal-st-title').textContent = 'เพิ่มรายชื่อนักเรียน';
+                document.getElementById('st-edit-key').value = '';
+                const nextNo = appState.students.length + 1;
+                document.getElementById('st-id').value = '67' + String(nextNo).padStart(3, '0');
+                document.getElementById('st-no').value = nextNo;
+            }
+            openModal('modal-student');
+        }
+
+        function saveStudentForm(e) {
+            e.preventDefault();
+            const oldId = document.getElementById('st-edit-key').value;
+            const stObj = {
+                id: document.getElementById('st-id').value.trim(),
+                no: parseInt(document.getElementById('st-no').value, 10),
+                name: document.getElementById('st-name').value.trim(),
+                className: document.getElementById('st-class').value.trim()
+            };
+
+            if (oldId) {
+                const idx = appState.students.findIndex(s => s.id === oldId);
+                if (idx >= 0) appState.students[idx] = stObj;
+            } else {
+                if (appState.students.some(s => s.id === stObj.id)) {
+                    showToast('รหัสนักเรียนนี้มีอยู่ในระบบแล้ว', 'error');
+                    return;
+                }
+                appState.students.push(stObj);
+            }
+
+            saveState();
+            closeModal('modal-student');
+            populateAllDropdowns();
+            renderStudents();
+            showToast('บันทึกข้อมูลนักเรียนเรียบร้อยแล้ว');
+        }
+
+        function deleteStudent(id) {
+            showConfirmModal('ลบรายชื่อนักเรียน', 'ต้องการลบนักเรียนคนนี้ออกจากระบบใช่หรือไม่?', () => {
+                appState.students = appState.students.filter(s => s.id !== id);
+                saveState();
+                populateAllDropdowns();
+                renderStudents();
+                showToast('ลบรายชื่อนักเรียนแล้ว');
+            });
+        }
+
+        function downloadStudentTemplate() {
+            const sample = [
+                { 'รหัสนักเรียน': '67010', 'เลขที่': 1, 'ชื่อ-นามสกุล': 'เด็กชายตัวอย่าง ใจดี', 'ชั้นเรียน': 'ป.6/2' },
+                { 'รหัสนักเรียน': '67011', 'เลขที่': 2, 'ชื่อ-นามสกุล': 'เด็กหญิงทดสอบ เรียนเก่ง', 'ชั้นเรียน': 'ป.6/2' }
+            ];
+            const ws = XLSX.utils.json_to_sheet(sample);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template_Students');
+            XLSX.writeFile(wb, 'ตัวอย่างไฟล์นำเข้ารายชื่อนักเรียน.xlsx');
+        }
+
+        function handleImportStudents(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    let added = 0;
+
+                    rows.forEach((r, i) => {
+                        const name = r['ชื่อ-นามสกุล'] || r['ชื่อ'] || r['name'];
+                        if (!name) return;
+                        const id = String(r['รหัสนักเรียน'] || r['รหัส'] || ('ST' + Date.now() + i)).trim();
+                        if (appState.students.some(s => s.id === id)) return;
+                        appState.students.push({
+                            id,
+                            no: parseInt(r['เลขที่'] || (i + 1), 10),
+                            name: String(name).trim(),
+                            className: String(r['ชั้นเรียน'] || r['ชั้น'] || 'ป.6/1').trim()
+                        });
+                        added++;
+                    });
+
+                    saveState();
+                    populateAllDropdowns();
+                    renderStudents();
+                    showToast(`นำเข้ารายชื่อนักเรียนสำเร็จ ${added} คน`);
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Generate 2 Students per 1 A4 Landscape Page & Trigger Print
+        function printAnswerSheets() {
+            const filterClass = document.getElementById('print-class-select').value;
+            const examTitle = document.getElementById('print-exam-select').value || 'แบบทดสอบวัดผลก่อน-หลังเรียน';
+            const qCount = parseInt(document.getElementById('print-qcount-select').value, 10) || 10;
+
+            const studentsToPrint = appState.students
+                .filter(s => filterClass === 'ALL' || s.className === filterClass)
+                .sort((a, b) => a.className.localeCompare(b.className) || a.no - b.no);
+
+            if (studentsToPrint.length === 0) {
+                showToast('ไม่มีรายชื่อนักเรียนสำหรับพิมพ์กระดาษคำตอบ', 'warning');
+                return;
+            }
+
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = '';
+
+            // Group students into pairs (2 per A4 sheet)
+            for (let i = 0; i < studentsToPrint.length; i += 2) {
+                const pair = [studentsToPrint[i], studentsToPrint[i + 1]];
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'a4-page';
+
+                pair.forEach((st, pairIdx) => {
+                    if (pairIdx === 1) {
+                        const cutLine = document.createElement('div');
+                        cutLine.className = 'cut-line';
+                        pageDiv.appendChild(cutLine);
+                    }
+
+                    if (!st) {
+                        // Empty half if odd number of students
+                        const emptyHalf = document.createElement('div');
+                        emptyHalf.style.width = '48.5%';
+                        pageDiv.appendChild(emptyHalf);
+                        return;
+                    }
+
+                    const sheet = document.createElement('div');
+                    sheet.className = 'student-sheet';
+
+                    // Generate OMR Bubble rows (Split into 2 columns if > 10 questions)
+                    let bubblesHtml = '';
+                    const halfQ = Math.ceil(qCount / 2);
+                    const renderColumn = (start, end) => {
+                        let col = '<div style="flex:1; display:flex; flex-direction:column; gap:7px;">';
+                        for (let q = start; q <= end; q++) {
+                            col += `
+                                <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+                                    <span style="width:20px; text-align:right; font-weight:700;">${q}.</span>
+                                    <div style="display:flex; gap:8px;">
+                                        <span class="bubble-circle">ก</span>
+                                        <span class="bubble-circle">ข</span>
+                                        <span class="bubble-circle">ค</span>
+                                        <span class="bubble-circle">ง</span>
+                                    </div>
+                                </div>`;
+                        }
+                        col += '</div>';
+                        return col;
+                    };
+
+                    if (qCount <= 10) {
+                        bubblesHtml = `<div style="display:flex; gap:16px; margin-top:8px;">${renderColumn(1, 5)}${renderColumn(6, qCount)}</div>`;
+                    } else {
+                        bubblesHtml = `<div style="display:flex; gap:16px; margin-top:8px;">${renderColumn(1, halfQ)}${renderColumn(halfQ + 1, qCount)}</div>`;
+                    }
+
+                    const barcodeId = `bc-${st.id}-${i}-${pairIdx}`;
+                    const qrId = `qr-${st.id}-${i}-${pairIdx}`;
+
+                    sheet.innerHTML = `
+                        <!-- Fiducial Corner Markers -->
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <div class="fiducial"></div>
+                            <div style="font-size:10px; color:#64748b; font-weight:600;">กระดาษคำตอบเฉพาะบุคคล • SMART EXAM</div>
+                            <div class="fiducial"></div>
+                        </div>
+
+                        <!-- Header Info + QR Code -->
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:1.5px solid #cbd5e1; padding-bottom:6px;">
+                            <div style="flex:1;">
+                                <div style="font-family:'Prompt',sans-serif; font-size:13px; font-weight:700; color:#0f172a; line-height:1.25;">${examTitle}</div>
+                                <div style="margin-top:4px; font-size:12px; line-height:1.5;">
+                                    <div><strong>ชื่อ-สกุล:</strong> ${st.name}</div>
+                                    <div><strong>ชั้น:</strong> ${st.className} &nbsp;&nbsp; <strong>เลขที่:</strong> ${st.no} &nbsp;&nbsp; <strong>รหัส:</strong> ${st.id}</div>
+                                </div>
+                                <div style="margin-top:4px; display:flex; gap:12px; font-size:11px; font-weight:600;">
+                                    <span>&#9744; ก่อนเรียน (Pre-test)</span>
+                                    <span>&#9744; หลังเรียน (Post-test)</span>
+                                </div>
+                            </div>
+                            <div id="${qrId}" style="width:68px; height:68px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; flex-shrink:0;"></div>
+                        </div>
+
+                        <!-- Instruction -->
+                        <div style="font-size:10px; color:#475569; margin-top:5px;">
+                            <strong>คำชี้แจง:</strong> ใช้ปากกาหรือดินสอระบายทึบลงในวงกลมตัวเลือกที่ถูกต้องเพียงข้อเดียว (ห้ามขีดเขียนทับบาร์โค้ด)
+                        </div>
+
+                        <!-- OMR Bubbles Area -->
+                        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:4px 6px; border:1px solid #e2e8f0; border-radius:6px; margin-top:6px;">
+                            ${bubblesHtml}
+                        </div>
+
+                        <!-- Footer: 1D Barcode + Score Box -->
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1;">
+                            <div>
+                                <svg id="${barcodeId}"></svg>
+                            </div>
+                            <div style="border:1.5px solid #1e293b; border-radius:6px; padding:4px 10px; text-align:center;">
+                                <div style="font-size:9px; font-weight:600;">คะแนนที่ได้</div>
+                                <div style="font-size:14px; font-weight:700; margin-top:2px;">_____ / ${qCount}</div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Fiducials -->
+                        <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                            <div class="fiducial"></div>
+                            <div class="fiducial"></div>
+                        </div>
+                    `;
+
+                    pageDiv.appendChild(sheet);
+
+                    // Render Barcode & QR Code after appending to DOM
+                    setTimeout(() => {
+                        try {
+                            JsBarcode(`#${barcodeId}`, st.id, {
+                                format: 'CODE128',
+                                width: 1.4,
+                                height: 28,
+                                fontSize: 10,
+                                margin: 0,
+                                displayValue: true
+                            });
+                        } catch (e) {}
+
+                        try {
+                            const qrEl = document.getElementById(qrId);
+                            if (qrEl) {
+                                new QRCode(qrEl, {
+                                    text: `SMARTEXAM:${st.id}`,
+                                    width: 62,
+                                    height: 62,
+                                    correctLevel: QRCode.CorrectLevel.M
+                                });
+                            }
+                        } catch (e) {}
+                    }, 50);
+                });
+
+                printArea.appendChild(pageDiv);
+            }
+
+            showToast(`กำลังเตรียมกระดาษคำตอบ ${studentsToPrint.length} คน (${Math.ceil(studentsToPrint.length / 2)} แผ่น A4)...`, 'info');
+            setTimeout(() => {
+                window.print();
+            }, 450);
+        }
+
+        // =========================================================================
+        // 6. MOBILE CAMERA SCANNER & OMR GRADER
+        // =========================================================================
+        function setScanMode(mode) {
+            currentScanMode = mode;
+            const preBtn = document.getElementById('scan-mode-pre');
+            const postBtn = document.getElementById('scan-mode-post');
+            const badge = document.getElementById('scan-mode-badge');
+
+            if (mode === 'pre') {
+                preBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-amber-500 text-white shadow-sm';
+                postBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600';
+                if (badge) {
+                    badge.textContent = 'ก่อนเรียน (Pre-test)';
+                    badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-1';
+                }
+            } else {
+                postBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-emerald-600 text-white shadow-sm';
+                preBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600';
+                if (badge) {
+                    badge.textContent = 'หลังเรียน (Post-test)';
+                    badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mb-1';
+                }
+            }
+        }
+
+        function getSelectedScanQuestions() {
+            const examKey = document.getElementById('scan-exam-select').value;
+            return appState.questions.filter(q => getExamKey(q) === examKey);
+        }
+
+        function onScanExamChange() {
+            if (currentScannedStudent) {
+                currentGraderAnswers = {};
+                renderGraderBubbles();
+            }
+        }
+
+        async function startCamera() {
+            const video = document.getElementById('camera-video');
+            const placeholder = document.getElementById('camera-placeholder');
+            const overlay = document.getElementById('camera-overlay');
+            const btnStart = document.getElementById('btn-start-camera');
+            const btnStop = document.getElementById('btn-stop-camera');
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                video.srcObject = cameraStream;
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                overlay.classList.remove('hidden');
+                btnStart.classList.add('hidden');
+                btnStop.classList.remove('hidden');
+
+                video.onloadedmetadata = () => {
+                    video.play();
+                    scanQrFrame();
+                };
+                showToast('เปิดกล้องเรียบร้อย เล็งไปที่ QR Code บนกระดาษคำตอบได้เลย', 'info');
+            } catch (err) {
+                console.error('Camera Error:', err);
+                showToast('ไม่สามารถเปิดกล้องได้ (กรุณาอนุญาตสิทธิ์กล้อง หรือใช้ปุ่ม "จำลองสแกน")', 'error');
+            }
+        }
+
+        function stopCamera() {
+            if (scanLoopId) {
+                cancelAnimationFrame(scanLoopId);
+                scanLoopId = null;
+            }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('camera-video');
+            if (video) {
+                video.srcObject = null;
+                video.classList.add('hidden');
+            }
+            document.getElementById('camera-placeholder')?.classList.remove('hidden');
+            document.getElementById('camera-overlay')?.classList.add('hidden');
+            document.getElementById('btn-start-camera')?.classList.remove('hidden');
+            document.getElementById('btn-stop-camera')?.classList.add('hidden');
+        }
+
+        let lastScannedCode = '';
+        let lastScanTime = 0;
+
+        function scanQrFrame() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            if (!video || !cameraStream) return;
+
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+
+                if (code && code.data) {
+                    const now = Date.now();
+                    if (code.data !== lastScannedCode || (now - lastScanTime) > 3000) {
+                        lastScannedCode = code.data;
+                        lastScanTime = now;
+                        const stId = code.data.replace('SMARTEXAM:', '').trim();
+                        loadStudentForGrading(stId);
+                    }
+                }
+            }
+            scanLoopId = requestAnimationFrame(scanQrFrame);
+        }
+
+        function selectManualStudent() {
+            const stId = document.getElementById('manual-student-select').value;
+            if (!stId) {
+                showToast('กรุณาเลือกรายชื่อนักเรียน', 'warning');
+                return;
+            }
+            loadStudentForGrading(stId);
+        }
+
+        function simulateScanDemo() {
+            if (appState.students.length === 0) {
+                showToast('ไม่มีรายชื่อนักเรียนในระบบ', 'warning');
+                return;
+            }
+            const randomSt = appState.students[Math.floor(Math.random() * appState.students.length)];
+            loadStudentForGrading(randomSt.id);
+            // Randomly pre-fill simulated OMR answers
+            const qs = getSelectedScanQuestions();
+            qs.forEach((q, idx) => {
+                // 75% chance correct for realistic demo
+                currentGraderAnswers[idx] = Math.random() < 0.75 ? q.answer : Math.floor(Math.random() * 4);
+            });
+            renderGraderBubbles();
+            showToast(`จำลองสแกนกระดาษคำตอบของ ${randomSt.name} สำเร็จ!`, 'info');
+        }
+
+        function loadStudentForGrading(studentId) {
+            const st = appState.students.find(s => s.id === studentId);
+            if (!st) {
+                playBeep(300, 0.2);
+                showToast(`ไม่พบนักเรียนรหัส "${studentId}" ในระบบ`, 'error');
+                return;
+            }
+
+            playBeep(1046, 0.12);
+            currentScannedStudent = st;
+            currentGraderAnswers = {};
+
+            document.getElementById('scanned-student-empty').classList.add('hidden');
+            document.getElementById('scanned-student-panel').classList.remove('hidden');
+
+            document.getElementById('scan-st-no').textContent = st.no;
+            document.getElementById('scan-st-name').textContent = st.name;
+            document.getElementById('scan-st-id').textContent = st.id;
+            document.getElementById('scan-st-class').textContent = st.className;
+            setScanMode(currentScanMode);
+
+            renderGraderBubbles();
+        }
+
+        function renderGraderBubbles() {
+            const qs = getSelectedScanQuestions();
+            const grid = document.getElementById('grader-bubble-grid');
+
+            if (qs.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-sm">ไม่พบข้อสอบในชุดที่เลือก</div>`;
+                updateLiveScoreCount();
+                return;
+            }
+
+            grid.innerHTML = qs.map((q, qIdx) => {
+                const selected = currentGraderAnswers[qIdx];
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                        <span class="font-display font-bold text-slate-700 text-sm w-12">ข้อ ${qIdx + 1}</span>
+                        <div class="flex items-center gap-2">
+                            ${CHOICE_LABELS.map((lbl, cIdx) => {
+                                let btnStyle = 'bg-white border-slate-300 text-slate-600 hover:border-indigo-400';
+                                if (selected === cIdx) {
+                                    btnStyle = (cIdx === q.answer)
+                                        ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm scale-105'
+                                        : 'bg-rose-500 border-rose-500 text-white shadow-sm scale-105';
+                                } else if (q.answer === cIdx) {
+                                    btnStyle = 'bg-white border-emerald-400 border-dashed text-emerald-700';
+                                }
+                                return `
+                                    <button onclick="selectGraderBubble(${qIdx}, ${cIdx})" class="w-9 h-9 rounded-full border-2 font-bold text-sm transition flex items-center justify-center ${btnStyle}">
+                                        ${lbl}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateLiveScoreCount();
+        }
+
+        function selectGraderBubble(qIdx, cIdx) {
+            currentGraderAnswers[qIdx] = cIdx;
+            renderGraderBubbles();
+        }
+
+        function autoFillCorrectAnswers() {
+            const qs = getSelectedScanQuestions();
+            qs.forEach((q, idx) => currentGraderAnswers[idx] = q.answer);
+            renderGraderBubbles();
+        }
+
+        function clearGraderAnswers() {
+            currentGraderAnswers = {};
+            renderGraderBubbles();
+        }
+
+        function updateLiveScoreCount() {
+            const qs = getSelectedScanQuestions();
+            let score = 0;
+            qs.forEach((q, idx) => {
+                if (currentGraderAnswers[idx] === q.answer) score++;
+            });
+            document.getElementById('live-calc-score').textContent = score;
+            document.getElementById('live-calc-total').textContent = qs.length;
+            return { score, total: qs.length };
+        }
+
+        async function saveScannedScore() {
+            if (!currentScannedStudent) return;
+            const examKey = document.getElementById('scan-exam-select').value;
+            const { score, total } = updateLiveScoreCount();
+            if (total === 0) {
+                showToast('ไม่มีข้อสอบในชุดที่เลือก', 'warning');
+                return;
+            }
+
+            // Upsert into appState.scores
+            let record = appState.scores.find(s => s.studentId === currentScannedStudent.id && s.examKey === examKey);
+            if (!record) {
+                record = { studentId: currentScannedStudent.id, examKey, pre: null, post: null };
+                appState.scores.push(record);
+            }
+
+            record[currentScanMode] = {
+                score,
+                total,
+                time: new Date().toISOString()
+            };
+            saveState();
+            playBeep(1318, 0.18);
+
+            // Broadcast to TV Screen (same tab & other tabs via BroadcastChannel)
+            const broadcastPayload = {
+                type: 'NEW_SCORE',
+                studentName: currentScannedStudent.name,
+                studentNo: currentScannedStudent.no,
+                studentClass: currentScannedStudent.className,
+                mode: currentScanMode === 'pre' ? 'ก่อนเรียน (Pre)' : 'หลังเรียน (Post)',
+                score,
+                total
+            };
+            handleLiveScoreBroadcast(broadcastPayload);
+            if (bc) bc.postMessage(broadcastPayload);
+
+            // Auto-sync to Google Sheets if configured
+            if (appState.googleSheetUrl) {
+                sendToGoogleSheet({
+                    studentId: currentScannedStudent.id,
+                    studentNo: currentScannedStudent.no,
+                    studentName: currentScannedStudent.name,
+                    studentClass: currentScannedStudent.className,
+                    examKey,
+                    mode: broadcastPayload.mode,
+                    score,
+                    total
+                });
+            }
+
+            showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) และส่งขึ้นจอทีวีแล้ว!`);
+
+            // Reset for next student
+            currentScannedStudent = null;
+            currentGraderAnswers = {};
+            document.getElementById('scanned-student-panel').classList.add('hidden');
+            document.getElementById('scanned-student-empty').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 7. TV PRESENTATION MODE & LIVE SCORE RECEIVER
+        // =========================================================================
+        function loadTvExam() {
+            const examKey = document.getElementById('tv-exam-select').value;
+            tvExamQuestions = appState.questions.filter(q => getExamKey(q) === examKey);
+            tvCurrentIndex = 0;
+            tvShowAnswer = false;
+            renderTvQuestion();
+        }
+
+        function setTvMode(mode) {
+            tvMode = mode;
+            document.getElementById('tv-badge-pre').className = mode === 'pre'
+                ? 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition'
+                : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 transition';
+            document.getElementById('tv-badge-post').className = mode === 'post'
+                ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
+                : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 transition';
+        }
+
+        function renderTvQuestion() {
+            const emptyEl = document.getElementById('tv-empty-state');
+            const contentEl = document.getElementById('tv-question-content');
+
+            if (tvExamQuestions.length === 0) {
+                emptyEl.classList.remove('hidden');
+                contentEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            contentEl.classList.remove('hidden');
+
+            const q = tvExamQuestions[tvCurrentIndex];
+            document.getElementById('tv-q-counter').textContent = `ข้อที่ ${tvCurrentIndex + 1} / ${tvExamQuestions.length}`;
+            document.getElementById('tv-q-meta').textContent = `${q.subject} • ${q.strand} • ${q.grade}`;
+            document.getElementById('tv-q-text').textContent = q.text;
+
+            const choiceColors = [
+                'from-indigo-600/30 to-indigo-900/40 border-indigo-500/40',
+                'from-sky-600/30 to-sky-900/40 border-sky-500/40',
+                'from-amber-600/30 to-amber-900/40 border-amber-500/40',
+                'from-fuchsia-600/30 to-fuchsia-900/40 border-fuchsia-500/40'
+            ];
+
+            document.getElementById('tv-choices-grid').innerHTML = q.choices.map((c, idx) => {
+                const isCorrect = tvShowAnswer && q.answer === idx;
+                const boxStyle = isCorrect
+                    ? 'bg-emerald-600 border-emerald-300 ring-4 ring-emerald-400/40 scale-[1.02]'
+                    : `bg-gradient-to-br ${choiceColors[idx]}`;
+
+                return `
+                    <div class="p-5 sm:p-6 rounded-2xl border-2 transition-all flex items-center gap-4 ${boxStyle}">
+                        <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/15 flex items-center justify-center font-display text-2xl sm:text-3xl font-bold flex-shrink-0">
+                            ${CHOICE_LABELS[idx]}
+                        </span>
+                        <span class="font-display text-xl sm:text-2xl lg:text-3xl font-medium leading-snug">${c}</span>
+                        ${isCorrect ? '<i class="fa-solid fa-circle-check text-3xl text-amber-300 ml-auto"></i>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function prevTvQuestion() {
+            if (tvExamQuestions.length === 0) return;
+            tvCurrentIndex = (tvCurrentIndex - 1 + tvExamQuestions.length) % tvExamQuestions.length;
+            tvShowAnswer = false;
+            renderTvQuestion();
+        }
+
+        function nextTvQuestion() {
+            if (tvExamQuestions.length === 0) return;
+            tvCurrentIndex = (tvCurrentIndex + 1) % tvExamQuestions.length;
+            tvShowAnswer = false;
+            renderTvQuestion();
+        }
+
+        function toggleTvAnswerKey() {
+            tvShowAnswer = !tvShowAnswer;
+            renderTvQuestion();
+        }
+
+        function toggleTvTimer() {
+            const btn = document.getElementById('tv-timer-btn');
+            if (tvTimerInterval) {
+                clearInterval(tvTimerInterval);
+                tvTimerInterval = null;
+                btn.textContent = 'เริ่ม';
+            } else {
+                btn.textContent = 'หยุด';
+                tvTimerInterval = setInterval(() => {
+                    if (tvTimerSeconds > 0) {
+                        tvTimerSeconds--;
+                        updateTvTimerDisplay();
+                    } else {
+                        clearInterval(tvTimerInterval);
+                        tvTimerInterval = null;
+                        btn.textContent = 'เริ่ม';
+                        playBeep(660, 0.4);
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTvTimer() {
+            if (tvTimerInterval) {
+                clearInterval(tvTimerInterval);
+                tvTimerInterval = null;
+                document.getElementById('tv-timer-btn').textContent = 'เริ่ม';
+            }
+            tvTimerSeconds = 60;
+            updateTvTimerDisplay();
+        }
+
+        function updateTvTimerDisplay() {
+            const m = String(Math.floor(tvTimerSeconds / 60)).padStart(2, '0');
+            const s = String(tvTimerSeconds % 60).padStart(2, '0');
+            document.getElementById('tv-timer-display').textContent = `${m}:${s}`;
+        }
+
+        function toggleTvFullscreen() {
+            const el = document.getElementById('tv-container');
+            if (!document.fullscreenElement) {
+                el.requestFullscreen?.().catch(() => showToast('เบราว์เซอร์ไม่รองรับโหมดเต็มจอ', 'warning'));
+            } else {
+                document.exitFullscreen?.();
+            }
+        }
+
+        // Listen for Live Score updates from Scanner (even across separate browser tabs)
+        if (bc) {
+            bc.onmessage = (event) => {
+                if (event.data && event.data.type === 'NEW_SCORE') {
+                    // Reload state from localStorage so Dashboard stays in sync
+                    initData();
+                    if (currentTab === 'dashboard') renderDashboard();
+                    handleLiveScoreBroadcast(event.data);
+                }
+            };
+        }
+
+        let popupTimeout = null;
+        function handleLiveScoreBroadcast(data) {
+            tvRecentScores.unshift(data);
+            if (tvRecentScores.length > 6) tvRecentScores.pop();
+
+            const tickerEl = document.getElementById('tv-recent-scores');
+            if (tickerEl) {
+                tickerEl.innerHTML = tvRecentScores.map(item => `
+                    <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs whitespace-nowrap">
+                        <strong class="text-white">${item.studentName}</strong>
+                        <span class="text-emerald-400 font-bold ml-1">${item.score}/${item.total}</span>
+                    </span>
+                `).join('');
+            }
+
+            // Show TV Popup Overlay
+            const popup = document.getElementById('tv-score-popup');
+            if (popup) {
+                document.getElementById('popup-mode').textContent = `บันทึกคะแนน${data.mode}สำเร็จ!`;
+                document.getElementById('popup-name').textContent = `${data.studentName} (${data.studentClass})`;
+                document.getElementById('popup-score').textContent = `${data.score}/${data.total}`;
+                popup.classList.remove('hidden');
+                if (popupTimeout) clearTimeout(popupTimeout);
+                popupTimeout = setTimeout(() => popup.classList.add('hidden'), 5000);
+            }
+        }
+
+        // Keyboard Shortcuts for TV Mode (Arrow Left / Right)
+        document.addEventListener('keydown', (e) => {
+            if (currentTab !== 'tv') return;
+            if (e.key === 'ArrowRight') nextTvQuestion();
+            if (e.key === 'ArrowLeft') prevTvQuestion();
+        });
+
+        // =========================================================================
+        // 8. BOOTSTRAP APPLICATION
+        // =========================================================================
+        window.onload = function() {
+            initData();
+            populateAllDropdowns();
+            switchTab('dashboard');
+        };
+    </script>
+</body>
+</html>
