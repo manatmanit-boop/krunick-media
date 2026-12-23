@@ -860,10 +860,11 @@
                     <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
                         <li>เปิด Google Sheet ของคุณ ไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
                         <li>ลบโค้ดเดิมออก แล้ววางโค้ดด้านล่างนี้ลงไป จากนั้นกดบันทึก</li>
-                        <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้ใหม่ (New deployment)</strong> เลือกประเภท <strong>เว็บแอป (Web app)</strong></li>
-                        <li>ตั้งค่าผู้มีสิทธิ์เข้าถึงเป็น <strong>ทุกคน (Anyone)</strong> แล้วคัดลอก URL มาวางในช่องด้านบน</li>
-                    </ol>
-                    <pre id="apps-script-code" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">function doPost(e) {
+                    <pre id="apps-script-code" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">function doGet(e) {
+  return ContentService.createTextOutput("✅ ระบบเชื่อมต่อ Google Sheets พร้อมใช้งานแล้ว!");
+}
+
+function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["วันที่-เวลา", "รหัสนักเรียน", "เลขที่", "ชื่อ-นามสกุล", "ชั้นเรียน", "ชุดข้อสอบ", "ประเภท", "คะแนนที่ได้", "คะแนนเต็ม"]);
@@ -910,6 +911,7 @@
         // 1. STATE MANAGEMENT & DEFAULT SEED DATA
         // =========================================================================
         const STORAGE_KEY = 'smart_pre_post_exam_v1';
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbzvM614Kg1ACKfqqOZ8MQeeXMjR0DU7V5iKilBmuP0NS6ZxrccM1BLn5zD5G313UbBqjQ/exec';
         const CHOICE_LABELS = ['ก', 'ข', 'ค', 'ง'];
         const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('smart_exam_live_sync') : null;
 
@@ -917,7 +919,7 @@
             questions: [],
             students: [],
             scores: [], // { id, studentId, examKey, pre: {score, total, time}, post: {score, total, time} }
-            googleSheetUrl: ''
+            googleSheetUrl: DEFAULT_GSHEET_URL
         };
 
         // Runtime UI State
@@ -946,6 +948,7 @@
                     if (!appState.questions) appState.questions = [];
                     if (!appState.students) appState.students = [];
                     if (!appState.scores) appState.scores = [];
+                    if (!appState.googleSheetUrl) appState.googleSheetUrl = DEFAULT_GSHEET_URL;
                     return;
                 } catch (e) {
                     console.error('Error parsing saved data:', e);
@@ -954,7 +957,7 @@
 
             // Seed realistic Thai sample data for immediate demonstration
             appState = {
-                googleSheetUrl: '',
+                googleSheetUrl: DEFAULT_GSHEET_URL,
                 questions: [
                     {
                         id: 'q1', subject: 'วิทยาศาสตร์', strand: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ', grade: 'ป.6',
@@ -1375,7 +1378,7 @@
                 await fetch(appState.googleSheetUrl, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
                 return true;
