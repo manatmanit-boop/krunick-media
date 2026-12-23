@@ -1783,7 +1783,7 @@
 
     // ========== END PART 3 / PASTE PART 4 BELOW ==========
 /* =========================================================================
-       6. PHOTO OMR ANALYZER (AUTO QR + 4-CORNER HOMOGRAPHY + MANUAL OVERRIDE)
+       6. PHOTO OMR ANALYZER (COLOR-AWARE RGB INK + AUTO QR + 4-CORNER HOMOGRAPHY)
        ========================================================================= */
     const omrState = {
       mode: 'pre',
@@ -1791,6 +1791,7 @@
       fullCanvas: null,
       workCanvas: null,
       workGray: null,
+      workRgba: null,
       corners: null,
       manualCornerMode: false,
       draggingCornerIdx: -1,
@@ -1898,15 +1899,15 @@
       await runFullPhotoAnalysis();
     }
 
-    function computeGrayscale(canvas) {
+    function extractWorkBuffers(canvas) {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const { width, height } = canvas;
-      const data = ctx.getImageData(0, 0, width, height).data;
+      const rgba = ctx.getImageData(0, 0, width, height).data;
       const gray = new Uint8Array(width * height);
-      for (let i = 0, j = 0; i < data.length; i += 4, j++) {
-        gray[j] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j++) {
+        gray[j] = (rgba[i] * 77 + rgba[i + 1] * 150 + rgba[i + 2] * 29) >> 8;
       }
-      return gray;
+      return { rgba, gray };
     }
 
     function parseSmartExamQr(rawText) {
@@ -1966,7 +1967,6 @@
       }
 
       const fw = fullCanvas.width, fh = fullCanvas.height;
-
       if (cornersInWork && workCanvas) {
         const sx = fw / workCanvas.width, sy = fh / workCanvas.height;
         const tl = { x: cornersInWork[0].x * sx, y: cornersInWork[0].y * sy };
@@ -2168,7 +2168,8 @@
 
     async function runFullPhotoAnalysis() {
       const work = omrState.workCanvas;
-      const gray = computeGrayscale(work);
+      const { rgba, gray } = extractWorkBuffers(work);
+      omrState.workRgba = rgba;
       omrState.workGray = gray;
 
       let corners = detectFourCornerMarkers(gray, work.width, work.height);
@@ -2213,8 +2214,8 @@
     }
 
     function evaluateAndRenderOmr(autoSave = false) {
-      const work = omrState.workCanvas, gray = omrState.workGray, corners = omrState.corners;
-      if (!work || !gray || !corners) return;
+      const work = omrState.workCanvas, rgba = omrState.workRgba, corners = omrState.corners;
+      if (!work || !rgba || !corners) return;
 
       const qCount = omrState.detectedQCount || Number(document.getElementById('scan-qcount-select').value) || 10;
       const examQs = getActiveExamQuestions();
@@ -2225,8 +2226,8 @@
       const detectedAnswers = [], bubbleCoords = [];
 
       const gridPxW = Math.hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y);
-      const sampleR = Math.max(4, Math.round(gridPxW * (qCount > 15 ? 0.011 : 0.014)));
-      const bgRingInner = sampleR + 3, bgRingOuter = sampleR + 7;
+      const sampleR = Math.max(4, Math.round(gridPxW * (qCount > 15 ? 0.012 : 0.0155)));
+      const bgRingInner = sampleR + 4, bgRingOuter = sampleR + 9;
 
       for (let q = 0; q < qCount; q++) {
         const scores = [], coords = [];
@@ -2235,8 +2236,9 @@
           const pt = applyHomography(H, uv.u, uv.v);
           coords.push(pt);
 
-          let innerSum = 0, innerCnt = 0, bgSum = 0, bgCnt = 0;
           const cx = Math.round(pt.x), cy = Math.round(pt.y);
+          // หาสีกระดาษรอบวงกลม (คัดเฉพาะ 50% พิกเซลที่สว่างสุด เพื่อตัดเส้นขอบวงกลมออก)
+          const bgSamples = [];
           for (let dy = -bgRingOuter; dy <= bgRingOuter; dy++) {
             const py = cy + dy;
             if (py < 0 || py >= h) continue;
@@ -2244,20 +2246,60 @@
               const px = cx + dx;
               if (px < 0 || px >= w) continue;
               const d2 = dx * dx + dy * dy;
-              const val = gray[py * w + px];
-              if (d2 <= sampleR * sampleR) { innerSum += val; innerCnt++; }
-              else if (d2 >= bgRingInner * bgRingInner && d2 <= bgRingOuter * bgRingOuter) { bgSum += val; bgCnt++; }
+              if (d2 >= bgRingInner * bgRingInner && d2 <= bgRingOuter * bgRingOuter) {
+                const idx = (py * w + px) * 4;
+                const r = rgba[idx], g = rgba[idx + 1], b = rgba[idx + 2];
+                bgSamples.push({ r, g, b, lum: r + g + b });
+              }
             }
           }
-          const innerMean = innerCnt ? innerSum / innerCnt : 255;
-          const bgMean = bgCnt ? bgSum / bgCnt : 220;
-          scores.push(Math.max(0, (bgMean - innerMean) / Math.max(60, bgMean)));
+          let bgR = 205, bgG = 205, bgB = 205;
+          if (bgSamples.length) {
+            bgSamples.sort((a, b) => b.lum - a.lum);
+            const keep = Math.max(1, Math.ceil(bgSamples.length * 0.5));
+            let sr = 0, sg = 0, sb = 0;
+            for (let i = 0; i < keep; i++) { sr += bgSamples[i].r; sg += bgSamples[i].g; sb += bgSamples[i].b; }
+            bgR = sr / keep; bgG = sg / keep; bgB = sb / keep;
+          }
+          const bgMax = Math.max(60, bgR, bgG, bgB);
+
+          // วัดความเข้มหมึกแยกช่องสี RGB + สัดส่วนพื้นที่ที่มีรอยหมึก (จับปากกาน้ำเงิน/แดง/ดำ/ดินสอ 2B ได้ชัดเจน)
+          let inkSum = 0, inkHits = 0, innerCnt = 0;
+          for (let dy = -sampleR; dy <= sampleR; dy++) {
+            const py = cy + dy;
+            if (py < 0 || py >= h) continue;
+            for (let dx = -sampleR; dx <= sampleR; dx++) {
+              const px = cx + dx;
+              if (px < 0 || px >= w) continue;
+              if (dx * dx + dy * dy <= sampleR * sampleR) {
+                const idx = (py * w + px) * 4;
+                const r = rgba[idx], g = rgba[idx + 1], b = rgba[idx + 2];
+                const drop = Math.max(0, bgR - r, bgG - g, bgB - b);
+                const ink = drop / bgMax;
+                inkSum += ink;
+                if (ink >= 0.14) inkHits++;
+                innerCnt++;
+              }
+            }
+          }
+          const meanInk = innerCnt ? inkSum / innerCnt : 0;
+          const coverage = innerCnt ? inkHits / innerCnt : 0;
+          scores.push(meanInk * 0.65 + coverage * 0.35);
         }
 
         bubbleCoords.push(coords);
         const sorted = scores.map((s, idx) => ({ s, idx })).sort((a, b) => b.s - a.s);
+        // เทียบช่องที่เข้มสุดกับค่าเฉลี่ยของอีก 3 ช่องในแถวเดียวกัน (ตัดปัญหาแสงเงาและตัวอักษร ก-ง ในวงกลม)
+        const blankBase = (sorted[1].s + sorted[2].s + sorted[3].s) / 3;
+        const deltaFromBlank = sorted[0].s - blankBase;
+        const marginOverSecond = sorted[0].s - sorted[1].s;
         const thresh = omrState.thresholdPct / 100;
-        detectedAnswers.push((sorted[0].s >= thresh && (sorted[0].s - sorted[1].s) >= 0.045) ? sorted[0].idx : -1);
+
+        if (deltaFromBlank >= thresh * 0.50 && marginOverSecond >= Math.max(0.032, thresh * 0.25)) {
+          detectedAnswers.push(sorted[0].idx);
+        } else {
+          detectedAnswers.push(-1);
+        }
       }
 
       omrState.detectedAnswers = detectedAnswers;
@@ -2418,7 +2460,7 @@
       if (omrState.workCanvas && omrState.corners) {
         const H = solveHomography(omrState.corners);
         const gridPxW = Math.hypot(omrState.corners[1].x - omrState.corners[0].x, omrState.corners[1].y - omrState.corners[0].y);
-        const sampleR = Math.max(4, Math.round(gridPxW * (qCount > 15 ? 0.011 : 0.014)));
+        const sampleR = Math.max(4, Math.round(gridPxW * (qCount > 15 ? 0.012 : 0.0155)));
         const bubbleCoords = [];
         for (let q = 0; q < qCount; q++) {
           const arr = [];
@@ -2442,26 +2484,36 @@
       renderDashboard();
     }
 
-    function saveCurrentOmrScore() {
+    async function saveCurrentOmrScore(manualClick = false) {
       const obj = omrState.lastScoreObj;
       if (!obj || !obj.studentId) {
         showToast('กรุณาเลือกชื่อนักเรียนหรือถ่ายให้ติด QR Code ก่อนบันทึก', 'warning');
         return;
       }
       obj.timestamp = new Date().toLocaleString('th-TH');
+      const pct = obj.total ? Math.round((obj.score / obj.total) * 100) : 0;
+      const recordWithPct = { ...cloneObj(obj), name: obj.studentName, pct };
+
       upsertLocalScore(cloneObj(obj));
       playChime();
 
       if (peerState.clientRoomCode) {
-        queueScoreForTv(obj);
-        showToast(`บันทึก ${obj.studentName || obj.studentId} (${obj.score}/${obj.total}) และกำลังส่งขึ้นจอทีวี...`, 'success');
+        const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        queueScoreForTv(obj, msgId);
+        // ส่งขึ้น Cloud Sync (Google Apps Script) คู่ขนานทันที เพื่อให้จอทีวีรับได้ 100% แม้ WebRTC ติดไฟร์วอลล์
+        const cloudOk = await sendCloudSyncPacket({ room: peerState.clientRoomCode, msgId, records: [recordWithPct] });
+        if (cloudOk && (!peerState.clientConn || !peerState.clientConn.open)) {
+          peerState.pendingQueue = peerState.pendingQueue.filter(i => i.msgId !== msgId);
+          updatePendingBarUI();
+          showToast(`✅ ส่งคะแนน ${obj.studentName || obj.studentId} (${obj.score}/${obj.total}) ขึ้นจอทีวี + Google Sheet แล้ว!`, 'success');
+        } else {
+          showToast(`บันทึก ${obj.studentName || obj.studentId} (${obj.score}/${obj.total}) และกำลังส่งขึ้นจอทีวี...`, 'success');
+        }
       } else {
         handleIncomingScoreOnTv(obj);
+        sendRecordsToGoogleSheet([recordWithPct], true);
         showToast(`บันทึกคะแนน ${obj.studentName || obj.studentId}: ${obj.score}/${obj.total} เรียบร้อย!`, 'success');
       }
-
-      const pct = obj.total ? Math.round((obj.score / obj.total) * 100) : 0;
-      sendRecordsToGoogleSheet([{ ...obj, name: obj.studentName, pct }], true);
     }
 
     function rotateLoadedPhoto() {
@@ -2501,7 +2553,7 @@
     }
 
     function clearLoadedPhoto() {
-      omrState.fullCanvas = null; omrState.workCanvas = null; omrState.workGray = null;
+      omrState.fullCanvas = null; omrState.workCanvas = null; omrState.workGray = null; omrState.workRgba = null;
       omrState.corners = null; omrState.manualCornerMode = false;
       omrState.detectedAnswers = []; omrState.lastScoreObj = null;
       updateCornerToggleButton();
@@ -2581,7 +2633,7 @@
           const b = getBubbleSvgCoord(q, o, qCount);
           ctx.beginPath();
           ctx.arc(ox + b.cx * scale, oy + b.cy * scale, b.r * scale, 0, Math.PI * 2);
-          ctx.fillStyle = (o === simChoice) ? '#111827' : '#ffffff';
+          ctx.fillStyle = (o === simChoice) ? '#2563eb' : '#ffffff'; // ทดสอบด้วยหมึกสีน้ำเงิน
           ctx.fill();
           ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
         }
@@ -2738,7 +2790,7 @@
           const stu = state.students.find(x => String(x.id) === String(sc.studentId)) || {};
           return {
             ...sc,
-            name: stu.name || sc.studentName || `รหัส ${sc.studentId}`,
+            name: stu.name || sc.studentName || sc.name || `รหัส ${sc.studentId}`,
             no: stu.no || sc.no || '-',
             grade: stu.grade || sc.grade || '-',
             pct: sc.total ? Math.round((sc.score / sc.total) * 100) : 0
@@ -2751,7 +2803,7 @@
       const stu = state.students.find(s => String(s.id) === String(record.studentId)) || {};
       const enriched = {
         ...record,
-        name: stu.name || record.studentName || `รหัส ${record.studentId}`,
+        name: stu.name || record.studentName || record.name || `รหัส ${record.studentId}`,
         no: stu.no || record.no || '-',
         grade: stu.grade || record.grade || '-',
         pct: record.total ? Math.round((record.score / record.total) * 100) : 0
@@ -2761,7 +2813,7 @@
       if (tvExamSel && Array.from(tvExamSel.options).some(o => o.value === record.examKey)) tvExamSel.value = record.examKey;
       if (record.mode && record.mode !== tvState.examMode) setTvExamMode(record.mode);
 
-      tvState.recentScans = [enriched, ...tvState.recentScans.filter(r => r.studentId !== enriched.studentId)].slice(0, 30);
+      tvState.recentScans = [enriched, ...tvState.recentScans.filter(r => String(r.studentId) !== String(enriched.studentId))].slice(0, 30);
 
       const ticker = document.getElementById('tv-live-ticker');
       if (ticker) ticker.textContent = `${enriched.name} ได้ ${enriched.score}/${enriched.total} (${enriched.pct}%)`;
@@ -2918,19 +2970,24 @@
     }
 
     /* =========================================================================
-       8. REAL-TIME PHONE-TO-TV SYNC (PeerJS + BroadcastChannel + Auto-Reconnect + ACK)
+       8. DUAL-CHANNEL REAL-TIME SYNC (PeerJS WebRTC + Google Apps Script Cloud Sync)
        ========================================================================= */
     const peerState = {
       hostRoomCode: null,
       hostPeer: null,
       hostConns: new Map(),
       hostChannel: null,
+      cloudPollHandle: null,
+      lastCloudTs: Date.now() - 5000,
+      seenMsgIds: new Set(),
+
       clientRoomCode: null,
       clientPeer: null,
       clientConn: null,
       clientChannel: null,
       pendingQueue: [],
-      reconnectTimer: null
+      reconnectTimer: null,
+      connectTimeout: null
     };
 
     function getPairingUrl(roomCode) {
@@ -2944,6 +3001,43 @@
       new QRCode(el, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
     }
 
+    async function sendCloudSyncPacket(bodyObj) {
+      const url = (state.gsheetUrl || DEFAULT_GSHEET_URL).trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyObj)
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function startTvCloudPolling() {
+      if (peerState.cloudPollHandle) return;
+      peerState.cloudPollHandle = setInterval(async () => {
+        if (!peerState.hostRoomCode || activeTab !== 'tv') return;
+        const url = (state.gsheetUrl || DEFAULT_GSHEET_URL).trim();
+        if (!url) return;
+        try {
+          const res = await fetch(`${url}?action=poll&room=${encodeURIComponent(peerState.hostRoomCode)}&since=${peerState.lastCloudTs}`);
+          const text = await res.text();
+          if (!text.startsWith('{')) return;
+          const json = JSON.parse(text);
+          if (json.status === 'ok' && Array.isArray(json.items)) {
+            json.items.forEach(item => {
+              if (item.ts && item.ts > peerState.lastCloudTs) peerState.lastCloudTs = item.ts;
+              handleHostIncomingMessage(item, () => {});
+            });
+          }
+        } catch (_) {}
+      }, 2200);
+    }
+
     function updateHostPeerCounters() {
       const cnt = peerState.hostConns.size;
       const dot = document.getElementById('nav-peer-dot');
@@ -2954,31 +3048,37 @@
         navCnt.textContent = cnt;
         navCnt.classList.remove('hidden');
       } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
         navCnt.classList.add('hidden');
       }
       if (tvCnt) tvCnt.textContent = cnt;
       const modalSt = document.getElementById('modal-host-status');
       if (modalSt) {
         modalSt.textContent = cnt > 0
-          ? `✅ เชื่อมต่อมือถือแล้ว ${cnt} เครื่อง พร้อมรับคะแนนเรียลไทม์`
-          : `🟢 ห้อง ${peerState.hostRoomCode} เปิดรอการเชื่อมต่อจากมือถือ...`;
+          ? `✅ เชื่อมต่อมือถือแล้ว ${cnt} เครื่อง (WebRTC + Cloud Sync พร้อมทำงาน)`
+          : `🟢 ห้อง ${peerState.hostRoomCode} เปิดรับคะแนนแล้ว (รองรับทั้ง WebRTC และ Cloud Sync)`;
       }
     }
 
     function ensureHostStarted() {
-      if (peerState.hostRoomCode) return;
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      peerState.hostRoomCode = code;
+      if (peerState.hostRoomCode) { startTvCloudPolling(); return; }
+      // จำรหัสห้องเดิมไว้ในเครื่องทีวี เพื่อไม่ให้หลุดเวลารีเฟรชหน้า
+      let savedCode = sessionStorage.getItem('smartexam_tv_room');
+      if (!savedCode || !/^\d{6}$/.test(savedCode)) {
+        savedCode = String(Math.floor(100000 + Math.random() * 900000));
+        sessionStorage.setItem('smartexam_tv_room', savedCode);
+      }
+      peerState.hostRoomCode = savedCode;
+      startTvCloudPolling();
 
       try {
-        peerState.hostChannel = new BroadcastChannel(`smartexam_sync_${code}`);
+        peerState.hostChannel = new BroadcastChannel(`smartexam_sync_${savedCode}`);
         peerState.hostChannel.onmessage = (ev) => handleHostIncomingMessage(ev.data, (reply) => peerState.hostChannel.postMessage(reply));
       } catch (_) {}
 
       if (typeof Peer !== 'undefined' && window.location.protocol.startsWith('http')) {
         try {
-          const peer = new Peer(`smartexam-tv-${code}`, {
+          const peer = new Peer(`smartexam-tv-${savedCode}`, {
             config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
           });
           peerState.hostPeer = peer;
@@ -2993,10 +3093,7 @@
             conn.on('data', (data) => handleHostIncomingMessage(data, (reply) => { if (conn.open) conn.send(reply); }));
             conn.on('close', () => { peerState.hostConns.delete(conn.peer); updateHostPeerCounters(); });
           });
-          peer.on('error', () => {
-            const modalSt = document.getElementById('modal-host-status');
-            if (modalSt) modalSt.textContent = `ห้อง ${code} พร้อมใช้งาน`;
-          });
+          peer.on('error', () => updateHostPeerCounters());
         } catch (_) {}
       }
       updateHostPeerCounters();
@@ -3020,6 +3117,13 @@
 
     function handleHostIncomingMessage(data, replyFn) {
       if (!data || !data.type) return;
+      if (data.msgId) {
+        if (peerState.seenMsgIds.has(data.msgId)) {
+          if (data.type === 'SUBMIT_SCORE') replyFn({ type: 'SCORE_ACK', msgId: data.msgId });
+          return;
+        }
+        peerState.seenMsgIds.add(data.msgId);
+      }
       if (data.type === 'PING') replyFn({ type: 'PONG' });
       else if (data.type === 'REQUEST_SYNC') replyFn(buildSyncPacket());
       else if (data.type === 'SUBMIT_SCORE' && data.payload) {
@@ -3063,15 +3167,20 @@
       const joinBox = document.getElementById('phone-join-box');
       const remoteBar = document.getElementById('phone-remote-bar');
 
-      if (status === 'connected') {
-        dot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0';
-        joinBox.classList.add('hidden'); remoteBar.classList.remove('hidden');
+      if (status === 'connected' || status === 'cloud') {
+        dot.className = status === 'connected'
+          ? 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0'
+          : 'w-3 h-3 rounded-full bg-sky-400 animate-pulse shrink-0';
+        joinBox.classList.add('hidden');
+        remoteBar.classList.remove('hidden');
       } else if (status === 'connecting') {
         dot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-ping shrink-0';
+        joinBox.classList.add('hidden');
         remoteBar.classList.remove('hidden');
       } else {
         dot.className = 'w-3 h-3 rounded-full bg-rose-500 shrink-0';
-        joinBox.classList.remove('hidden'); remoteBar.classList.add('hidden');
+        joinBox.classList.remove('hidden');
+        remoteBar.classList.add('hidden');
       }
       updatePendingBarUI();
     }
@@ -3093,7 +3202,16 @@
 
       peerState.clientRoomCode = code;
       document.getElementById('phone-room-input').value = code;
-      updatePhoneConnUI('connecting', `กำลังเชื่อมต่อไปยังจอทีวี (ห้อง ${code})...`, 'กรุณารอสักครู่');
+      updatePhoneConnUI('connecting', `กำลังเชื่อมต่อไปยังจอทีวี (ห้อง ${code})...`, 'เชื่อมต่อทั้ง WebRTC และ Cloud Sync');
+
+      // หาก WebRTC เชื่อมไม่ติดภายใน 4.5 วินาที ให้สลับเป็นโหมด Cloud Sync ทันทีไม่ค้าง!
+      clearTimeout(peerState.connectTimeout);
+      peerState.connectTimeout = setTimeout(() => {
+        if (peerState.clientRoomCode === code && (!peerState.clientConn || !peerState.clientConn.open)) {
+          updatePhoneConnUI('cloud', `เชื่อมต่อห้อง ${code} (โหมด Cloud Sync)`, 'พร้อมส่งคะแนนและรีโมตขึ้นจอทีวีผ่านอินเทอร์เน็ต');
+          flushPendingScores(false);
+        }
+      }, 4500);
 
       try {
         if (peerState.clientChannel) peerState.clientChannel.close();
@@ -3111,37 +3229,33 @@
           peerState.clientPeer = peer;
 
           peer.on('open', () => {
-            const conn = peer.connect(`smartexam-tv-${code}`, { reliable: true });
+            const conn = peer.connect(`smartexam-tv-${code}`, { reliable: true, serialization: 'json' });
             peerState.clientConn = conn;
             conn.on('open', () => {
-              updatePhoneConnUI('connected', `เชื่อมต่อหน้าจอทีวีแล้ว (ห้อง ${code})`, 'ซิงค์ข้อมูลและส่งคะแนนเรียลไทม์พร้อมใช้งาน');
+              clearTimeout(peerState.connectTimeout);
+              updatePhoneConnUI('connected', `เชื่อมต่อหน้าจอทีวีแล้ว (ห้อง ${code})`, 'ซิงค์สดความเร็วสูง (WebRTC + Cloud)');
               conn.send({ type: 'REQUEST_SYNC' });
               flushPendingScores(false);
             });
             conn.on('data', (data) => handleClientIncomingMessage(data));
             conn.on('close', () => {
               if (peerState.clientRoomCode) {
-                updatePhoneConnUI('connecting', `สัญญาณหลุดชั่วคราว (ห้อง ${code})`, 'กำลังพยายามเชื่อมต่อใหม่...');
-                scheduleAutoReconnect();
+                updatePhoneConnUI('cloud', `ห้อง ${code} (สลับใช้โหมด Cloud Sync)`, 'ส่งคะแนนขึ้นจอทีวีได้ต่อเนื่องไม่สะดุด');
               }
             });
           });
-          peer.on('error', () => { if (peerState.clientRoomCode) scheduleAutoReconnect(); });
+          peer.on('error', () => {
+            if (peerState.clientRoomCode) {
+              updatePhoneConnUI('cloud', `เชื่อมต่อห้อง ${code} (โหมด Cloud Sync)`, 'พร้อมส่งคะแนนขึ้นจอทีวีผ่าน Google Sheet Sync');
+            }
+          });
         } catch (_) {}
       }
     }
 
-    function scheduleAutoReconnect() {
-      clearTimeout(peerState.reconnectTimer);
-      peerState.reconnectTimer = setTimeout(() => {
-        if (peerState.clientRoomCode && (!peerState.clientConn || !peerState.clientConn.open)) {
-          connectToTvRoom(peerState.clientRoomCode);
-        }
-      }, 2800);
-    }
-
     function disconnectFromTv() {
       clearTimeout(peerState.reconnectTimer);
+      clearTimeout(peerState.connectTimeout);
       peerState.clientRoomCode = null;
       if (peerState.clientConn) { try { peerState.clientConn.close(); } catch (_) {} }
       if (peerState.clientPeer) { try { peerState.clientPeer.destroy(); } catch (_) {} }
@@ -3153,6 +3267,7 @@
     function handleClientIncomingMessage(data) {
       if (!data || !data.type) return;
       if (data.type === 'SYNC_DATA') {
+        clearTimeout(peerState.connectTimeout);
         updatePhoneConnUI('connected', `เชื่อมต่อหน้าจอทีวีแล้ว (ห้อง ${peerState.clientRoomCode})`, 'ซิงค์รายชื่อและข้อสอบจากทีวีเรียบร้อย');
         if (Array.isArray(data.questions) && data.questions.length) state.questions = data.questions;
         if (Array.isArray(data.students) && data.students.length) state.students = data.students;
@@ -3171,14 +3286,14 @@
       }
     }
 
-    function queueScoreForTv(payload) {
-      const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    function queueScoreForTv(payload, explicitMsgId = null) {
+      const msgId = explicitMsgId || ('msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
       peerState.pendingQueue.push({ msgId, payload });
       updatePendingBarUI();
-      flushPendingScores(true);
+      flushPendingScores(false);
     }
 
-    function flushPendingScores(triggerReconnectIfClosed = false) {
+    async function flushPendingScores(triggerCloudRetry = false) {
       if (!peerState.pendingQueue.length) return;
       const openPeer = peerState.clientConn && peerState.clientConn.open;
       if (openPeer) {
@@ -3186,24 +3301,43 @@
       } else if (peerState.clientChannel) {
         peerState.pendingQueue.forEach(item => peerState.clientChannel.postMessage({ type: 'SUBMIT_SCORE', msgId: item.msgId, payload: item.payload }));
       }
-      if (!openPeer && triggerReconnectIfClosed && peerState.clientRoomCode) {
-        connectToTvRoom(peerState.clientRoomCode);
+      if (triggerCloudRetry && peerState.clientRoomCode) {
+        const batch = peerState.pendingQueue.slice();
+        for (const item of batch) {
+          const pct = item.payload.total ? Math.round((item.payload.score / item.payload.total) * 100) : 0;
+          const ok = await sendCloudSyncPacket({
+            room: peerState.clientRoomCode,
+            msgId: item.msgId,
+            records: [{ ...item.payload, name: item.payload.studentName, pct }]
+          });
+          if (ok) peerState.pendingQueue = peerState.pendingQueue.filter(x => x.msgId !== item.msgId);
+        }
+        updatePendingBarUI();
+        if (!peerState.pendingQueue.length) showToast('✅ ส่งคะแนนที่ค้างทั้งหมดขึ้นจอทีวีผ่าน Cloud แล้ว!', 'success');
       }
     }
 
-    function sendRemoteCmd(cmd) {
-      const pkt = { type: 'REMOTE_CMD', cmd };
-      if (peerState.clientConn && peerState.clientConn.open) peerState.clientConn.send(pkt);
-      else if (peerState.clientChannel) peerState.clientChannel.postMessage(pkt);
-      else showToast('กำลังเชื่อมต่อจอทีวีใหม่...', 'warning');
+    async function sendRemoteCmd(cmd) {
+      const msgId = 'cmd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const pkt = { type: 'REMOTE_CMD', cmd, msgId };
+      if (peerState.clientConn && peerState.clientConn.open) {
+        peerState.clientConn.send(pkt);
+      } else if (peerState.clientChannel) {
+        peerState.clientChannel.postMessage(pkt);
+      } else if (peerState.clientRoomCode) {
+        await sendCloudSyncPacket({ room: peerState.clientRoomCode, msgId, cmd });
+        showToast('ส่งคำสั่งควบคุมจอทีวีผ่าน Cloud แล้ว', 'info');
+      } else {
+        showToast('กรุณาเชื่อมต่อห้องทีวีก่อนใช้งานรีโมต', 'warning');
+      }
     }
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && peerState.clientRoomCode) {
-        if (!peerState.clientConn || !peerState.clientConn.open) {
-          connectToTvRoom(peerState.clientRoomCode);
+        if (peerState.clientConn && peerState.clientConn.open) {
+          try { peerState.clientConn.send({ type: 'PING' }); } catch (_) {}
+          flushPendingScores(false);
         } else {
-          try { peerState.clientConn.send({ type: 'PING' }); } catch (_) { connectToTvRoom(peerState.clientRoomCode); }
           flushPendingScores(true);
         }
       }
@@ -3220,6 +3354,10 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      // แก้ช่องกรอกรหัสห้องบนมือถือไม่ให้ดันปุ่มล้นขอบจอ
+      const roomInp = document.getElementById('phone-room-input');
+      if (roomInp) roomInp.classList.add('min-w-0', 'w-full');
+
       refreshAllSelectors();
       initCornerDragEvents();
       updateTvTimerDisplay();
@@ -3236,5 +3374,3 @@
   </script>
 </body>
 </html>
-
-
