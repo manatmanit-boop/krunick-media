@@ -209,7 +209,7 @@
                         <i class="fa-solid fa-users"></i> นักเรียน & พิมพ์กระดาษ
                     </button>
                     <button onclick="switchTab('scanner')" data-tab="scanner" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-qrcode"></i> สแกนตรวจข้อสอบ
+                        <i class="fa-solid fa-camera-retro"></i> ถ่ายรูปตรวจข้อสอบ
                     </button>
                     <button onclick="switchTab('tv')" data-tab="tv" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">
                         <i class="fa-solid fa-tv"></i> โหมดหน้าจอทีวี
@@ -244,7 +244,7 @@
                 <i class="fa-solid fa-print"></i> นักเรียน/พิมพ์
             </button>
             <button onclick="switchTab('scanner')" data-tab="scanner" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
-                <i class="fa-solid fa-camera"></i> สแกนตรวจ
+                <i class="fa-solid fa-camera-retro"></i> ถ่ายรูปตรวจ
             </button>
             <button onclick="switchTab('tv')" data-tab="tv" class="nav-btn-mobile flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-indigo-600 text-white">
                 <i class="fa-solid fa-tv"></i> จอทีวี
@@ -485,7 +485,7 @@
         </section>
 
         <!-- =========================================================
-             TAB 4: MOBILE SCANNER & GRADER (สแกนตรวจข้อสอบ)
+             TAB 4: PHOTO OMR ANALYZER & GRADER (ถ่ายรูปกระดาษคำตอบเพื่อวิเคราะห์และให้คะแนน)
              ========================================================= -->
         <section id="tab-scanner" class="tab-section hidden space-y-6">
             <!-- Phone-to-TV Connection Bar -->
@@ -520,7 +520,7 @@
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">เชื่อมต่อหน้าจอทีวีแล้ว (ห้อง <span id="mobile-connected-room" class="font-mono"></span>)</h3>
                             </div>
-                            <p class="text-xs text-slate-300">ซิงค์ข้อสอบและรายชื่อแล้ว • คะแนนที่บันทึกจะเด้งขึ้นจอทีวีทันที</p>
+                            <p class="text-xs text-slate-300">ซิงค์ข้อสอบและรายชื่อแล้ว • คะแนนที่วิเคราะห์เสร็จจะเด้งขึ้นจอทีวีทันที</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -545,9 +545,9 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> ระบบสแกนตรวจข้อสอบอัตโนมัติ (Auto OMR)
+                            <i class="fa-solid fa-camera-retro text-indigo-600"></i> ถ่ายรูปกระดาษคำตอบเพื่อวิเคราะห์และให้คะแนนอัตโนมัติ
                         </h2>
-                        <p class="text-sm text-slate-500">ส่องกล้องหรือถ่ายรูปกระดาษคำตอบ ระบบจะอ่าน QR Code + ตรวจจับช่องที่นักเรียนฝนและคำนวณคะแนนให้อัตโนมัติทันที</p>
+                        <p class="text-sm text-slate-500">ใช้กล้องมือถือถ่ายรูปกระดาษคำตอบให้ชัด (หรือเลือกรูปจากอัลบั้ม) ระบบจะอ่าน QR Code วิเคราะห์ช่องฝน และให้คะแนนทันที</p>
                     </div>
                     <!-- Pre / Post Toggle -->
                     <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
@@ -568,8 +568,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">รูปแบบกระดาษคำตอบ (กรณีไม่ผ่าน QR)</label>
-                        <select id="scan-sheet-qcount" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนข้อบนกระดาษคำตอบ (กรณีไม่มี QR)</label>
+                        <select id="scan-sheet-qcount" onchange="onSheetQCountChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                             <option value="5">แบบ 5 ข้อ</option>
                             <option value="10" selected>แบบ 10 ข้อ</option>
                             <option value="15">แบบ 15 ข้อ</option>
@@ -577,7 +577,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">หรือเลือกนักเรียนด้วยตนเอง</label>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">หรือเลือกนักเรียนด้วยตนเอง (กรณี QR ไม่ชัด)</label>
                         <div class="flex gap-2">
                             <select id="manual-student-select" class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none">
                                 <option value="">-- เลือกนักเรียน --</option>
@@ -594,93 +594,101 @@
                     <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                         <input type="checkbox" id="omr-auto-save" checked class="w-4 h-4 accent-emerald-600 rounded">
                         <span class="text-xs sm:text-sm font-semibold text-slate-800">
-                            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> ตรวจและบันทึกส่งขึ้นจอทีวีอัตโนมัติเมื่อล็อกภาพสำเร็จ
+                            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> บันทึกคะแนนและส่งขึ้นจอทีวีอัตโนมัติทันทีหลังวิเคราะห์รูปสำเร็จ
                         </span>
                     </label>
                     <div class="flex items-center gap-2.5">
-                        <label for="omr-sensitivity" class="text-xs font-medium text-slate-600 whitespace-nowrap">ความไวในการอ่านดินสอ/ปากกา:</label>
-                        <input type="range" id="omr-sensitivity" min="0.08" max="0.30" step="0.01" value="0.16" oninput="document.getElementById('omr-sens-val').textContent = Math.round(this.value*100) + '%'" class="w-24 sm:w-28 accent-indigo-600">
+                        <label for="omr-sensitivity" class="text-xs font-medium text-slate-600 whitespace-nowrap">ความไวการอ่านรอยฝน:</label>
+                        <input type="range" id="omr-sensitivity" min="0.08" max="0.30" step="0.01" value="0.16" oninput="onSensitivityChange(this.value)" class="w-24 sm:w-28 accent-indigo-600">
                         <span id="omr-sens-val" class="text-xs font-mono font-bold text-indigo-700 w-9">16%</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Scanner & Grading Grid -->
+            <!-- Main Photo Capture & Analysis Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left: Camera Feed & AR OMR Overlay -->
+                <!-- Left: Photo Capture & Interactive OMR Inspection Canvas -->
                 <div class="lg:col-span-5 space-y-3">
-                    <div class="bg-slate-950 rounded-2xl overflow-hidden shadow-lg relative aspect-[4/3] flex items-center justify-center border-2 border-slate-800">
-                        <video id="camera-video" class="w-full h-full object-cover hidden" playsinline autoplay muted></video>
-                        <!-- Hidden processing canvas -->
-                        <canvas id="camera-canvas" class="hidden"></canvas>
-                        <!-- Real-time AR Alignment & Lock Overlay Canvas -->
-                        <canvas id="camera-ar-canvas" class="hidden absolute inset-0 w-full h-full pointer-events-none"></canvas>
-                        <!-- Snapshot Preview Canvas (shown after auto-grading or photo upload) -->
-                        <canvas id="omr-snapshot-canvas" class="hidden absolute inset-0 w-full h-full object-contain bg-slate-950"></canvas>
-                        
-                        <!-- Camera Placeholder -->
-                        <div id="camera-placeholder" class="text-center p-6 text-slate-400">
-                            <i class="fa-solid fa-expand text-5xl mb-3 text-indigo-400/70"></i>
-                            <p class="font-display font-semibold text-slate-200">พร้อมสแกนตรวจกระดาษคำตอบอัตโนมัติ</p>
-                            <p class="text-xs mt-1 text-slate-400">กด "เปิดกล้องสแกน OMR" หรือ "ถ่าย/อัปโหลดรูป" เพื่อตรวจจับจุด 4 มุมและให้คะแนนทันที</p>
-                        </div>
+                    <!-- Hidden File Inputs -->
+                    <input type="file" id="omr-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleOmrPhotoUpload(event)">
+                    <input type="file" id="omr-gallery-input" accept="image/*" class="hidden" onchange="handleOmrPhotoUpload(event)">
+                    <!-- Offscreen Working Canvas -->
+                    <canvas id="camera-canvas" class="hidden"></canvas>
 
-                        <!-- Live OMR Status Pill -->
-                        <div id="omr-status-pill" class="hidden absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                            <span id="omr-status-text" class="bg-slate-900/85 text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/15 backdrop-blur-sm">
-                                เล็งกรอบสี่เหลี่ยมให้ตรงจุดดำ 4 มุมบนกระดาษ
-                            </span>
-                            <span id="omr-lock-badge" class="hidden bg-emerald-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-full shadow">
-                                ล็อก 4 มุมแล้ว!
-                            </span>
-                        </div>
-
-                        <!-- Snapshot Close/Resume Overlay Button -->
-                        <button id="btn-resume-live" onclick="resumeLiveScanner()" class="hidden absolute bottom-3 right-3 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-1.5 z-10">
-                            <i class="fa-solid fa-rotate"></i> สแกนใบถัดไป
+                    <!-- Primary Big Capture / Upload Actions -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="document.getElementById('omr-camera-input').click()" class="col-span-2 py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-display font-bold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                            <i class="fa-solid fa-camera text-xl"></i> ถ่ายรูปกระดาษคำตอบเพื่อตรวจทันที
+                        </button>
+                        <button onclick="document.getElementById('omr-gallery-input').click()" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                            <i class="fa-solid fa-images"></i> เลือกรูปจากอัลบั้ม
+                        </button>
+                        <button onclick="simulateScanDemo()" class="py-2.5 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm" title="สร้างรูปถ่ายกระดาษคำตอบจำลองแล้วทดสอบการวิเคราะห์จริง">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> ทดสอบวิเคราะห์ภาพ
                         </button>
                     </div>
 
-                    <!-- Scanner Action Buttons -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-start-camera" onclick="startCamera()" class="col-span-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-camera"></i> เปิดกล้องสแกนตรวจอัตโนมัติ (OMR)
-                        </button>
-                        <button id="btn-stop-camera" onclick="stopCamera()" class="hidden py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm">
-                            <i class="fa-solid fa-video-slash"></i> ปิดกล้อง
-                        </button>
-                        <button id="btn-manual-snap" onclick="captureCurrentFrameOmr()" class="hidden py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm">
-                            <i class="fa-solid fa-bullseye"></i> จับภาพตรวจทันที
-                        </button>
-                        <label class="py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-                            <i class="fa-solid fa-image"></i> ถ่าย/อัปโหลดรูป
-                            <input type="file" id="omr-photo-input" accept="image/*" capture="environment" class="hidden" onchange="handleOmrPhotoUpload(event)">
-                        </label>
-                        <button onclick="simulateScanDemo()" class="py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold rounded-xl transition flex items-center justify-center gap-1.5 text-xs sm:text-sm" title="สร้างภาพกระดาษคำตอบจำลองแล้วทดสอบระบบ Auto OMR จริง">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> ทดสอบ Auto OMR
-                        </button>
+                    <!-- Photo Preview & Interactive Corner Adjustment Box -->
+                    <div class="bg-slate-950 rounded-2xl overflow-hidden shadow-lg relative min-h-[260px] flex items-center justify-center border-2 border-slate-800 p-1">
+                        <!-- Placeholder when no photo loaded -->
+                        <div id="photo-placeholder" class="text-center p-7 text-slate-400 cursor-pointer" onclick="document.getElementById('omr-camera-input').click()">
+                            <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center mx-auto mb-3 text-indigo-400 text-3xl">
+                                <i class="fa-solid fa-file-image"></i>
+                            </div>
+                            <p class="font-display font-semibold text-slate-200 text-sm sm:text-base">แตะเพื่อถ่ายรูป หรืออัปโหลดภาพกระดาษคำตอบ</p>
+                            <p class="text-xs mt-1.5 text-slate-400 leading-relaxed">ถ่ายรูปมุมตรงให้เห็น QR Code และจุดดำ 4 มุมชัดเจน<br>ระบบจะตรวจวิเคราะห์และแสดงวงกลมถูก/ผิดบนภาพนี้ทันที</p>
+                        </div>
+
+                        <!-- Interactive Photo Analysis Canvas (exact aspect ratio for accurate touch dragging) -->
+                        <canvas id="omr-photo-canvas" class="hidden max-w-full max-h-[420px] w-auto h-auto rounded-xl select-none" style="touch-action: none;"></canvas>
+
+                        <!-- Top Status Pill on Photo -->
+                        <div id="omr-photo-badge" class="hidden absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                            <span id="omr-photo-status" class="bg-slate-900/85 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-white/15 backdrop-blur-sm">
+                                วิเคราะห์สำเร็จ
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Auto-OMR Tips -->
+                    <!-- Photo Adjustment Toolbar (Visible once a photo is loaded) -->
+                    <div id="omr-photo-tools" class="hidden bg-white border border-slate-200 rounded-xl p-2.5 space-y-2 shadow-sm">
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="rotateCurrentPhoto()" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-right"></i> หมุนภาพ 90°
+                            </button>
+                            <button id="btn-toggle-corners" onclick="toggleCornerAdjustMode()" class="py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-crop-simple"></i> ปรับมุม 4 จุด
+                            </button>
+                            <button onclick="clearCurrentPhoto()" class="py-2 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i> ล้างรูป
+                            </button>
+                        </div>
+                        <p id="omr-adjust-hint" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-center font-medium">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i> ใช้นิ้วหรือเมาส์ลากจุดสีส้มทั้ง 4 มุม ให้ตรงกึ่งกลางสี่เหลี่ยมสีดำบนกระดาษ ระบบจะคำนวณคะแนนใหม่ทันที
+                        </p>
+                    </div>
+
+                    <!-- Quick Photography Tips -->
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
-                        <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i> เคล็ดลับสแกนให้แม่นยำ 100%:</p>
-                        <p>• วางกระดาษบนพื้นเรียบ แสงสว่างพอดี ให้เห็น <strong>จุดดำ 4 มุม</strong> และ <strong>QR Code</strong> ชัดเจน</p>
-                        <p>• แนะให้นักเรียนใช้ปากกาสีเข้มหรือดินสอ 2B ฝนทึบในวงกลม (วงกลมสีเขียว = ถูก, สีแดง = ผิด)</p>
+                        <p class="font-semibold text-slate-800"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ข้อดีของการถ่ายรูปตรวจ:</p>
+                        <p>• กล้องมือถือจะโฟกัสอัตโนมัติ ภาพคมชัดกว่าสแกนสด และไม่เสียเวลารอล็อกภาพ</p>
+                        <p>• หากแสงเงาบังจุดดำจนระบบหาไม่เจอ สามารถกด <strong>"ปรับมุม 4 จุด"</strong> ลากวางทับจุดดำได้เองทันที</p>
                     </div>
                 </div>
 
-                <!-- Right: Scanned Student & OMR Grading Sheet -->
+                <!-- Right: Scanned Student & Analysis / Grading Result Sheet -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
-                    <!-- Student Info Banner -->
+                    <!-- Student Info Empty Banner -->
                     <div id="scanned-student-empty" class="flex-1 flex flex-col items-center justify-center text-center py-12 text-slate-400">
                         <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-2xl text-slate-400">
-                            <i class="fa-solid fa-id-card"></i>
+                            <i class="fa-solid fa-chart-pie"></i>
                         </div>
-                        <p class="font-display font-semibold text-slate-600">รอสแกนกระดาษคำตอบนักเรียน</p>
-                        <p class="text-xs mt-1 max-w-xs">เมื่อสแกน QR Code สำเร็จ ชื่อ-นามสกุล เลขที่ และแผงตรวจคำตอบจะปรากฏขึ้นที่นี่ทันที</p>
+                        <p class="font-display font-semibold text-slate-600">รอรับรูปถ่ายกระดาษคำตอบเพื่อวิเคราะห์</p>
+                        <p class="text-xs mt-1 max-w-xs">เมื่อถ่ายรูปหรืออัปโหลดภาพ ระบบจะระบุตัวตนนักเรียน ตรวจคำตอบรายข้อ และสรุปคะแนนให้ทันที</p>
                     </div>
 
                     <div id="scanned-student-panel" class="hidden space-y-4">
+                        <!-- Student Header & Total Score -->
                         <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-lg" id="scan-st-no">1</div>
@@ -699,9 +707,29 @@
                             </div>
                         </div>
 
+                        <!-- Instant Item Analysis Summary Strip -->
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-1">
+                                <div class="text-[11px] text-emerald-700 font-medium">ตอบถูก</div>
+                                <div id="analysis-correct" class="font-display font-bold text-lg text-emerald-700">0</div>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl py-2 px-1">
+                                <div class="text-[11px] text-rose-700 font-medium">ตอบผิด</div>
+                                <div id="analysis-wrong" class="font-display font-bold text-lg text-rose-700">0</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1">
+                                <div class="text-[11px] text-slate-600 font-medium">ไม่ได้ฝน</div>
+                                <div id="analysis-blank" class="font-display font-bold text-lg text-slate-700">0</div>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl py-2 px-1">
+                                <div class="text-[11px] text-indigo-700 font-medium">ร้อยละ</div>
+                                <div id="analysis-percent" class="font-display font-bold text-lg text-indigo-700">0%</div>
+                            </div>
+                        </div>
+
                         <!-- Quick Actions for OMR Bubbles -->
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span id="omr-grader-hint" class="text-slate-500"><i class="fa-solid fa-robot text-indigo-500 mr-1"></i> ระบบอ่านคำตอบให้อัตโนมัติแล้ว (สามารถแตะแก้ไขเพิ่มเติมได้หากฝนจาง)</span>
+                            <span id="omr-grader-hint" class="text-slate-500"><i class="fa-solid fa-robot text-indigo-500 mr-1"></i> ผลวิเคราะห์คำตอบรายข้อ (สามารถแตะแก้ไขได้หากนักเรียนฝนจาง)</span>
                             <div class="flex gap-2">
                                 <button onclick="autoFillCorrectAnswers()" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium transition">
                                     <i class="fa-solid fa-check-double mr-1"></i> ถูกทุกข้อ
@@ -713,14 +741,17 @@
                         </div>
 
                         <!-- Bubble Grid -->
-                        <div id="grader-bubble-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                        <div id="grader-bubble-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[310px] overflow-y-auto pr-1">
                             <!-- Populated by JS -->
                         </div>
 
-                        <!-- Submit & Broadcast Button -->
-                        <div class="pt-3 border-t border-slate-100 flex gap-3">
+                        <!-- Submit & Next Photo Action Buttons -->
+                        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
                             <button onclick="saveScannedScore()" class="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base rounded-xl shadow-md transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-paper-plane"></i> บันทึกคะแนน & แสดงขึ้นหน้าจอทีวี
+                            </button>
+                            <button onclick="document.getElementById('omr-camera-input').click()" class="py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-camera"></i> ถ่ายใบถัดไป
                             </button>
                         </div>
                     </div>
@@ -1094,14 +1125,13 @@ function doPost(e) {
         let currentScannedStudent = null;
         let currentSheetQCount = 10;
         let currentGraderAnswers = {}; // { qIndex: choiceIndex }
-        let cameraStream = null;
-        let scanLoopId = null;
-        let omrPausedForSnapshot = false;
-        let omrLastAnswersSig = '';
-        let omrStableFrames = 0;
-        let omrCooldownUntil = 0;
-        let omrLastAutoGradedStudentId = '';
-        let omrLastFrameTime = 0;
+
+        // Photo OMR State
+        let omrHasPhoto = false;
+        let omrCorners = null; // { tl, tr, br, bl } in source canvas pixel coords
+        let omrLastResult = null;
+        let omrAdjustMode = false;
+        let omrDraggingKey = null;
 
         // TV Mode State
         let tvExamQuestions = [];
@@ -1279,11 +1309,6 @@ function doPost(e) {
                 }
             });
 
-            // Stop camera automatically when leaving scanner tab
-            if (tabName !== 'scanner' && cameraStream) {
-                stopCamera();
-            }
-
             // Refresh view data for selected tab
             if (tabName === 'dashboard') renderDashboard();
             if (tabName === 'questions') renderQuestions();
@@ -1427,10 +1452,15 @@ function doPost(e) {
             const filterClass = document.getElementById('dash-filter-class')?.value || 'ALL';
             const filterExam = document.getElementById('dash-filter-exam')?.value || 'ALL';
 
-            const filteredStudents = appState.students.filter(s => filterClass === 'ALL' || s.className === filterClass);
-            const studentMap = new Map(appState.students.map(s => [s.id, s]));
+            const filteredStudents = appState.students
+                .filter(s => filterClass === 'ALL' || s.className === filterClass)
+                .sort((a, b) => a.className.localeCompare(b.className) || a.no - b.no);
 
+            document.getElementById('kpi-students').textContent = `${filteredStudents.length} คน`;
+
+            const studentMap = new Map(appState.students.map(s => [s.id, s]));
             const rows = [];
+
             appState.scores.forEach(sc => {
                 const st = studentMap.get(sc.studentId);
                 if (!st) return;
@@ -1441,46 +1471,50 @@ function doPost(e) {
 
             rows.sort((a, b) => a.st.className.localeCompare(b.st.className) || a.st.no - b.st.no);
 
-            // Calculate KPI Metrics
-            let preSum = 0, preCnt = 0, postSum = 0, postCnt = 0, gainSum = 0, gainCnt = 0;
+            let preSum = 0, preCount = 0;
+            let postSum = 0, postCount = 0;
+            let gainSum = 0, gainCount = 0;
+
             rows.forEach(({ sc }) => {
-                if (sc.pre) { preSum += sc.pre.score; preCnt++; }
-                if (sc.post) { postSum += sc.post.score; postCnt++; }
-                if (sc.pre && sc.post) { gainSum += (sc.post.score - sc.pre.score); gainCnt++; }
+                if (sc.pre) { preSum += sc.pre.score; preCount++; }
+                if (sc.post) { postSum += sc.post.score; postCount++; }
+                if (sc.pre && sc.post) { gainSum += (sc.post.score - sc.pre.score); gainCount++; }
             });
 
-            document.getElementById('kpi-students').textContent = `${filteredStudents.length} คน`;
-            document.getElementById('kpi-pre').textContent = preCnt ? (preSum / preCnt).toFixed(1) : '0.0';
-            document.getElementById('kpi-post').textContent = postCnt ? (postSum / postCnt).toFixed(1) : '0.0';
-            const avgGain = gainCnt ? (gainSum / gainCnt) : 0;
+            const avgPre = preCount ? (preSum / preCount).toFixed(1) : '0.0';
+            const avgPost = postCount ? (postSum / postCount).toFixed(1) : '0.0';
+            const avgGainNum = gainCount ? (gainSum / gainCount) : 0;
+            const avgGainStr = (avgGainNum >= 0 ? '+' : '') + avgGainNum.toFixed(1);
+
+            document.getElementById('kpi-pre').textContent = avgPre;
+            document.getElementById('kpi-post').textContent = avgPost;
             const gainEl = document.getElementById('kpi-gain');
-            gainEl.textContent = `${avgGain >= 0 ? '+' : ''}${avgGain.toFixed(1)}`;
-            gainEl.className = `font-display text-2xl font-bold ${avgGain >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            gainEl.textContent = avgGainStr;
+            gainEl.className = `font-display text-2xl font-bold ${avgGainNum >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
             const tbody = document.getElementById('dashboard-table-body');
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนในชุดที่เลือก (สามารถเริ่มสแกนตรวจข้อสอบได้ในเมนู "สแกนตรวจข้อสอบ")</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนในตัวกรองที่เลือก (เริ่มตรวจข้อสอบได้ที่เมนู "ถ่ายรูปตรวจข้อสอบ")</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = rows.map(({ st, sc }) => {
-                const preHtml = sc.pre
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">${sc.pre.score} / ${sc.pre.total}</span>`
+                const preBadge = sc.pre
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">${sc.pre.score}/${sc.pre.total}</span>`
                     : `<span class="text-slate-300">-</span>`;
-                const postHtml = sc.post
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold">${sc.post.score} / ${sc.post.total}</span>`
+                const postBadge = sc.post
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold">${sc.post.score}/${sc.post.total}</span>`
                     : `<span class="text-slate-300">-</span>`;
 
                 let gainHtml = `<span class="text-slate-300">-</span>`;
                 if (sc.pre && sc.post) {
                     const diff = sc.post.score - sc.pre.score;
-                    const badgeCls = diff > 0
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : (diff < 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600');
-                    gainHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${diff > 0 ? '+' : ''}${diff}</span>`;
+                    if (diff > 0) gainHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">+${diff}</span>`;
+                    else if (diff < 0) gainHtml = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">${diff}</span>`;
+                    else gainHtml = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">0</span>`;
                 }
 
-                const safeExamKey = sc.examKey.replace(/'/g, "\\'");
+                const safeExam = sc.examKey.replace(/'/g, "\\'");
                 return `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 font-bold text-slate-700">${st.no}</td>
@@ -1488,11 +1522,11 @@ function doPost(e) {
                         <td class="py-3 px-4 font-medium text-slate-900">${st.name}</td>
                         <td class="py-3 px-4"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${st.className}</span></td>
                         <td class="py-3 px-4 text-xs text-slate-600">${sc.examKey}</td>
-                        <td class="py-3 px-4 text-center">${preHtml}</td>
-                        <td class="py-3 px-4 text-center">${postHtml}</td>
+                        <td class="py-3 px-4 text-center">${preBadge}</td>
+                        <td class="py-3 px-4 text-center">${postBadge}</td>
                         <td class="py-3 px-4 text-center">${gainHtml}</td>
                         <td class="py-3 px-4 text-right">
-                            <button onclick="deleteScoreRecord('${st.id}', '${safeExamKey}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="ลบคะแนนรายการนี้">
+                            <button onclick="deleteScoreRecord('${st.id}', '${safeExam}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="ลบรายการคะแนนนี้">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
@@ -1502,20 +1536,20 @@ function doPost(e) {
         }
 
         function deleteScoreRecord(studentId, examKey) {
-            showConfirmModal('ลบข้อมูลคะแนน', 'ต้องการลบคะแนนก่อน-หลังเรียนของนักเรียนคนนี้ใช่หรือไม่?', () => {
+            showConfirmModal('ลบข้อมูลคะแนน', 'ต้องการลบคะแนนรายการนี้ใช่หรือไม่?', () => {
                 appState.scores = appState.scores.filter(s => !(s.studentId === studentId && s.examKey === examKey));
                 saveState();
                 renderDashboard();
-                showToast('ลบข้อมูลคะแนนเรียบร้อยแล้ว');
+                showToast('ลบรายการคะแนนแล้ว');
             });
         }
 
         function confirmClearScores() {
-            showConfirmModal('ล้างข้อมูลคะแนนทั้งหมด', 'การดำเนินการนี้จะลบคะแนนที่บันทึกไว้ทั้งหมดในเครื่องนี้ ต้องการดำเนินการต่อใช่หรือไม่?', () => {
+            showConfirmModal('ล้างคะแนนทั้งหมด', 'คุณต้องการลบข้อมูลคะแนนก่อน-หลังเรียนทั้งหมดใช่หรือไม่? (รายชื่อนักเรียนและคลังข้อสอบจะยังคงอยู่)', () => {
                 appState.scores = [];
                 saveState();
                 renderDashboard();
-                showToast('ล้างข้อมูลคะแนนทั้งหมดแล้ว');
+                showToast('ล้างข้อมูลคะแนนทั้งหมดเรียบร้อยแล้ว');
             });
         }
 
@@ -1524,27 +1558,30 @@ function doPost(e) {
             const filterExam = document.getElementById('dash-filter-exam')?.value || 'ALL';
             const studentMap = new Map(appState.students.map(s => [s.id, s]));
 
-            const exportData = appState.scores
-                .map(sc => {
-                    const st = studentMap.get(sc.studentId);
-                    if (!st) return null;
-                    if (filterClass !== 'ALL' && st.className !== filterClass) return null;
-                    if (filterExam !== 'ALL' && sc.examKey !== filterExam) return null;
-                    const gain = (sc.pre && sc.post) ? (sc.post.score - sc.pre.score) : '';
-                    return {
-                        'เลขที่': st.no,
-                        'รหัสนักเรียน': st.id,
-                        'ชื่อ-นามสกุล': st.name,
-                        'ชั้นเรียน': st.className,
-                        'ชุดข้อสอบ': sc.examKey,
-                        'คะแนนก่อนเรียน (Pre)': sc.pre ? sc.pre.score : '',
-                        'เต็มก่อนเรียน': sc.pre ? sc.pre.total : '',
-                        'คะแนนหลังเรียน (Post)': sc.post ? sc.post.score : '',
-                        'เต็มหลังเรียน': sc.post ? sc.post.total : '',
-                        'พัฒนาการ (Gain)': gain
-                    };
-                })
-                .filter(Boolean);
+            const exportData = [];
+            appState.scores.forEach(sc => {
+                const st = studentMap.get(sc.studentId);
+                if (!st) return;
+                if (filterClass !== 'ALL' && st.className !== filterClass) return;
+                if (filterExam !== 'ALL' && sc.examKey !== filterExam) return;
+
+                const preScore = sc.pre ? sc.pre.score : '';
+                const postScore = sc.post ? sc.post.score : '';
+                const total = sc.post ? sc.post.total : (sc.pre ? sc.pre.total : '');
+                const gain = (sc.pre && sc.post) ? (sc.post.score - sc.pre.score) : '';
+
+                exportData.push({
+                    'เลขที่': st.no,
+                    'รหัสนักเรียน': st.id,
+                    'ชื่อ-นามสกุล': st.name,
+                    'ชั้นเรียน': st.className,
+                    'ชุดข้อสอบ (วิชา/สาระ/ชั้น)': sc.examKey,
+                    'คะแนนก่อนเรียน (Pre)': preScore,
+                    'คะแนนหลังเรียน (Post)': postScore,
+                    'คะแนนเต็ม': total,
+                    'พัฒนาการ (Gain)': gain
+                });
+            });
 
             if (exportData.length === 0) {
                 showToast('ไม่มีข้อมูลคะแนนสำหรับส่งออก Excel', 'warning');
@@ -1553,9 +1590,10 @@ function doPost(e) {
 
             const ws = XLSX.utils.json_to_sheet(exportData);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Pre_Post_Results');
-            XLSX.writeFile(wb, `ผลคะแนนก่อนหลังเรียน_${new Date().toISOString().slice(0, 10)}.xlsx`);
-            showToast('ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว');
+            XLSX.utils.book_append_sheet(wb, ws, 'ผลคะแนนก่อนหลังเรียน');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `รายงานคะแนนก่อน-หลังเรียน_${dateStr}.xlsx`);
+            showToast('ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว!');
         }
 
         function openGoogleSheetModal() {
@@ -1568,7 +1606,7 @@ function doPost(e) {
             appState.googleSheetUrl = url;
             saveState();
             closeModal('modal-gsheet');
-            showToast(url ? 'บันทึก URL Google Sheets เรียบร้อยแล้ว!' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว');
+            showToast(url ? 'บันทึก URL Google Sheets เรียบร้อยแล้ว' : 'ยกเลิกการเชื่อมต่อ Google Sheets แล้ว');
         }
 
         function copyAppsScriptCode() {
@@ -1583,9 +1621,10 @@ function doPost(e) {
         }
 
         async function sendToGoogleSheet(payload) {
-            if (!appState.googleSheetUrl) return false;
+            const url = appState.googleSheetUrl || DEFAULT_GSHEET_URL;
+            if (!url) return false;
             try {
-                await fetch(appState.googleSheetUrl, {
+                await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1593,7 +1632,7 @@ function doPost(e) {
                 });
                 return true;
             } catch (err) {
-                console.error('Google Sheet Sync Error:', err);
+                console.error('Google Sheets Sync Error:', err);
                 return false;
             }
         }
@@ -2184,7 +2223,7 @@ function doPost(e) {
         }
 
         // =========================================================================
-        // 6. AUTO OMR COMPUTER VISION ENGINE & MOBILE CAMERA SCANNER
+        // 6. PHOTO OMR COMPUTER VISION ENGINE & INTERACTIVE ANALYZER
         // =========================================================================
         // Closed-form Projective Homography: Unit Square (0,0)-(1,1) -> 4 Image Corners
         function computeHomography(tl, tr, br, bl) {
@@ -2258,8 +2297,50 @@ function doPost(e) {
             return sum / count;
         }
 
-        // Find Square Black Fiducial Blobs inside a Region of Interest (ROI)
-        function findSquareBlobsInRoi(gray, sat, w, h, roi, minSide, maxSide) {
+        // Robust Multi-Region QR Detection for High-Res Mobile Photos
+        function detectQrRobust(sourceCanvas) {
+            const w = sourceCanvas.width;
+            const h = sourceCanvas.height;
+            const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+
+            // 1. Try full image first
+            const fullData = ctx.getImageData(0, 0, w, h);
+            let code = jsQR(fullData.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+                return { data: code.data, box: getQrBoundingBox(code.location, 0, 0) };
+            }
+
+            // 2. Try cropped high-interest regions (Top-Right, Top-Half, Bottom-Left) for small QR codes
+            const regions = [
+                { x: Math.floor(w * 0.50), y: 0, rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.45) },
+                { x: 0, y: 0, rw: w, rh: Math.floor(h * 0.45) },
+                { x: 0, y: Math.floor(h * 0.55), rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.45) }
+            ];
+            for (const r of regions) {
+                if (r.rw < 40 || r.rh < 40) continue;
+                const subData = ctx.getImageData(r.x, r.y, r.rw, r.rh);
+                code = jsQR(subData.data, r.rw, r.rh, { inversionAttempts: 'attemptBoth' });
+                if (code && code.data) {
+                    return { data: code.data, box: getQrBoundingBox(code.location, r.x, r.y) };
+                }
+            }
+            return null;
+        }
+
+        function getQrBoundingBox(loc, offsetX, offsetY) {
+            if (!loc) return null;
+            const xs = [loc.topLeftCorner.x, loc.topRightCorner.x, loc.bottomLeftCorner.x, loc.bottomRightCorner.x];
+            const ys = [loc.topLeftCorner.y, loc.topRightCorner.y, loc.bottomLeftCorner.y, loc.bottomRightCorner.y];
+            const minX = Math.min(...xs) + offsetX;
+            const maxX = Math.max(...xs) + offsetX;
+            const minY = Math.min(...ys) + offsetY;
+            const maxY = Math.max(...ys) + offsetY;
+            const pad = Math.max(12, (maxX - minX) * 0.25);
+            return { minX: minX - pad, maxX: maxX + pad, minY: minY - pad, maxY: maxY + pad };
+        }
+
+        // Find Square Black Fiducial Blobs inside a Region of Interest (Excluding QR Code Box)
+        function findSquareBlobsInRoi(gray, sat, w, h, roi, minSide, maxSide, excludeBox = null) {
             const x0 = Math.max(2, Math.floor(roi.x));
             const y0 = Math.max(2, Math.floor(roi.y));
             const x1 = Math.min(w - 3, Math.ceil(roi.x + roi.w));
@@ -2268,7 +2349,7 @@ function doPost(e) {
             const rh = y1 - y0;
             if (rw <= 4 || rh <= 4) return [];
 
-            const threshR = Math.max(12, Math.round(maxSide * 1.1));
+            const threshR = Math.max(14, Math.round(maxSide * 1.15));
             const bin = new Uint8Array(rw * rh);
             for (let y = 0; y < rh; y++) {
                 const gy = y0 + y;
@@ -2286,8 +2367,8 @@ function doPost(e) {
             const visited = new Uint8Array(rw * rh);
             const qx = new Int32Array(rw * rh);
             const qy = new Int32Array(rw * rh);
-            const minArea = minSide * minSide * 0.65;
-            const maxArea = maxSide * maxSide * 1.45;
+            const minArea = minSide * minSide * 0.60;
+            const maxArea = maxSide * maxSide * 1.50;
             const blobs = [];
 
             for (let y = 0; y < rh; y++) {
@@ -2323,10 +2404,18 @@ function doPost(e) {
                     if (bw < minSide || bh < minSide || bw > maxSide || bh > maxSide) continue;
 
                     const aspect = bw / bh;
-                    if (aspect < 0.58 || aspect > 1.72) continue;
+                    if (aspect < 0.55 || aspect > 1.80) continue;
 
                     const extent = area / (bw * bh);
-                    if (extent < 0.60) continue;
+                    if (extent < 0.58) continue;
+
+                    const centerX = x0 + sumX / area;
+                    const centerY = y0 + sumY / area;
+
+                    // Skip blobs inside detected QR Code bounding box so QR finder squares don't cause false positives
+                    if (excludeBox && centerX >= excludeBox.minX && centerX <= excludeBox.maxX && centerY >= excludeBox.minY && centerY <= excludeBox.maxY) {
+                        continue;
+                    }
 
                     // Verify white quiet zone ring around the square marker
                     const pad = Math.max(3, Math.round(Math.min(bw, bh) * 0.25));
@@ -2336,10 +2425,8 @@ function doPost(e) {
                     const oy2 = Math.min(h - 1, y0 + bMaxY + pad);
 
                     let ringTotal = 0, ringWhite = 0;
-                    const centerX = x0 + sumX / area;
-                    const centerY = y0 + sumY / area;
                     const localBg = getLocalMean(sat, w, h, Math.round(centerX), Math.round(centerY), threshR);
-                    const whiteThresh = Math.max(95, localBg * 0.80);
+                    const whiteThresh = Math.max(90, localBg * 0.78);
 
                     for (let rx = ox1; rx <= ox2; rx += 2) {
                         ringTotal += 2;
@@ -2353,7 +2440,7 @@ function doPost(e) {
                     }
 
                     const whiteRatio = ringTotal > 0 ? ringWhite / ringTotal : 0;
-                    if (whiteRatio < 0.65) continue;
+                    if (whiteRatio < 0.60) continue;
 
                     const squareScore = (1 - Math.abs(1 - aspect)) * extent * whiteRatio;
                     blobs.push({
@@ -2379,61 +2466,28 @@ function doPost(e) {
 
             const wBal = Math.min(wTop, wBot) / Math.max(wTop, wBot);
             const hBal = Math.min(hLeft, hRight) / Math.max(hLeft, hRight);
-            if (wBal < 0.68 || hBal < 0.68) return null;
+            if (wBal < 0.65 || hBal < 0.65) return null;
 
             const avgW = (wTop + wBot) / 2;
             const avgH = (hLeft + hRight) / 2;
             const aspect = avgW / avgH; // Ideal printed ratio: 552 / 192 = 2.875
-            if (aspect < 1.85 || aspect > 4.15) return null;
+            if (aspect < 1.75 || aspect > 4.25) return null;
 
             // Check corner markers have roughly similar sizes
             const sizes = [tl.bw, tr.bw, br.bw, bl.bw];
             const minS = Math.min(...sizes), maxS = Math.max(...sizes);
-            if (minS / maxS < 0.45) return null;
+            if (minS / maxS < 0.42) return null;
 
             const aspectErr = Math.abs(aspect - 2.875) / 2.875;
-            const quadScore = (tl.score + tr.score + br.score + bl.score) * (1 - aspectErr) * wBal * hBal * Math.sqrt(avgW * avgH);
+            const quadScore = (tl.score + tr.score + br.score + bl.score) * Math.max(0.1, 1 - aspectErr) * wBal * hBal * Math.sqrt(avgW * avgH);
             return { tl, tr, br, bl, quadScore };
         }
 
-        // Guided 4-Corner Fiducial Search (Fast for Real-time Camera)
-        function findOmrCornersGuided(gray, sat, w, h, guide) {
-            const minSide = Math.max(6, Math.round(guide.w * 0.018));
-            const maxSide = Math.max(22, Math.round(guide.w * 0.11));
-            const sw = guide.w * 0.34;
-            const sh = guide.h * 0.44;
-
-            const rois = {
-                tl: { x: guide.x - sw * 0.38, y: guide.y - sh * 0.38, w: sw, h: sh },
-                tr: { x: guide.x + guide.w - sw * 0.62, y: guide.y - sh * 0.38, w: sw, h: sh },
-                bl: { x: guide.x - sw * 0.38, y: guide.y + guide.h - sh * 0.62, w: sw, h: sh },
-                br: { x: guide.x + guide.w - sw * 0.62, y: guide.y + guide.h - sh * 0.62, w: sw, h: sh }
-            };
-
-            const cTL = findSquareBlobsInRoi(gray, sat, w, h, rois.tl, minSide, maxSide).slice(0, 4);
-            const cTR = findSquareBlobsInRoi(gray, sat, w, h, rois.tr, minSide, maxSide).slice(0, 4);
-            const cBL = findSquareBlobsInRoi(gray, sat, w, h, rois.bl, minSide, maxSide).slice(0, 4);
-            const cBR = findSquareBlobsInRoi(gray, sat, w, h, rois.br, minSide, maxSide).slice(0, 4);
-
-            let best = null;
-            for (const tl of cTL) {
-                for (const tr of cTR) {
-                    for (const br of cBR) {
-                        for (const bl of cBL) {
-                            const res = isValidOmrQuad(tl, tr, br, bl);
-                            if (res && (!best || res.quadScore > best.quadScore)) best = res;
-                        }
-                    }
-                }
-            }
-            return best;
-        }
-
-        // Full-Image Fiducial Search (Used for Uploaded Photos & Demo)
-        function findOmrCornersFullImage(gray, sat, w, h) {
-            const minSide = Math.max(6, Math.round(Math.min(w, h) * 0.015));
-            const maxSide = Math.max(26, Math.round(Math.min(w, h) * 0.12));
-            const candidates = findSquareBlobsInRoi(gray, sat, w, h, { x: 0, y: 0, w, h }, minSide, maxSide).slice(0, 18);
+        // Full-Image 4-Corner Fiducial Search for Photographs
+        function findOmrCornersFullImage(gray, sat, w, h, excludeQrBox = null) {
+            const minSide = Math.max(7, Math.round(Math.min(w, h) * 0.014));
+            const maxSide = Math.max(30, Math.round(Math.min(w, h) * 0.12));
+            const candidates = findSquareBlobsInRoi(gray, sat, w, h, { x: 0, y: 0, w, h }, minSide, maxSide, excludeQrBox).slice(0, 22);
             if (candidates.length < 4) return null;
 
             let best = null;
@@ -2443,7 +2497,6 @@ function doPost(e) {
                     for (let k = j + 1; k < n; k++) {
                         for (let l = k + 1; l < n; l++) {
                             const pts = [candidates[i], candidates[j], candidates[k], candidates[l]];
-                            // Sort by y to separate top pair and bottom pair
                             pts.sort((a, b) => a.y - b.y);
                             const top = pts.slice(0, 2).sort((a, b) => a.x - b.x);
                             const bot = pts.slice(2, 4).sort((a, b) => a.x - b.x);
@@ -2461,7 +2514,7 @@ function doPost(e) {
             const layout = getOmrLayout(qCount);
             const mapPt = computeHomography(corners.tl, corners.tr, corners.br, corners.bl);
             const detected = {}; // { qIdx: choiceIdx }
-            const bubbleStats = []; // For AR drawing
+            const bubbleStats = [];
 
             const sampleCircleMean = (cx, cy, r) => {
                 let sum = 0, cnt = 0;
@@ -2493,10 +2546,8 @@ function doPost(e) {
                     const pEdge = mapPt(b.u + layout.bubbleRu, b.v);
                     const pr = Math.max(2.5, Math.hypot(pEdge.x - p.x, pEdge.y - p.y));
 
-                    // Sample inner core (avoid printed border ring)
                     const coreMean = sampleCircleMean(p.x, p.y, pr * 0.58);
 
-                    // Sample 4 diagonal white paper points outside the bubble for local background brightness
                     const bgSamples = [];
                     const bgDist = pr * 1.38;
                     const diag = 0.7071 * bgDist;
@@ -2532,146 +2583,120 @@ function doPost(e) {
             return { detected, bubbleStats, layout };
         }
 
-        // Draw AR Graded Overlay (Green Quad + Green Correct / Red Wrong Circles)
-        function drawOmrResultOverlay(ctx, corners, omrRes, examQuestions) {
-            // Draw Locked 4-Corner Quadrilateral
-            ctx.save();
-            ctx.strokeStyle = '#22c55e';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(corners.tl.x, corners.tl.y);
-            ctx.lineTo(corners.tr.x, corners.tr.y);
-            ctx.lineTo(corners.br.x, corners.br.y);
-            ctx.lineTo(corners.bl.x, corners.bl.y);
-            ctx.closePath();
-            ctx.stroke();
+        // Render Photo Canvas with Graded AR Circles + Optional Interactive Draggable 4-Corner Handles
+        function renderPhotoCanvasOverlay() {
+            if (!omrHasPhoto) return;
+            const srcCanvas = document.getElementById('camera-canvas');
+            const viewCanvas = document.getElementById('omr-photo-canvas');
+            viewCanvas.width = srcCanvas.width;
+            viewCanvas.height = srcCanvas.height;
+            const ctx = viewCanvas.getContext('2d');
+            ctx.drawImage(srcCanvas, 0, 0);
 
-            // Corner Dots
-            [corners.tl, corners.tr, corners.br, corners.bl].forEach(pt => {
-                ctx.fillStyle = '#22c55e';
+            const qs = getSelectedScanQuestions();
+
+            if (omrCorners) {
+                ctx.save();
+                // Draw Quadrilateral connecting the 4 corners
+                ctx.strokeStyle = omrAdjustMode ? '#f59e0b' : '#22c55e';
+                ctx.lineWidth = Math.max(2.5, viewCanvas.width * 0.004);
                 ctx.beginPath();
-                ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            // Draw Bubble Grading Circles
-            omrRes.bubbleStats.forEach(row => {
-                const qObj = examQuestions[row.qIndex];
-                if (!qObj) return; // Ignore extra bubbles beyond current exam length
-
-                row.pts.forEach(pt => {
-                    const isPicked = row.picked === pt.choiceIdx;
-                    const isCorrect = qObj.answer === pt.choiceIdx;
-
-                    if (isPicked && isCorrect) {
-                        ctx.strokeStyle = '#22c55e';
-                        ctx.fillStyle = 'rgba(34, 197, 94, 0.35)';
-                        ctx.lineWidth = 3;
-                        ctx.beginPath();
-                        ctx.arc(pt.x, pt.y, pt.r * 1.15, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.stroke();
-                    } else if (isPicked && !isCorrect) {
-                        ctx.strokeStyle = '#ef4444';
-                        ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
-                        ctx.lineWidth = 3;
-                        ctx.beginPath();
-                        ctx.arc(pt.x, pt.y, pt.r * 1.15, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.stroke();
-                    } else if (!isPicked && isCorrect) {
-                        // Show correct answer key ring in dashed emerald
-                        ctx.strokeStyle = '#10b981';
-                        ctx.lineWidth = 2;
-                        ctx.setLineDash([4, 3]);
-                        ctx.beginPath();
-                        ctx.arc(pt.x, pt.y, pt.r * 1.15, 0, Math.PI * 2);
-                        ctx.stroke();
-                        ctx.setLineDash([]);
-                    }
-                });
-            });
-            ctx.restore();
-        }
-
-        function getGuideRect(w, h) {
-            const gw = w * 0.84;
-            const gh = Math.min(h * 0.46, gw / 2.65);
-            const gx = (w - gw) / 2;
-            const gy = h * 0.42;
-            return { x: gx, y: gy, w: gw, h: gh };
-        }
-
-        function drawLiveGuideOverlay(arCanvas, w, h, corners, stabilityRatio) {
-            if (arCanvas.width !== w || arCanvas.height !== h) {
-                arCanvas.width = w;
-                arCanvas.height = h;
-            }
-            const ctx = arCanvas.getContext('2d');
-            ctx.clearRect(0, 0, w, h);
-
-            const g = getGuideRect(w, h);
-            const locked = !!corners;
-            const color = locked ? '#22c55e' : '#f59e0b';
-
-            // Top-Right QR Guide Hint
-            const qrSize = Math.min(w, h) * 0.24;
-            const qrX = g.x + g.w - qrSize;
-            const qrY = Math.max(18, g.y - qrSize - 14);
-            ctx.save();
-            ctx.strokeStyle = currentScannedStudent ? '#22c55e' : 'rgba(255,255,255,0.65)';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([6, 4]);
-            ctx.strokeRect(qrX, qrY, qrSize, qrSize);
-            ctx.setLineDash([]);
-            ctx.fillStyle = currentScannedStudent ? 'rgba(34,197,94,0.85)' : 'rgba(15,23,42,0.75)';
-            ctx.fillRect(qrX, qrY - 18, qrSize, 18);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 11px Sarabun, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(currentScannedStudent ? `✓ เลขที่ ${currentScannedStudent.no}` : 'QR นักเรียน', qrX + qrSize / 2, qrY - 5);
-
-            // OMR Main Guide Frame + 4 Corner Target Brackets
-            ctx.strokeStyle = locked ? 'rgba(34,197,94,0.4)' : 'rgba(255,255,255,0.35)';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(g.x, g.y, g.w, g.h);
-
-            const bLen = 22;
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 4;
-            const drawCorner = (x, y, dx, dy) => {
-                ctx.beginPath();
-                ctx.moveTo(x + dx * bLen, y);
-                ctx.lineTo(x, y);
-                ctx.lineTo(x, y + dy * bLen);
-                ctx.stroke();
-            };
-            drawCorner(g.x, g.y, 1, 1);
-            drawCorner(g.x + g.w, g.y, -1, 1);
-            drawCorner(g.x, g.y + g.h, 1, -1);
-            drawCorner(g.x + g.w, g.y + g.h, -1, -1);
-
-            // Draw real-time locked polygon if found
-            if (corners) {
-                ctx.strokeStyle = '#22c55e';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(corners.tl.x, corners.tl.y);
-                ctx.lineTo(corners.tr.x, corners.tr.y);
-                ctx.lineTo(corners.br.x, corners.br.y);
-                ctx.lineTo(corners.bl.x, corners.bl.y);
+                ctx.moveTo(omrCorners.tl.x, omrCorners.tl.y);
+                ctx.lineTo(omrCorners.tr.x, omrCorners.tr.y);
+                ctx.lineTo(omrCorners.br.x, omrCorners.br.y);
+                ctx.lineTo(omrCorners.bl.x, omrCorners.bl.y);
                 ctx.closePath();
                 ctx.stroke();
 
-                // Progress bar at bottom of guide
-                if (stabilityRatio > 0) {
-                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-                    ctx.fillRect(g.x, g.y + g.h + 10, g.w, 8);
-                    ctx.fillStyle = '#22c55e';
-                    ctx.fillRect(g.x, g.y + g.h + 10, g.w * Math.min(1, stabilityRatio), 8);
+                // Draw Bubble Grading Circles if evaluated
+                if (omrLastResult) {
+                    omrLastResult.bubbleStats.forEach(row => {
+                        const qObj = qs[row.qIndex];
+                        if (!qObj) return;
+
+                        row.pts.forEach(pt => {
+                            const isPicked = currentGraderAnswers[row.qIndex] === pt.choiceIdx;
+                            const isCorrect = qObj.answer === pt.choiceIdx;
+
+                            if (isPicked && isCorrect) {
+                                ctx.strokeStyle = '#22c55e';
+                                ctx.fillStyle = 'rgba(34, 197, 94, 0.38)';
+                                ctx.lineWidth = 3;
+                                ctx.beginPath();
+                                ctx.arc(pt.x, pt.y, pt.r * 1.18, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.stroke();
+                            } else if (isPicked && !isCorrect) {
+                                ctx.strokeStyle = '#ef4444';
+                                ctx.fillStyle = 'rgba(239, 68, 68, 0.38)';
+                                ctx.lineWidth = 3;
+                                ctx.beginPath();
+                                ctx.arc(pt.x, pt.y, pt.r * 1.18, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.stroke();
+                            } else if (!isPicked && isCorrect) {
+                                ctx.strokeStyle = '#10b981';
+                                ctx.lineWidth = 2.2;
+                                ctx.setLineDash([4, 3]);
+                                ctx.beginPath();
+                                ctx.arc(pt.x, pt.y, pt.r * 1.18, 0, Math.PI * 2);
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                            }
+                        });
+                    });
                 }
+
+                // Draw Draggable Corner Handles in Adjust Mode
+                const handleR = Math.max(14, viewCanvas.width * 0.022);
+                const cornerEntries = [
+                    { key: 'tl', pt: omrCorners.tl },
+                    { key: 'tr', pt: omrCorners.tr },
+                    { key: 'br', pt: omrCorners.br },
+                    { key: 'bl', pt: omrCorners.bl }
+                ];
+                cornerEntries.forEach(({ key, pt }) => {
+                    if (omrAdjustMode) {
+                        const isActive = omrDraggingKey === key;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, isActive ? handleR * 1.25 : handleR, 0, Math.PI * 2);
+                        ctx.fillStyle = isActive ? 'rgba(245, 158, 11, 0.55)' : 'rgba(245, 158, 11, 0.35)';
+                        ctx.fill();
+                        ctx.lineWidth = 3;
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.stroke();
+
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(pt.x - 8, pt.y); ctx.lineTo(pt.x + 8, pt.y);
+                        ctx.moveTo(pt.x, pt.y - 8); ctx.lineTo(pt.x, pt.y + 8);
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = '#22c55e';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, Math.max(5, viewCanvas.width * 0.008), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                // Draw Score Banner at bottom of Photo Preview if Student is Loaded
+                if (currentScannedStudent && !omrAdjustMode) {
+                    const { score, total } = updateLiveScoreCount();
+                    const barH = Math.max(38, Math.round(viewCanvas.height * 0.085));
+                    const fontSize = Math.max(15, Math.round(barH * 0.46));
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                    ctx.fillRect(0, viewCanvas.height - barH, viewCanvas.width, barH);
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = `bold ${fontSize}px Prompt, Sarabun, sans-serif`;
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`✓ ${currentScannedStudent.name}`, 16, viewCanvas.height - barH * 0.32);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`คะแนน ${score} / ${total}`, viewCanvas.width - 16, viewCanvas.height - barH * 0.32);
+                }
+                ctx.restore();
             }
-            ctx.restore();
         }
 
         function setScanMode(mode) {
@@ -2703,89 +2728,25 @@ function doPost(e) {
         }
 
         function onScanExamChange() {
-            if (currentScannedStudent) {
+            if (omrHasPhoto && omrCorners) {
+                reanalyzeCurrentPhoto(false);
+            } else if (currentScannedStudent) {
                 currentGraderAnswers = {};
                 renderGraderBubbles();
             }
         }
 
-        async function startCamera() {
-            const video = document.getElementById('camera-video');
-            const placeholder = document.getElementById('camera-placeholder');
-            const arCanvas = document.getElementById('camera-ar-canvas');
-            const snapCanvas = document.getElementById('omr-snapshot-canvas');
-            const statusPill = document.getElementById('omr-status-pill');
-            const btnStart = document.getElementById('btn-start-camera');
-            const btnStop = document.getElementById('btn-stop-camera');
-            const btnSnap = document.getElementById('btn-manual-snap');
-
-            try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
-                });
-                video.srcObject = cameraStream;
-                video.classList.remove('hidden');
-                placeholder.classList.add('hidden');
-                snapCanvas.classList.add('hidden');
-                document.getElementById('btn-resume-live').classList.add('hidden');
-                arCanvas.classList.remove('hidden');
-                statusPill.classList.remove('hidden');
-                btnStart.classList.add('hidden');
-                btnStop.classList.remove('hidden');
-                btnSnap.classList.remove('hidden');
-
-                omrPausedForSnapshot = false;
-                omrStableFrames = 0;
-                omrLastAnswersSig = '';
-
-                video.onloadedmetadata = () => {
-                    video.play();
-                    scanQrFrame();
-                };
-                showToast('เปิดกล้อง Auto OMR แล้ว เล็งกรอบให้ตรงจุดดำ 4 มุมได้เลย', 'info');
-            } catch (err) {
-                console.error('Camera Error:', err);
-                showToast('ไม่สามารถเปิดกล้องได้ (ใช้ปุ่ม "ถ่าย/อัปโหลดรูป" หรือ "ทดสอบ Auto OMR" แทนได้ครับ)', 'error');
+        function onSheetQCountChange() {
+            currentSheetQCount = parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
+            if (omrHasPhoto && omrCorners) {
+                reanalyzeCurrentPhoto(false);
             }
         }
 
-        function stopCamera() {
-            if (scanLoopId) {
-                cancelAnimationFrame(scanLoopId);
-                scanLoopId = null;
-            }
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-                cameraStream = null;
-            }
-            const video = document.getElementById('camera-video');
-            if (video) {
-                video.srcObject = null;
-                video.classList.add('hidden');
-            }
-            document.getElementById('camera-ar-canvas')?.classList.add('hidden');
-            document.getElementById('omr-status-pill')?.classList.add('hidden');
-            if (document.getElementById('omr-snapshot-canvas')?.classList.contains('hidden')) {
-                document.getElementById('camera-placeholder')?.classList.remove('hidden');
-            }
-            document.getElementById('btn-start-camera')?.classList.remove('hidden');
-            document.getElementById('btn-stop-camera')?.classList.add('hidden');
-            document.getElementById('btn-manual-snap')?.classList.add('hidden');
-        }
-
-        function resumeLiveScanner() {
-            omrPausedForSnapshot = false;
-            omrStableFrames = 0;
-            omrLastAnswersSig = '';
-            omrLastAutoGradedStudentId = '';
-            document.getElementById('omr-snapshot-canvas').classList.add('hidden');
-            document.getElementById('btn-resume-live').classList.add('hidden');
-            if (cameraStream) {
-                document.getElementById('camera-ar-canvas').classList.remove('hidden');
-                document.getElementById('omr-status-pill').classList.remove('hidden');
-                document.getElementById('omr-status-text').textContent = 'พร้อมสแกนใบถัดไป — เล็งจุดดำ 4 มุมให้ตรงกรอบ';
-            } else {
-                document.getElementById('camera-placeholder').classList.remove('hidden');
+        function onSensitivityChange(val) {
+            document.getElementById('omr-sens-val').textContent = Math.round(parseFloat(val) * 100) + '%';
+            if (omrHasPhoto && omrCorners) {
+                reanalyzeCurrentPhoto(false);
             }
         }
 
@@ -2802,131 +2763,24 @@ function doPost(e) {
             return { studentId: cleaned, qCount: null };
         }
 
-        let lastScannedCode = '';
-        let lastScanTime = 0;
-
-        function scanQrFrame(timestamp = 0) {
-            const video = document.getElementById('camera-video');
-            const canvas = document.getElementById('camera-canvas');
-            const arCanvas = document.getElementById('camera-ar-canvas');
-            if (!video || !cameraStream) return;
-
-            // Process at ~12 FPS for smooth mobile battery & CPU
-            if (!omrPausedForSnapshot && video.readyState === video.HAVE_ENOUGH_DATA && (timestamp - omrLastFrameTime) > 85) {
-                omrLastFrameTime = timestamp;
-
-                const targetW = 640;
-                const scale = targetW / video.videoWidth;
-                const targetH = Math.round(video.videoHeight * scale);
-                if (canvas.width !== targetW || canvas.height !== targetH) {
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-                }
-
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(video, 0, 0, targetW, targetH);
-                const imgData = ctx.getImageData(0, 0, targetW, targetH);
-
-                // Step 1: Detect Student QR Code automatically
-                const code = jsQR(imgData.data, targetW, targetH, { inversionAttempts: 'dontInvert' });
-                if (code && code.data) {
-                    const now = Date.now();
-                    const parsed = parseSmartExamQr(code.data);
-                    if (parsed && parsed.studentId && (code.data !== lastScannedCode || (now - lastScanTime) > 2500)) {
-                        lastScannedCode = code.data;
-                        lastScanTime = now;
-                        if (parsed.qCount && [5, 10, 15, 20].includes(parsed.qCount)) {
-                            currentSheetQCount = parsed.qCount;
-                            document.getElementById('scan-sheet-qcount').value = String(parsed.qCount);
-                        }
-                        if (!currentScannedStudent || currentScannedStudent.id !== parsed.studentId) {
-                            loadStudentForGrading(parsed.studentId);
-                        }
-                    }
-                }
-
-                // Step 2: Detect 4 Corner OMR Fiducial Squares inside Guide Box
-                const guide = getGuideRect(targetW, targetH);
-                const { gray, sat } = buildGrayAndIntegral(imgData.data, targetW, targetH);
-                const corners = findOmrCornersGuided(gray, sat, targetW, targetH, guide);
-
-                const statusEl = document.getElementById('omr-status-text');
-                const lockBadge = document.getElementById('omr-lock-badge');
-
-                if (corners) {
-                    lockBadge.classList.remove('hidden');
-                    const qCount = currentSheetQCount || parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
-                    const sens = parseFloat(document.getElementById('omr-sensitivity').value) || 0.16;
-                    const omrRes = evaluateOmrBubbles(gray, targetW, targetH, corners, qCount, sens);
-                    const sig = JSON.stringify(omrRes.detected);
-
-                    if (sig === omrLastAnswersSig) {
-                        omrStableFrames++;
-                    } else {
-                        omrLastAnswersSig = sig;
-                        omrStableFrames = 1;
-                    }
-
-                    if (!currentScannedStudent) {
-                        statusEl.textContent = 'ล็อก 4 มุมแล้ว! ขยับให้เห็น QR Code มุมขวาบนเพื่อระบุชื่อนักเรียน';
-                    } else if (Date.now() < omrCooldownUntil && currentScannedStudent.id === omrLastAutoGradedStudentId) {
-                        statusEl.textContent = `ตรวจ ${currentScannedStudent.name} แล้ว — เปลี่ยนกระดาษใบถัดไปได้เลย`;
-                    } else {
-                        statusEl.textContent = `กำลังอ่านคำตอบ ${currentScannedStudent.name}... (${Math.min(omrStableFrames, 3)}/3)`;
-                    }
-
-                    drawLiveGuideOverlay(arCanvas, targetW, targetH, corners, omrStableFrames / 3);
-
-                    // Lock & Auto-Grade when stable for 3 consecutive frames!
-                    if (currentScannedStudent && omrStableFrames >= 3 && (Date.now() >= omrCooldownUntil || currentScannedStudent.id !== omrLastAutoGradedStudentId)) {
-                        applyAutoOmrResult(canvas, corners, omrRes, true);
-                    }
-                } else {
-                    lockBadge.classList.add('hidden');
-                    omrStableFrames = 0;
-                    omrLastAnswersSig = '';
-                    statusEl.textContent = currentScannedStudent
-                        ? `พบชื่อ ${currentScannedStudent.name} แล้ว — เล็งจุดดำ 4 มุมให้ตรงกรอบ`
-                        : 'เล็งให้เห็น QR Code และจุดดำ 4 มุมในกรอบ';
-                    drawLiveGuideOverlay(arCanvas, targetW, targetH, null, 0);
-                }
-            }
-            scanLoopId = requestAnimationFrame(scanQrFrame);
-        }
-
-        // Manual Snapshot Trigger while camera is active
-        function captureCurrentFrameOmr() {
-            const video = document.getElementById('camera-video');
-            const canvas = document.getElementById('camera-canvas');
-            if (!video || !cameraStream || video.readyState !== video.HAVE_ENOUGH_DATA) {
-                showToast('กล้องยังไม่พร้อมใช้งาน', 'warning');
-                return;
-            }
-            const targetW = 720;
-            const targetH = Math.round(video.videoHeight * (targetW / video.videoWidth));
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            ctx.drawImage(video, 0, 0, targetW, targetH);
-            processStaticCanvasOmr(canvas, false);
-        }
-
-        // Handle Uploaded Photo / Native Camera Snapshot
+        // Handle Camera Capture or Gallery Photo Upload
         function handleOmrPhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+            showToast('กำลังวิเคราะห์รูปกระดาษคำตอบ...', 'info');
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
                     const canvas = document.getElementById('camera-canvas');
-                    const maxW = 900;
-                    const scale = Math.min(1, maxW / img.width);
+                    const maxDim = 1100;
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
                     canvas.width = Math.round(img.width * scale);
                     canvas.height = Math.round(img.height * scale);
                     const ctx = canvas.getContext('2d', { willReadFrequently: true });
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    processStaticCanvasOmr(canvas, false);
+                    omrHasPhoto = true;
+                    analyzeLoadedPhoto(true);
                 };
                 img.src = e.target.result;
             };
@@ -2934,111 +2788,218 @@ function doPost(e) {
             event.target.value = '';
         }
 
-        // Process any Static Canvas (Uploaded Photo / Manual Capture / Demo Simulator)
-        function processStaticCanvasOmr(sourceCanvas, isDemo = false) {
+        // Full Analysis Pipeline on Loaded Photo: QR Detect -> 4-Corner Auto Detect -> Bubble Grading
+        function analyzeLoadedPhoto(allowAutoSave = false) {
+            const sourceCanvas = document.getElementById('camera-canvas');
             const w = sourceCanvas.width;
             const h = sourceCanvas.height;
             const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
             const imgData = ctx.getImageData(0, 0, w, h);
 
-            // 1. Try QR detection first
-            const code = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
-            if (code && code.data) {
-                const parsed = parseSmartExamQr(code.data);
+            document.getElementById('photo-placeholder').classList.add('hidden');
+            document.getElementById('omr-photo-canvas').classList.remove('hidden');
+            document.getElementById('omr-photo-tools').classList.remove('hidden');
+            document.getElementById('omr-photo-badge').classList.remove('hidden');
+
+            // Step 1: Detect Student QR Code (Multi-region)
+            const qrResult = detectQrRobust(sourceCanvas);
+            let qrFound = false;
+            if (qrResult && qrResult.data) {
+                const parsed = parseSmartExamQr(qrResult.data);
                 if (parsed && parsed.qCount && [5, 10, 15, 20].includes(parsed.qCount)) {
                     currentSheetQCount = parsed.qCount;
                     document.getElementById('scan-sheet-qcount').value = String(parsed.qCount);
                 }
                 if (parsed && parsed.studentId) {
-                    loadStudentForGrading(parsed.studentId);
+                    qrFound = loadStudentForGrading(parsed.studentId, true);
                 }
             }
 
-            if (!currentScannedStudent) {
-                showToast('ไม่พบ QR Code นักเรียนในภาพ กรุณาเลือกชื่อนักเรียนด้านบนก่อนแล้วสแกนใหม่', 'warning');
-                return;
-            }
-
-            // 2. Full-Image 4-Corner Fiducial Detection
+            // Step 2: Detect 4 Black Corner Fiducials (Excluding QR region)
             const { gray, sat } = buildGrayAndIntegral(imgData.data, w, h);
-            const corners = findOmrCornersFullImage(gray, sat, w, h);
-            if (!corners) {
-                showToast('ไม่พบจุดมาร์กเกอร์สีดำ 4 มุมบนกระดาษ กรุณาถ่ายให้เห็นกรอบคำตอบครบทั้ง 4 มุม', 'error');
-                return;
+            const detectedCorners = findOmrCornersFullImage(gray, sat, w, h, qrResult ? qrResult.box : null);
+
+            const statusBadge = document.getElementById('omr-photo-status');
+
+            if (detectedCorners) {
+                omrCorners = {
+                    tl: { x: detectedCorners.tl.x, y: detectedCorners.tl.y },
+                    tr: { x: detectedCorners.tr.x, y: detectedCorners.tr.y },
+                    br: { x: detectedCorners.br.x, y: detectedCorners.br.y },
+                    bl: { x: detectedCorners.bl.x, y: detectedCorners.bl.y }
+                };
+                setCornerAdjustMode(false);
+                statusBadge.textContent = qrFound
+                    ? '✓ พบ QR Code + ล็อก 4 มุมอัตโนมัติสำเร็จ'
+                    : '✓ ล็อก 4 มุมสำเร็จ (กรุณาเลือกชื่อนักเรียนด้านบน)';
+                statusBadge.className = 'bg-slate-900/85 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-400/30 backdrop-blur-sm';
+
+                reanalyzeCurrentPhoto(allowAutoSave && !!currentScannedStudent);
+
+                if (!currentScannedStudent) {
+                    showToast('วิเคราะห์ช่องคำตอบเรียบร้อยแล้ว แต่ไม่พบ QR Code กรุณาเลือกชื่อนักเรียนด้านบนแล้วกดบันทึก', 'warning');
+                }
+            } else {
+                // Fallback: Place default adjustable 4-corner handles so teacher can snap them onto the 4 black dots
+                omrCorners = {
+                    tl: { x: w * 0.10, y: h * 0.34 },
+                    tr: { x: w * 0.90, y: h * 0.34 },
+                    br: { x: w * 0.90, y: h * 0.78 },
+                    bl: { x: w * 0.10, y: h * 0.78 }
+                };
+                setCornerAdjustMode(true);
+                statusBadge.textContent = '⚠ กรุณาลากจุดสีส้ม 4 มุม ให้ตรงจุดดำบนกระดาษ';
+                statusBadge.className = 'bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1 rounded-full shadow';
+                reanalyzeCurrentPhoto(false);
+                showToast('ระบบไม่พบจุดดำครบ 4 มุมอัตโนมัติ — ลากจุดสีส้ม 4 มุมให้ตรงจุดดำบนภาพได้เลยครับ', 'warning');
             }
+        }
+
+        // Re-evaluate Bubbles using Current omrCorners & Sensitivity Slider
+        function reanalyzeCurrentPhoto(allowAutoSave = false) {
+            if (!omrHasPhoto || !omrCorners) return;
+            const sourceCanvas = document.getElementById('camera-canvas');
+            const w = sourceCanvas.width;
+            const h = sourceCanvas.height;
+            const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const { gray } = buildGrayAndIntegral(imgData.data, w, h);
 
             const qCount = currentSheetQCount || parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
             const sens = parseFloat(document.getElementById('omr-sensitivity').value) || 0.16;
-            const omrRes = evaluateOmrBubbles(gray, w, h, corners, qCount, sens);
+            omrLastResult = evaluateOmrBubbles(gray, w, h, omrCorners, qCount, sens);
 
-            applyAutoOmrResult(sourceCanvas, corners, omrRes, !isDemo);
-        }
-
-        // Apply Detected OMR Answers, Show Graded AR Snapshot, and Auto-Save if Enabled
-        function applyAutoOmrResult(sourceCanvas, corners, omrRes, allowAutoSave) {
             const qs = getSelectedScanQuestions();
-            if (qs.length === 0) {
-                showToast('กรุณาเลือกชุดข้อสอบที่มีคำถามก่อนตรวจ', 'warning');
-                return;
-            }
-
-            // Populate detected answers into grader
             currentGraderAnswers = {};
             qs.forEach((q, idx) => {
-                if (omrRes.detected[idx] !== undefined) {
-                    currentGraderAnswers[idx] = omrRes.detected[idx];
+                if (omrLastResult.detected[idx] !== undefined) {
+                    currentGraderAnswers[idx] = omrLastResult.detected[idx];
                 }
             });
-            renderGraderBubbles();
-            const { score, total } = updateLiveScoreCount();
 
-            // Render Graded Snapshot with Green/Red AR Circles
-            const snapCanvas = document.getElementById('omr-snapshot-canvas');
-            snapCanvas.width = sourceCanvas.width;
-            snapCanvas.height = sourceCanvas.height;
-            const sCtx = snapCanvas.getContext('2d');
-            sCtx.drawImage(sourceCanvas, 0, 0);
-            drawOmrResultOverlay(sCtx, corners, omrRes, qs);
-
-            // Draw Score Banner directly on Snapshot
-            sCtx.save();
-            sCtx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-            sCtx.fillRect(10, 10, snapCanvas.width - 20, 40);
-            sCtx.fillStyle = '#34d399';
-            sCtx.font = 'bold 18px Prompt, Sarabun, sans-serif';
-            sCtx.textAlign = 'left';
-            sCtx.fillText(`✓ ${currentScannedStudent.name}`, 22, 36);
-            sCtx.fillStyle = '#fbbf24';
-            sCtx.textAlign = 'right';
-            sCtx.fillText(`คะแนน ${score} / ${total}`, snapCanvas.width - 22, 36);
-            sCtx.restore();
-
-            snapCanvas.classList.remove('hidden');
-            document.getElementById('camera-placeholder').classList.add('hidden');
-            document.getElementById('camera-ar-canvas').classList.add('hidden');
-            document.getElementById('omr-status-pill').classList.add('hidden');
-            document.getElementById('btn-resume-live').classList.remove('hidden');
-
-            omrPausedForSnapshot = true;
-            omrLastAutoGradedStudentId = currentScannedStudent.id;
-            omrCooldownUntil = Date.now() + 3500;
-
-            playBeep(1046, 0.1);
-            setTimeout(() => playBeep(1396, 0.15), 110);
-
-            const autoSaveOn = document.getElementById('omr-auto-save')?.checked;
-            if (autoSaveOn && allowAutoSave) {
-                const stName = currentScannedStudent.name;
-                saveScannedScore(true); // Keep graded snapshot visible briefly
-                showToast(`ตรวจอัตโนมัติสำเร็จ! ${stName} ได้ ${score}/${total} คะแนน (ส่งขึ้นจอทีวีแล้ว)`, 'success');
-                if (cameraStream) {
-                    setTimeout(() => {
-                        if (omrPausedForSnapshot && cameraStream) resumeLiveScanner();
-                    }, 2600);
-                }
-            } else {
-                showToast(`อ่านกระดาษคำตอบอัตโนมัติสำเร็จ! ได้ ${score}/${total} คะแนน ตรวจสอบแล้วกดบันทึกได้เลย`, 'success');
+            if (currentScannedStudent) {
+                renderGraderBubbles();
             }
+            renderPhotoCanvasOverlay();
+
+            if (allowAutoSave && currentScannedStudent && qs.length > 0) {
+                const { score, total } = updateLiveScoreCount();
+                playBeep(1046, 0.1);
+                setTimeout(() => playBeep(1396, 0.14), 110);
+
+                const autoSaveOn = document.getElementById('omr-auto-save')?.checked;
+                if (autoSaveOn) {
+                    saveScannedScore(true);
+                    showToast(`วิเคราะห์สำเร็จ! ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน (บันทึกและส่งขึ้นจอทีวีแล้ว)`, 'success');
+                } else {
+                    showToast(`วิเคราะห์รูปสำเร็จ! ${currentScannedStudent.name} ได้ ${score}/${total} คะแนน ตรวจสอบแล้วกดบันทึกได้เลย`, 'success');
+                }
+            }
+        }
+
+        // Rotate Loaded Photo 90 Degrees Clockwise & Re-Analyze
+        function rotateCurrentPhoto() {
+            if (!omrHasPhoto) return;
+            const src = document.getElementById('camera-canvas');
+            const tmp = document.createElement('canvas');
+            tmp.width = src.height;
+            tmp.height = src.width;
+            const tCtx = tmp.getContext('2d');
+            tCtx.translate(tmp.width / 2, tmp.height / 2);
+            tCtx.rotate(Math.PI / 2);
+            tCtx.drawImage(src, -src.width / 2, -src.height / 2);
+
+            src.width = tmp.width;
+            src.height = tmp.height;
+            src.getContext('2d').drawImage(tmp, 0, 0);
+            analyzeLoadedPhoto(false);
+        }
+
+        function setCornerAdjustMode(enabled) {
+            omrAdjustMode = enabled;
+            const btn = document.getElementById('btn-toggle-corners');
+            const hint = document.getElementById('omr-adjust-hint');
+            if (enabled) {
+                btn.className = 'py-2 px-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> ยืนยัน 4 มุม';
+                hint.classList.remove('hidden');
+            } else {
+                btn.className = 'py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5';
+                btn.innerHTML = '<i class="fa-solid fa-crop-simple"></i> ปรับมุม 4 จุด';
+                hint.classList.add('hidden');
+            }
+            renderPhotoCanvasOverlay();
+        }
+
+        function toggleCornerAdjustMode() {
+            if (!omrHasPhoto || !omrCorners) return;
+            setCornerAdjustMode(!omrAdjustMode);
+            if (!omrAdjustMode) {
+                reanalyzeCurrentPhoto(false);
+                showToast('อัปเดตผลวิเคราะห์ตามตำแหน่ง 4 มุมใหม่แล้ว', 'success');
+            }
+        }
+
+        function clearCurrentPhoto() {
+            omrHasPhoto = false;
+            omrCorners = null;
+            omrLastResult = null;
+            omrAdjustMode = false;
+            document.getElementById('omr-photo-canvas').classList.add('hidden');
+            document.getElementById('omr-photo-tools').classList.add('hidden');
+            document.getElementById('omr-photo-badge').classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+        }
+
+        // Interactive Mouse & Touch Pointer Events for Dragging 4 Corners on Photo
+        function initPhotoCornerDragEvents() {
+            const canvas = document.getElementById('omr-photo-canvas');
+            if (!canvas) return;
+
+            const getCanvasCoords = (evt) => {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+                    y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!omrAdjustMode || !omrCorners) return;
+                const pos = getCanvasCoords(e);
+                const hitRadius = Math.max(36, canvas.width * 0.065);
+                let bestKey = null, bestDist = hitRadius;
+                ['tl', 'tr', 'br', 'bl'].forEach(key => {
+                    const d = Math.hypot(pos.x - omrCorners[key].x, pos.y - omrCorners[key].y);
+                    if (d < bestDist) { bestDist = d; bestKey = key; }
+                });
+                if (bestKey) {
+                    omrDraggingKey = bestKey;
+                    canvas.setPointerCapture(e.pointerId);
+                    e.preventDefault();
+                    renderPhotoCanvasOverlay();
+                }
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!omrDraggingKey || !omrCorners) return;
+                const pos = getCanvasCoords(e);
+                omrCorners[omrDraggingKey] = {
+                    x: Math.max(4, Math.min(canvas.width - 4, pos.x)),
+                    y: Math.max(4, Math.min(canvas.height - 4, pos.y))
+                };
+                e.preventDefault();
+                reanalyzeCurrentPhoto(false);
+            });
+
+            const stopDrag = (e) => {
+                if (!omrDraggingKey) return;
+                omrDraggingKey = null;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+                reanalyzeCurrentPhoto(false);
+            };
+            canvas.addEventListener('pointerup', stopDrag);
+            canvas.addEventListener('pointercancel', stopDrag);
         }
 
         function selectManualStudent() {
@@ -3049,9 +3010,12 @@ function doPost(e) {
             }
             currentSheetQCount = parseInt(document.getElementById('scan-sheet-qcount').value, 10) || 10;
             loadStudentForGrading(stId);
+            if (omrHasPhoto && omrCorners) {
+                reanalyzeCurrentPhoto(false);
+            }
         }
 
-        // Realistic Auto-OMR Simulator: Generates an actual filled answer sheet image and runs REAL CV OMR on it!
+        // Photo OMR Simulator: Generates a realistic photographed answer sheet & runs REAL Photo OMR on it
         function simulateScanDemo() {
             if (appState.students.length === 0) {
                 showToast('ไม่มีรายชื่อนักเรียนในระบบ', 'warning');
@@ -3067,43 +3031,38 @@ function doPost(e) {
             const sheetQCount = qs.length <= 5 ? 5 : (qs.length <= 10 ? 10 : (qs.length <= 15 ? 15 : 20));
             currentSheetQCount = sheetQCount;
             document.getElementById('scan-sheet-qcount').value = String(sheetQCount);
-            loadStudentForGrading(randomSt.id);
+            loadStudentForGrading(randomSt.id, true);
 
-            // Render a realistic slightly tilted photographed answer sheet onto canvas
             const canvas = document.getElementById('camera-canvas');
-            const w = 720, h = 540;
+            const w = 800, h = 600;
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
 
-            // Desk background
             ctx.fillStyle = '#d6cfc2';
             ctx.fillRect(0, 0, w, h);
 
             ctx.save();
             ctx.translate(w / 2, h / 2);
-            ctx.rotate((Math.random() - 0.5) * 0.05); // Slight realistic hand tilt
+            ctx.rotate((Math.random() - 0.5) * 0.06);
             ctx.translate(-w / 2, -h / 2);
 
-            // White A5 sheet
             ctx.fillStyle = '#fbfbf9';
             ctx.shadowColor = 'rgba(0,0,0,0.25)';
-            ctx.shadowBlur = 16;
-            ctx.fillRect(42, 42, w - 84, h - 84);
+            ctx.shadowBlur = 18;
+            ctx.fillRect(46, 44, w - 92, h - 88);
             ctx.shadowBlur = 0;
 
-            // Header text on simulated paper
             ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 16px Prompt, Sarabun, sans-serif';
-            ctx.fillText(`กระดาษคำตอบจำลอง (AUTO OMR) — ${randomSt.name}`, 65, 84);
-            ctx.font = '13px Sarabun, sans-serif';
+            ctx.font = 'bold 17px Prompt, Sarabun, sans-serif';
+            ctx.fillText(`ภาพถ่ายกระดาษคำตอบจำลอง (PHOTO OMR) — ${randomSt.name}`, 68, 92);
+            ctx.font = '14px Sarabun, sans-serif';
             ctx.fillStyle = '#475569';
-            ctx.fillText(`ชั้น ${randomSt.className}  เลขที่ ${randomSt.no}  รหัส ${randomSt.id}`, 65, 108);
+            ctx.fillText(`ชั้น ${randomSt.className}  เลขที่ ${randomSt.no}  รหัส ${randomSt.id}`, 68, 118);
 
-            // Draw the exact OMR Grid with 4 black fiducial squares
             const layout = getOmrLayout(sheetQCount);
-            const ox = 60, oy = 145;
-            const scale = (w - 120) / OMR_SVG_W;
+            const ox = 64, oy = 165;
+            const scale = (w - 128) / OMR_SVG_W;
 
             const half = OMR_FID.size / 2;
             ctx.fillStyle = '#000000';
@@ -3111,14 +3070,12 @@ function doPost(e) {
                 ctx.fillRect(ox + (p.x - half) * scale, oy + (p.y - half) * scale, OMR_FID.size * scale, OMR_FID.size * scale);
             });
 
-            // Draw questions & fill simulated pencil marks
             layout.questions.forEach((q, idx) => {
                 ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 13px Sarabun, sans-serif';
+                ctx.font = 'bold 14px Sarabun, sans-serif';
                 ctx.textAlign = 'right';
                 ctx.fillText(`${q.qNumber}.`, ox + q.numX * scale, oy + (q.y + 4) * scale);
 
-                // Pick a simulated student mark (75% chance correct)
                 const simMark = idx < qs.length
                     ? (Math.random() < 0.75 ? qs[idx].answer : Math.floor(Math.random() * 4))
                     : -1;
@@ -3132,16 +3089,15 @@ function doPost(e) {
                     ctx.arc(bx, by, br, 0, Math.PI * 2);
                     ctx.fillStyle = '#ffffff';
                     ctx.fill();
-                    ctx.lineWidth = 1.6;
+                    ctx.lineWidth = 1.8;
                     ctx.strokeStyle = '#1e293b';
                     ctx.stroke();
 
                     ctx.fillStyle = '#94a3b8';
-                    ctx.font = '10px Sarabun, sans-serif';
+                    ctx.font = '11px Sarabun, sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillText(b.label, bx, by + 3.5);
 
-                    // Fill dark 2B pencil mark
                     if (b.choiceIdx === simMark) {
                         ctx.beginPath();
                         ctx.arc(bx, by, br * 0.82, 0, Math.PI * 2);
@@ -3152,19 +3108,19 @@ function doPost(e) {
             });
             ctx.restore();
 
-            // Run the REAL OMR computer vision engine on the simulated sheet!
-            processStaticCanvasOmr(canvas, false);
+            omrHasPhoto = true;
+            analyzeLoadedPhoto(true);
         }
 
-        function loadStudentForGrading(studentId) {
+        function loadStudentForGrading(studentId, silent = false) {
             const st = appState.students.find(s => s.id === studentId);
             if (!st) {
                 playBeep(300, 0.2);
                 showToast(`ไม่พบนักเรียนรหัส "${studentId}" ในระบบ`, 'error');
-                return;
+                return false;
             }
 
-            playBeep(1046, 0.12);
+            if (!silent) playBeep(1046, 0.12);
             currentScannedStudent = st;
             currentGraderAnswers = {};
 
@@ -3178,6 +3134,7 @@ function doPost(e) {
             setScanMode(currentScanMode);
 
             renderGraderBubbles();
+            return true;
         }
 
         function renderGraderBubbles() {
@@ -3220,33 +3177,58 @@ function doPost(e) {
         }
 
         function selectGraderBubble(qIdx, cIdx) {
-            currentGraderAnswers[qIdx] = cIdx;
+            if (currentGraderAnswers[qIdx] === cIdx) {
+                delete currentGraderAnswers[qIdx];
+            } else {
+                currentGraderAnswers[qIdx] = cIdx;
+            }
             renderGraderBubbles();
+            if (omrHasPhoto) renderPhotoCanvasOverlay();
         }
 
         function autoFillCorrectAnswers() {
             const qs = getSelectedScanQuestions();
             qs.forEach((q, idx) => currentGraderAnswers[idx] = q.answer);
             renderGraderBubbles();
+            if (omrHasPhoto) renderPhotoCanvasOverlay();
         }
 
         function clearGraderAnswers() {
             currentGraderAnswers = {};
             renderGraderBubbles();
+            if (omrHasPhoto) renderPhotoCanvasOverlay();
         }
 
         function updateLiveScoreCount() {
             const qs = getSelectedScanQuestions();
-            let score = 0;
+            let correct = 0, wrong = 0, blank = 0;
             qs.forEach((q, idx) => {
-                if (currentGraderAnswers[idx] === q.answer) score++;
+                if (currentGraderAnswers[idx] === undefined) {
+                    blank++;
+                } else if (currentGraderAnswers[idx] === q.answer) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
             });
-            document.getElementById('live-calc-score').textContent = score;
-            document.getElementById('live-calc-total').textContent = qs.length;
-            return { score, total: qs.length };
+            const total = qs.length;
+            const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('live-calc-score').textContent = correct;
+            document.getElementById('live-calc-total').textContent = total;
+            const elC = document.getElementById('analysis-correct');
+            const elW = document.getElementById('analysis-wrong');
+            const elB = document.getElementById('analysis-blank');
+            const elP = document.getElementById('analysis-percent');
+            if (elC) elC.textContent = correct;
+            if (elW) elW.textContent = wrong;
+            if (elB) elB.textContent = blank;
+            if (elP) elP.textContent = percent + '%';
+
+            return { score: correct, total, wrong, blank, percent };
         }
 
-        async function saveScannedScore(keepSnapshot = false) {
+        async function saveScannedScore(keepPhotoPreview = false) {
             if (!currentScannedStudent) return;
             const examKey = document.getElementById('scan-exam-select').value;
             const { score, total } = updateLiveScoreCount();
@@ -3255,7 +3237,6 @@ function doPost(e) {
                 return;
             }
 
-            // Upsert into appState.scores
             let record = appState.scores.find(s => s.studentId === currentScannedStudent.id && s.examKey === examKey);
             if (!record) {
                 record = { studentId: currentScannedStudent.id, examKey, pre: null, post: null };
@@ -3268,9 +3249,8 @@ function doPost(e) {
                 time: new Date().toISOString()
             };
             saveState();
-            if (!keepSnapshot) playBeep(1318, 0.18);
+            if (!keepPhotoPreview) playBeep(1318, 0.18);
 
-            // Broadcast to TV Screen (same tab & other tabs via BroadcastChannel)
             const broadcastPayload = {
                 type: 'NEW_SCORE',
                 studentId: currentScannedStudent.id,
@@ -3286,14 +3266,12 @@ function doPost(e) {
             handleLiveScoreBroadcast(broadcastPayload);
             if (bc) bc.postMessage(broadcastPayload);
 
-            // If connected to a Host TV/PC via Phone Connection, send directly to TV/PC
             if (clientConn && clientConn.open) {
                 clientConn.send(broadcastPayload);
-                if (!keepSnapshot) showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว!`);
+                if (!keepPhotoPreview) showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว!`);
             } else if (isLocalPreviewConnected) {
-                if (!keepSnapshot) showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว! (โหมดทดสอบ)`);
+                if (!keepPhotoPreview) showToast(`ส่งคะแนน ${currentScannedStudent.name} (${score}/${total}) ขึ้นหน้าจอทีวีแล้ว! (โหมดทดสอบ)`);
             } else {
-                // Standalone mode: sync directly to Google Sheets from this device
                 if (appState.googleSheetUrl) {
                     sendToGoogleSheet({
                         studentId: currentScannedStudent.id,
@@ -3306,16 +3284,15 @@ function doPost(e) {
                         total
                     });
                 }
-                if (!keepSnapshot) showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) เรียบร้อยแล้ว!`);
+                if (!keepPhotoPreview) showToast(`บันทึกคะแนน ${currentScannedStudent.name} (${score}/${total}) เรียบร้อยแล้ว!`);
             }
 
-            // Reset for next student when manually saving
-            if (!keepSnapshot) {
+            if (!keepPhotoPreview) {
                 currentScannedStudent = null;
                 currentGraderAnswers = {};
                 document.getElementById('scanned-student-panel').classList.add('hidden');
                 document.getElementById('scanned-student-empty').classList.remove('hidden');
-                if (omrPausedForSnapshot) resumeLiveScanner();
+                clearCurrentPhoto();
             }
         }
 
@@ -3835,6 +3812,7 @@ function doPost(e) {
         window.onload = function() {
             initData();
             populateAllDropdowns();
+            initPhotoCornerDragEvents();
 
             // Check if opened via Mobile QR Connect link (?room=XXXXXX)
             const params = new URLSearchParams(window.location.search);
