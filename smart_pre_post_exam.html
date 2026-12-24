@@ -2969,16 +2969,18 @@
       }).join('');
     }
 
-    /* =========================================================================
-       8. DUAL-CHANNEL REAL-TIME SYNC (PeerJS WebRTC + Google Apps Script Cloud Sync)
+/* =========================================================================
+       8. DUAL-CHANNEL REAL-TIME SYNC (PeerJS WebRTC + Cloud Sync with Heartbeat)
        ========================================================================= */
     const peerState = {
       hostRoomCode: null,
       hostPeer: null,
       hostConns: new Map(),
       hostChannel: null,
+      cloudDevices: new Map(), // deviceId -> lastSeenMs (local clock)
       cloudPollHandle: null,
-      lastCloudTs: Date.now() - 5000,
+      cloudPollOk: false,
+      cloudPollError: '',
       seenMsgIds: new Set(),
 
       clientRoomCode: null,
@@ -2987,8 +2989,18 @@
       clientChannel: null,
       pendingQueue: [],
       reconnectTimer: null,
-      connectTimeout: null
+      connectTimeout: null,
+      heartbeatTimer: null
     };
+
+    function getClientDeviceId() {
+      let id = sessionStorage.getItem('smartexam_dev_id');
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2, 8);
+        sessionStorage.setItem('smartexam_dev_id', id);
+      }
+      return id;
+    }
 
     function getPairingUrl(roomCode) {
       return `${window.location.href.split('?')[0].split('#')[0]}?room=${roomCode}`;
@@ -3017,52 +3029,95 @@
       }
     }
 
+    async function pollTvCloudOnce() {
+      if (!peerState.hostRoomCode || activeTab !== 'tv') return;
+      const url = (state.gsheetUrl || DEFAULT_GSHEET_URL).trim();
+      if (!url) return;
+
+      try {
+        const res = await fetch(`${url}?action=poll&room=${encodeURIComponent(peerState.hostRoomCode)}&since=0`, { cache: 'no-store' });
+        const text = (await res.text()).trim();
+        if (!text.startsWith('{')) {
+          peerState.cloudPollOk = false;
+          peerState.cloudPollError = 'Apps Script ยังเป็นเวอร์ชันเก่า หรือติดหน้าล็อกอิน (กรุณา Deploy เวอร์ชันใหม่ + สิทธิ์ทุกคน)';
+          updateHostPeerCounters();
+          return;
+        }
+        const json = JSON.parse(text);
+        if (json.status === 'ok' && Array.isArray(json.items)) {
+          peerState.cloudPollOk = true;
+          peerState.cloudPollError = '';
+          const nowLocal = Date.now();
+          let newlyJoined = false;
+
+          json.items.forEach(item => {
+            if (item.type === 'PHONE_JOIN') {
+              const devId = item.deviceId || 'phone';
+              if (!peerState.cloudDevices.has(devId)) newlyJoined = true;
+              peerState.cloudDevices.set(devId, nowLocal);
+            } else {
+              handleHostIncomingMessage(item, () => {});
+            }
+          });
+
+          // ลบเครื่องที่เงียบเกิน 45 วินาที
+          peerState.cloudDevices.forEach((ts, devId) => {
+            if (nowLocal - ts > 45000) peerState.cloudDevices.delete(devId);
+          });
+
+          if (newlyJoined) showToast('📱 มือถือเชื่อมต่อกับหน้าจอทีวีแล้ว (Cloud Sync)!', 'success');
+          updateHostPeerCounters();
+        }
+      } catch (_) {
+        peerState.cloudPollOk = false;
+        peerState.cloudPollError = 'เชื่อมต่อ Cloud Sync ไม่ได้ (เช็กสิทธิ์ Apps Script ว่าเป็น "ทุกคน/Anyone")';
+        updateHostPeerCounters();
+      }
+    }
+
     function startTvCloudPolling() {
       if (peerState.cloudPollHandle) return;
-      peerState.cloudPollHandle = setInterval(async () => {
-        if (!peerState.hostRoomCode || activeTab !== 'tv') return;
-        const url = (state.gsheetUrl || DEFAULT_GSHEET_URL).trim();
-        if (!url) return;
-        try {
-          const res = await fetch(`${url}?action=poll&room=${encodeURIComponent(peerState.hostRoomCode)}&since=${peerState.lastCloudTs}`);
-          const text = await res.text();
-          if (!text.startsWith('{')) return;
-          const json = JSON.parse(text);
-          if (json.status === 'ok' && Array.isArray(json.items)) {
-            json.items.forEach(item => {
-              if (item.ts && item.ts > peerState.lastCloudTs) peerState.lastCloudTs = item.ts;
-              handleHostIncomingMessage(item, () => {});
-            });
-          }
-        } catch (_) {}
-      }, 2200);
+      pollTvCloudOnce();
+      peerState.cloudPollHandle = setInterval(pollTvCloudOnce, 2000);
     }
 
     function updateHostPeerCounters() {
-      const cnt = peerState.hostConns.size;
+      const cnt = Math.max(peerState.hostConns.size, peerState.cloudDevices.size);
       const dot = document.getElementById('nav-peer-dot');
       const navCnt = document.getElementById('nav-peer-count');
       const tvCnt = document.getElementById('tv-peer-count');
+      const ticker = document.getElementById('tv-live-ticker');
+
       if (cnt > 0) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
         navCnt.textContent = cnt;
         navCnt.classList.remove('hidden');
       } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        dot.className = peerState.cloudPollError
+          ? 'w-2.5 h-2.5 rounded-full bg-rose-500'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-400';
         navCnt.classList.add('hidden');
       }
       if (tvCnt) tvCnt.textContent = cnt;
+
+      if (ticker && peerState.cloudPollError && !tvState.recentScans.length) {
+        ticker.textContent = `⚠ ${peerState.cloudPollError}`;
+      }
+
       const modalSt = document.getElementById('modal-host-status');
       if (modalSt) {
-        modalSt.textContent = cnt > 0
-          ? `✅ เชื่อมต่อมือถือแล้ว ${cnt} เครื่อง (WebRTC + Cloud Sync พร้อมทำงาน)`
-          : `🟢 ห้อง ${peerState.hostRoomCode} เปิดรับคะแนนแล้ว (รองรับทั้ง WebRTC และ Cloud Sync)`;
+        if (cnt > 0) {
+          modalSt.textContent = `✅ เชื่อมต่อมือถือแล้ว ${cnt} เครื่อง พร้อมรับคะแนนเรียลไทม์`;
+        } else if (peerState.cloudPollError) {
+          modalSt.textContent = `⚠ ${peerState.cloudPollError}`;
+        } else {
+          modalSt.textContent = `🟢 ห้อง ${peerState.hostRoomCode} เปิดรอการเชื่อมต่อ (WebRTC + Cloud Sync พร้อมทำงาน)`;
+        }
       }
     }
 
     function ensureHostStarted() {
       if (peerState.hostRoomCode) { startTvCloudPolling(); return; }
-      // จำรหัสห้องเดิมไว้ในเครื่องทีวี เพื่อไม่ให้หลุดเวลารีเฟรชหน้า
       let savedCode = sessionStorage.getItem('smartexam_tv_room');
       if (!savedCode || !/^\d{6}$/.test(savedCode)) {
         savedCode = String(Math.floor(100000 + Math.random() * 900000));
@@ -3196,6 +3251,15 @@
       }
     }
 
+    function startPhoneCloudHeartbeat(code) {
+      clearInterval(peerState.heartbeatTimer);
+      const sendJoin = () => sendCloudSyncPacket({ room: code, type: 'PHONE_JOIN', deviceId: getClientDeviceId() });
+      sendJoin();
+      peerState.heartbeatTimer = setInterval(() => {
+        if (peerState.clientRoomCode === code) sendJoin();
+      }, 15000);
+    }
+
     function connectToTvRoom(explicitCode = null) {
       const code = (explicitCode || document.getElementById('phone-room-input').value || '').replace(/\D/g, '').slice(0, 6);
       if (code.length !== 6) { showToast('กรุณากรอกรหัสห้อง 6 หลักให้ถูกต้อง', 'warning'); return; }
@@ -3204,14 +3268,16 @@
       document.getElementById('phone-room-input').value = code;
       updatePhoneConnUI('connecting', `กำลังเชื่อมต่อไปยังจอทีวี (ห้อง ${code})...`, 'เชื่อมต่อทั้ง WebRTC และ Cloud Sync');
 
-      // หาก WebRTC เชื่อมไม่ติดภายใน 4.5 วินาที ให้สลับเป็นโหมด Cloud Sync ทันทีไม่ค้าง!
+      // ส่งสัญญาณรายงานตัวขึ้น Cloud Sync ทันที เพื่อให้จอทีวีขึ้นเลข "เชื่อมมือถือ 1"
+      startPhoneCloudHeartbeat(code);
+
       clearTimeout(peerState.connectTimeout);
       peerState.connectTimeout = setTimeout(() => {
         if (peerState.clientRoomCode === code && (!peerState.clientConn || !peerState.clientConn.open)) {
           updatePhoneConnUI('cloud', `เชื่อมต่อห้อง ${code} (โหมด Cloud Sync)`, 'พร้อมส่งคะแนนและรีโมตขึ้นจอทีวีผ่านอินเทอร์เน็ต');
-          flushPendingScores(false);
+          flushPendingScores(true);
         }
-      }, 4500);
+      }, 4000);
 
       try {
         if (peerState.clientChannel) peerState.clientChannel.close();
@@ -3256,6 +3322,7 @@
     function disconnectFromTv() {
       clearTimeout(peerState.reconnectTimer);
       clearTimeout(peerState.connectTimeout);
+      clearInterval(peerState.heartbeatTimer);
       peerState.clientRoomCode = null;
       if (peerState.clientConn) { try { peerState.clientConn.close(); } catch (_) {} }
       if (peerState.clientPeer) { try { peerState.clientPeer.destroy(); } catch (_) {} }
@@ -3334,6 +3401,7 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && peerState.clientRoomCode) {
+        sendCloudSyncPacket({ room: peerState.clientRoomCode, type: 'PHONE_JOIN', deviceId: getClientDeviceId() });
         if (peerState.clientConn && peerState.clientConn.open) {
           try { peerState.clientConn.send({ type: 'PING' }); } catch (_) {}
           flushPendingScores(false);
