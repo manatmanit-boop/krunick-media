@@ -3411,9 +3411,169 @@
       }
     });
 
-    /* =========================================================================
-       9. BOOTSTRAP & KEYBOARD SHORTCUTS
+/* =========================================================================
+       9. GOOGLE SHEET CLOUD DATABASE SYNC + BOOTSTRAP
        ========================================================================= */
+    let isApplyingCloudData = false;
+    let lastSyncedQuestionsJson = JSON.stringify(state.questions);
+    let lastSyncedStudentsJson = JSON.stringify(state.students);
+    let cloudSyncDebounce = null;
+
+    async function syncQuestionsToCloud(silent = false) {
+      const ok = await sendCloudSyncPacket({ type: 'SAVE_QUESTIONS', questions: state.questions });
+      if (ok && !silent) showToast(`☁ บันทึกคลังข้อสอบ ${state.questions.length} ข้อลง Google Sheet แล้ว`, 'success');
+      return ok;
+    }
+
+    async function syncStudentsToCloud(silent = false) {
+      const ok = await sendCloudSyncPacket({ type: 'SAVE_STUDENTS', students: state.students });
+      if (ok && !silent) showToast(`☁ บันทึกรายชื่อนักเรียน ${state.students.length} คนลง Google Sheet แล้ว`, 'success');
+      return ok;
+    }
+
+    async function pushAllLocalDataToGoogleSheet() {
+      showToast('⏳ กำลังอัปโหลดคลังข้อสอบและรายชื่อนักเรียนขึ้น Google Sheet...', 'info');
+      const ok = await sendCloudSyncPacket({
+        type: 'SAVE_ALL',
+        questions: state.questions,
+        students: state.students
+      });
+      if (ok) {
+        lastSyncedQuestionsJson = JSON.stringify(state.questions);
+        lastSyncedStudentsJson = JSON.stringify(state.students);
+        showToast(`✅ อัปโหลดข้อสอบ ${state.questions.length} ข้อ และนักเรียน ${state.students.length} คนขึ้น Google Sheet แล้ว!`, 'success');
+      } else {
+        showToast('❌ อัปโหลดขึ้น Google Sheet ไม่สำเร็จ', 'error');
+      }
+    }
+
+    // ดักจับ saveState() อัตโนมัติ: เมื่อเพิ่ม/แก้ไข/ลบ/นำเข้า Excel ข้อสอบหรือรายชื่อ จะส่งขึ้น Google Sheet ทันที
+    const _origSaveState = saveState;
+    saveState = function() {
+      _origSaveState();
+      if (isApplyingCloudData) return;
+
+      const qJson = JSON.stringify(state.questions);
+      const sJson = JSON.stringify(state.students);
+      const qChanged = qJson !== lastSyncedQuestionsJson;
+      const sChanged = sJson !== lastSyncedStudentsJson;
+
+      if (qChanged || sChanged) {
+        lastSyncedQuestionsJson = qJson;
+        lastSyncedStudentsJson = sJson;
+        clearTimeout(cloudSyncDebounce);
+        cloudSyncDebounce = setTimeout(() => {
+          if (qChanged && sChanged) {
+            sendCloudSyncPacket({ type: 'SAVE_ALL', questions: state.questions, students: state.students })
+              .then(ok => { if (ok) showToast('☁ ซิงค์ข้อสอบและรายชื่อลง Google Sheet แล้ว', 'success'); });
+          } else if (qChanged) {
+            syncQuestionsToCloud(false);
+          } else if (sChanged) {
+            syncStudentsToCloud(false);
+          }
+        }, 350);
+      }
+    };
+
+    // เชื่อมปุ่มลบคะแนนให้ลบในแท็บ Scores ของ Google Sheet ด้วย
+    const _origDeleteScoreByIndex = deleteScoreByIndex;
+    deleteScoreByIndex = function(idx) {
+      const row = dashboardRowsCache[idx];
+      const beforeLen = state.scores.length;
+      _origDeleteScoreByIndex(idx);
+      if (row && state.scores.length < beforeLen) {
+        sendCloudSyncPacket({ type: 'DELETE_SCORE', studentId: row.stu.id, examKey: row.examKey });
+      }
+    };
+
+    const _origConfirmClearScores = confirmClearScores;
+    confirmClearScores = function() {
+      const hadScores = state.scores.length > 0;
+      _origConfirmClearScores();
+      if (hadScores && state.scores.length === 0) {
+        sendCloudSyncPacket({ type: 'CLEAR_SCORES' });
+      }
+    };
+
+    // โหลดคลังข้อสอบ + รายชื่อนักเรียน + คะแนนจาก Google Sheet อัตโนมัติทุกครั้งที่เปิดเว็บ
+    async function loadAllFromGoogleSheet(showNotify = false) {
+      const url = (state.gsheetUrl || DEFAULT_GSHEET_URL).trim();
+      if (!url) return;
+      try {
+        const res = await fetch(`${url}?action=load_all&_t=${Date.now()}`, { cache: 'no-store' });
+        const text = (await res.text()).trim();
+        if (!text.startsWith('{')) {
+          if (showNotify) showToast('⚠ โหลดจาก Google Sheet ไม่ได้ (กรุณา Deploy Apps Script เวอร์ชันใหม่ + สิทธิ์ทุกคน)', 'warning');
+          return;
+        }
+        const json = JSON.parse(text);
+        if (json.status !== 'ok') return;
+
+        let updatedAny = false;
+        isApplyingCloudData = true;
+        if (Array.isArray(json.questions) && json.questions.length > 0) {
+          state.questions = json.questions;
+          updatedAny = true;
+        }
+        if (Array.isArray(json.students) && json.students.length > 0) {
+          state.students = json.students;
+          updatedAny = true;
+        }
+        if (Array.isArray(json.scores) && json.scores.length > 0) {
+          state.scores = json.scores;
+          updatedAny = true;
+        }
+
+        lastSyncedQuestionsJson = JSON.stringify(state.questions);
+        lastSyncedStudentsJson = JSON.stringify(state.students);
+        _origSaveState();
+        isApplyingCloudData = false;
+
+        if (updatedAny) {
+          refreshAllSelectors();
+          renderDashboard();
+          renderQuestions();
+          renderStudents();
+          if (activeTab === 'tv') {
+            loadTvExam();
+            renderTvLiveGrading();
+            renderTvLeaderboard();
+          }
+          showToast(`☁ โหลดข้อมูลจาก Google Sheet สำเร็จ (ข้อสอบ ${state.questions.length} ข้อ, นักเรียน ${state.students.length} คน)`, 'success');
+        } else if (showNotify) {
+          showToast('ยังไม่มีข้อมูลข้อสอบ/รายชื่อใน Google Sheet — กดปุ่ม "ส่งขึ้น Sheet" จากเครื่องที่มีข้อมูลก่อน', 'warning');
+        }
+      } catch (_) {
+        isApplyingCloudData = false;
+        if (showNotify) showToast('⚠ เชื่อมต่อ Google Sheet ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Deploy)', 'error');
+      }
+    }
+
+    function injectCloudSyncButtons() {
+      const gsheetBtn = document.querySelector('button[onclick="openGoogleSheetModal()"]');
+      if (!gsheetBtn || document.getElementById('btn-cloud-pull')) return;
+      const parent = gsheetBtn.parentElement;
+
+      const pullBtn = document.createElement('button');
+      pullBtn.id = 'btn-cloud-pull';
+      pullBtn.type = 'button';
+      pullBtn.onclick = () => loadAllFromGoogleSheet(true);
+      pullBtn.title = 'ดึงข้อสอบ รายชื่อ และคะแนนล่าสุดจาก Google Sheet';
+      pullBtn.className = 'px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1.5 transition';
+      pullBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i><span class="hidden lg:inline">ดึงจาก Sheet</span>';
+
+      const pushBtn = document.createElement('button');
+      pushBtn.id = 'btn-cloud-push';
+      pushBtn.type = 'button';
+      pushBtn.onclick = () => pushAllLocalDataToGoogleSheet();
+      pushBtn.title = 'อัปโหลดข้อสอบและรายชื่อในเครื่องนี้ขึ้น Google Sheet';
+      pushBtn.className = 'px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition';
+      pushBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span class="hidden lg:inline">ส่งขึ้น Sheet</span>';
+
+      parent.insertBefore(pullBtn, gsheetBtn);
+      parent.insertBefore(pushBtn, gsheetBtn);
+    }
+
     document.addEventListener('keydown', (e) => {
       if (activeTab !== 'tv' || tvState.subMode !== 'exam') return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
@@ -3422,10 +3582,10 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      // แก้ช่องกรอกรหัสห้องบนมือถือไม่ให้ดันปุ่มล้นขอบจอ
       const roomInp = document.getElementById('phone-room-input');
       if (roomInp) roomInp.classList.add('min-w-0', 'w-full');
 
+      injectCloudSyncButtons();
       refreshAllSelectors();
       initCornerDragEvents();
       updateTvTimerDisplay();
@@ -3438,6 +3598,9 @@
       } else {
         switchTab('dashboard');
       }
+
+      // ดึงคลังข้อสอบ รายชื่อ และคะแนนล่าสุดจาก Google Sheet อัตโนมัติทันทีที่เปิดหน้าเว็บ
+      loadAllFromGoogleSheet(false);
     });
   </script>
 </body>
