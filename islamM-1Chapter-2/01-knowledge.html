@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เว็บ 1: ใบความรู้โต้ตอบ | อิสลามศึกษา ม.1 — การละหมาดวิถีชีวิตมุสลิม</title>
+
+  <!-- Google Fonts: Mali (Headings/Buttons) & Sarabun (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            secondary: '#F97316',
+            accent: '#14B8A6',
+            bgbase: '#F0F9FF',
+            surface: '#FFFFFF',
+            ink: '#1E293B',
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-primary: #0284C7;
+      --color-secondary: #F97316;
+      --color-accent: #14B8A6;
+      --color-bg: #F0F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --slide-font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(2, 132, 199, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 90% 15%, rgba(20, 184, 166, 0.09) 0%, transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(249, 115, 22, 0.06) 0%, transparent 42%);
+    }
+
+    h1, h2, h3, h4, .font-mali, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #0369A1 0%, #0284C7 48%, #0D9488 86%, #14B8A6 100%);
+    }
+
+    /* Scalable Slide Text Area for Classroom Teaching */
+    .slide-scalable {
+      font-size: calc(1rem * var(--slide-font-scale));
+      line-height: 1.72;
+    }
+    .slide-scalable h2 {
+      font-size: calc(1.5rem * var(--slide-font-scale));
+      line-height: 1.3;
+    }
+    .slide-scalable h3 {
+      font-size: calc(1.15rem * var(--slide-font-scale));
+      line-height: 1.4;
+    }
+    .slide-scalable .arabic-text {
+      font-family: 'Times New Roman', serif;
+      direction: rtl;
+      font-size: calc(1.35rem * var(--slide-font-scale));
+      line-height: 2;
+    }
+
+    /* Slide Transition */
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter {
+      animation: slideFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Click-to-Reveal Card */
+    .reveal-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .reveal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -10px rgba(2, 132, 199, 0.25);
+    }
+    .reveal-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.32s ease, opacity 0.25s ease, margin-top 0.25s ease;
+    }
+    .reveal-card.is-open .reveal-body {
+      max-height: 900px;
+      opacity: 1;
+      margin-top: 0.75rem;
+    }
+    .reveal-card.is-open .reveal-chevron {
+      transform: rotate(180deg);
+    }
+    .reveal-chevron {
+      transition: transform 0.25s ease;
+    }
+
+    /* 3D Buttons */
+    .btn-3d-primary {
+      background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%);
+      box-shadow: 0 4px 0 #0369A1, 0 8px 16px rgba(2, 132, 199, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-3d-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #0369A1, 0 12px 20px rgba(2, 132, 199, 0.28);
+    }
+    .btn-3d-primary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0369A1;
+    }
+    .btn-3d-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-3d-secondary {
+      background: linear-gradient(180deg, #FB923C 0%, #F97316 100%);
+      box-shadow: 0 4px 0 #C2410C, 0 8px 16px rgba(249, 115, 22, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-3d-secondary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #C2410C, 0 12px 20px rgba(249, 115, 22, 0.28);
+    }
+    .btn-3d-secondary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #C2410C;
+    }
+
+    .btn-3d-accent {
+      background: linear-gradient(180deg, #2DD4BF 0%, #14B8A6 100%);
+      box-shadow: 0 4px 0 #0F766E, 0 8px 16px rgba(20, 184, 166, 0.26);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-3d-accent:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #0F766E, 0 12px 20px rgba(20, 184, 166, 0.30);
+    }
+    .btn-3d-accent:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0F766E;
+    }
+
+    /* Progress bar shimmer */
+    @keyframes progressShine {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .progress-bar-animated {
+      background: linear-gradient(90deg, #0284C7 0%, #14B8A6 50%, #F97316 100%);
+      background-size: 200% 100%;
+      animation: progressShine 3.5s linear infinite;
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- Sticky Navigation & Classroom Controls Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-sky-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Left: Series Nav Links -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="navigateTo(NAV_LINKS.portal)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+        >
+          <span>🏠</span>
+          <span>หน้าหลักบทเรียน</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="navigateTo(NAV_LINKS.worksheet)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F97316] border border-orange-200 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+        >
+          <span class="hidden sm:inline">แบบฝึกหัด & พิมพ์ A4</span>
+          <span class="sm:hidden">แบบฝึกหัด</span>
+          <span>➡️</span>
+        </button>
+      </div>
+
+      <!-- Right: Student Pill + Font Scale + Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div id="studentPill" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600">
+          <i class="fa-solid fa-user-graduate text-[#0284C7]"></i>
+          <span id="studentPillText">ผู้เรียน: ยังไม่ระบุ</span>
+        </div>
+
+        <!-- Font Size Controls for Classroom Projection -->
+        <div class="flex items-center rounded-xl border border-sky-200 bg-white overflow-hidden shadow-sm" role="group" aria-label="ปรับขนาดตัวอักษร">
+          <button
+            type="button"
+            onclick="adjustFontSize(-0.1)"
+            title="ลดขนาดตัวอักษร"
+            class="px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:bg-sky-50 hover:text-[#0284C7] transition-colors cursor-pointer"
+          >A-</button>
+          <button
+            type="button"
+            onclick="resetFontSize()"
+            title="ขนาดตัวอักษรปกติ"
+            id="fontScaleLabel"
+            class="px-2 py-1.5 text-xs font-bold text-[#0284C7] border-x border-sky-100 hover:bg-sky-50 transition-colors cursor-pointer"
+          >100%</button>
+          <button
+            type="button"
+            onclick="adjustFontSize(0.1)"
+            title="ขยายขนาดตัวอักษรสำหรับสอนหน้าห้อง"
+            class="px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:bg-sky-50 hover:text-[#0284C7] transition-colors cursor-pointer"
+          >A+</button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          onclick="toggleSound()"
+          aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors shadow-sm cursor-pointer"
+        >
+          <i id="soundIcon" class="fa-solid fa-volume-high text-[#0284C7]"></i>
+          <span id="soundLabel" class="hidden sm:inline">เสียง</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Top Reading Progress Bar -->
+    <div class="w-full h-1.5 bg-sky-100">
+      <div id="topReadingBar" class="h-full progress-bar-animated transition-all duration-500" style="width: 12.5%;"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- Compact Hero Banner (With Google Drive Auto-Converter & Fallback) -->
+    <section class="relative rounded-3xl overflow-hidden shadow-lg border border-sky-200/70 bg-white">
+      <div id="bannerImageContainer" class="hidden relative w-full h-40 sm:h-52 overflow-hidden bg-slate-900">
+        <img id="bannerImg" src="" alt="แบนเนอร์ใบความรู้ การละหมาดวิถีชีวิตมุสลิม" class="w-full h-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/35 to-transparent"></div>
+      </div>
+
+      <div id="bannerFallback" class="hero-gradient relative px-5 py-5 sm:px-8 sm:py-6 text-white overflow-hidden">
+        <svg class="absolute inset-0 w-full h-full opacity-15 pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <pattern id="islamicGeo" width="56" height="56" patternUnits="userSpaceOnUse">
+              <path d="M28 0 L35 21 L56 28 L35 35 L28 56 L21 35 L0 28 L21 21 Z" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#islamicGeo)" />
+        </svg>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-0.5 rounded-full bg-white/20 border border-white/30 text-xs font-bold">
+                📚 เว็บ 1 • ใบความรู้สไลด์โต้ตอบ
+              </span>
+              <span class="px-3 py-0.5 rounded-full bg-[#F97316] text-white text-xs font-bold">
+                อิสลามศึกษา ม.1 • บทที่ 2
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-bold leading-tight">
+              การละหมาดวิถีชีวิตมุสลิม
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-100">
+              โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: <strong>ครูมูนีร  เสาะเล๊าะ</strong>
+            </p>
+          </div>
+
+          <!-- Reading Progress Card inside Banner -->
+          <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3 min-w-[210px] shrink-0">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span>ความคืบหน้าการอ่าน</span>
+              <span id="readingPercentText" class="text-amber-200 text-sm">13%</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
+              <div id="bannerReadingBar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: 12.5%;"></div>
+            </div>
+            <div id="readingStatusSub" class="text-[11px] text-sky-50 mt-1.5 flex items-center justify-between">
+              <span>อ่านแล้ว 1 / 8 สไลด์</span>
+              <span id="completedBadgeTop" class="hidden font-bold text-teal-200">เรียนจบแล้ว ✅</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Image Caption (only when BANNER_IMAGE_URL loads) -->
+      <div id="bannerCustomCaption" class="hidden px-5 py-4 bg-white border-t border-sky-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-[#0284C7]">📚 เว็บ 1: ใบความรู้สไลด์โต้ตอบ • อิสลามศึกษา ม.1</span>
+          <h2 class="text-xl font-bold text-[#1E293B]">การละหมาดวิถีชีวิตมุสลิม</h2>
+        </div>
+        <div class="text-xs text-slate-600">
+          โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร  เสาะเล๊าะ
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide Deck Main Container (Swipeable) -->
+    <section id="slideDeckArea" class="bg-white rounded-3xl shadow-xl border-2 border-sky-100 overflow-hidden">
+
+      <!-- Slide Header Bar: Slide Number, Topic Pills & Keyboard Hint -->
+      <div class="px-5 sm:px-7 py-3.5 bg-sky-50/80 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="slideBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#0284C7] text-white font-mali font-bold text-xs sm:text-sm shadow-sm">
+            สไลด์ 1 / 8
+          </span>
+          <span id="slideCategory" class="text-xs sm:text-sm font-bold text-slate-600">
+            ความหมายและคุณค่า
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky-100">
+            <i class="fa-solid fa-keyboard text-[#0284C7]"></i> กด ◀ ▶ เพื่อเปลี่ยนสไลด์
+          </span>
+          <span class="inline-flex md:hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky-100">
+            <i class="fa-solid fa-hand-pointer text-[#14B8A6]"></i> ปัดซ้าย-ขวาได้
+          </span>
+        </div>
+      </div>
+
+      <!-- Dynamic Slide Viewport -->
+      <div id="slideViewport" class="p-5 sm:p-8 min-h-[470px] slide-scalable">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Slide Footer Controls: Prev, Dots, Next -->
+      <div class="px-4 sm:px-7 py-4 bg-slate-50/90 border-t border-sky-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button
+          id="prevSlideBtn"
+          type="button"
+          onclick="prevSlide()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-sm bg-white hover:bg-sky-50 text-slate-700 border-2 border-sky-200 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>สไลด์ก่อนหน้า</span>
+        </button>
+
+        <!-- Navigation Dots -->
+        <div id="slideDots" class="flex items-center justify-center flex-wrap gap-2" role="tablist" aria-label="เลือกสไลด์">
+          <!-- Rendered by JS -->
+        </div>
+
+        <button
+          id="nextSlideBtn"
+          type="button"
+          onclick="nextSlide()"
+          class="w-full sm:w-auto btn-3d-primary text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="nextSlideLabel">สไลด์ถัดไป</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Series Navigation Strip -->
+    <section class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-sky-100 shadow-sm">
+      <button
+        type="button"
+        onclick="navigateTo(NAV_LINKS.portal)"
+        class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 font-bold text-sm flex items-center gap-2 transition-colors cursor-pointer"
+      >
+        <span>🏠</span>
+        <span>กลับหน้าหลักบทเรียน</span>
+      </button>
+
+      <div class="text-xs text-slate-500 text-center">
+        อิสลามศึกษา ม.1 • รหัสชุดบทเรียน <code class="px-1.5 py-0.5 rounded bg-sky-50 text-[#0284C7]">edu_isl_1he90</code>
+      </div>
+
+      <button
+        type="button"
+        onclick="navigateTo(NAV_LINKS.worksheet)"
+        class="btn-3d-secondary text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer"
+      >
+        <span>แบบฝึกหัด & พิมพ์ A4</span>
+        <span>➡️</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SERIES CONFIGURATION & NAVIGATION LINKS (TOP OF SCRIPT)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const SERIES_STORAGE_KEY = "edu_series_edu_isl_1he90";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 2. WEB AUDIO API SOUND ENGINE (NO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === "click") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.07);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "reveal") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+          gain.gain.setValueAtTime(0.10, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.10);
+        } else if (type === "success") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            const t = now + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.13, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.22);
+          });
+        } else if (type === "wrong") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.linearRampToValueAtTime(190, now + 0.15);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById("soundIcon");
+      if (soundEnabled) {
+        icon.className = "fa-solid fa-volume-high text-[#0284C7]";
+        playSound("click");
+        showToast("เปิดเสียงเอฟเฟกต์แล้ว", "info");
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        showToast("ปิดเสียงเอฟเฟกต์แล้ว", "info");
+      }
+    }
+
+    // =========================================================================
+    // 3. GOOGLE DRIVE BANNER CONVERTER & FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/,
+        /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function initBanner() {
+      const rawUrl = (BANNER_IMAGE_URL || "").trim();
+      const imgContainer = document.getElementById("bannerImageContainer");
+      const imgEl = document.getElementById("bannerImg");
+      const fallbackEl = document.getElementById("bannerFallback");
+      const customCaption = document.getElementById("bannerCustomCaption");
+
+      if (!rawUrl) {
+        imgContainer.classList.add("hidden");
+        customCaption.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        return;
+      }
+
+      const driveId = extractGoogleDriveId(rawUrl);
+      const primaryUrl = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : rawUrl;
+      const backupUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000` : "";
+      let triedBackup = false;
+
+      imgEl.onload = function () {
+        imgContainer.classList.remove("hidden");
+        customCaption.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+      };
+      imgEl.onerror = function () {
+        if (!triedBackup && backupUrl) {
+          triedBackup = true;
+          imgEl.src = backupUrl;
+        } else {
+          imgContainer.classList.add("hidden");
+          customCaption.classList.add("hidden");
+          fallbackEl.classList.remove("hidden");
+        }
+      };
+      imgEl.src = primaryUrl;
+    }
+
+    // =========================================================================
+    // 4. SHARED LOCALSTORAGE STATE
+    // =========================================================================
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_bingo: false,
+          game_boardgame: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
+          studentClass: typeof parsed.studentClass === "string" ? parsed.studentClass : "",
+          studentNo: typeof parsed.studentNo === "string" ? parsed.studentNo : "",
+          completed: {
+            ...def.completed,
+            ...(parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {})
+          },
+          scores: parsed.scores && typeof parsed.scores === "object" ? parsed.scores : {}
+        };
+      } catch (e) {
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        showToast("ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้", "error");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATION & FONT SCALE CONTROLS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-teal-600 text-white border-teal-500",
+        info: "bg-[#0284C7] text-white border-sky-500",
+        warn: "bg-[#F97316] text-white border-orange-500",
+        error: "bg-rose-600 text-white border-rose-500"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        info: "fa-circle-info",
+        warn: "fa-triangle-exclamation",
+        error: "fa-circle-xmark"
+      };
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    let fontScale = 1.0;
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--slide-font-scale", fontScale.toFixed(2));
+      document.getElementById("fontScaleLabel").textContent = `${Math.round(fontScale * 100)}%`;
+    }
+    function adjustFontSize(delta) {
+      fontScale = Math.min(1.4, Math.max(0.85, Math.round((fontScale + delta) * 10) / 10));
+      applyFontScale();
+      playSound("click");
+    }
+    function resetFontSize() {
+      fontScale = 1.0;
+      applyFontScale();
+      playSound("click");
+    }
+
+    function navigateTo(url) {
+      playSound("click");
+      setTimeout(() => { window.location.href = url; }, 110);
+    }
+
+    // =========================================================================
+    // 6. QUICK CHECK QUIZ DATA (3 QUESTIONS AT SLIDE 8)
+    // =========================================================================
+    const CHECK_QUIZ = [
+      {
+        id: "q1",
+        question: "1. หากผู้ละหมาดลืมปฏิบัติ 'สุนนะฮฺอับอาฎ' เช่น ลืมอ่านดุอาอ์กุนูตหรือลืมตะชะฮฺฮุดครั้งแรก ควรปฏิบัติอย่างไร?",
+        options: [
+          "การละหมาดเสียทันที ต้องเริ่มละหมาดใหม่ทั้งหมด",
+          "ไม่เสียละหมาด แต่บกพร่อง ให้สุญูดุสสะฮฺวิทดแทนก่อนให้สลาม",
+          "ไม่เสียละหมาด และไม่ต้องสุญูดุสสะฮฺวิทดแทน"
+        ],
+        correct: 1,
+        explanation: "สุนนะฮฺอับอาฎ (10 ประการ) หากละเว้นไม่เสียละหมาด แต่บกพร่อง ให้สุญูดุสสะฮฺวิทดแทนก่อนให้สลาม"
+      },
+      {
+        id: "q2",
+        question: "2. ข้อใดต่อไปนี้จัดเป็น 'วาญิบในการละหมาด' (หลักการ 13 ประการ) ที่ขาดข้อใดข้อหนึ่งไม่ได้?",
+        options: [
+          "การอ่านสูเราะฮฺอัล-ฟาติหะฮฺในทุก ๆ ร็อกอะฮฺ และการกล่าวสลามครั้งที่ 1",
+          "การอ่านดุอาอ์อิฟติตะหฺ และการกล่าวสลามครั้งที่ 2",
+          "การนั่งตะวัรรุก และการกล่าวอามีนหลังจบฟาติหะฮฺ"
+        ],
+        correct: 0,
+        explanation: "การอ่านสูเราะฮฺอัล-ฟาติหะฮฺในทุกร็อกอะฮฺ และการกล่าวสลามครั้งที่ 1 เป็นวาญิบในการละหมาด ส่วนข้ออื่นเป็นสุนนะฮฺฮัยอะฮฺ"
+      },
+      {
+        id: "q3",
+        question: "3. การละหมาดญะมาอะฮฺมีผลบุญประเสริฐกว่าการละหมาดคนเดียวกี่เท่า และหากมีมะอ์มูมชายเพียงคนเดียวต้องยืนตำแหน่งใด?",
+        options: [
+          "25 เท่า — ยืนด้านซ้ายของอิมาม",
+          "27 เท่า — ยืนชิดด้านขวามือของอิมาม เยื้องไปด้านหลังเล็กน้อย",
+          "50 เท่า — ยืนเสมอแถวเดียวกับอิมาม"
+        ],
+        correct: 1,
+        explanation: "การละหมาดญะมาอะฮฺดีเลิศกว่าละหมาดคนเดียวถึง 27 เท่า และหากมะอ์มูมชายมีเพียงคนเดียวให้ยืนชิดด้านขวามือของอิมาม เยื้องไปทางด้านหลังเล็กน้อย"
+      }
+    ];
+
+    const quizAnswers = {}; // { q1: chosenIdx, ... }
+
+    // =========================================================================
+    // 7. 8 INTERACTIVE SLIDES CONTENT (STRICTLY ALIGNED TO GRADE 7 TEXTBOOK)
+    // =========================================================================
+    const SLIDES = [
+      {
+        category: "จุดประสงค์ ความหมาย และคุณค่า",
+        title: "ความหมาย ประโยชน์ และคุณค่าของการละหมาด",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Content -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7] mb-1">ความหมายของการละหมาด</div>
+                <p class="text-slate-700">
+                  <strong>การละหมาด</strong> ภาษาอาหรับเรียกว่า <span class="font-bold text-[#0284C7]">อัศ-เศาะลาฮฺ (الصَّلَاةُ)</span> เป็นอิบาดะฮฺที่ประมวลไว้ด้วยคำพูดและการกระทำต่าง ๆ โดยเฉพาะ <strong>เริ่มต้นด้วยการตักบีเราะตุลอิหฺรอม</strong> และ<strong>สิ้นสุดด้วยการให้สลาม</strong> เป็นศาสนกิจที่สำคัญที่สุดของศาสนาอิสลามที่บัญญัติให้มุสลิมผู้บรรลุศาสนภาวะถือปฏิบัติ
+                </p>
+              </div>
+
+              <!-- Click-to-Reveal Cards -->
+              <div class="space-y-2.5">
+                <p class="text-xs font-bold text-[#F97316]"><i class="fa-solid fa-hand-pointer mr-1"></i>คลิกที่การ์ดเพื่อเปิดดูรายละเอียด</p>
+
+                <div class="reveal-card rounded-2xl border-2 border-sky-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 font-mali font-bold text-[#1E293B]">
+                      <span class="w-8 h-8 rounded-xl bg-sky-100 text-[#0284C7] flex items-center justify-center"><i class="fa-solid fa-heart"></i></span>
+                      <span>ประโยชน์และคุณค่าของการละหมาด 5 ประการ</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                  </div>
+                  <div class="reveal-body text-slate-600 border-t border-sky-100 pt-3">
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                      <li>เป็นการเตือนให้มนุษย์รู้จักตนเองว่าเป็นบ่าวของอัลลอฮฺ พระผู้อภิบาลแห่งสากลโลก</li>
+                      <li>เป็นการปลูกฝังให้มนุษย์รำลึกถึงพระองค์อัลลอฮฺที่เราเคารพภักดีและขอความช่วยเหลือ</li>
+                      <li>เป็นเครื่องยึดเหนี่ยวความสัมพันธ์ระหว่างบ่าวของอัลลอฮฺกับพระผู้เป็นเจ้า</li>
+                      <li>ทำให้ร่างกายสะอาดและมีจิตใจสงบเยือกเย็น มีความศรัทธาที่มั่นคง</li>
+                      <li>เป็นการขัดเกลาให้สะอาดบริสุทธิ์จากบาปและความผิดต่าง ๆ</li>
+                    </ol>
+                  </div>
+                </div>
+
+                <div class="reveal-card rounded-2xl border-2 border-teal-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 font-mali font-bold text-[#1E293B]">
+                      <span class="w-8 h-8 rounded-xl bg-teal-100 text-[#14B8A6] flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></span>
+                      <span>เป้าหมายของบทเรียนนี้ (สิ่งที่นักเรียนจะทำได้)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                  </div>
+                  <div class="reveal-body text-slate-600 border-t border-teal-100 pt-3">
+                    <ul class="list-disc pl-5 space-y-1">
+                      <li>เข้าใจความหมาย บทบัญญัติ และเวลาการละหมาด 5 เวลา</li>
+                      <li>จำแนกวาญิบ 13 ประการ สุนนะฮฺอับอาฎ 10 ประการ สุนนะฮฺฮัยอะฮฺ 15 ประการ และสิ่งที่ทำให้เสียละหมาด 11 ประการ</li>
+                      <li>ปฏิบัติการละหมาดญะมาอะฮฺและขอดุอาอ์หลังละหมาดได้ถูกต้อง</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Inline SVG Illustration -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center gap-4">
+              <div class="w-full rounded-3xl bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200 p-5 flex flex-col items-center">
+                <svg class="w-52 h-48" viewBox="0 0 240 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ภาพประกอบมัสยิดและพรมละหมาด">
+                  <circle cx="120" cy="95" r="78" fill="#E0F2FE"/>
+                  <path d="M120 35C97 54 78 72 78 102V156H162V102C162 72 143 54 120 35Z" fill="#0284C7"/>
+                  <rect x="118.5" y="19" width="3" height="17" rx="1.5" fill="#F97316"/>
+                  <circle cx="120" cy="17" r="4" fill="#F97316"/>
+                  <rect x="46" y="88" width="18" height="68" rx="3" fill="#0EA5E9"/>
+                  <path d="M55 68L44 88H66L55 68Z" fill="#F97316"/>
+                  <rect x="176" y="88" width="18" height="68" rx="3" fill="#0EA5E9"/>
+                  <path d="M185 68L174 88H196L185 68Z" fill="#F97316"/>
+                  <path d="M104 156V122C104 113 111 106 120 106C129 106 136 113 136 122V156H104Z" fill="#F0F9FF"/>
+                  <rect x="34" y="156" width="172" height="12" rx="6" fill="#14B8A6"/>
+                  <rect x="74" y="176" width="92" height="18" rx="6" fill="#F97316"/>
+                  <rect x="82" y="180" width="76" height="10" rx="3" fill="#FFEDD5" fill-opacity="0.5"/>
+                </svg>
+                <div class="text-center mt-2">
+                  <div class="font-mali font-bold text-[#0284C7]">الصَّلَاةُ (อัศ-เศาะลาฮฺ)</div>
+                  <div class="text-xs text-slate-500">เริ่มต้นด้วยตักบีเราะตุลอิหฺรอม • สิ้นสุดด้วยการให้สลาม</div>
+                </div>
+              </div>
+
+              <!-- Key Takeaway Box -->
+              <div class="w-full p-4 rounded-2xl bg-amber-50 border-l-4 border-[#F97316]">
+                <div class="font-mali font-bold text-sm text-[#F97316] mb-1">
+                  <i class="fa-solid fa-lightbulb mr-1"></i>ใจความสำคัญ (Key Takeaway)
+                </div>
+                <p class="text-sm text-slate-700">
+                  การละหมาดเป็นหลักการอิสลามที่สำคัญที่สุด ช่วยชำระร่างกายและจิตใจให้สะอาด ยึดเหนี่ยวใจผู้ศรัทธาไว้กับอัลลอฮฺ และควรฝึกฝนตั้งแต่อายุยังน้อย
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "บทบัญญัติและเวลาละหมาด",
+        title: "บทบัญญัติการละหมาด 5 เวลา และหลักฐานจากอัล-กุรอาน",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                <div class="text-xs font-bold text-[#0284C7]">บทบัญญัติในคืนมิอฺรอจญ์ (บันทึกโดยอะหมัด)</div>
+                <p class="text-slate-700">
+                  อัลลอฮฺทรงบัญญัติการละหมาดเป็นสิ่งจำเป็น (ฟัรฎู) แก่ท่านนบีมุฮัมมัด ﷺ ในคืนที่ท่านเดินทางกลางคืน (มิอฺรอจญ์) เดิมจำนวน <strong>50 เวลา</strong> แล้วทรงลดหย่อนจนเหลือ <strong>5 เวลา</strong> แต่มีผลบุญเท่ากับ <strong>50 เวลา</strong>
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 space-y-2">
+                <div class="text-xs font-bold text-[#14B8A6]">หลักฐานจากอัล-กุรอาน (สูเราะฮฺอัน-นิสาอ์ อายะฮฺที่ 103)</div>
+                <div class="arabic-text text-right text-[#0369A1] font-bold bg-white/80 px-4 py-2 rounded-xl border border-teal-100">
+                  إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا
+                </div>
+                <p class="text-slate-700 text-sm">
+                  ความว่า <em>“แท้จริง การละหมาดเป็นหน้าที่ของบรรดาผู้ศรัทธา โดยเป็นบทบัญญัติที่ถูกระบุเวลาไว้”</em>
+                </p>
+              </div>
+
+              <!-- Click-to-Reveal 5 Prayer Times -->
+              <div class="reveal-card rounded-2xl border-2 border-orange-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 font-mali font-bold text-[#1E293B]">
+                    <span class="w-8 h-8 rounded-xl bg-orange-100 text-[#F97316] flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+                    <span>คลิกดูการละหมาดฟัรฎูทั้ง 5 เวลาในหนึ่งวันกับหนึ่งคืน</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body border-t border-orange-100 pt-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-center">
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+                      <div class="font-mali font-bold text-[#0284C7]">1. ศุบหิ</div>
+                      <div class="text-xs text-slate-600">2 ร็อกอะฮฺ</div>
+                      <div class="text-[11px] text-slate-500">เช้ามืด</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+                      <div class="font-mali font-bold text-amber-600">2. ซุฮฺริ</div>
+                      <div class="text-xs text-slate-600">4 ร็อกอะฮฺ</div>
+                      <div class="text-[11px] text-slate-500">บ่าย</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-100">
+                      <div class="font-mali font-bold text-[#F97316]">3. อัศริ</div>
+                      <div class="text-xs text-slate-600">4 ร็อกอะฮฺ</div>
+                      <div class="text-[11px] text-slate-500">เย็น</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100">
+                      <div class="font-mali font-bold text-rose-600">4. มัฆริบ</div>
+                      <div class="text-xs text-slate-600">3 ร็อกอะฮฺ</div>
+                      <div class="text-[11px] text-slate-500">พลบค่ำ</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-100">
+                      <div class="font-mali font-bold text-indigo-600">5. อิชาอ์</div>
+                      <div class="text-xs text-slate-600">4 ร็อกอะฮฺ</div>
+                      <div class="text-[11px] text-slate-500">กลางคืน</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right SVG Clock & Takeaway -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="rounded-3xl bg-gradient-to-br from-sky-50 to-orange-50 border border-sky-200 p-5 flex flex-col items-center">
+                <svg class="w-48 h-48" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="แผนภาพเวลาละหมาด 5 เวลา">
+                  <circle cx="110" cy="110" r="88" fill="#FFFFFF" stroke="#0284C7" stroke-width="6"/>
+                  <circle cx="110" cy="110" r="72" fill="#F0F9FF" stroke="#14B8A6" stroke-width="2" stroke-dasharray="6 6"/>
+                  <!-- 5 Time Dots -->
+                  <circle cx="110" cy="36" r="10" fill="#0284C7"/>
+                  <circle cx="180" cy="87" r="10" fill="#F59E0B"/>
+                  <circle cx="153" cy="168" r="10" fill="#F97316"/>
+                  <circle cx="67" cy="168" r="10" fill="#E11D48"/>
+                  <circle cx="40" cy="87" r="10" fill="#4F46E5"/>
+                  <!-- Center Text -->
+                  <text x="110" y="106" text-anchor="middle" fill="#0284C7" font-size="30" font-weight="bold" font-family="Mali, sans-serif">5 เวลา</text>
+                  <text x="110" y="130" text-anchor="middle" fill="#14B8A6" font-size="13" font-weight="bold" font-family="Sarabun, sans-serif">ผลบุญ = 50 เวลา</text>
+                </svg>
+                <div class="text-xs text-slate-600 text-center mt-2">
+                  หะดีษบันทึกโดยอัล-บุคอรีและมุสลิม: การละหมาดที่ถูกบังคับคือ <strong>5 เวลา</strong> ส่วนที่เพิ่มเติมคือละหมาดสุนนะฮฺ (อัต-ตะเฏาวุอฺ)
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50 border-l-4 border-[#F97316]">
+                <div class="font-mali font-bold text-sm text-[#F97316] mb-1">
+                  <i class="fa-solid fa-lightbulb mr-1"></i>ใจความสำคัญ (Key Takeaway)
+                </div>
+                <p class="text-sm text-slate-700">
+                  การละหมาดฟัรฎูมีเวลาที่กำหนดแน่นอนวันละ 5 เวลา แม้ลดหย่อนจาก 50 เวลาเหลือ 5 เวลา แต่ความเมตตาของอัลลอฮฺทรงประทานผลบุญเท่ากับ 50 เวลา
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "หลักการละหมาด (วาญิบ 13 ประการ)",
+        title: "วาญิบในการละหมาด 13 ประการ (ข้อบังคับที่ขาดไม่ได้)",
+        render: () => `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-[#0284C7]">นิยามของวาญิบในการละหมาด</div>
+                <p class="text-slate-700">
+                  <strong>วาญิบในการละหมาด</strong> หมายถึง ข้อบังคับที่จำเป็นต้องปฏิบัติ <strong>ถ้าขาดข้อหนึ่งข้อใด การละหมาดนั้นใช้ไม่ได้</strong> มีทั้งหมด <strong>13 ประการ</strong> (ต้องทำด้วยความสงบนิ่งและเรียงตามลำดับ)
+                </p>
+              </div>
+              <div class="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0284C7] text-white font-mali font-bold text-2xl shadow-md">
+                13
+              </div>
+            </div>
+
+            <p class="text-xs font-bold text-[#F97316]"><i class="fa-solid fa-hand-pointer mr-1"></i>คลิกเปิดแต่ละช่วงอิริยาบถเพื่อทบทวนครบทั้ง 13 ประการ</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Group 1: 1-4 -->
+              <div class="reveal-card is-open rounded-2xl border-2 border-sky-200 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mali font-bold text-[#0284C7]">ช่วงที่ 1: เริ่มต้นและยืน (ข้อ 1–4)</div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body border-t border-sky-100 pt-3">
+                  <ol class="space-y-2 text-sm text-slate-700">
+                    <li><strong>1. นียะฮฺ</strong> — ตั้งเจตนาละหมาดฟัรฎูพร้อมกล่าว "อัลลอฮุอักบัร"</li>
+                    <li><strong>2. ยืนตรง</strong> — เท่าที่สามารถยืนได้ สายตามองที่สุญูด</li>
+                    <li><strong>3. ตักบีเราะตุลอิหฺรอม</strong> — กล่าวคำว่า <em>"อัลลอฮุอักบัร (اللَّهُ أَكْبَرُ)"</em></li>
+                    <li><strong>4. อ่านสูเราะฮฺอัล-ฟาติหะฮฺ</strong> — ขณะยืนตรงในทุก ๆ ร็อกอะฮฺ</li>
+                  </ol>
+                </div>
+              </div>
+
+              <!-- Group 2: 5-8 -->
+              <div class="reveal-card is-open rounded-2xl border-2 border-teal-200 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mali font-bold text-[#14B8A6]">ช่วงที่ 2: รุกูอ์และสุญูด (ข้อ 5–8)</div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body border-t border-teal-100 pt-3">
+                  <ol class="space-y-2 text-sm text-slate-700">
+                    <li><strong>5. รุกูอ์</strong> — ก้มตัว มือเท้าหัวเข่าทั้งสอง ศีรษะเสมอกับหลัง และหยุดนิ่งครู่หนึ่ง</li>
+                    <li><strong>6. อิอฺติดาล</strong> — เงยศีรษะจากรุกูอ์ขึ้นมายืนตรง และหยุดนิ่งครู่หนึ่ง</li>
+                    <li><strong>7. สุญูด 2 ครั้ง</strong> — ทุก ๆ ร็อกอะฮฺ และหยุดนิ่งครู่หนึ่ง</li>
+                    <li><strong>8. นั่งระหว่าง 2 สุญูด</strong> — และหยุดนิ่งครู่หนึ่ง</li>
+                  </ol>
+                </div>
+              </div>
+
+              <!-- Group 3: 9-13 -->
+              <div class="reveal-card is-open rounded-2xl border-2 border-orange-200 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mali font-bold text-[#F97316]">ช่วงที่ 3: สิ้นสุดและลำดับ (ข้อ 9–13)</div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body border-t border-orange-100 pt-3">
+                  <ol class="space-y-2 text-sm text-slate-700">
+                    <li><strong>9. นั่งตะชะฮฺฮุดครั้งสุดท้าย</strong></li>
+                    <li><strong>10. อ่านตะชะฮฺฮุดครั้งสุดท้าย</strong></li>
+                    <li><strong>11. กล่าวเศาะละวาตนบี</strong> ในตะชะฮฺฮุดครั้งสุดท้าย</li>
+                    <li><strong>12. กล่าวสลามครั้งที่ 1</strong></li>
+                    <li><strong>13. เรียงตามลำดับ</strong> ตั้งแต่ข้อ 1 ถึงข้อ 12</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- Key Takeaway -->
+            <div class="p-4 rounded-2xl bg-amber-50 border-l-4 border-[#F97316]">
+              <div class="font-mali font-bold text-sm text-[#F97316] mb-1">
+                <i class="fa-solid fa-lightbulb mr-1"></i>ใจความสำคัญ (Key Takeaway)
+              </div>
+              <p class="text-sm text-slate-700">
+                หลักจำง่าย: <strong>วาญิบ 13 ประการ</strong> ต้องครบทุกข้อ ต้องมีความสงบนิ่ง (ฏุมะอ์นีนะฮฺ) ในท่ารุกูอ์ อิอฺติดาล สุญูด นั่งระหว่างสุญูด และต้องเรียงตามลำดับข้อ 1–12
+              </p>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "สุนนะฮฺในการละหมาด 2 ประเภท",
+        title: "สุนนะฮฺอับอาฎ (10 ประการ) vs สุนนะฮฺฮัยอะฮฺ (15 ประการ)",
+        render: () => `
+          <div class="space-y-4">
+            <!-- Comparison Header Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200">
+                <div class="flex items-center justify-between mb-1.5">
+                  <h3 class="font-bold text-[#0284C7]">1. สุนนะฮฺอับอาฎ (سُنَّةُ أَبْعَاضٍ)</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#0284C7] text-white text-xs font-bold">10 ประการ</span>
+                </div>
+                <p class="text-sm text-slate-700">
+                  สุนนะฮฺสำคัญที่ผู้ปฏิบัติได้ผลบุญ <strong>ถ้าละเว้นไม่เสียละหมาด แต่บกพร่อง ให้สุญูดุสสะฮฺวิทดแทนก่อนให้สลาม</strong>
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-teal-50 border-2 border-teal-200">
+                <div class="flex items-center justify-between mb-1.5">
+                  <h3 class="font-bold text-[#14B8A6]">2. สุนนะฮฺฮัยอะฮฺ (سُنَّةُ هَيْئَةٍ)</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#14B8A6] text-white text-xs font-bold">15 ประการ</span>
+                </div>
+                <p class="text-sm text-slate-700">
+                  สุนนะฮฺที่ส่งเสริมให้ปฏิบัติ ผู้ปฏิบัติได้ผลบุญ <strong>ถ้าละเว้นไม่เสียละหมาด และไม่ต้องสุญูดุสสะฮฺวิทดแทน</strong>
+                </p>
+              </div>
+            </div>
+
+            <p class="text-xs font-bold text-[#F97316]"><i class="fa-solid fa-hand-pointer mr-1"></i>คลิกเปิดการ์ดด้านล่างเพื่อดูรายการครบทุกข้อ</p>
+
+            <!-- Reveal 1: Sunnah Ab'ad 10 -->
+            <div class="reveal-card rounded-2xl border-2 border-sky-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-mali font-bold text-[#0284C7]">
+                  <i class="fa-solid fa-list-ol mr-1.5"></i>สุนนะฮฺอับอาฎ 10 ประการ (คลิกเปิด)
+                </div>
+                <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+              </div>
+              <div class="reveal-body border-t border-sky-100 pt-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-700">
+                  <div>1. การนั่งตะชะฮฺฮุดครั้งแรก</div>
+                  <div>6. การอ่านเศาะละวาตนบีในดุอาอ์กุนูต</div>
+                  <div>2. การอ่านตะชะฮฺฮุดครั้งแรก</div>
+                  <div>7. การอ่านเศาะละวาตแก่วงศ์วานนบีในดุอาอ์กุนูต</div>
+                  <div>3. การอ่านเศาะละวาตนบีในตะชะฮฺฮุดครั้งแรก</div>
+                  <div>8. การอ่านสลามให้แก่นบีในดุอาอ์กุนูต</div>
+                  <div>4. การยืนอ่านดุอาอ์กุนูต</div>
+                  <div>9. การอ่านสลามแก่วงศ์วานนบีในดุอาอ์กุนูต</div>
+                  <div>5. การอ่านดุอาอ์กุนูต</div>
+                  <div>10. การอ่านเศาะละวาตให้แก่วงศ์วานนบีในตะชะฮฺฮุดครั้งสุดท้าย</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reveal 2: Sunnah Hai'ah 15 -->
+            <div class="reveal-card rounded-2xl border-2 border-teal-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-mali font-bold text-[#14B8A6]">
+                  <i class="fa-solid fa-list-check mr-1.5"></i>สุนนะฮฺฮัยอะฮฺ 15 ประการ (คลิกเปิด)
+                </div>
+                <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+              </div>
+              <div class="reveal-body border-t border-teal-100 pt-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-700">
+                  <div>1. ยกมือจรดติ่งหูหันฝ่ามือสู่กิบละฮฺ 4 จังหวะ (ตักบีรเริ่ม, รุกูอ์, เงยรุกูอ์, ลุกจากตะชะฮฺฮุดแรก)</div>
+                  <div>9. ตักบีรุลอินติกอลาต (กล่าวอัลลอฮุอักบัรขณะเปลี่ยนอิริยาบถ)</div>
+                  <div>2. กอดอกเหนือสะดือ ฝ่ามือขวาทับข้อมือซ้าย</div>
+                  <div>10. กล่าว <em>สะมิอัลลอฮุลิมันหะมิดะฮฺ</em> และ <em>ร็อบบะนาละกัลหัมดุ</em></div>
+                  <div>3. อ่านดุอาอ์อิฟติตะหฺหลังตักบีเราะตุลอิหฺรอม</div>
+                  <div>11. ตัสบีหฺ 3 ครั้งในรุกูอ์ (<em>สุบหานะร็อบบิยัลอะซีม...</em>) และสุญูด (<em>สุบหานะร็อบบิยัลอะอ์ลา...</em>)</div>
+                  <div>4. อ่านอะอูซุบิลลาฮฺก่อนบิสมิลลาฮฺทุกร็อกอะฮฺ</div>
+                  <div>12. วางฝ่ามือทั้งสองบนขาอ่อน ปลายนิ้วเสมอเข่าขณะนั่ง</div>
+                  <div>5. อ่านฟาติหะฮฺและสูเราะฮฺเสียงดังในเวลาที่ให้อ่านดัง</div>
+                  <div>13. นั่งอิฟติรอชในการนั่งทุกครั้ง (ยกเว้นตะชะฮฺฮุดสุดท้าย)</div>
+                  <div>6. อ่านฟาติหะฮฺและสูเราะฮฺเสียงเบาในเวลาที่ให้อ่านเบา</div>
+                  <div>14. นั่งตะวัรรุกขณะอ่านตะชะฮฺฮุดครั้งสุดท้าย</div>
+                  <div>7. กล่าว "อามีน" เมื่ออ่านฟาติหะฮฺจบ</div>
+                  <div>15. กล่าวสลามครั้งที่ 2</div>
+                  <div>8. อ่านสูเราะฮฺหลังฟาติหะฮฺทุก 2 ร็อกอะฮฺแรก</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50 border-l-4 border-[#F97316]">
+              <div class="font-mali font-bold text-sm text-[#F97316] mb-1">
+                <i class="fa-solid fa-lightbulb mr-1"></i>ใจความสำคัญ (Key Takeaway)
+              </div>
+              <p class="text-sm text-slate-700">
+                แยกให้ชัด: <strong>อับอาฎ (10 ข้อ)</strong> ลืมแล้วต้อง <em>สุญูดุสสะฮฺวิ</em> • <strong>ฮัยอะฮฺ (15 ข้อ)</strong> ลืมแล้ว<em>ไม่ต้องสุญูดุสสะฮฺวิ</em> ทั้งสองแบบช่วยเพิ่มความสมบูรณ์และผลบุญของการละหมาด
+              </p>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "ข้อควรระวังในการละหมาด",
+        title: "สิ่งที่ทำให้เสียละหมาด 11 ประการ",
+        render: () => `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <p class="text-sm text-slate-700">
+                เมื่อเกิดเหตุการณ์ข้อใดข้อหนึ่งใน <strong>11 ประการ</strong> ต่อไปนี้ขณะละหมาด จะทำให้การละหมาดนั้นเป็นโมฆะ (เสียละหมาด) ต้องแก้ไขให้ถูกต้องแล้วละหมาดใหม่
+              </p>
+            </div>
+
+            <!-- Interactive 11 Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${[
+                ["1", "กล่าววาจาหรือเปล่งเสียงโดยตั้งใจ", "พูดคุยคำพูดนอกเหนือจากบทอ่านละหมาดด้วยเจตนา"],
+                ["2", "เคลื่อนไหวมาก ๆ ติดต่อกัน", "ขยับร่างกายหรืออวัยวะหลักต่อเนื่องหลายครั้งโดยไม่จำเป็น"],
+                ["3", "มีหะดัษเล็กหรือหะดัษใหญ่เกิดขึ้น", "เช่น ผายลม หรือสิ่งที่ทำให้เสียน้ำละหมาดขณะกำลังละหมาด"],
+                ["4", "มีนะญิสปรากฏ", "สิ่งสกปรกมาติดร่างกาย เครื่องแต่งกาย หรือสถานที่ละหมาด"],
+                ["5", "เปิดเผยเอาเราะฮฺโดยเจตนา", "เปิดเผยอวัยวะที่ศาสนาบังคับให้ปกปิดในขณะละหมาด"],
+                ["6", "เปลี่ยนการนียะฮฺเป็นอื่น", "เช่น นึกตั้งใจเลิกละหมาดกลางคัน"],
+                ["7", "ผินหน้าอกออกจากทิศกิบละฮฺ", "หันลำตัวหรือหน้าอกเบี่ยงออกจากทิศกิบละฮฺ"],
+                ["8", "การกินในขณะที่ละหมาด", "กลืนอาหารหรือเคี้ยวอาหารขณะละหมาด"],
+                ["9", "การดื่มในขณะที่ละหมาด", "ดื่มน้ำหรือเครื่องดื่มในระหว่างละหมาด"],
+                ["10", "การหัวเราะ", "หัวเราะจนมีเสียงออกมาในขณะละหมาด"],
+                ["11", "ตกมุรตัด", "สิ้นสภาพจากการนับถือศาสนาอิสลาม"]
+              ].map(([num, title, desc]) => `
+                <div class="reveal-card rounded-2xl border border-rose-100 bg-white p-3.5 cursor-pointer" onclick="toggleReveal(this)">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 font-mali font-bold text-xs flex items-center justify-center shrink-0">${num}</span>
+                      <span class="font-bold text-sm text-[#1E293B]">${title}</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 reveal-chevron shrink-0"></i>
+                  </div>
+                  <div class="reveal-body text-xs text-slate-600 border-t border-rose-50 pt-2">
+                    ${desc}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50 border-l-4 border-[#F97316]">
+              <div class="font-mali font-bold text-sm text-[#F97316] mb-1">
+                <i class="fa-solid fa-lightbulb mr-1"></i>ใจความสำคัญ (Key Takeaway)
+              </div>
+              <p class="text-sm text-slate-700">
+                ก่อนเริ่มละหมาดควรตรวจความสะอาดของร่างกาย เสื้อผ้า สถานที่ ทิศกิบละฮฺ การปกปิดเอาเราะฮฺ และตั้งสมาธิ (คุชัวอ์) เพื่อป้องกันไม่ให้เสียละหมาด
+              </p>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "การละหมาดเป็นหมู่คณะ",
+        title: "การละหมาดญะมาอะฮฺ: หน้าที่ของอิมามและมะอ์มูม",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-3.5">
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                <p class="text-slate-700">
+                  <strong>การละหมาดญะมาอะฮฺ</strong> คือ การละหมาดที่มีบุคคลตั้งแต่ <strong>2 คนขึ้นไป</strong> ร่วมละหมาดพร้อมกันเวลาเดียวกัน ผู้นำเรียกว่า <strong>อิมาม (إِمَامٌ)</strong> ผู้ตามเรียกว่า <strong>มะอ์มูม (مَأْمُوْمٌ)</strong> มีผลบุญดีเลิศกว่าการละหมาดคนเดียวถึง <strong class="text-[#F97316]">27 เท่า</strong> (บันทึกโดยอัล-บุคอรีและมุสลิม)
+                </p>
+              </div>
+
+              <!-- Click-to-Reveal 3 Roles -->
+              <div class="reveal-card rounded-2xl border-2 border-sky-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mali font-bold text-[#0284C7]">1. การปฏิบัติของอิมาม (3 ข้อ)</div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body text-sm text-slate-700 border-t border-sky-100 pt-3">
+                  <ol class="list-decimal pl-5 space-y-1">
+                    <li>ควรตรวจดูแถวของมะอ์มูมให้เรียบร้อยก่อนละหมาด</li>
+                    <li>ควรตักบีรให้ดังเพื่อให้มะอ์มูมได้ยินทุกคน</li>
+                    <li>ต้องอ่านอัล-กุรอานได้อย่างชัดเจน ถูกต้อง และนำละหมาดได้ถูกต้องครบถ้วน</li>
+                  </ol>
+                </div>
+              </div>
+
+              <div class="reveal-card rounded-2xl border-2 border-teal-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mali font-bold text-[#14B8A6]">2. การปฏิบัติของมะอ์มูม (6 ข้อ)</div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body text-sm text-slate-700 border-t border-teal-100 pt-3">
+                  <ol class="list-decimal pl-5 space-y-1">
+                    <li>ต้องกล่าวตักบีร<strong>หลังอิมาม</strong> ห้ามกล่าวก่อนหรือพร้อมกัน</li>
+                    <li>ปฏิบัติตามอิมามทุกอิริยาบถ ห้ามกระทำล้ำหน้าอิมาม</li>
+                    <li>มะอ์มูมชายจะละหมาดแถวหลังมะอ์มูมหญิงไม่ได้</li>
+                    <li>ต้องรู้การเคลื่อนไหวของอิมามทุกอิริยาบถ</li>
+                    <li>เมื่อละหมาดเสร็จ ไม่ควรลุกขึ้นก่อนที่อิมามจะเปลี่ยนอิริยาบถ</li>
+                    <li>หลังเสร็จญะมาอะฮฺ หากต้องการละหมาดสุนนะฮฺ ให้เปลี่ยนที่ยืนใหม่</li>
+                  </ol>
+                </div>
+              </div>
+
+              <div class="reveal-card rounded-2xl border-2 border-orange-100 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mali font-bold text-[#F97316]">3. ข้อกำหนดเพิ่มเติมสำหรับอิมามหญิง (4 ข้อ)</div>
+                  <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+                </div>
+                <div class="reveal-body text-sm text-slate-700 border-t border-orange-100 pt-3">
+                  <p class="mb-1.5">ผู้หญิงสามารถละหมาดญะมาอะฮฺในกลุ่มผู้หญิงด้วยกันได้ โดยมีข้อกำหนดเพิ่มเติมดังนี้:</p>
+                  <ol class="list-decimal pl-5 space-y-1">
+                    <li>ห้ามอิมามหญิงยืนล้ำไปข้างหน้าแถว แต่ให้ยืน<strong>แถวเดียวกับมะอ์มูมหญิง</strong></li>
+                    <li>การอ่านในละหมาดให้อ่าน<strong>เสียงเบาทุกคน</strong></li>
+                    <li>ควรเป็นการละหมาดที่บ้าน</li>
+                    <li>ห้ามผู้หญิงเป็นอิมามให้ผู้ชายโดยเด็ดขาด</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Inline SVG Row Formation Diagram -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="rounded-3xl bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200 p-5">
+                <div class="font-mali font-bold text-sm text-center text-[#0284C7] mb-3">แผนผังการจัดแถวละหมาดญะมาอะฮฺ</div>
+                <svg class="w-full h-56" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="แผนผังการจัดแถวละหมาดญะมาอะฮฺ">
+                  <!-- Qiblah Arrow -->
+                  <rect x="85" y="6" width="110" height="22" rx="11" fill="#0284C7"/>
+                  <text x="140" y="21" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="Mali, sans-serif">▲ ทิศกิบละฮฺ</text>
+
+                  <!-- Imam -->
+                  <circle cx="140" cy="56" r="14" fill="#F97316"/>
+                  <text x="140" y="60" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold" font-family="Sarabun, sans-serif">อิมาม</text>
+
+                  <!-- Male Ma'mum Row -->
+                  <rect x="34" y="88" width="212" height="40" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+                  <circle cx="75" cy="108" r="11" fill="#0284C7"/>
+                  <circle cx="118" cy="108" r="11" fill="#0284C7"/>
+                  <circle cx="162" cy="108" r="11" fill="#0284C7"/>
+                  <circle cx="205" cy="108" r="11" fill="#0284C7"/>
+                  <text x="140" y="142" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="bold" font-family="Sarabun, sans-serif">แถวมะอ์มูมชาย (ตั้งแต่ 2 คนขึ้นไป)</text>
+
+                  <!-- Female Ma'mum Row -->
+                  <rect x="34" y="152" width="212" height="38" rx="12" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5"/>
+                  <circle cx="75" cy="171" r="11" fill="#14B8A6"/>
+                  <circle cx="118" cy="171" r="11" fill="#14B8A6"/>
+                  <circle cx="162" cy="171" r="11" fill="#14B8A6"/>
+                  <circle cx="205" cy="171" r="11" fill="#14B8A6"/>
+                  <text x="140" y="204" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="bold" font-family="Sarabun, sans-serif">แถวมะอ์มูมหญิง (อยู่ถัดจากแถวมะอ์มูมชาย)</text>
+                </svg>
+                <p class="text-xs text-slate-600 text-center mt-2">
+                  *กรณีมะอ์มูมชาย <strong>1 คน</strong>: ยืนชิดด้านขวามือของอิมาม เยื้องไปด้านหลังเล็กน้อย • กรณีมะอ์มูมหญิง <strong>1 คน</strong>: ยืนด้านหลังอิมาม
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50 border-l-4 border-[#F97316]">
+                <div class="font-mali font-bold text-sm text-[#F97316] mb-1">
+                  <i class="fa-solid fa-lightbulb mr-1"></i>ใจความสำคัญ (Key Takeaway)
+                </div>
+                <p class="text-sm text-slate-700">
+                  ละหมาดญะมาอะฮฺทำได้ทั้งที่มัสญิด บ้าน หรือสถานที่อื่น แต่<strong>ที่ดีที่สุดควรละหมาดที่มัสญิด</strong> และมะอ์มูมต้องตามอิมามทุกอิริยาบถ ห้ามล้ำหน้า
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "คุณค่า ดุอาอ์ และสรุปจำง่าย",
+        title: "คุณค่าของญะมาอะฮฺ การดุอาอ์หลังละหมาด & จำง่ายใน 1 นาที",
+        render: () => `
+          <div class="space-y-5">
+            <!-- 4 Values of Jama'ah -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                <div class="font-mali font-bold text-[#0284C7] mb-1">1. สร้างความสามัคคี</div>
+                <p class="text-xs sm:text-sm text-slate-600">รวมมุสลิมทุกหมู่เหล่าปฏิบัติศาสนกิจร่วมกัน โดยไม่แบ่งแยกเชื้อชาติ ภาษา หรือฐานะ</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200">
+                <div class="font-mali font-bold text-[#14B8A6] mb-1">2. เอกลักษณ์ประชาชาติ</div>
+                <p class="text-xs sm:text-sm text-slate-600">แสดงความโดดเด่นของการปฏิบัติศาสนกิจเป็นหมู่คณะ เป็นสัญลักษณ์อันดีงามของอิสลาม</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200">
+                <div class="font-mali font-bold text-[#F97316] mb-1">3. พบปะพัฒนาชุมชน</div>
+                <p class="text-xs sm:text-sm text-slate-600">เปิดโอกาสให้คนในชุมชนและต่างถิ่นได้พบปะพูดคุยเรื่องที่เป็นประโยชน์ต่อสังคม</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                <div class="font-mali font-bold text-indigo-600 mb-1">4. สร้างระเบียบวินัย</div>
+                <p class="text-xs sm:text-sm text-slate-600">ฝึกความรับผิดชอบบทบาทผู้นำและผู้ตาม ให้เกียรติและทำตามผู้นำในสิ่งที่ถูกต้อง</p>
+              </div>
+            </div>
+
+            <!-- Dua after prayer (Click-to-Reveal) -->
+            <div class="reveal-card rounded-2xl border-2 border-teal-200 bg-white p-4 cursor-pointer" onclick="toggleReveal(this)">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 font-mali font-bold text-[#14B8A6]">
+                  <span class="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center"><i class="fa-solid fa-hands-praying"></i></span>
+                  <span>การขอดุอาอ์หลังละหมาด (คลิกเพื่อเปิดดูบทดุอาอ์สำคัญ)</span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-slate-400 reveal-chevron"></i>
+              </div>
+              <div class="reveal-body border-t border-teal-100 pt-3 space-y-3">
+                <p class="text-sm text-slate-700">
+                  หลังจากละหมาดเสร็จสิ้นแล้ว ผู้ละหมาดควรขอดุอาอ์หลังละหมาดทุกครั้ง เพื่อสรรเสริญอัลลอฮฺ ขอพรให้ทรงรับการละหมาด ขออภัยโทษให้ตนเอง บิดามารดา และพี่น้องมุสลิมทุกคน รวมถึงขอความดีงามทั้งในโลกนี้และโลกหน้า
+                </p>
+                <div class="arabic-text text-right bg-sky-50/80 p-4 rounded-2xl border border-sky-100 text-[#0369A1]">
+                  اللَّهُمَّ تَقَبَّلْ مِنَّا صَلَاتَنَا تَامَّةً وَاغْفِرْ لَنَا ذُنُوبَنَا عَامَّةً ۝ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
+                </div>
+              </div>
+            </div>
+
+            <!-- 1-Minute Summary Box -->
+            <div class="rounded-3xl bg-gradient-to-r from-[#0284C7] via-[#0D9488] to-[#14B8A6] p-5 sm:p-6 text-white shadow-lg">
+              <div class="flex items-center gap-2.5 mb-3">
+                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 font-mali font-bold text-xs">
+                  ⚡ จำง่ายใน 1 นาที
+                </span>
+                <h3 class="font-bold text-lg">สูตรจำรหัสตัวเลข บทที่ 2: การละหมาดวิถีชีวิตมุสลิม</h3>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <div class="font-mali text-xl font-bold text-amber-200">5 = 50</div>
+                  <div class="text-xs text-sky-50">5 เวลา ผลบุญเท่า 50</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <div class="font-mali text-xl font-bold text-amber-200">13</div>
+                  <div class="text-xs text-sky-50">วาญิบขาดไม่ได้</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <div class="font-mali text-xl font-bold text-amber-200">10</div>
+                  <div class="text-xs text-sky-50">อับอาฎ (ลืม=สุญูดสะฮฺวิ)</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <div class="font-mali text-xl font-bold text-amber-200">15</div>
+                  <div class="text-xs text-sky-50">ฮัยอะฮฺ (ไม่ต้องสะฮฺวิ)</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <div class="font-mali text-xl font-bold text-amber-200">11</div>
+                  <div class="text-xs text-sky-50">สิ่งที่ทำให้เสียละหมาด</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <div class="font-mali text-xl font-bold text-amber-200">27 เท่า</div>
+                  <div class="text-xs text-sky-50">ผลบุญญะมาอะฮฺ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        category: "เช็กความเข้าใจ & บันทึกจบการเรียน",
+        title: "กิจกรรมเช็กความเข้าใจ 3 ข้อท้ายบทเรียน",
+        render: () => {
+          const data = loadSeriesData();
+          const isCompleted = Boolean(data.completed.knowledge);
+          const answeredCount = Object.keys(quizAnswers).length;
+          const correctCount = CHECK_QUIZ.filter(q => quizAnswers[q.id] === q.correct).length;
+
+          return `
+            <div class="space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                <div>
+                  <div class="font-mali font-bold text-[#0284C7]">ลองตอบคำถามสั้น ๆ 3 ข้อ เพื่อตรวจสอบความเข้าใจ</div>
+                  <p class="text-xs sm:text-sm text-slate-600">คลิกเลือกคำตอบที่ถูกต้องที่สุด ระบบจะตรวจและอธิบายให้ทันที</p>
+                </div>
+                <div class="px-4 py-2 rounded-xl bg-white border border-sky-200 font-mali font-bold text-sm text-[#0284C7]">
+                  คะแนนเช็กความเข้าใจ: <span class="text-[#F97316]">${correctCount} / ${CHECK_QUIZ.length}</span>
+                </div>
+              </div>
+
+              <!-- 3 Quiz Cards -->
+              <div class="space-y-4">
+                ${CHECK_QUIZ.map((q) => {
+                  const chosen = quizAnswers[q.id];
+                  const hasAnswered = chosen !== undefined;
+                  return `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-white border-2 ${hasAnswered ? (chosen === q.correct ? 'border-teal-300' : 'border-orange-300') : 'border-sky-100'} shadow-sm space-y-3">
+                      <div class="font-bold text-[#1E293B]">${escapeHtml(q.question)}</div>
+                      <div class="grid grid-cols-1 gap-2">
+                        ${q.options.map((opt, oIdx) => {
+                          let cls = "bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-700";
+                          let icon = '<i class="fa-regular fa-circle text-slate-400"></i>';
+                          if (hasAnswered) {
+                            if (oIdx === q.correct) {
+                              cls = "bg-teal-50 border-teal-400 text-teal-900 font-semibold";
+                              icon = '<i class="fa-solid fa-circle-check text-[#14B8A6]"></i>';
+                            } else if (oIdx === chosen) {
+                              cls = "bg-rose-50 border-rose-300 text-rose-800";
+                              icon = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+                            } else {
+                              cls = "bg-slate-50/60 border-slate-100 text-slate-400";
+                            }
+                          }
+                          return `
+                            <button
+                              type="button"
+                              onclick="answerCheckQuiz('${q.id}', ${oIdx})"
+                              class="w-full text-left px-4 py-2.5 rounded-xl border-2 text-sm flex items-center gap-3 transition-all cursor-pointer ${cls}"
+                            >
+                              <span class="shrink-0">${icon}</span>
+                              <span>${escapeHtml(opt)}</span>
+                            </button>
+                          `;
+                        }).join("")}
+                      </div>
+                      ${hasAnswered ? `
+                        <div class="p-3 rounded-xl text-xs sm:text-sm ${chosen === q.correct ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-orange-50 text-orange-900 border border-orange-200'}">
+                          <strong>${chosen === q.correct ? '✅ ถูกต้อง! ' : '💡 เฉลย: '}</strong>${escapeHtml(q.explanation)}
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <!-- Finish Lesson Action Box -->
+              <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-sky-50 via-white to-teal-50 border-2 border-teal-200 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1 text-center md:text-left">
+                  <div class="font-mali font-bold text-lg text-[#1E293B]">
+                    ${isCompleted ? "🎉 บันทึกการเรียนจบบทเรียนนี้เรียบร้อยแล้ว!" : "พร้อมบันทึกความคืบหน้าหรือยัง?"}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    ${isCompleted
+                      ? "ระบบได้อัปเดตสถานะ 'เรียนแล้ว ✅' ไปยังหน้าหลักบทเรียนแล้ว สามารถไปทำแบบฝึกหัดต่อได้เลย"
+                      : (answeredCount < CHECK_QUIZ.length
+                          ? "แนะนำให้ลองตอบคำถามเช็กความเข้าใจให้ครบทั้ง 3 ข้อ แล้วกดปุ่มยืนยันด้านขวา"
+                          : "ยอดเยี่ยม! ตอบครบทั้ง 3 ข้อแล้ว กดปุ่มด้านขวาเพื่อบันทึกสถานะเรียนจบ")}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onclick="markKnowledgeComplete()"
+                    class="btn-3d-accent text-white px-6 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                  >
+                    <span>${isCompleted ? "บันทึกซ้ำ: เรียนจบบทเรียนนี้แล้ว ✅" : "เรียนจบบทเรียนนี้แล้ว ✅"}</span>
+                  </button>
+
+                  ${isCompleted ? `
+                    <button
+                      type="button"
+                      onclick="navigateTo(NAV_LINKS.worksheet)"
+                      class="btn-3d-secondary text-white px-5 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>ไปเว็บ 2: แบบฝึกหัด & พิมพ์ A4</span>
+                      <span>➡️</span>
+                    </button>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+    ];
+
+    // Add Slide 7 split? Wait — let's check slide count!
+    // Currently SLIDES has 7 items (index 0..6):
+    // 1: ความหมาย ประโยชน์ และคุณค่า
+    // 2: บทบัญญัติและเวลาละหมาด 5 เวลา
+    // 3: วาญิบ 13 ประการ
+    // 4: สุนนะฮฺอับอาฎ 10 & ฮัยอะฮฺ 15
+    // 5: สิ่งที่ทำให้เสียละหมาด 11 ประการ
+    // 6: การละหมาดญะมาอะฮฺ (อิมาม & มะอ์มูม)
+    // 7: คุณค่าญะมาอะฮฺ ดุอาอ์ & จำง่ายใน 1 นาที
+    // 8: เช็กความเข้าใจ 3 ข้อ & บันทึกจบการเรียน
+    // Let's verify length = 8! Wait: count above: 1, 2, 3, 4, 5, 6, 7 -> that's 7 items!
+    // 7 slides is squarely in "6–8 สไลด์สั้นกระชับ" AND covers every single topic cleanly!
+
+    // =========================================================================
+    // 8. SLIDE DECK ENGINE (NAVIGATION, SWIPE, KEYBOARD, READING PROGRESS)
+    // =========================================================================
+    let currentSlide = 0;
+    const visitedSlides = new Set([0]);
+
+    function toggleReveal(cardEl) {
+      cardEl.classList.toggle("is-open");
+      playSound("reveal");
+    }
+
+    function answerCheckQuiz(qId, optionIdx) {
+      quizAnswers[qId] = optionIdx;
+      const q = CHECK_QUIZ.find(item => item.id === qId);
+      if (q && optionIdx === q.correct) {
+        playSound("success");
+      } else {
+        playSound("wrong");
+      }
+      renderSlide();
+    }
+
+    function markKnowledgeComplete() {
+      const data = loadSeriesData();
+      data.completed.knowledge = true;
+      const correctCount = CHECK_QUIZ.filter(q => quizAnswers[q.id] === q.correct).length;
+      if (Object.keys(quizAnswers).length > 0) {
+        data.scores.knowledge = `${correctCount}/${CHECK_QUIZ.length}`;
+      }
+
+      if (saveSeriesData(data)) {
+        // Mark all slides as visited for 100% reading bar
+        for (let i = 0; i < SLIDES.length; i++) visitedSlides.add(i);
+        playSound("success");
+        updateReadingProgress();
+        renderSlide();
+        showToast("บันทึก 'เรียนจบบทเรียนนี้แล้ว ✅' เรียบร้อย!", "success");
+      }
+    }
+
+    function updateReadingProgress() {
+      const total = SLIDES.length;
+      const readCount = visitedSlides.size;
+      const percent = Math.round((readCount / total) * 100);
+
+      document.getElementById("topReadingBar").style.width = `${percent}%`;
+      document.getElementById("bannerReadingBar").style.width = `${percent}%`;
+      document.getElementById("readingPercentText").textContent = `${percent}%`;
+      document.getElementById("readingStatusSub").firstElementChild.textContent = `อ่านแล้ว ${readCount} / ${total} สไลด์`;
+
+      const data = loadSeriesData();
+      const doneBadge = document.getElementById("completedBadgeTop");
+      if (data.completed.knowledge) {
+        doneBadge.classList.remove("hidden");
+      } else {
+        doneBadge.classList.add("hidden");
+      }
+    }
+
+    function renderDots() {
+      const dotsEl = document.getElementById("slideDots");
+      dotsEl.innerHTML = SLIDES.map((s, idx) => {
+        const isCurrent = idx === currentSlide;
+        const isVisited = visitedSlides.has(idx);
+        return `
+          <button
+            type="button"
+            onclick="goToSlide(${idx})"
+            aria-label="ไปสไลด์ที่ ${idx + 1}: ${escapeHtml(s.title)}"
+            title="สไลด์ ${idx + 1}: ${escapeHtml(s.title)}"
+            class="h-3 rounded-full transition-all cursor-pointer ${
+              isCurrent
+                ? "w-9 bg-[#0284C7] shadow-sm"
+                : isVisited
+                  ? "w-3 bg-[#14B8A6] hover:bg-teal-600"
+                  : "w-3 bg-slate-300 hover:bg-sky-300"
+            }"
+          ></button>
+        `;
+      }).join("");
+    }
+
+    function renderSlide() {
+      const slide = SLIDES[currentSlide];
+      visitedSlides.add(currentSlide);
+
+      document.getElementById("slideBadge").textContent = `สไลด์ ${currentSlide + 1} / ${SLIDES.length}`;
+      document.getElementById("slideCategory").textContent = slide.category;
+
+      const viewport = document.getElementById("slideViewport");
+      viewport.innerHTML = `
+        <div class="slide-enter space-y-5">
+          <div class="border-b border-sky-100 pb-3">
+            <h2 class="font-bold text-[#1E293B]">${escapeHtml(slide.title)}</h2>
+          </div>
+          ${slide.render()}
+        </div>
+      `;
+
+      // Update Prev / Next Buttons
+      const prevBtn = document.getElementById("prevSlideBtn");
+      const nextBtn = document.getElementById("nextSlideBtn");
+      const nextLabel = document.getElementById("nextSlideLabel");
+
+      prevBtn.disabled = currentSlide === 0;
+      if (currentSlide === SLIDES.length - 1) {
+        nextLabel.textContent = "ไปเว็บ 2: แบบฝึกหัด";
+      } else {
+        nextLabel.textContent = "สไลด์ถัดไป";
+      }
+
+      renderDots();
+      updateReadingProgress();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= SLIDES.length || index === currentSlide) return;
+      currentSlide = index;
+      playSound("click");
+      renderSlide();
+      document.getElementById("slideDeckArea").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < SLIDES.length - 1) {
+        goToSlide(currentSlide + 1);
+      } else {
+        navigateTo(NAV_LINKS.worksheet);
+      }
+    }
+
+    // Keyboard Arrow Navigation
+    document.addEventListener("keydown", function (e) {
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowRight") {
+        if (currentSlide < SLIDES.length - 1) goToSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft") {
+        if (currentSlide > 0) goToSlide(currentSlide - 1);
+      }
+    });
+
+    // Touch Swipe Navigation
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const deckEl = document.getElementById("slideDeckArea");
+
+    deckEl.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length === 0) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    deckEl.addEventListener("touchend", function (e) {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0 && currentSlide < SLIDES.length - 1) {
+          goToSlide(currentSlide + 1);
+        } else if (dx > 0 && currentSlide > 0) {
+          goToSlide(currentSlide - 1);
+        }
+      }
+    }, { passive: true });
+
+    // Load Student Pill
+    function renderStudentPill() {
+      const data = loadSeriesData();
+      const pillText = document.getElementById("studentPillText");
+      if (data.studentName) {
+        const cls = data.studentClass ? ` (${data.studentClass})` : "";
+        pillText.textContent = `${data.studentName}${cls}`;
+      } else {
+        pillText.textContent = "ผู้เรียน: ยังไม่ระบุ";
+      }
+    }
+
+    // Init
+    document.addEventListener("DOMContentLoaded", function () {
+      initBanner();
+      renderStudentPill();
+      renderSlide();
+    });
+  </script>
+</body>
+</html>

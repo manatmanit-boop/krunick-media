@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เว็บ 2: แบบฝึกหัด & ใบงาน A4 | อิสลามศึกษา ม.1 — การละหมาดวิถีชีวิตมุสลิม</title>
+
+  <!-- Google Fonts: Mali (Headings/Buttons) & Sarabun (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            secondary: '#F97316',
+            accent: '#14B8A6',
+            bgbase: '#F0F9FF',
+            surface: '#FFFFFF',
+            ink: '#1E293B',
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-primary: #0284C7;
+      --color-secondary: #F97316;
+      --color-accent: #14B8A6;
+      --color-bg: #F0F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(20, 184, 166, 0.09) 0%, transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(249, 115, 22, 0.06) 0%, transparent 42%);
+    }
+
+    h1, h2, h3, h4, .font-mali, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #0369A1 0%, #0284C7 48%, #0D9488 86%, #14B8A6 100%);
+    }
+
+    /* 3D Buttons */
+    .btn-3d-primary {
+      background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%);
+      box-shadow: 0 4px 0 #0369A1, 0 8px 16px rgba(2, 132, 199, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-3d-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #0369A1, 0 12px 20px rgba(2, 132, 199, 0.28);
+    }
+    .btn-3d-primary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0369A1;
+    }
+    .btn-3d-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-3d-secondary {
+      background: linear-gradient(180deg, #FB923C 0%, #F97316 100%);
+      box-shadow: 0 4px 0 #C2410C, 0 8px 16px rgba(249, 115, 22, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-3d-secondary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #C2410C, 0 12px 20px rgba(249, 115, 22, 0.28);
+    }
+    .btn-3d-secondary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #C2410C;
+    }
+    .btn-3d-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-3d-accent {
+      background: linear-gradient(180deg, #2DD4BF 0%, #14B8A6 100%);
+      box-shadow: 0 4px 0 #0F766E, 0 8px 16px rgba(20, 184, 166, 0.26);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-3d-accent:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #0F766E, 0 12px 20px rgba(20, 184, 166, 0.30);
+    }
+    .btn-3d-accent:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0F766E;
+    }
+
+    /* Drag & Drop styles */
+    .drag-over {
+      border-color: #0284C7 !important;
+      background-color: #E0F2FE !important;
+      transform: scale(1.01);
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Modal pop */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* A4 Paper Preview Styling */
+    .a4-sheet-wrapper {
+      background: #ffffff;
+      width: 210mm;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 14mm 15mm;
+      border-radius: 8px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      color: #0f172a;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .a4-sheet-wrapper .ws-header-box {
+      border: 2px solid #0284C7;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: #F8FAFC;
+    }
+    .a4-sheet-wrapper .ws-part-block {
+      margin-bottom: 16px;
+    }
+    .a4-sheet-wrapper .ws-part-title {
+      background: #E0F2FE;
+      border-left: 5px solid #0284C7;
+      padding: 6px 12px;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      font-size: 15.5px;
+      color: #0369A1;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .a4-sheet-wrapper .ws-item {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 10px;
+    }
+    .a4-sheet-wrapper .ws-dotted-line {
+      border-bottom: 1.5px dotted #64748B;
+      display: inline-block;
+      min-width: 180px;
+      height: 20px;
+      vertical-align: bottom;
+    }
+    .a4-sheet-wrapper .ws-answer-key {
+      color: #0F766E;
+      font-weight: 700;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #99F6E4;
+    }
+    .a4-sheet-wrapper .ws-page-break {
+      page-break-after: always;
+      break-after: page;
+      border-bottom: 2px dashed #CBD5E1;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* Hidden Print Target on Screen, Exclusive Print Target on Paper */
+    #print-render-target {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm 15mm;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+      }
+      #app-shell, #printStudioModal, #toastContainer {
+        display: none !important;
+      }
+      #print-render-target {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #0f172a !important;
+        font-family: 'Sarabun', sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
+      }
+      #print-render-target .ws-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+        margin-bottom: 0 !important;
+      }
+      #print-render-target .ws-item {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- MAIN APP SHELL (Hidden during @media print) -->
+  <div id="app-shell">
+
+    <!-- Sticky Header Navigation -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-sky-100 shadow-sm">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left: Series Navigation -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="navigateTo(NAV_LINKS.portal)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+          >
+            <span>🏠</span>
+            <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+            <span class="sm:hidden">หน้าหลัก</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo(NAV_LINKS.knowledge)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#14B8A6] border border-teal-200 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+          >
+            <span>⬅️</span>
+            <span class="hidden md:inline">ใบความรู้: สไลด์โต้ตอบ</span>
+            <span class="md:hidden">ใบความรู้</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo(NAV_LINKS.game_bingo)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F97316] border border-orange-200 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+          >
+            <span class="hidden md:inline">เกม Bingo เปิดป้ายคำถาม</span>
+            <span class="md:hidden">เกม Bingo</span>
+            <span>➡️</span>
+          </button>
+        </div>
+
+        <!-- Right: Print Studio Button + Sound Toggle -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openPrintStudio(null)"
+            class="btn-3d-secondary text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span class="hidden sm:inline">Print Studio (ใบงาน A4)</span>
+            <span class="sm:hidden">พิมพ์ A4</span>
+          </button>
+
+          <button
+            id="soundToggleBtn"
+            type="button"
+            onclick="toggleSound()"
+            aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors shadow-sm cursor-pointer"
+          >
+            <i id="soundIcon" class="fa-solid fa-volume-high text-[#0284C7]"></i>
+            <span class="hidden sm:inline">เสียง</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+      <!-- Hero Banner with Google Drive Converter & Fallback -->
+      <section class="relative rounded-3xl overflow-hidden shadow-lg border border-sky-200/70 bg-white">
+        <div id="bannerImageContainer" class="hidden relative w-full h-40 sm:h-52 overflow-hidden bg-slate-900">
+          <img id="bannerImg" src="" alt="แบนเนอร์แบบฝึกหัด การละหมาดวิถีชีวิตมุสลิม" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/35 to-transparent"></div>
+        </div>
+
+        <div id="bannerFallback" class="hero-gradient relative px-5 py-5 sm:px-8 sm:py-6 text-white overflow-hidden">
+          <svg class="absolute inset-0 w-full h-full opacity-15 pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <pattern id="wsGeo" width="56" height="56" patternUnits="userSpaceOnUse">
+                <path d="M28 0 L35 21 L56 28 L35 35 L28 56 L21 35 L0 28 L21 21 Z" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#wsGeo)" />
+          </svg>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-0.5 rounded-full bg-white/20 border border-white/30 text-xs font-bold">
+                  ✍️ เว็บ 2 • แบบฝึกหัดโต้ตอบ & พิมพ์ใบงาน A4
+                </span>
+                <span class="px-3 py-0.5 rounded-full bg-[#F97316] text-white text-xs font-bold">
+                  อิสลามศึกษา ม.1 • 5 ตอน (25 คะแนน)
+                </span>
+              </div>
+              <h1 class="text-xl sm:text-3xl font-bold leading-tight">
+                การละหมาดวิถีชีวิตมุสลิม
+              </h1>
+              <p class="text-xs sm:text-sm text-sky-100">
+                โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: <strong>ครูมูนีร  เสาะเล๊าะ</strong>
+              </p>
+            </div>
+
+            <!-- Live Score Summary Box -->
+            <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3 flex items-center gap-4 shrink-0">
+              <div class="text-center">
+                <div class="text-[11px] text-sky-100 font-semibold">คะแนนรวมออนไลน์</div>
+                <div class="font-mali text-2xl sm:text-3xl font-bold text-amber-200">
+                  <span id="totalScoreDisplay">0</span> <span class="text-sm text-white/80">/ 25</span>
+                </div>
+              </div>
+              <div class="h-10 w-px bg-white/25"></div>
+              <div class="text-xs space-y-1">
+                <div id="bannerStudentInfo" class="font-semibold text-white">ผู้เรียน: ยังไม่ระบุ</div>
+                <div id="worksheetDoneChip" class="text-sky-100">สถานะ: กำลังทำแบบฝึกหัด</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="bannerCustomCaption" class="hidden px-5 py-4 bg-white border-t border-sky-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold text-[#0284C7]">✍️ เว็บ 2: แบบฝึกหัด & พิมพ์ A4 • อิสลามศึกษา ม.1</span>
+            <h2 class="text-xl font-bold text-[#1E293B]">การละหมาดวิถีชีวิตมุสลิม</h2>
+          </div>
+          <div class="text-xs text-slate-600">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร  เสาะเล๊าะ</div>
+        </div>
+      </section>
+
+      <!-- Quick Part Jump Tabs + Global Actions -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="#card-part1" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-xs font-bold transition-colors">
+            ตอนที่ 1 <span id="tabScore1" class="ml-1 px-1.5 py-0.5 rounded bg-white text-[11px]">0/5</span>
+          </a>
+          <a href="#card-part2" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#14B8A6] border border-teal-200 text-xs font-bold transition-colors">
+            ตอนที่ 2 <span id="tabScore2" class="ml-1 px-1.5 py-0.5 rounded bg-white text-[11px]">0/5</span>
+          </a>
+          <a href="#card-part3" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F97316] border border-orange-200 text-xs font-bold transition-colors">
+            ตอนที่ 3 <span id="tabScore3" class="ml-1 px-1.5 py-0.5 rounded bg-white text-[11px]">0/5</span>
+          </a>
+          <a href="#card-part4" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 text-xs font-bold transition-colors">
+            ตอนที่ 4 <span id="tabScore4" class="ml-1 px-1.5 py-0.5 rounded bg-white text-[11px]">0/5</span>
+          </a>
+          <a href="#card-part5" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-600 border border-amber-200 text-xs font-bold transition-colors">
+            ตอนที่ 5 <span id="tabScore5" class="ml-1 px-1.5 py-0.5 rounded bg-white text-[11px]">0/5</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="checkAllParts()"
+            class="btn-3d-primary text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+          >
+            <i class="fa-solid fa-check-double"></i>
+            <span>ตรวจคำตอบทั้งหมด</span>
+          </button>
+          <button
+            type="button"
+            onclick="resetAllWorksheet()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>ทำใหม่ทั้งหมด</span>
+          </button>
+          <button
+            type="button"
+            onclick="openPrintStudio(null)"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#14B8A6] hover:bg-teal-600 flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span>เลือกพิมพ์ใบงาน A4</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PART 1: SHORT ANSWER (5 QUESTIONS = 5 POINTS)                       -->
+      <!-- =================================================================== -->
+      <section id="card-part1" class="bg-white rounded-3xl shadow-md border-2 border-sky-100 overflow-hidden scroll-mt-24">
+        <div class="px-5 sm:px-6 py-4 bg-sky-50/90 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-[#0284C7] text-white font-mali font-bold text-lg flex items-center justify-center shadow-sm shrink-0">1</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#1E293B]">ตอนที่ 1: แบบตอบคำถามสั้น (Short Answer)</h2>
+              <p class="text-xs text-slate-500">พิมพ์คำตอบให้ถูกต้อง (5 ข้อ × 1 คะแนน = 5 คะแนน) • มีปุ่มคำใบ้และเฉลยละเอียด</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeScore1" class="px-3 py-1 rounded-full bg-white border border-sky-200 text-xs font-bold text-[#0284C7]">คะแนน: 0 / 5</span>
+            <button
+              type="button"
+              onclick="openPrintStudio('part1')"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-[#F97316] border border-orange-200 text-xs font-bold transition-colors cursor-pointer shadow-sm"
+            >
+              🖨️ พิมพ์เฉพาะตอนนี้
+            </button>
+          </div>
+        </div>
+
+        <div id="part1Container" class="p-5 sm:p-6 space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="resetPart1()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>ทำตอนที่ 1 ใหม่
+          </button>
+          <button type="button" onclick="checkPart1(true)" class="btn-3d-primary text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer">
+            <i class="fa-solid fa-check mr-1.5"></i>ตรวจคำตอบตอนที่ 1
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PART 2: CATEGORIZATION / SCENARIO ANALYSIS (5 QUESTIONS = 5 POINTS) -->
+      <!-- =================================================================== -->
+      <section id="card-part2" class="bg-white rounded-3xl shadow-md border-2 border-teal-100 overflow-hidden scroll-mt-24">
+        <div class="px-5 sm:px-6 py-4 bg-teal-50/90 border-b border-teal-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-[#14B8A6] text-white font-mali font-bold text-lg flex items-center justify-center shadow-sm shrink-0">2</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#1E293B]">ตอนที่ 2: แบบวิเคราะห์ความสัมพันธ์/สถานการณ์</h2>
+              <p class="text-xs text-slate-500">ลากการ์ดหรือคลิกเลือกการ์ดแล้วคลิกหมวดหมู่ที่ถูกต้อง (5 ข้อ × 1 คะแนน = 5 คะแนน)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeScore2" class="px-3 py-1 rounded-full bg-white border border-teal-200 text-xs font-bold text-[#14B8A6]">คะแนน: 0 / 5</span>
+            <button
+              type="button"
+              onclick="openPrintStudio('part2')"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-[#F97316] border border-orange-200 text-xs font-bold transition-colors cursor-pointer shadow-sm"
+            >
+              🖨️ พิมพ์เฉพาะตอนนี้
+            </button>
+          </div>
+        </div>
+
+        <div id="part2Container" class="p-5 sm:p-6 space-y-5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-teal-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="resetPart2()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>ทำตอนที่ 2 ใหม่
+          </button>
+          <button type="button" onclick="checkPart2(true)" class="btn-3d-accent text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer">
+            <i class="fa-solid fa-check mr-1.5"></i>ตรวจคำตอบตอนที่ 2
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PART 3: TRUE / FALSE (5 QUESTIONS = 5 POINTS)                       -->
+      <!-- =================================================================== -->
+      <section id="card-part3" class="bg-white rounded-3xl shadow-md border-2 border-orange-100 overflow-hidden scroll-mt-24">
+        <div class="px-5 sm:px-6 py-4 bg-orange-50/90 border-b border-orange-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-[#F97316] text-white font-mali font-bold text-lg flex items-center justify-center shadow-sm shrink-0">3</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#1E293B]">ตอนที่ 3: แบบถูก - ผิด (True / False)</h2>
+              <p class="text-xs text-slate-500">กดปุ่ม ถูก หรือ ผิด พร้อมรับฟีดแบ็กและคำอธิบายเหตุผลทันที (5 ข้อ × 1 คะแนน = 5 คะแนน)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeScore3" class="px-3 py-1 rounded-full bg-white border border-orange-200 text-xs font-bold text-[#F97316]">คะแนน: 0 / 5</span>
+            <button
+              type="button"
+              onclick="openPrintStudio('part3')"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-[#F97316] border border-orange-200 text-xs font-bold transition-colors cursor-pointer shadow-sm"
+            >
+              🖨️ พิมพ์เฉพาะตอนนี้
+            </button>
+          </div>
+        </div>
+
+        <div id="part3Container" class="p-5 sm:p-6 space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-orange-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="resetPart3()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>ทำตอนที่ 3 ใหม่
+          </button>
+          <button type="button" onclick="checkPart3(true)" class="btn-3d-secondary text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer">
+            <i class="fa-solid fa-check mr-1.5"></i>ตรวจสรุปตอนที่ 3
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PART 4: FILL IN THE BLANKS (5 QUESTIONS = 5 POINTS)                 -->
+      <!-- =================================================================== -->
+      <section id="card-part4" class="bg-white rounded-3xl shadow-md border-2 border-indigo-100 overflow-hidden scroll-mt-24">
+        <div class="px-5 sm:px-6 py-4 bg-indigo-50/90 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-mali font-bold text-lg flex items-center justify-center shadow-sm shrink-0">4</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#1E293B]">ตอนที่ 4: แบบเติมคำในช่องว่าง (Fill in the Blanks)</h2>
+              <p class="text-xs text-slate-500">คลิกเลือกคำจากคลังคำ (Word Bank) หรือพิมพ์เติมในช่องว่างโดยตรง (5 ข้อ × 1 คะแนน = 5 คะแนน)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeScore4" class="px-3 py-1 rounded-full bg-white border border-indigo-200 text-xs font-bold text-indigo-600">คะแนน: 0 / 5</span>
+            <button
+              type="button"
+              onclick="openPrintStudio('part4')"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-[#F97316] border border-orange-200 text-xs font-bold transition-colors cursor-pointer shadow-sm"
+            >
+              🖨️ พิมพ์เฉพาะตอนนี้
+            </button>
+          </div>
+        </div>
+
+        <div id="part4Container" class="p-5 sm:p-6 space-y-5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="resetPart4()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>ล้างคำตอบตอนที่ 4
+          </button>
+          <button type="button" onclick="checkPart4(true)" class="btn-3d-primary text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer">
+            <i class="fa-solid fa-check mr-1.5"></i>ตรวจคำตอบตอนที่ 4
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PART 5: INTERACTIVE SVG LINE MATCHING (5 QUESTIONS = 5 POINTS)      -->
+      <!-- =================================================================== -->
+      <section id="card-part5" class="bg-white rounded-3xl shadow-md border-2 border-amber-100 overflow-hidden scroll-mt-24">
+        <div class="px-5 sm:px-6 py-4 bg-amber-50/90 border-b border-amber-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-mali font-bold text-lg flex items-center justify-center shadow-sm shrink-0">5</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#1E293B]">ตอนที่ 5: แบบโยงเส้นจับคู่ (Interactive SVG Line Matching)</h2>
+              <p class="text-xs text-slate-500">คลิกหรือแตะรายการฝั่งซ้าย แล้วคลิกจับคู่กับรายการฝั่งขวาเพื่อวาดเส้นเชื่อม (5 ข้อ × 1 คะแนน = 5 คะแนน)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeScore5" class="px-3 py-1 rounded-full bg-white border border-amber-200 text-xs font-bold text-amber-600">คะแนน: 0 / 5</span>
+            <button
+              type="button"
+              onclick="openPrintStudio('part5')"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-[#F97316] border border-orange-200 text-xs font-bold transition-colors cursor-pointer shadow-sm"
+            >
+              🖨️ พิมพ์เฉพาะตอนนี้
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-amber-50/60 border border-amber-200/70 rounded-xl px-3.5 py-2.5">
+            <span><i class="fa-solid fa-hand-pointer text-amber-600 mr-1.5"></i>วิธีเล่น: แตะการ์ดฝั่งซ้าย 1 รายการ แล้วแตะการ์ดฝั่งขวาที่สัมพันธ์กัน (แตะซ้ำฝั่งซ้ายเพื่อเปลี่ยนเส้นใหม่)</span>
+            <span id="part5SelectedHint" class="font-bold text-[#0284C7]">ยังไม่ได้เลือกฝั่งซ้าย</span>
+          </div>
+
+          <!-- Matching Board with SVG Overlay -->
+          <div id="part5Board" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-stretch">
+            <!-- SVG Overlay (visible on md+ where columns are side-by-side) -->
+            <svg id="part5SvgOverlay" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+            <!-- Left Column -->
+            <div id="part5LeftCol" class="md:col-span-5 space-y-3 relative z-20"></div>
+
+            <!-- Middle Spacer for Lines on Desktop -->
+            <div class="hidden md:block md:col-span-2"></div>
+
+            <!-- Right Column -->
+            <div id="part5RightCol" class="md:col-span-5 space-y-3 relative z-20"></div>
+          </div>
+
+          <!-- Part 5 Feedback & Answer Key Area -->
+          <div id="part5Feedback" class="hidden rounded-2xl p-4 bg-sky-50 border border-sky-200 text-xs sm:text-sm space-y-1.5"></div>
+        </div>
+
+        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-amber-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="resetPart5()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>ล้างเส้นโยงทั้งหมด
+          </button>
+          <button type="button" onclick="checkPart5(true)" class="btn-3d-secondary text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer">
+            <i class="fa-solid fa-check mr-1.5"></i>ตรวจคำตอบตอนที่ 5
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottom Completion & Navigation Bar -->
+      <section class="bg-gradient-to-r from-[#0284C7] to-[#14B8A6] rounded-3xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center md:text-left">
+          <h3 class="text-lg sm:text-xl font-bold">สรุปผลแบบฝึกหัดทั้ง 5 ตอน</h3>
+          <p class="text-xs sm:text-sm text-sky-50">
+            คะแนนรวมปัจจุบัน: <strong id="bottomTotalScore" class="text-amber-200 text-base">0 / 25</strong> คะแนน • กดปุ่มบันทึกเพื่ออัปเดตสถานะไปยังหน้าหลักบทเรียน
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="saveWorksheetProgress()"
+            class="bg-white text-[#0284C7] hover:bg-sky-50 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-colors cursor-pointer"
+          >
+            บันทึกผลแบบฝึกหัด ✅
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo(NAV_LINKS.game_bingo)"
+            class="btn-3d-secondary text-white px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer"
+          >
+            เกม Bingo เปิดป้ายคำถาม ➡️
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 border-t border-sky-100 bg-white/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div><strong>อิสลามศึกษา ม.1</strong> • เรื่อง การละหมาดวิถีชีวิตมุสลิม • โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</div>
+        <div>จัดทำโดย <strong>ครูมูนีร  เสาะเล๊าะ</strong> • รหัสชุดบทเรียน: <code class="px-1.5 py-0.5 rounded bg-sky-50 text-[#0284C7]">edu_isl_1he90</code></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PRINT STUDIO MODAL (2-TIER HEADER + SELECTIVE PART PRINT + LIVE PREVIEW)-->
+  <!-- ======================================================================= -->
+  <div
+    id="printStudioModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="printStudioTitle"
+  >
+    <!-- MODAL HEADER: 2 DISTINCT BARS -->
+    <div class="bg-white border-b border-slate-200 shadow-md shrink-0">
+
+      <!-- TIER 1: MAIN TOOLBAR (Edition Toggle + 3 Print Actions + Close) -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="printStudioTitle" class="font-mali font-bold text-sm sm:text-base text-[#0284C7] mr-1">
+            🖨️ Print Studio A4
+          </span>
+
+          <!-- Mode Switch: Student vs Teacher -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button
+              id="modeStudentBtn"
+              type="button"
+              onclick="setPrintMode('student')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#0284C7] text-white shadow-sm"
+            >
+              📄 ฉบับนักเรียน
+            </button>
+            <button
+              id="modeTeacherBtn"
+              type="button"
+              onclick="setPrintMode('teacher')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900"
+            >
+              🔑 ฉบับเฉลยครู
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Print Options + Close Button -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnPrintNow"
+            type="button"
+            onclick="executePrintNow()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0284C7] hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            🖨️ สั่งพิมพ์ทันที
+          </button>
+          <button
+            id="btnPrintNewTab"
+            type="button"
+            onclick="executeOpenNewTabPrint()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#14B8A6] hover:bg-teal-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            ↗️ เปิดแท็บใหม่พิมพ์
+          </button>
+          <button
+            id="btnDownloadHtml"
+            type="button"
+            onclick="executeDownloadHtml()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#F97316] hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            ⬇️ ดาวน์โหลด (.html)
+          </button>
+          <button
+            type="button"
+            onclick="closePrintStudio()"
+            aria-label="ปิด Print Studio"
+            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold flex items-center justify-center transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- TIER 2: ALWAYS-VISIBLE SELECTIVE PART BAR -->
+      <div class="bg-sky-50/85">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+          <!-- Controls Row: Quick Select/Clear + Live Counter + Page Break Checkbox -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">เลือกตอนใบงานที่จะพิมพ์:</span>
+              <button
+                type="button"
+                onclick="selectAllPrintParts()"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✓ เลือกทั้งหมด
+              </button>
+              <button
+                type="button"
+                onclick="clearAllPrintParts()"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕ ล้างการเลือก
+              </button>
+              <span
+                id="printSelectionCounter"
+                class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0284C7] text-white text-xs font-bold shadow-sm"
+              >
+                เลือกแล้ว 5 / 5 ตอน (รวม 25 คะแนน)
+              </span>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-sky-200 cursor-pointer select-none">
+              <input
+                id="pageBreakToggle"
+                type="checkbox"
+                checked
+                onchange="togglePageBreakPerPart(this.checked)"
+                class="w-4 h-4 accent-[#0284C7] rounded cursor-pointer"
+              />
+              <span>ขึ้นหน้าใหม่ทุกตอน (1 ตอนต่อหน้า A4)</span>
+            </label>
+          </div>
+
+          <!-- Part Toggle Pills Row (All 5 Parts Always Visible) -->
+          <div id="printSelectorPills" class="flex flex-wrap items-center gap-2">
+            <!-- Rendered by renderPrintSelectorBar() -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL BODY: LIVE A4 PREVIEW -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-200/90">
+      <div id="printPreviewArea" class="modal-pop">
+        <!-- Rendered by renderPrintPreview() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- EXCLUSIVE PRINT TARGET FOR window.print() -->
+  <div id="print-render-target"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SERIES CONFIGURATION & NAVIGATION LINKS (TOP OF SCRIPT)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+
+    const SERIES_STORAGE_KEY = "edu_series_edu_isl_1he90";
+
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 2. WEB AUDIO API SOUND ENGINE
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === "click") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.07);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "correct") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            const t = now + idx * 0.06;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.18);
+          });
+        } else if (type === "wrong") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.linearRampToValueAtTime(190, now + 0.15);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === "success") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            const t = now + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.13, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.22);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById("soundIcon");
+      if (soundEnabled) {
+        icon.className = "fa-solid fa-volume-high text-[#0284C7]";
+        playSound("click");
+        showToast("เปิดเสียงเอฟเฟกต์แล้ว", "info");
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        showToast("ปิดเสียงเอฟเฟกต์แล้ว", "info");
+      }
+    }
+
+    // =========================================================================
+    // 3. BANNER CONVERTER, LOCALSTORAGE & UTILITIES
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/,
+        /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function initBanner() {
+      const rawUrl = (BANNER_IMAGE_URL || "").trim();
+      const imgContainer = document.getElementById("bannerImageContainer");
+      const imgEl = document.getElementById("bannerImg");
+      const fallbackEl = document.getElementById("bannerFallback");
+      const customCaption = document.getElementById("bannerCustomCaption");
+
+      if (!rawUrl) {
+        imgContainer.classList.add("hidden");
+        customCaption.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        return;
+      }
+
+      const driveId = extractGoogleDriveId(rawUrl);
+      const primaryUrl = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : rawUrl;
+      const backupUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w2000` : "";
+      let triedBackup = false;
+
+      imgEl.onload = function () {
+        imgContainer.classList.remove("hidden");
+        customCaption.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+      };
+      imgEl.onerror = function () {
+        if (!triedBackup && backupUrl) {
+          triedBackup = true;
+          imgEl.src = backupUrl;
+        } else {
+          imgContainer.classList.add("hidden");
+          customCaption.classList.add("hidden");
+          fallbackEl.classList.remove("hidden");
+        }
+      };
+      imgEl.src = primaryUrl;
+    }
+
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_bingo: false,
+          game_boardgame: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          studentName: typeof parsed.studentName === "string" ? parsed.studentName : "",
+          studentClass: typeof parsed.studentClass === "string" ? parsed.studentClass : "",
+          studentNo: typeof parsed.studentNo === "string" ? parsed.studentNo : "",
+          completed: {
+            ...def.completed,
+            ...(parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {})
+          },
+          scores: parsed.scores && typeof parsed.scores === "object" ? parsed.scores : {}
+        };
+      } catch (e) {
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        showToast("ไม่สามารถบันทึกลงเบราว์เซอร์ได้", "error");
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .trim()
+        .replace(/\s+/g, "")
+        .replace(/[-–—_.'’"]/g, "")
+        .toLowerCase();
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-teal-600 text-white border-teal-500",
+        info: "bg-[#0284C7] text-white border-sky-500",
+        warn: "bg-[#F97316] text-white border-orange-500",
+        error: "bg-rose-600 text-white border-rose-500"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        info: "fa-circle-info",
+        warn: "fa-triangle-exclamation",
+        error: "fa-circle-xmark"
+      };
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function navigateTo(url) {
+      playSound("click");
+      setTimeout(() => { window.location.href = url; }, 110);
+    }
+
+    // =========================================================================
+    // 4. WORKSHEET QUESTION DATA (5 PARTS × 5 ITEMS = 25 POINTS)
+    // =========================================================================
+
+    // --- PART 1: SHORT ANSWER ---
+    const PART1_QUESTIONS = [
+      {
+        id: "p1q1",
+        prompt: "การละหมาดในภาษาอาหรับเรียกว่าอะไร?",
+        placeholder: "พิมพ์คำตอบ เช่น อัศ-เศาะลาฮฺ",
+        hint: "ขึ้นต้นด้วยคำว่า 'อัศ-เศาะ...' (الصَّلَاةُ)",
+        accepted: ["อัศเศาะลาฮฺ", "อัศเศาะลาฮ์", "อัศเศาะลาฮ", "เศาะลาฮฺ", "เศาะลาฮ์", "เศาะลาฮ", "อัสเศาะลาฮฺ", "อัสสะลาฮฺ", "อัศสะลาฮฺ", "الصلاة", "الصَّلَاةُ"],
+        displayAnswer: "อัศ-เศาะลาฮฺ (الصَّلَاةُ)",
+        explanation: "การละหมาด ภาษาอาหรับเรียกว่า อัศ-เศาะลาฮฺ (الصَّلَاةُ) เป็นอิบาดะฮฺที่เริ่มต้นด้วยการตักบีเราะตุลอิหฺรอมและสิ้นสุดด้วยการให้สลาม"
+      },
+      {
+        id: "p1q2",
+        prompt: "อัลลอฮฺทรงกำหนดให้ผู้ศรัทธาละหมาดฟัรฎูวันหนึ่งกับคืนหนึ่งกี่เวลา? (ตอบเป็นตัวเลขหรือคำ)",
+        placeholder: "พิมพ์จำนวนเวลา...",
+        hint: "ลดหย่อนจาก 50 เวลาในคืนมิอฺรอจญ์ เหลือกี่เวลา?",
+        accepted: ["5", "5เวลา", "๕", "๕เวลา", "ห้า", "ห้าเวลา"],
+        displayAnswer: "5 เวลา",
+        explanation: "อัลลอฮฺทรงบัญญัติให้มุสลิมละหมาดฟัรฎูวันหนึ่งกับคืนหนึ่ง 5 เวลา (ศุบหิ ซุฮฺริ อัศริ มัฆริบ อิชาอ์) แต่มีผลบุญเท่ากับ 50 เวลา"
+      },
+      {
+        id: "p1q3",
+        prompt: "หากผู้ละหมาดละเว้นหรือลืมปฏิบัติ 'สุนนะฮฺอับอาฎ' ต้องปฏิบัติสิ่งใดทดแทนก่อนให้สลาม?",
+        placeholder: "พิมพ์ชื่อการสุญูดทดแทน...",
+        hint: "เป็นการสุญูดทดแทนความบกพร่อง ขึ้นต้นด้วย 'สุญูดุส...'",
+        accepted: ["สุญูดุสสะฮฺวิ", "สุญูดุสสะฮ์วิ", "สุญูดุสสะฮวิ", "สุญูดสะฮฺวิ", "สุญูดสะฮ์วิ", "สุญูดสะฮวิ", "สุญูดลืม"],
+        displayAnswer: "สุญูดุสสะฮฺวิ",
+        explanation: "สุนนะฮฺอับอาฎมี 10 ประการ ถ้าละเว้นไม่เสียละหมาด แต่บกพร่อง ให้สุญูดุสสะฮฺวิทดแทนก่อนให้สลาม"
+      },
+      {
+        id: "p1q4",
+        prompt: "การละหมาดญะมาอะฮฺมีผลบุญดีเลิศกว่าการละหมาดคนเดียวกี่เท่า?",
+        placeholder: "พิมพ์จำนวนเท่า...",
+        hint: "เป็นตัวเลขสองหลัก อยู่ระหว่าง 25 ถึง 30",
+        accepted: ["27", "27เท่า", "๒๗", "๒๗เท่า", "ยี่สิบเจ็ด", "ยี่สิบเจ็ดเท่า"],
+        displayAnswer: "27 เท่า",
+        explanation: "ตามหะดีษบันทึกโดยอัล-บุคอรีและมุสลิม การละหมาดญะมาอะฮฺนั้นดีเลิศกว่าการละหมาดคนเดียวถึง 27 เท่า"
+      },
+      {
+        id: "p1q5",
+        prompt: "ในการละหมาดญะมาอะฮฺ ผู้นำการละหมาดเรียกว่าอะไร?",
+        placeholder: "พิมพ์คำตอบ...",
+        hint: "คำภาษาอาหรับ (إِمَامٌ) ขึ้นต้นด้วย 'อิ...'",
+        accepted: ["อิมาม", "อิหม่าม", "إمام", "إِمَامٌ"],
+        displayAnswer: "อิมาม (إِمَامٌ)",
+        explanation: "ในการละหมาดญะมาอะฮฺ ผู้นำการละหมาดเรียกว่า อิมาม (إِمَامٌ) ส่วนผู้ที่ละหมาดตามเรียกว่า มะอ์มูม (مَأْمُوْمٌ)"
+      }
+    ];
+
+    // --- PART 2: CATEGORIZATION / SCENARIO ANALYSIS ---
+    const PART2_CATEGORIES = [
+      { id: "wajib", label: "วาญิบในการละหมาด", sub: "ขาดไม่ได้ ถ้าขาดละหมาดใช้ไม่ได้", color: "sky" },
+      { id: "sunnah", label: "สุนนะฮฺในการละหมาด", sub: "อับอาฎ/ฮัยอะฮฺ ทำได้บุญ ละเว้นไม่เสียละหมาด", color: "teal" },
+      { id: "invalid", label: "สิ่งที่ทำให้เสียละหมาด", sub: "เกิดขึ้นแล้วละหมาดเป็นโมฆะทันที", color: "rose" }
+    ];
+
+    const PART2_ITEMS = [
+      {
+        id: "p2i1",
+        text: "อ่านสูเราะฮฺอัล-ฟาติหะฮฺทุก ๆ ร็อกอะฮฺ และกล่าวสลามครั้งที่ 1",
+        correctCat: "wajib",
+        explanation: "เป็นวาญิบในการละหมาด (ข้อ 4 และข้อ 12 จาก 13 ประการ) ที่จำเป็นต้องปฏิบัติทุกครั้ง"
+      },
+      {
+        id: "p2i2",
+        text: "ยืนอ่านดุอาอ์กุนูต และการนั่งอ่านตะชะฮฺฮุดครั้งแรก",
+        correctCat: "sunnah",
+        explanation: "จัดอยู่ในสุนนะฮฺอับอาฎ (10 ประการ) ทำแล้วได้ผลบุญ หากลืมให้สุญูดุสสะฮฺวิทดแทน"
+      },
+      {
+        id: "p2i3",
+        text: "หัวเราะจนมีเสียง หรือดื่มน้ำในขณะที่กำลังละหมาด",
+        correctCat: "invalid",
+        explanation: "การดื่มและการหัวเราะขณะละหมาด เป็นสิ่งที่ทำให้เสียละหมาด (ข้อ 9 และข้อ 10 จาก 11 ประการ)"
+      },
+      {
+        id: "p2i4",
+        text: "ก้มตัวรุกูอ์และสุญูด 2 ครั้งในทุกร็อกอะฮฺ พร้อมหยุดนิ่งครู่หนึ่ง",
+        correctCat: "wajib",
+        explanation: "เป็นวาญิบในการละหมาด (ข้อ 5 และข้อ 7) หากขาดหรือไม่มีความสงบนิ่ง การละหมาดใช้ไม่ได้"
+      },
+      {
+        id: "p2i5",
+        text: "ผินหน้าอกออกจากทิศกิบละฮฺ หรือเปลี่ยนนียะฮฺเลิกละหมาดกลางคัน",
+        correctCat: "invalid",
+        explanation: "การเปลี่ยนนียะฮฺและผินหน้าอกออกจากทิศกิบละฮฺ เป็นสิ่งที่ทำให้เสียละหมาด (ข้อ 6 และข้อ 7)"
+      }
+    ];
+
+    // --- PART 3: TRUE / FALSE ---
+    const PART3_QUESTIONS = [
+      {
+        id: "p3q1",
+        statement: "การละหมาดเริ่มต้นด้วยการตักบีเราะตุลอิหฺรอมและสิ้นสุดด้วยการให้สลาม",
+        answer: true,
+        explanation: "ถูกต้อง! การละหมาด (อัศ-เศาะลาฮฺ) เป็นอิบาดะฮฺที่เริ่มต้นด้วยตักบีเราะตุลอิหฺรอมและสิ้นสุดด้วยการให้สลาม"
+      },
+      {
+        id: "p3q2",
+        statement: "วาญิบในการละหมาดมี 13 ประการ หากขาดข้อใดข้อหนึ่งการละหมาดยังคงใช้ได้แต่ได้ผลบุญน้อยลง",
+        answer: false,
+        explanation: "ผิด! วาญิบในการละหมาดเป็นข้อบังคับที่จำเป็นต้องปฏิบัติ ถ้าขาดข้อหนึ่งข้อใดการละหมาดนั้นใช้ไม่ได้ทันที"
+      },
+      {
+        id: "p3q3",
+        statement: "สุนนะฮฺฮัยอะฮฺมี 15 ประการ หากผู้ละหมาดละเว้นไม่เสียละหมาด และไม่ต้องสุญูดุสสะฮฺวิทดแทน",
+        answer: true,
+        explanation: "ถูกต้อง! สุนนะฮฺฮัยอะฮฺ (15 ประการ) เช่น การอ่านดุอาอ์อิฟติตะหฺ หรือสลามครั้งที่ 2 ถ้าละเว้นไม่เสียละหมาดและไม่ต้องสุญูดุสสะฮฺวิ"
+      },
+      {
+        id: "p3q4",
+        statement: "การละหมาดญะมาอะฮฺที่มีมะอ์มูมชายเพียงคนเดียว ให้ยืนชิดด้านขวามือของอิมาม เยื้องไปทางด้านหลังเล็กน้อย",
+        answer: true,
+        explanation: "ถูกต้อง! มะอ์มูมชาย 1 คนยืนชิดด้านขวามือของอิมามเยื้องไปด้านหลังเล็กน้อย แต่ถ้าเป็นหญิง 1 คนให้ยืนด้านหลังอิมาม"
+      },
+      {
+        id: "p3q5",
+        statement: "การละหมาดญะมาอะฮฺของอิมามหญิง ให้อิมามหญิงยืนล้ำไปข้างหน้าแถวเหมือนอิมามชายและอ่านเสียงดังทุกคน",
+        answer: false,
+        explanation: "ผิด! อิมามหญิงห้ามยืนล้ำไปข้างหน้าแถว แต่ให้ยืนแถวเดียวกับมะอ์มูมหญิง และให้อ่านเสียงเบาทุกคน"
+      }
+    ];
+
+    // --- PART 4: FILL IN THE BLANKS ---
+    const PART4_WORD_BANK = [
+      "ตักบีเราะตุลอิหฺรอม",
+      "อิอฺติดาล",
+      "ตะวัรรุก",
+      "มะอ์มูม",
+      "มัสญิด",
+      "อิฟติรอช"
+    ];
+
+    const PART4_QUESTIONS = [
+      {
+        id: "p4q1",
+        before: "การกล่าวคำว่า 'อัลลอฮุอักบัร' เพื่อเริ่มต้นเข้าสู่การละหมาด เรียกว่า",
+        after: "ซึ่งเป็นวาญิบข้อที่ 3 ของการละหมาด",
+        answer: "ตักบีเราะตุลอิหฺรอม",
+        accepted: ["ตักบีเราะตุลอิหฺรอม", "ตักบีเราะตุลอิห์รอม", "ตักบีเราะตุลอิหรอม"]
+      },
+      {
+        id: "p4q2",
+        before: "การเงยศีรษะขึ้นจากท่ารุกูอ์ขึ้นมายืนตรงและหยุดนิ่งครู่หนึ่ง เรียกว่า",
+        after: "ซึ่งเป็นวาญิบข้อที่ 6",
+        answer: "อิอฺติดาล",
+        accepted: ["อิอฺติดาล", "อิอ์ติดาล", "อิอติดาล"]
+      },
+      {
+        id: "p4q3",
+        before: "ท่านั่งราบกับพื้น ยื่นเท้าซ้ายออกมาทางขวา ให้เท้าขวาทับเท้าซ้าย ในขณะอ่านตะชะฮฺฮุดครั้งสุดท้าย เรียกว่าการนั่ง",
+        after: "",
+        answer: "ตะวัรรุก",
+        accepted: ["ตะวัรรุก", "ตะวัรุก"]
+      },
+      {
+        id: "p4q4",
+        before: "ในการละหมาดญะมาอะฮฺ ผู้ที่ละหมาดตามอิมามและต้องกล่าวตักบีรหลังอิมาม เรียกว่า",
+        after: "",
+        answer: "มะอ์มูม",
+        accepted: ["มะอ์มูม", "มะอมูม", "มะอฺมูม"]
+      },
+      {
+        id: "p4q5",
+        before: "การละหมาดญะมาอะฮฺกระทำได้ทั้งที่บ้านหรือสถานที่อื่น แต่สถานที่ที่ดีที่สุดควรละหมาดที่",
+        after: "",
+        answer: "มัสญิด",
+        accepted: ["มัสญิด", "มัสยิด"]
+      }
+    ];
+
+    // --- PART 5: INTERACTIVE SVG LINE MATCHING ---
+    const PART5_LEFT = [
+      { id: "L1", label: "1. สูเราะฮฺอัน-นิสาอ์ อายะฮฺที่ 103", matchRight: "R3" },
+      { id: "L2", label: "2. การนั่งอิฟติรอช", matchRight: "R5" },
+      { id: "L3", label: "3. ตักบีรุลอินติกอลาต", matchRight: "R1" },
+      { id: "L4", label: "4. หะดัษเล็กหรือหะดัษใหญ่", matchRight: "R4" },
+      { id: "L5", label: "5. คุณค่าของการละหมาดญะมาอะฮฺ", matchRight: "R2" }
+    ];
+
+    const PART5_RIGHT = [
+      { id: "R1", code: "ก.", label: "การกล่าว 'อัลลอฮุอักบัร' ขณะเปลี่ยนอิริยาบถในละหมาด" },
+      { id: "R2", code: "ข.", label: "สร้างความสามัคคีและระเบียบวินัยอันดีงามในสังคมมุสลิม" },
+      { id: "R3", code: "ค.", label: "หลักฐานว่าการละหมาดเป็นบทบัญญัติที่ถูกระบุเวลาไว้" },
+      { id: "R4", code: "ง.", label: "สาเหตุที่ทำให้เสียละหมาดทันทีเมื่อเกิดขึ้นขณะละหมาด" },
+      { id: "R5", code: "จ.", label: "นั่งทับตาตุ่มเท้าซ้าย นิ้วเท้าขวายันพื้น (ทุกครั้งยกเว้นตะชะฮฺฮุดสุดท้าย)" }
+    ];
+
+    // =========================================================================
+    // 5. ONLINE EXERCISE STATE & SCORING
+    // =========================================================================
+    const partScores = { part1: 0, part2: 0, part3: 0, part4: 0, part5: 0 };
+
+    // Part 1 state
+    const p1Answers = {};
+    const p1HintsOpen = {};
+    let p1Checked = false;
+
+    // Part 2 state
+    const p2Placements = {}; // { itemId: catId }
+    let p2SelectedCard = null;
+    let p2Checked = false;
+
+    // Part 3 state
+    const p3Answers = {}; // { qId: true/false }
+
+    // Part 4 state
+    const p4Answers = {}; // { qId: string }
+    let p4ActiveInputId = "p4q1";
+    let p4Checked = false;
+
+    // Part 5 state
+    const p5Connections = {}; // { L1: "R3", ... }
+    let p5SelectedLeft = null;
+    let p5Checked = false;
+
+    function updateScoreDisplays() {
+      const total = partScores.part1 + partScores.part2 + partScores.part3 + partScores.part4 + partScores.part5;
+      document.getElementById("totalScoreDisplay").textContent = total;
+      document.getElementById("bottomTotalScore").textContent = `${total} / 25`;
+
+      for (let i = 1; i <= 5; i++) {
+        const s = partScores[`part${i}`];
+        document.getElementById(`tabScore${i}`).textContent = `${s}/5`;
+        document.getElementById(`badgeScore${i}`).textContent = `คะแนน: ${s} / 5`;
+      }
+    }
+
+    function saveWorksheetProgress(silent = false) {
+      const total = partScores.part1 + partScores.part2 + partScores.part3 + partScores.part4 + partScores.part5;
+      const data = loadSeriesData();
+      data.completed.worksheet = true;
+      data.scores.worksheet = `${total}/25`;
+      if (saveSeriesData(data)) {
+        document.getElementById("worksheetDoneChip").textContent = "สถานะ: บันทึกผลแล้ว ✅";
+        if (!silent) {
+          playSound("success");
+          showToast(`บันทึกคะแนนแบบฝึกหัด (${total}/25 คะแนน) เรียบร้อยแล้ว!`, "success");
+        }
+      }
+    }
+
+    // --- RENDER & LOGIC: PART 1 ---
+    function renderPart1() {
+      const container = document.getElementById("part1Container");
+      container.innerHTML = PART1_QUESTIONS.map((q, idx) => {
+        const val = p1Answers[q.id] || "";
+        const norm = normalizeText(val);
+        const isCorrect = norm && q.accepted.some(a => normalizeText(a) === norm);
+        const showHint = Boolean(p1HintsOpen[q.id]);
+
+        let borderClass = "border-slate-200 focus-within:border-[#0284C7]";
+        if (p1Checked) {
+          borderClass = isCorrect ? "border-teal-400 bg-teal-50/40" : "border-rose-300 bg-rose-50/40";
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border-2 transition-all ${borderClass}">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+              <label for="${q.id}" class="font-bold text-sm sm:text-base text-[#1E293B]">
+                ${idx + 1}. ${escapeHtml(q.prompt)}
+              </label>
+              <button
+                type="button"
+                onclick="togglePart1Hint('${q.id}')"
+                class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold cursor-pointer shrink-0"
+              >
+                <i class="fa-solid fa-lightbulb mr-1"></i>${showHint ? "ซ่อนคำใบ้" : "ขอคำใบ้"}
+              </button>
+            </div>
+
+            ${showHint ? `
+              <div class="mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <strong>💡 คำใบ้:</strong> ${escapeHtml(q.hint)}
+              </div>
+            ` : ""}
+
+            <input
+              id="${q.id}"
+              type="text"
+              value="${escapeHtml(val)}"
+              oninput="onPart1Input('${q.id}', this.value)"
+              placeholder="${escapeHtml(q.placeholder)}"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-sky-200 outline-none text-sm"
+            />
+
+            ${p1Checked ? `
+              <div class="mt-2.5 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-teal-50 text-teal-900 border border-teal-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                <div class="font-bold mb-0.5">
+                  ${isCorrect ? "✅ ถูกต้อง! (+1 คะแนน)" : `❌ ยังไม่ตรงคำสำคัญ • เฉลย: ${escapeHtml(q.displayAnswer)}`}
+                </div>
+                <div class="text-slate-700">${escapeHtml(q.explanation)}</div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onPart1Input(qId, value) {
+      p1Answers[qId] = value;
+    }
+
+    function togglePart1Hint(qId) {
+      p1HintsOpen[qId] = !p1HintsOpen[qId];
+      playSound("click");
+      renderPart1();
+    }
+
+    function checkPart1(announce = false) {
+      p1Checked = true;
+      let score = 0;
+      PART1_QUESTIONS.forEach(q => {
+        const norm = normalizeText(p1Answers[q.id] || "");
+        if (norm && q.accepted.some(a => normalizeText(a) === norm)) score++;
+      });
+      partScores.part1 = score;
+      renderPart1();
+      updateScoreDisplays();
+      if (announce) {
+        playSound(score >= 4 ? "success" : score > 0 ? "correct" : "wrong");
+        showToast(`ตอนที่ 1 ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
+      }
+    }
+
+    function resetPart1() {
+      PART1_QUESTIONS.forEach(q => { p1Answers[q.id] = ""; p1HintsOpen[q.id] = false; });
+      p1Checked = false;
+      partScores.part1 = 0;
+      playSound("click");
+      renderPart1();
+      updateScoreDisplays();
+    }
+
+    // --- RENDER & LOGIC: PART 2 (CLICK + DRAG & DROP) ---
+    function renderPart2() {
+      const container = document.getElementById("part2Container");
+      const unplaced = PART2_ITEMS.filter(item => !p2Placements[item.id]);
+
+      const unplacedHtml = unplaced.length > 0
+        ? unplaced.map(item => {
+            const isSelected = p2SelectedCard === item.id;
+            return `
+              <div
+                draggable="true"
+                ondragstart="onPart2DragStart(event, '${item.id}')"
+                onclick="selectPart2Card('${item.id}')"
+                class="p-3 rounded-2xl border-2 text-sm cursor-grab active:cursor-grabbing transition-all select-none ${
+                  isSelected
+                    ? "bg-sky-50 border-[#0284C7] ring-2 ring-sky-200 shadow-md"
+                    : "bg-white border-slate-200 hover:border-[#0284C7] shadow-sm"
+                }"
+              >
+                <div class="flex items-start gap-2">
+                  <i class="fa-solid fa-grip-vertical text-slate-400 mt-1 shrink-0"></i>
+                  <span class="font-medium text-slate-800">${escapeHtml(item.text)}</span>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="text-xs text-teal-700 font-bold py-2"><i class="fa-solid fa-circle-check mr-1"></i>จัดวางการ์ดครบทั้ง 5 ข้อแล้ว! กด "ตรวจคำตอบตอนที่ 2" ได้เลย</div>`;
+
+      const bucketsHtml = PART2_CATEGORIES.map(cat => {
+        const itemsInCat = PART2_ITEMS.filter(item => p2Placements[item.id] === cat.id);
+        const colorMap = {
+          sky: { bg: "bg-sky-50/70", border: "border-sky-200", head: "text-[#0284C7]", pill: "bg-[#0284C7]" },
+          teal: { bg: "bg-teal-50/70", border: "border-teal-200", head: "text-[#14B8A6]", pill: "bg-[#14B8A6]" },
+          rose: { bg: "bg-rose-50/70", border: "border-rose-200", head: "text-rose-600", pill: "bg-rose-500" }
+        }[cat.color];
+
+        return `
+          <div
+            ondragover="onPart2DragOver(event)"
+            ondragleave="onPart2DragLeave(event)"
+            ondrop="onPart2Drop(event, '${cat.id}')"
+            onclick="placeSelectedCardInCategory('${cat.id}')"
+            class="rounded-2xl border-2 border-dashed ${colorMap.border} ${colorMap.bg} p-4 min-h-[180px] flex flex-col gap-2.5 transition-all cursor-pointer"
+          >
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
+              <div>
+                <div class="font-mali font-bold text-sm ${colorMap.head}">${escapeHtml(cat.label)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(cat.sub)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full ${colorMap.pill} text-white text-xs font-bold">${itemsInCat.length}</span>
+            </div>
+
+            <div class="space-y-2 flex-1">
+              ${itemsInCat.length === 0 ? `<div class="text-xs text-slate-400 italic py-4 text-center">ลากการ์ดมาวาง หรือคลิกการ์ดแล้วคลิกช่องนี้</div>` : ""}
+              ${itemsInCat.map(item => {
+                const isCorrect = item.correctCat === cat.id;
+                let itemStyle = "bg-white border-slate-200";
+                if (p2Checked) {
+                  itemStyle = isCorrect ? "bg-teal-50 border-teal-400" : "bg-rose-50 border-rose-400";
+                }
+                return `
+                  <div class="p-2.5 rounded-xl border-2 text-xs sm:text-sm ${itemStyle} shadow-sm space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="font-medium text-slate-800">${escapeHtml(item.text)}</span>
+                      <button
+                        type="button"
+                        onclick="removePart2Placement(event, '${item.id}')"
+                        title="นำการ์ดออก"
+                        class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer shrink-0"
+                      >✕</button>
+                    </div>
+                    ${p2Checked ? `
+                      <div class="text-[11px] ${isCorrect ? 'text-teal-700' : 'text-rose-700'} font-semibold">
+                        ${isCorrect ? "✅ ถูกต้อง! " : "❌ ไม่ถูกต้อง — "}${escapeHtml(item.explanation)}
+                      </div>
+                    ` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-layer-group text-[#0284C7] mr-1"></i>การ์ดสถานการณ์ที่รอจัดหมวดหมู่ (${unplaced.length} การ์ด)</span>
+            <span class="text-xs text-[#F97316] font-semibold">
+              ${p2SelectedCard ? "เลือกการ์ดแล้ว! คลิกหมวดหมู่ด้านล่างเพื่อวาง" : "คลิกการ์ด 1 ใบ หรือลากไปวางในหมวดหมู่"}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${unplacedHtml}</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">${bucketsHtml}</div>
+      `;
+    }
+
+    function selectPart2Card(itemId) {
+      p2SelectedCard = (p2SelectedCard === itemId) ? null : itemId;
+      playSound("click");
+      renderPart2();
+    }
+
+    function placeSelectedCardInCategory(catId) {
+      if (!p2SelectedCard) return;
+      p2Placements[p2SelectedCard] = catId;
+      p2SelectedCard = null;
+      p2Checked = false;
+      playSound("click");
+      renderPart2();
+    }
+
+    function onPart2DragStart(e, itemId) {
+      e.dataTransfer.setData("text/plain", itemId);
+      p2SelectedCard = itemId;
+    }
+
+    function onPart2DragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("drag-over");
+    }
+
+    function onPart2DragLeave(e) {
+      e.currentTarget.classList.remove("drag-over");
+    }
+
+    function onPart2Drop(e, catId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const itemId = e.dataTransfer.getData("text/plain") || p2SelectedCard;
+      if (itemId) {
+        p2Placements[itemId] = catId;
+        p2SelectedCard = null;
+        p2Checked = false;
+        playSound("click");
+        renderPart2();
+      }
+    }
+
+    function removePart2Placement(e, itemId) {
+      e.stopPropagation();
+      delete p2Placements[itemId];
+      p2Checked = false;
+      playSound("click");
+      renderPart2();
+    }
+
+    function checkPart2(announce = false) {
+      p2Checked = true;
+      let score = 0;
+      PART2_ITEMS.forEach(item => {
+        if (p2Placements[item.id] === item.correctCat) score++;
+      });
+      partScores.part2 = score;
+      renderPart2();
+      updateScoreDisplays();
+      if (announce) {
+        playSound(score >= 4 ? "success" : score > 0 ? "correct" : "wrong");
+        showToast(`ตอนที่ 2 ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
+      }
+    }
+
+    function resetPart2() {
+      PART2_ITEMS.forEach(item => delete p2Placements[item.id]);
+      p2SelectedCard = null;
+      p2Checked = false;
+      partScores.part2 = 0;
+      playSound("click");
+      renderPart2();
+      updateScoreDisplays();
+    }
+
+    // --- RENDER & LOGIC: PART 3 (TRUE / FALSE — INSTANT FEEDBACK) ---
+    function renderPart3() {
+      const container = document.getElementById("part3Container");
+      container.innerHTML = PART3_QUESTIONS.map((q, idx) => {
+        const chosen = p3Answers[q.id];
+        const hasAnswered = chosen !== undefined;
+        const isCorrect = hasAnswered && chosen === q.answer;
+
+        return `
+          <div class="p-4 rounded-2xl border-2 transition-all ${
+            !hasAnswered ? "border-slate-200 bg-white" : (isCorrect ? "border-teal-300 bg-teal-50/30" : "border-rose-300 bg-rose-50/30")
+          }">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="font-bold text-sm sm:text-base text-[#1E293B] flex-1">
+                ${idx + 1}. ${escapeHtml(q.statement)}
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="answerPart3('${q.id}', true)"
+                  class="px-5 py-2.5 rounded-xl font-bold text-sm border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                    chosen === true
+                      ? (q.answer === true ? "bg-[#14B8A6] text-white border-teal-600 shadow-sm" : "bg-rose-500 text-white border-rose-600 shadow-sm")
+                      : "bg-white hover:bg-teal-50 text-teal-700 border-teal-200"
+                  }"
+                >
+                  <i class="fa-solid fa-check"></i> ถูก
+                </button>
+                <button
+                  type="button"
+                  onclick="answerPart3('${q.id}', false)"
+                  class="px-5 py-2.5 rounded-xl font-bold text-sm border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                    chosen === false
+                      ? (q.answer === false ? "bg-[#14B8A6] text-white border-teal-600 shadow-sm" : "bg-rose-500 text-white border-rose-600 shadow-sm")
+                      : "bg-white hover:bg-rose-50 text-rose-600 border-rose-200"
+                  }"
+                >
+                  <i class="fa-solid fa-xmark"></i> ผิด
+                </button>
+              </div>
+            </div>
+
+            ${hasAnswered ? `
+              <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? "bg-teal-50 text-teal-900 border border-teal-200" : "bg-rose-50 text-rose-900 border border-rose-200"}">
+                <strong>${isCorrect ? "✅ ถูกต้อง! " : "❌ ยังไม่ถูกต้อง — "}</strong>${escapeHtml(q.explanation)}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function answerPart3(qId, boolVal) {
+      p3Answers[qId] = boolVal;
+      const q = PART3_QUESTIONS.find(item => item.id === qId);
+      playSound(q && q.answer === boolVal ? "correct" : "wrong");
+      checkPart3(false);
+    }
+
+    function checkPart3(announce = false) {
+      let score = 0;
+      PART3_QUESTIONS.forEach(q => {
+        if (p3Answers[q.id] === q.answer) score++;
+      });
+      partScores.part3 = score;
+      renderPart3();
+      updateScoreDisplays();
+      if (announce) {
+        playSound(score >= 4 ? "success" : score > 0 ? "correct" : "wrong");
+        showToast(`ตอนที่ 3 ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
+      }
+    }
+
+    function resetPart3() {
+      PART3_QUESTIONS.forEach(q => delete p3Answers[q.id]);
+      partScores.part3 = 0;
+      playSound("click");
+      renderPart3();
+      updateScoreDisplays();
+    }
+
+    // --- RENDER & LOGIC: PART 4 (FILL IN THE BLANKS + WORD BANK) ---
+    function renderPart4() {
+      const container = document.getElementById("part4Container");
+      const usedWords = new Set(Object.values(p4Answers).map(v => normalizeText(v)));
+
+      const bankHtml = PART4_WORD_BANK.map(word => {
+        const isUsed = usedWords.has(normalizeText(word));
+        return `
+          <button
+            type="button"
+            onclick="pickWordBank('${escapeHtml(word)}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer ${
+              isUsed
+                ? "bg-slate-100 text-slate-400 border-slate-200 line-through"
+                : "bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200 shadow-sm hover:-translate-y-0.5"
+            }"
+          >
+            ${escapeHtml(word)}
+          </button>
+        `;
+      }).join("");
+
+      const questionsHtml = PART4_QUESTIONS.map((q, idx) => {
+        const val = p4Answers[q.id] || "";
+        const norm = normalizeText(val);
+        const isCorrect = norm && q.accepted.some(a => normalizeText(a) === norm);
+        const isActive = p4ActiveInputId === q.id;
+
+        let inputStyle = isActive
+          ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-200"
+          : "border-indigo-200 bg-sky-50/60";
+        if (p4Checked) {
+          inputStyle = isCorrect
+            ? "border-teal-500 bg-teal-50 text-teal-900 font-bold"
+            : "border-rose-400 bg-rose-50 text-rose-900";
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+            <div class="text-sm sm:text-base text-slate-800 leading-loose">
+              <strong class="text-indigo-600">${idx + 1}.</strong>
+              ${escapeHtml(q.before)}
+              <input
+                id="${q.id}"
+                type="text"
+                value="${escapeHtml(val)}"
+                onfocus="setActivePart4('${q.id}')"
+                oninput="onPart4Input('${q.id}', this.value)"
+                placeholder="คลิกเลือกคำหรือพิมพ์..."
+                class="inline-block w-44 sm:w-52 mx-1.5 px-3 py-1 rounded-xl border-2 text-center text-sm outline-none transition-all ${inputStyle}"
+              />
+              ${escapeHtml(q.after)}
+            </div>
+            ${p4Checked ? `
+              <div class="text-xs font-bold ${isCorrect ? 'text-teal-700' : 'text-rose-600'}">
+                ${isCorrect ? "✅ ถูกต้อง! (+1 คะแนน)" : `❌ เฉลยที่ถูกต้องคือ: ${escapeHtml(q.answer)}`}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+          <div class="text-xs font-bold text-indigo-700">
+            <i class="fa-solid fa-boxes-stacked mr-1"></i>คลังคำ (Word Bank) — คลิกคำเพื่อเติมลงช่องที่กำลังเลือก หรือพิมพ์เองก็ได้:
+          </div>
+          <div class="flex flex-wrap gap-2">${bankHtml}</div>
+        </div>
+        <div class="space-y-3">${questionsHtml}</div>
+      `;
+    }
+
+    function setActivePart4(qId) {
+      p4ActiveInputId = qId;
+    }
+
+    function onPart4Input(qId, val) {
+      p4Answers[qId] = val;
+      p4Checked = false;
+    }
+
+    function pickWordBank(word) {
+      let targetId = p4ActiveInputId;
+      if (!targetId || (p4Answers[targetId] && p4Answers[targetId].trim() !== "")) {
+        const firstEmpty = PART4_QUESTIONS.find(q => !(p4Answers[q.id] || "").trim());
+        targetId = firstEmpty ? firstEmpty.id : p4ActiveInputId || PART4_QUESTIONS[0].id;
+      }
+      p4Answers[targetId] = word;
+      p4Checked = false;
+      // Advance active input to next empty slot
+      const nextEmpty = PART4_QUESTIONS.find(q => !(p4Answers[q.id] || "").trim());
+      p4ActiveInputId = nextEmpty ? nextEmpty.id : targetId;
+      playSound("click");
+      renderPart4();
+    }
+
+    function checkPart4(announce = false) {
+      p4Checked = true;
+      let score = 0;
+      PART4_QUESTIONS.forEach(q => {
+        const norm = normalizeText(p4Answers[q.id] || "");
+        if (norm && q.accepted.some(a => normalizeText(a) === norm)) score++;
+      });
+      partScores.part4 = score;
+      renderPart4();
+      updateScoreDisplays();
+      if (announce) {
+        playSound(score >= 4 ? "success" : score > 0 ? "correct" : "wrong");
+        showToast(`ตอนที่ 4 ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
+      }
+    }
+
+    function resetPart4() {
+      PART4_QUESTIONS.forEach(q => { p4Answers[q.id] = ""; });
+      p4ActiveInputId = "p4q1";
+      p4Checked = false;
+      partScores.part4 = 0;
+      playSound("click");
+      renderPart4();
+      updateScoreDisplays();
+    }
+
+    // --- RENDER & LOGIC: PART 5 (INTERACTIVE SVG LINE MATCHING) ---
+    const PAIR_COLORS = ["#0284C7", "#F97316", "#14B8A6", "#6366F1", "#D97706"];
+
+    function renderPart5() {
+      const leftCol = document.getElementById("part5LeftCol");
+      const rightCol = document.getElementById("part5RightCol");
+      const hintEl = document.getElementById("part5SelectedHint");
+
+      if (p5SelectedLeft) {
+        const item = PART5_LEFT.find(l => l.id === p5SelectedLeft);
+        hintEl.textContent = `กำลังเลือก: ${item ? item.label : ""} → แตะฝั่งขวาเพื่อโยงเส้น`;
+      } else {
+        hintEl.textContent = "แตะรายการฝั่งซ้ายเพื่อเริ่มโยงเส้น";
+      }
+
+      leftCol.innerHTML = PART5_LEFT.map((item, idx) => {
+        const connectedR = p5Connections[item.id];
+        const isSelected = p5SelectedLeft === item.id;
+        const isCorrect = connectedR && connectedR === item.matchRight;
+        const rObj = PART5_RIGHT.find(r => r.id === connectedR);
+
+        let cardCls = "bg-white border-slate-200 hover:border-[#0284C7]";
+        if (isSelected) cardCls = "bg-sky-50 border-[#0284C7] ring-2 ring-sky-200 shadow-md";
+        else if (p5Checked && connectedR) cardCls = isCorrect ? "bg-teal-50 border-teal-500" : "bg-rose-50 border-rose-400";
+        else if (connectedR) cardCls = "bg-sky-50/50 border-sky-300";
+
+        return `
+          <div
+            id="node-${item.id}"
+            onclick="clickPart5Left('${item.id}')"
+            class="relative p-3.5 pr-7 rounded-2xl border-2 text-sm font-bold text-[#1E293B] cursor-pointer transition-all select-none ${cardCls}"
+          >
+            <div>${escapeHtml(item.label)}</div>
+            ${rObj ? `<div class="mt-1 text-xs font-semibold ${p5Checked ? (isCorrect ? 'text-teal-700' : 'text-rose-600') : 'text-[#0284C7]'}">เชื่อมกับ: ${escapeHtml(rObj.code)}</div>` : ""}
+            <span
+              id="dot-${item.id}"
+              class="hidden md:block absolute right-[-9px] top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow"
+              style="background-color: ${p5Checked && connectedR ? (isCorrect ? '#14B8A6' : '#EF4444') : PAIR_COLORS[idx % PAIR_COLORS.length]};"
+            ></span>
+          </div>
+        `;
+      }).join("");
+
+      rightCol.innerHTML = PART5_RIGHT.map(item => {
+        const matchedLeftId = Object.keys(p5Connections).find(lId => p5Connections[lId] === item.id);
+        const leftObj = PART5_LEFT.find(l => l.id === matchedLeftId);
+        const isCorrect = leftObj && leftObj.matchRight === item.id;
+
+        let cardCls = "bg-white border-slate-200 hover:border-amber-400";
+        if (p5Checked && matchedLeftId) cardCls = isCorrect ? "bg-teal-50 border-teal-500" : "bg-rose-50 border-rose-400";
+        else if (matchedLeftId) cardCls = "bg-amber-50/50 border-amber-300";
+
+        return `
+          <div
+            id="node-${item.id}"
+            onclick="clickPart5Right('${item.id}')"
+            class="relative p-3.5 pl-7 rounded-2xl border-2 text-xs sm:text-sm text-slate-700 cursor-pointer transition-all select-none ${cardCls}"
+          >
+            <span
+              id="dot-${item.id}"
+              class="hidden md:block absolute left-[-9px] top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow"
+              style="background-color: ${p5Checked && matchedLeftId ? (isCorrect ? '#14B8A6' : '#EF4444') : (matchedLeftId ? '#0284C7' : '#CBD5E1')};"
+            ></span>
+            <span class="font-bold text-amber-600 mr-1">${escapeHtml(item.code)}</span>
+            <span>${escapeHtml(item.label)}</span>
+          </div>
+        `;
+      }).join("");
+
+      requestAnimationFrame(drawPart5Lines);
+    }
+
+    function clickPart5Left(leftId) {
+      p5SelectedLeft = (p5SelectedLeft === leftId) ? null : leftId;
+      playSound("click");
+      renderPart5();
+    }
+
+    function clickPart5Right(rightId) {
+      if (!p5SelectedLeft) {
+        showToast("กรุณาแตะเลือกรายการฝั่งซ้ายก่อนโยงเส้น", "info");
+        return;
+      }
+      // Remove any existing link pointing to this rightId so mapping stays 1-to-1
+      Object.keys(p5Connections).forEach(k => {
+        if (p5Connections[k] === rightId) delete p5Connections[k];
+      });
+      p5Connections[p5SelectedLeft] = rightId;
+      p5SelectedLeft = null;
+      p5Checked = false;
+      document.getElementById("part5Feedback").classList.add("hidden");
+      playSound("click");
+      renderPart5();
+    }
+
+    function drawPart5Lines() {
+      const svg = document.getElementById("part5SvgOverlay");
+      const board = document.getElementById("part5Board");
+      if (!svg || !board) return;
+
+      const boardRect = board.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${boardRect.width} ${boardRect.height}`);
+      let pathsHtml = "";
+
+      PART5_LEFT.forEach((leftItem, idx) => {
+        const rightId = p5Connections[leftItem.id];
+        if (!rightId) return;
+        const leftDot = document.getElementById(`dot-${leftItem.id}`);
+        const rightDot = document.getElementById(`dot-${rightId}`);
+        if (!leftDot || !rightDot) return;
+
+        const r1 = leftDot.getBoundingClientRect();
+        const r2 = rightDot.getBoundingClientRect();
+        if (r1.width === 0 || r2.width === 0) return;
+
+        const x1 = r1.left - boardRect.left + r1.width / 2;
+        const y1 = r1.top - boardRect.top + r1.height / 2;
+        const x2 = r2.left - boardRect.left + r2.width / 2;
+        const y2 = r2.top - boardRect.top + r2.height / 2;
+        const cpOffset = Math.max(40, Math.abs(x2 - x1) * 0.42);
+
+        let strokeColor = PAIR_COLORS[idx % PAIR_COLORS.length];
+        if (p5Checked) {
+          strokeColor = (rightId === leftItem.matchRight) ? "#14B8A6" : "#EF4444";
+        }
+
+        pathsHtml += `
+          <path
+            d="M ${x1} ${y1} C ${x1 + cpOffset} ${y1}, ${x2 - cpOffset} ${y2}, ${x2} ${y2}"
+            fill="none"
+            stroke="${strokeColor}"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+        `;
+      });
+
+      svg.innerHTML = pathsHtml;
+    }
+
+    function checkPart5(announce = false) {
+      p5Checked = true;
+      let score = 0;
+      PART5_LEFT.forEach(item => {
+        if (p5Connections[item.id] === item.matchRight) score++;
+      });
+      partScores.part5 = score;
+      renderPart5();
+      updateScoreDisplays();
+
+      const fb = document.getElementById("part5Feedback");
+      fb.classList.remove("hidden");
+      fb.innerHTML = `
+        <div class="font-mali font-bold text-[#0284C7] mb-1">เฉลยการจับคู่ตอนที่ 5 (ได้ ${score} / 5 คะแนน):</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-700">
+          ${PART5_LEFT.map(item => {
+            const r = PART5_RIGHT.find(x => x.id === item.matchRight);
+            const ok = p5Connections[item.id] === item.matchRight;
+            return `<div>${ok ? "✅" : "❌"} <strong>${escapeHtml(item.label)}</strong> → ${escapeHtml(r.code)} ${escapeHtml(r.label)}</div>`;
+          }).join("")}
+        </div>
+      `;
+
+      if (announce) {
+        playSound(score >= 4 ? "success" : score > 0 ? "correct" : "wrong");
+        showToast(`ตอนที่ 5 ได้ ${score} / 5 คะแนน`, score >= 4 ? "success" : "info");
+      }
+    }
+
+    function resetPart5() {
+      Object.keys(p5Connections).forEach(k => delete p5Connections[k]);
+      p5SelectedLeft = null;
+      p5Checked = false;
+      partScores.part5 = 0;
+      document.getElementById("part5Feedback").classList.add("hidden");
+      playSound("click");
+      renderPart5();
+      updateScoreDisplays();
+    }
+
+    function checkAllParts() {
+      checkPart1(false);
+      checkPart2(false);
+      checkPart3(false);
+      checkPart4(false);
+      checkPart5(false);
+      const total = partScores.part1 + partScores.part2 + partScores.part3 + partScores.part4 + partScores.part5;
+      saveWorksheetProgress(true);
+      playSound(total >= 18 ? "success" : "correct");
+      showToast(`ตรวจครบทั้ง 5 ตอนแล้ว! คะแนนรวม ${total} / 25 คะแนน`, "success");
+    }
+
+    function resetAllWorksheet() {
+      resetPart1();
+      resetPart2();
+      resetPart3();
+      resetPart4();
+      resetPart5();
+      showToast("รีเซ็ตแบบฝึกหัดทั้ง 5 ตอนเรียบร้อยแล้ว", "warn");
+    }
+
+    window.addEventListener("resize", drawPart5Lines);
+
+    // =========================================================================
+    // 6. MANDATORY SELECTIVE PART PRINT STUDIO (DATA & FUNCTION CONTRACT)
+    // =========================================================================
+    const WORKSHEET_PARTS = [
+      {
+        id: "part1",
+        partNo: 1,
+        title: "ตอนที่ 1: ตอบคำถามสั้น",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-title">ตอนที่ 1: แบบตอบคำถามสั้น (5 ข้อ × 1 คะแนน = 5 คะแนน)</div>
+          <p style="margin:0 0 8px 0;font-size:13px;color:#475569;"><strong>คำชี้แจง:</strong> ให้นักเรียนเขียนคำตอบที่ถูกต้องลงในช่องว่างให้ชัดเจน</p>
+          ${PART1_QUESTIONS.map((q, i) => `
+            <div class="ws-item">
+              <div><strong>${i + 1}.</strong> ${escapeHtml(q.prompt)}</div>
+              <div style="margin-top:6px;">ตอบ <span class="ws-dotted-line" style="width:78%;"></span></div>
+            </div>
+          `).join("")}
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-title">ตอนที่ 1: แบบตอบคำถามสั้น (เฉลย — 5 คะแนน)</div>
+          ${PART1_QUESTIONS.map((q, i) => `
+            <div class="ws-item">
+              <div><strong>${i + 1}.</strong> ${escapeHtml(q.prompt)}</div>
+              <div style="margin-top:4px;">เฉลย: <span class="ws-answer-key">${escapeHtml(q.displayAnswer)}</span></div>
+              <div style="font-size:12.5px;color:#475569;margin-top:2px;">คำอธิบาย: ${escapeHtml(q.explanation)}</div>
+            </div>
+          `).join("")}
+        `
+      },
+      {
+        id: "part2",
+        partNo: 2,
+        title: "ตอนที่ 2: วิเคราะห์ความสัมพันธ์/สถานการณ์",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-title">ตอนที่ 2: แบบวิเคราะห์ความสัมพันธ์/สถานการณ์ (5 ข้อ × 1 คะแนน = 5 คะแนน)</div>
+          <p style="margin:0 0 8px 0;font-size:13px;color:#475569;"><strong>คำชี้แจง:</strong> ให้นักเรียนทำเครื่องหมาย ✓ ลงในช่องหมวดหมู่ที่ตรงกับสถานการณ์ต่อไปนี้</p>
+          <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+            <thead>
+              <tr style="background:#F1F5F9;">
+                <th style="border:1px solid #94A3B8;padding:6px;text-align:left;">ข้อ / สถานการณ์หรือหลักปฏิบัติ</th>
+                <th style="border:1px solid #94A3B8;padding:6px;width:16%;text-align:center;">วาญิบ</th>
+                <th style="border:1px solid #94A3B8;padding:6px;width:16%;text-align:center;">สุนนะฮฺ</th>
+                <th style="border:1px solid #94A3B8;padding:6px;width:18%;text-align:center;">เสียละหมาด</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${PART2_ITEMS.map((item, i) => `
+                <tr class="ws-item">
+                  <td style="border:1px solid #94A3B8;padding:7px;"><strong>${i + 1}.</strong> ${escapeHtml(item.text)}</td>
+                  <td style="border:1px solid #94A3B8;padding:7px;text-align:center;">☐</td>
+                  <td style="border:1px solid #94A3B8;padding:7px;text-align:center;">☐</td>
+                  <td style="border:1px solid #94A3B8;padding:7px;text-align:center;">☐</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-title">ตอนที่ 2: แบบวิเคราะห์ความสัมพันธ์/สถานการณ์ (เฉลย — 5 คะแนน)</div>
+          ${PART2_ITEMS.map((item, i) => {
+            const cat = PART2_CATEGORIES.find(c => c.id === item.correctCat);
+            return `
+              <div class="ws-item">
+                <div><strong>${i + 1}.</strong> ${escapeHtml(item.text)}</div>
+                <div style="margin-top:3px;">เฉลย: <span class="ws-answer-key">${escapeHtml(cat.label)}</span> <span style="font-size:12.5px;color:#475569;">(${escapeHtml(item.explanation)})</span></div>
+              </div>
+            `;
+          }).join("")}
+        `
+      },
+      {
+        id: "part3",
+        partNo: 3,
+        title: "ตอนที่ 3: ถูก - ผิด",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-title">ตอนที่ 3: แบบถูก - ผิด (5 ข้อ × 1 คะแนน = 5 คะแนน)</div>
+          <p style="margin:0 0 8px 0;font-size:13px;color:#475569;"><strong>คำชี้แจง:</strong> ให้นักเรียนเขียนเครื่องหมาย ✓ หน้าข้อความที่ถูก หรือเครื่องหมาย ✕ หน้าข้อความที่ผิด</p>
+          ${PART3_QUESTIONS.map((q, i) => `
+            <div class="ws-item" style="display:flex;align-items:flex-start;gap:10px;">
+              <span style="display:inline-block;width:46px;border-bottom:1.5px solid #475569;text-align:center;flex-shrink:0;">&nbsp;</span>
+              <div><strong>${i + 1}.</strong> ${escapeHtml(q.statement)}</div>
+            </div>
+          `).join("")}
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-title">ตอนที่ 3: แบบถูก - ผิด (เฉลย — 5 คะแนน)</div>
+          ${PART3_QUESTIONS.map((q, i) => `
+            <div class="ws-item">
+              <div><strong>${i + 1}.</strong> ${escapeHtml(q.statement)}</div>
+              <div style="margin-top:3px;">เฉลย: <span class="ws-answer-key">${q.answer ? "✓ ถูก" : "✕ ผิด"}</span> <span style="font-size:12.5px;color:#475569;">— ${escapeHtml(q.explanation)}</span></div>
+            </div>
+          `).join("")}
+        `
+      },
+      {
+        id: "part4",
+        partNo: 4,
+        title: "ตอนที่ 4: เติมคำในช่องว่าง",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-title">ตอนที่ 4: แบบเติมคำในช่องว่าง (5 ข้อ × 1 คะแนน = 5 คะแนน)</div>
+          <div style="border:1.5px solid #0284C7;background:#F0F9FF;padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:13.5px;">
+            <strong>คลังคำสำหรับเลือกเติม:</strong> ${PART4_WORD_BANK.map(w => `[ ${escapeHtml(w)} ]`).join("  ")}
+          </div>
+          ${PART4_QUESTIONS.map((q, i) => `
+            <div class="ws-item">
+              <strong>${i + 1}.</strong> ${escapeHtml(q.before)} <span class="ws-dotted-line" style="min-width:140px;"></span> ${escapeHtml(q.after)}
+            </div>
+          `).join("")}
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-title">ตอนที่ 4: แบบเติมคำในช่องว่าง (เฉลย — 5 คะแนน)</div>
+          ${PART4_QUESTIONS.map((q, i) => `
+            <div class="ws-item">
+              <strong>${i + 1}.</strong> ${escapeHtml(q.before)} <span class="ws-answer-key">${escapeHtml(q.answer)}</span> ${escapeHtml(q.after)}
+            </div>
+          `).join("")}
+        `
+      },
+      {
+        id: "part5",
+        partNo: 5,
+        title: "ตอนที่ 5: โยงเส้นจับคู่",
+        maxScore: 5,
+        renderStudentHtml: () => `
+          <div class="ws-part-title">ตอนที่ 5: แบบโยงเส้นจับคู่ (5 ข้อ × 1 คะแนน = 5 คะแนน)</div>
+          <p style="margin:0 0 8px 0;font-size:13px;color:#475569;"><strong>คำชี้แจง:</strong> ให้นักเรียนโยงเส้นจับคู่ หรือนำอักษร ก–จ หน้าข้อความฝั่งขวามาเติมลงในช่องว่างหน้าข้อฝั่งซ้าย</p>
+          <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+            <tbody>
+              ${PART5_LEFT.map((l, i) => {
+                const r = PART5_RIGHT[i];
+                return `
+                  <tr class="ws-item">
+                    <td style="padding:7px 6px;width:44%;vertical-align:top;">
+                      <span style="display:inline-block;width:30px;border-bottom:1.5px solid #475569;">&nbsp;</span>
+                      <strong>${escapeHtml(l.label)}</strong>
+                    </td>
+                    <td style="padding:7px 4px;width:6%;text-align:center;color:#64748B;">●</td>
+                    <td style="padding:7px 6px;width:50%;vertical-align:top;">
+                      <strong>${escapeHtml(r.code)}</strong> ${escapeHtml(r.label)}
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        `,
+        renderTeacherHtml: () => `
+          <div class="ws-part-title">ตอนที่ 5: แบบโยงเส้นจับคู่ (เฉลย — 5 คะแนน)</div>
+          ${PART5_LEFT.map(l => {
+            const r = PART5_RIGHT.find(x => x.id === l.matchRight);
+            return `
+              <div class="ws-item">
+                <strong>${escapeHtml(l.label)}</strong> → <span class="ws-answer-key">${escapeHtml(r.code)} ${escapeHtml(r.label)}</span>
+              </div>
+            `;
+          }).join("")}
+        `
+      }
+    ];
+
+    let selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));
+    let pageBreakPerPart = true;
+    let currentPrintMode = "student"; // "student" | "teacher"
+
+    function openPrintStudio(onlyPartId = null) {
+      playSound("click");
+      if (onlyPartId) {
+        selectedPrintParts = new Set([onlyPartId]);
+      } else if (selectedPrintParts.size === 0) {
+        selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));
+      }
+      document.getElementById("printStudioModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      document.getElementById("pageBreakToggle").checked = pageBreakPerPart;
+      renderPrintSelectorBar();
+      renderPrintPreview();
+    }
+
+    function closePrintStudio() {
+      playSound("click");
+      document.getElementById("printStudioModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function setPrintMode(mode) {
+      currentPrintMode = mode;
+      playSound("click");
+      const stuBtn = document.getElementById("modeStudentBtn");
+      const teaBtn = document.getElementById("modeTeacherBtn");
+      if (mode === "student") {
+        stuBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#0284C7] text-white shadow-sm";
+        teaBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+      } else {
+        teaBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#14B8A6] text-white shadow-sm";
+        stuBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+      }
+      renderPrintPreview();
+    }
+
+    function togglePrintPart(partId) {
+      if (selectedPrintParts.has(partId)) {
+        selectedPrintParts.delete(partId);
+      } else {
+        selectedPrintParts.add(partId);
+      }
+      playSound("click");
+      renderPrintSelectorBar();
+      renderPrintPreview();
+    }
+
+    function selectAllPrintParts() {
+      selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));
+      playSound("click");
+      renderPrintSelectorBar();
+      renderPrintPreview();
+    }
+
+    function clearAllPrintParts() {
+      selectedPrintParts = new Set();
+      playSound("click");
+      renderPrintSelectorBar();
+      renderPrintPreview();
+    }
+
+    function togglePageBreakPerPart(checked) {
+      pageBreakPerPart = Boolean(checked);
+      playSound("click");
+      renderPrintPreview();
+    }
+
+    function renderPrintSelectorBar() {
+      const pillsEl = document.getElementById("printSelectorPills");
+      pillsEl.innerHTML = WORKSHEET_PARTS.map(part => {
+        const checked = selectedPrintParts.has(part.id);
+        return `
+          <label
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer select-none transition-all ${
+              checked
+                ? "bg-[#0284C7] text-white border-[#0284C7] shadow-sm"
+                : "bg-white text-slate-600 border-slate-300 hover:border-[#0284C7]"
+            }"
+          >
+            <input
+              type="checkbox"
+              ${checked ? "checked" : ""}
+              onchange="togglePrintPart('${part.id}')"
+              class="w-3.5 h-3.5 accent-amber-400 cursor-pointer"
+            />
+            <span>${escapeHtml(part.title)} (${part.maxScore} คะแนน)</span>
+          </label>
+        `;
+      }).join("");
+
+      const activeParts = WORKSHEET_PARTS.filter(p => selectedPrintParts.has(p.id));
+      const dynamicMaxScore = activeParts.reduce((s, p) => s + p.maxScore, 0);
+      const counterEl = document.getElementById("printSelectionCounter");
+      counterEl.textContent = `เลือกแล้ว ${activeParts.length} / ${WORKSHEET_PARTS.length} ตอน (รวม ${dynamicMaxScore} คะแนน)`;
+    }
+
+    function buildSelectedWorksheetHtml(mode) {
+      const activeParts = WORKSHEET_PARTS.filter(p => selectedPrintParts.has(p.id));
+      const dynamicMaxScore = activeParts.reduce((s, p) => s + p.maxScore, 0);
+      const data = loadSeriesData();
+
+      const stuName = data.studentName ? escapeHtml(data.studentName) : "..............................................................";
+      const stuClass = data.studentClass ? escapeHtml(data.studentClass) : "...............";
+      const stuNo = data.studentNo ? escapeHtml(data.studentNo) : "..........";
+      const editionBadge = mode === "teacher"
+        ? `<span style="background:#CCFBF1;color:#0F766E;border:1px solid #14B8A6;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;">🔑 ฉบับเฉลยครู</span>`
+        : `<span style="background:#E0F2FE;color:#0369A1;border:1px solid #0284C7;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;">📄 ฉบับนักเรียน</span>`;
+
+      const headerHtml = `
+        <div class="ws-header-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div style="flex:1;">
+              <div style="font-size:12.5px;color:#475569;font-weight:600;">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูผู้สอน: ครูมูนีร  เสาะเล๊าะ</div>
+              <div style="font-family:'Mali',sans-serif;font-size:18px;font-weight:700;color:#0369A1;margin-top:2px;">
+                ใบงานวิชา อิสลามศึกษา ระดับชั้น ม.1
+              </div>
+              <div style="font-size:14.5px;font-weight:700;color:#1E293B;">
+                เรื่อง การละหมาดวิถีชีวิตมุสลิม &nbsp; ${editionBadge}
+              </div>
+            </div>
+            <div style="border:2px solid #0284C7;border-radius:8px;padding:6px 14px;text-align:center;background:#FFFFFF;min-width:105px;">
+              <div style="font-size:11px;color:#475569;font-weight:700;">คะแนนที่ได้</div>
+              <div style="font-family:'Mali',sans-serif;font-size:18px;font-weight:700;color:#0284C7;margin-top:2px;">
+                ....... / ${dynamicMaxScore}
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #CBD5E1;font-size:13.5px;display:flex;flex-wrap:wrap;gap:14px;">
+            <span><strong>ชื่อ-นามสกุล:</strong> ${stuName}</span>
+            <span><strong>ชั้น:</strong> ${stuClass}</span>
+            <span><strong>เลขที่:</strong> ${stuNo}</span>
+          </div>
+        </div>
+      `;
+
+      const partsHtml = activeParts.map((part, idx) => {
+        const isLast = idx === activeParts.length - 1;
+        const breakClass = (pageBreakPerPart && !isLast) ? "ws-page-break" : "";
+        const bodyHtml = mode === "teacher" ? part.renderTeacherHtml() : part.renderStudentHtml();
+        return `<div class="ws-part-block ${breakClass}">${bodyHtml}</div>`;
+      }).join("");
+
+      return headerHtml + partsHtml;
+    }
+
+    function renderPrintPreview() {
+      const previewArea = document.getElementById("printPreviewArea");
+      const printTarget = document.getElementById("print-render-target");
+      const btnNow = document.getElementById("btnPrintNow");
+      const btnTab = document.getElementById("btnPrintNewTab");
+      const btnDl = document.getElementById("btnDownloadHtml");
+
+      if (selectedPrintParts.size === 0) {
+        btnNow.disabled = true;
+        btnTab.disabled = true;
+        btnDl.disabled = true;
+        printTarget.innerHTML = "";
+        previewArea.innerHTML = `
+          <div class="max-w-xl mx-auto my-12 bg-white rounded-3xl p-8 text-center shadow-lg border-2 border-sky-100 space-y-3">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-50 text-[#0284C7] flex items-center justify-center text-3xl">
+              <i class="fa-solid fa-file-circle-question"></i>
+            </div>
+            <h3 class="text-lg font-bold text-[#1E293B]">ยังไม่ได้เลือกตอนใบงาน</h3>
+            <p class="text-sm text-slate-600">
+              กรุณาเลือกใบงานอย่างน้อย 1 ตอนจากแถบด้านบนก่อนสั่งพิมพ์
+            </p>
+            <button
+              type="button"
+              onclick="selectAllPrintParts()"
+              class="btn-3d-primary text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer mt-2"
+            >
+              ✓ เลือกใบงานทั้งหมด
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      btnNow.disabled = false;
+      btnTab.disabled = false;
+      btnDl.disabled = false;
+
+      const html = buildSelectedWorksheetHtml(currentPrintMode);
+      previewArea.innerHTML = `<div class="a4-sheet-wrapper">${html}</div>`;
+      printTarget.innerHTML = html;
+    }
+
+    function buildStandaloneA4Document(innerHtml) {
+      const modeTitle = currentPrintMode === "teacher" ? "ฉบับเฉลยครู" : "ฉบับนักเรียน";
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>ใบงาน อิสลามศึกษา ม.1 - การละหมาดวิถีชีวิตมุสลิม (${modeTitle})</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 12mm 15mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Sarabun', sans-serif; color: #0f172a; margin: 0; padding: 14px; background: #fff; font-size: 14.5px; line-height: 1.65; }
+    .ws-header-box { border: 2px solid #0284C7; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; background: #F8FAFC; }
+    .ws-part-block { margin-bottom: 16px; }
+    .ws-part-title { background: #E0F2FE; border-left: 5px solid #0284C7; padding: 6px 12px; font-family: 'Mali', sans-serif; font-weight: 700; font-size: 15.5px; color: #0369A1; border-radius: 4px; margin-bottom: 10px; }
+    .ws-item { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
+    .ws-dotted-line { border-bottom: 1.5px dotted #64748B; display: inline-block; min-width: 150px; height: 20px; vertical-align: bottom; }
+    .ws-answer-key { color: #0F766E; font-weight: 700; background: #CCFBF1; padding: 2px 8px; border-radius: 4px; border: 1px solid #99F6E4; }
+    .ws-page-break { page-break-after: always; break-after: page; }
+    .no-print-bar { text-align: center; margin-bottom: 16px; padding: 10px; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px; }
+    .no-print-btn { font-family: 'Mali', sans-serif; background: #0284C7; color: #fff; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    @media print { .no-print-bar { display: none !important; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <button class="no-print-btn" onclick="window.print()">🖨️ สั่งพิมพ์ใบงาน A4</button>
+  </div>
+  ${innerHtml}
+</body>
+</html>`;
+    }
+
+    function executePrintNow() {
+      if (selectedPrintParts.size === 0) return;
+      try {
+        playSound("click");
+        const html = buildSelectedWorksheetHtml(currentPrintMode);
+        document.getElementById("print-render-target").innerHTML = html;
+        window.print();
+      } catch (e) {
+        showToast("เกิดข้อผิดพลาดในการสั่งพิมพ์ กรุณาลองใช้ปุ่มเปิดแท็บใหม่", "error");
+      }
+    }
+
+    function executeOpenNewTabPrint() {
+      if (selectedPrintParts.size === 0) return;
+      try {
+        playSound("click");
+        const html = buildSelectedWorksheetHtml(currentPrintMode);
+        const fullDoc = buildStandaloneA4Document(html);
+        const blob = new Blob([fullDoc], { type: "text/html;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        const newWin = window.open(blobUrl, "_blank");
+        if (!newWin) {
+          showToast("เบราว์เซอร์บล็อกป๊อปอัป กรุณาอนุญาตหรือใช้ปุ่มดาวน์โหลด (.html)", "warn");
+        } else {
+          showToast("เปิดใบงาน A4 ในแท็บใหม่แล้ว", "success");
+        }
+      } catch (e) {
+        showToast("ไม่สามารถเปิดแท็บใหม่ได้ กรุณาลองปุ่มดาวน์โหลด (.html)", "error");
+      }
+    }
+
+    function executeDownloadHtml() {
+      if (selectedPrintParts.size === 0) return;
+      try {
+        playSound("success");
+        const html = buildSelectedWorksheetHtml(currentPrintMode);
+        const fullDoc = buildStandaloneA4Document(html);
+        const blob = new Blob([fullDoc], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const suffix = currentPrintMode === "teacher" ? "teacher-key" : "student";
+        a.href = url;
+        a.download = `worksheet-salah-m1-${suffix}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("ดาวน์โหลดไฟล์ใบงาน A4 (.html) เรียบร้อยแล้ว!", "success");
+      } catch (e) {
+        showToast("ไม่สามารถดาวน์โหลดไฟล์ได้", "error");
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    function renderStudentBannerInfo() {
+      const data = loadSeriesData();
+      const infoEl = document.getElementById("bannerStudentInfo");
+      const doneEl = document.getElementById("worksheetDoneChip");
+      if (data.studentName) {
+        const cls = data.studentClass ? ` (${data.studentClass})` : "";
+        infoEl.textContent = `ผู้เรียน: ${data.studentName}${cls}`;
+      } else {
+        infoEl.textContent = "ผู้เรียน: ยังไม่ระบุ";
+      }
+      if (data.completed.worksheet) {
+        doneEl.textContent = "สถานะ: ทำแบบฝึกหัดแล้ว ✅";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      initBanner();
+      renderStudentBannerInfo();
+      renderPart1();
+      renderPart2();
+      renderPart3();
+      renderPart4();
+      renderPart5();
+      updateScoreDisplays();
+    });
+  </script>
+</body>
+</html>
