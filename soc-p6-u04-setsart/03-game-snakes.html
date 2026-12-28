@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมบันไดงูตอบคำถาม: ภาษีและหน่วยจัดเก็บภาษี (ป.6) | โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</title>
+
+  <!-- Google Fonts: Mali & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF9F1C',
+            secondary: '#7C3AED',
+            accent: '#10B981',
+            bgbase: '#FFF9F0',
+            surface: '#FFFFFF',
+            ink: '#2B2440'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #FF9F1C;
+      --secondary: #7C3AED;
+      --accent: #10B981;
+      --bg: #FFF9F0;
+      --surface: #FFFFFF;
+      --text: #2B2440;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 8% 10%, rgba(255, 159, 28, 0.1) 0%, transparent 32%),
+        radial-gradient(circle at 92% 16%, rgba(124, 58, 237, 0.09) 0%, transparent 34%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.09) 0%, transparent 38%);
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* 5x5 Serpentine Board Container */
+    .snakes-board-frame {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #FFF3DF, #F3ECFF);
+      border: 4px solid #FFD699;
+      border-radius: 1.5rem;
+      padding: 8px;
+      box-shadow: 0 12px 28px -8px rgba(43, 36, 64, 0.18), inset 0 2px 0 rgba(255,255,255,0.9);
+    }
+
+    .snakes-board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .snakes-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .s-tile {
+      position: relative;
+      border-radius: 14px;
+      border: 2px solid rgba(43, 36, 64, 0.1);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .s-tile.tile-highlight {
+      box-shadow: 0 0 0 3px #FF9F1C, 0 6px 14px rgba(255, 159, 28, 0.35);
+      z-index: 4;
+    }
+
+    .s-tile-num {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      font-size: clamp(11px, 2vw, 14px);
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    .s-tile-badge {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: clamp(11px, 2vw, 15px);
+      line-height: 1;
+    }
+
+    .s-tile-label {
+      margin-top: auto;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      font-size: clamp(8.5px, 1.45vw, 11px);
+      line-height: 1.15;
+      z-index: 2;
+      padding: 1px 4px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    /* SVG Overlay for Ladders & Snakes */
+    #boardSvgOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Smooth Animated Tokens Layer */
+    #tokensLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .player-token {
+      position: absolute;
+      width: clamp(28px, 6vw, 40px);
+      height: clamp(28px, 6vw, 40px);
+      border-radius: 9999px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(43, 36, 64, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      font-size: clamp(13px, 2.5vw, 17px);
+      transform: translate(-50%, -50%);
+      transition: left 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), top 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), transform 0.2s ease;
+    }
+
+    .player-token.token-active {
+      box-shadow: 0 0 0 4px rgba(255, 159, 28, 0.55), 0 6px 16px rgba(43, 36, 64, 0.4);
+      z-index: 12;
+    }
+
+    .player-token.token-hop {
+      transform: translate(-50%, -68%) scale(1.16);
+    }
+
+    /* Dice Box */
+    .dice-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #FFFFFF, #FFF3DF);
+      border: 3px solid #FF9F1C;
+      box-shadow: 0 7px 0 #F59E0B, 0 14px 26px rgba(255, 159, 28, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      line-height: 1;
+      color: #2B2440;
+      user-select: none;
+    }
+
+    .dice-box.rolling {
+      animation: diceRollAnim 0.14s linear infinite;
+    }
+
+    @keyframes diceRollAnim {
+      0% { transform: rotate(0deg) scale(1.06); }
+      25% { transform: rotate(12deg) scale(0.95); }
+      50% { transform: rotate(0deg) scale(1.08); }
+      75% { transform: rotate(-12deg) scale(0.95); }
+      100% { transform: rotate(0deg) scale(1.06); }
+    }
+
+    /* Modal Pop */
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Toast Notification */
+    #toastContainer {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 92vw;
+    }
+    .toast-item {
+      animation: toastPop 0.26s ease-out;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FFF3E0; }
+    ::-webkit-scrollbar-thumb { background: #C4B5FD; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7C3AED; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-[#FFE4B8] shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left Nav -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <a id="navPortalBtn" href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF3DF] hover:bg-[#FFE4B8] text-[#2B2440] font-heading font-semibold text-xs sm:text-sm transition">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+          <span class="sm:hidden">หน้าหลัก</span>
+        </a>
+        <a id="navBoardgameBtn" href="03-game-board.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-[#7C3AED] font-heading font-semibold text-xs sm:text-sm transition">
+          <span>⬅️</span>
+          <span class="hidden md:inline">บอร์ดเกมเดินกระดาน 28 ช่อง</span>
+          <span class="md:hidden">บอร์ดเกม</span>
+        </a>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btnOpenStudentModal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[#2B2440] font-heading font-semibold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-user-graduate text-[#FF9F1C]"></i>
+          <span id="studentBadgeName" class="max-w-[85px] sm:max-w-[125px] truncate">ลงชื่อผู้เรียน</span>
+        </button>
+
+        <button id="btnSoundToggle" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-100 hover:bg-purple-200 text-[#7C3AED] transition" title="เปิด/ปิดเสียงเอฟเฟกต์" aria-label="เปิดหรือปิดเสียง">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <a id="navPosttestBtn" href="04-posttest-cert.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+          <span class="hidden lg:inline">แบบทดสอบ &amp; เกียรติบัตร</span>
+          <span class="lg:hidden">แบบทดสอบ</span>
+          <span>➡️</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-4">
+    <div class="relative rounded-3xl overflow-hidden shadow-md border-2 border-white">
+      <img id="heroBannerImg" alt="แบนเนอร์เกมบันไดงูตอบคำถาม ภาษีและหน่วยจัดเก็บภาษี" class="hidden w-full h-40 sm:h-48 object-cover" />
+      <div id="heroBannerFallback" class="relative bg-gradient-to-r from-[#10B981] via-[#7C3AED] to-[#FF9F1C] text-white px-5 py-5 sm:px-8 sm:py-6 overflow-hidden">
+        <!-- Decorative SVG motif (Ladder, Friendly Snake, Tax Coin) -->
+        <div class="absolute right-5 top-1/2 -translate-y-1/2 opacity-20 pointer-events-none hidden md:block">
+          <svg width="160" height="115" viewBox="0 0 160 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="25" y1="12" x2="25" y2="104" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line x1="55" y1="12" x2="55" y2="104" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line x1="25" y1="30" x2="55" y2="30" stroke="#FFFFFF" stroke-width="5"/>
+            <line x1="25" y1="54" x2="55" y2="54" stroke="#FFFFFF" stroke-width="5"/>
+            <line x1="25" y1="78" x2="55" y2="78" stroke="#FFFFFF" stroke-width="5"/>
+            <path d="M88 26 C115 26, 82 58, 114 66 C140 72, 108 98, 134 98" stroke="#FFF3DF" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <circle cx="88" cy="26" r="10" fill="#FFFFFF"/>
+            <circle cx="136" cy="30" r="20" fill="#FFFFFF"/>
+            <text x="136" y="38" text-anchor="middle" fill="#7C3AED" font-size="22" font-weight="bold" font-family="Mali, sans-serif">฿</text>
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm font-heading font-bold mb-1.5">
+              <span>🐍 เว็บ 3.3: เกมบันไดงูตอบคำถาม 25 ช่อง (5×5) • ป.6</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-heading font-bold tracking-tight drop-shadow-sm">
+              บันไดงูพิชิตความรู้: ภาษีและหน่วยจัดเก็บภาษี
+            </h1>
+            <p class="text-white/95 text-xs sm:text-sm mt-1">
+              วิชาสังคมศึกษา ศาสนา และวัฒนธรรม • โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาเเล๊าะ
+            </p>
+          </div>
+          <div class="flex items-center gap-2 self-start md:self-center">
+            <span id="snakesCompletedBadge" class="hidden inline-flex items-center gap-1.5 bg-[#10B981] text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold shadow">
+              <i class="fa-solid fa-circle-check"></i> บันทึกเล่นจบแล้ว
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- =====================================================================
+         SETUP SCREEN
+         ===================================================================== -->
+    <section id="setupScreen" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Mode & Team Setup -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-[#FFE4B8] space-y-5">
+        <div>
+          <h2 class="font-heading font-bold text-xl sm:text-2xl text-[#2B2440]">
+            <i class="fa-solid fa-gamepad text-[#7C3AED] mr-2"></i>เลือกโหมดการเล่นและตั้งชื่อผู้เล่น
+          </h2>
+          <p class="text-sm text-[#2B2440]/75 mt-0.5">รองรับทั้งการเล่นเดี่ยวฝึกทบทวน หรือแข่งขัน 2 ทีมหน้าชั้นเรียน</p>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnModeSolo" type="button" onclick="selectGameMode('solo')" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#FFF3DF] text-[#FF9F1C] flex items-center justify-center text-2xl shrink-0">🧑‍🎓</div>
+            <div>
+              <p class="font-heading font-bold text-base text-[#2B2440]">เล่นเดี่ยว (1 คน)</p>
+              <p class="text-xs text-[#2B2440]/70">ทอยเต๋าพิชิตเส้นชัยช่อง 25</p>
+            </div>
+          </button>
+
+          <button id="btnModeVersus" type="button" onclick="selectGameMode('versus')" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-[#7C3AED] flex items-center justify-center text-2xl shrink-0">⚔️</div>
+            <div>
+              <p class="font-heading font-bold text-base text-[#2B2440]">แข่ง 2 ทีม</p>
+              <p class="text-xs text-[#2B2440]/70">ผลัดกันทอยใครถึงช่อง 25 ก่อนชนะ</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Team Name Inputs -->
+        <div class="space-y-3">
+          <div class="bg-[#FFF9F0] border-2 border-[#FFE4B8] rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-[#FF9F1C] border-2 border-white shadow text-white font-heading font-bold flex items-center justify-center shrink-0">1</span>
+            <div class="flex-1">
+              <label for="inputTeam1Name" class="block text-xs font-heading font-bold text-[#D97706] mb-1">ชื่อผู้เล่น / ทีมที่ 1</label>
+              <input id="inputTeam1Name" type="text" value="ทีมส้มมะม่วง" maxlength="24" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#FFD699] focus:border-[#7C3AED] focus:outline-none font-heading font-bold text-sm text-[#2B2440]" />
+            </div>
+          </div>
+
+          <div id="team2InputWrap" class="bg-[#F5F0FF] border-2 border-purple-200 rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-[#7C3AED] border-2 border-white shadow text-white font-heading font-bold flex items-center justify-center shrink-0">2</span>
+            <div class="flex-1">
+              <label for="inputTeam2Name" class="block text-xs font-heading font-bold text-[#7C3AED] mb-1">ชื่อทีมที่ 2</label>
+              <input id="inputTeam2Name" type="text" value="ทีมม่วงองุ่น" maxlength="24" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none font-heading font-bold text-sm text-[#2B2440]" />
+            </div>
+          </div>
+        </div>
+
+        <button id="btnStartSnakesGame" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FF9F1C] via-[#7C3AED] to-[#10B981] hover:opacity-95 text-white font-heading font-bold text-lg shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-play"></i>
+          <span>เริ่มเล่นเกมบันไดงูเลย!</span>
+        </button>
+      </div>
+
+      <!-- Right: Rules & Special Tiles Legend -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-purple-200 space-y-4">
+        <h2 class="font-heading font-bold text-xl text-[#2B2440]">
+          <i class="fa-solid fa-scroll text-[#FF9F1C] mr-2"></i>กติกาเกมบันไดงูตอบคำถาม (25 ช่อง)
+        </h2>
+        <div class="space-y-2.5 text-sm">
+          <div class="flex items-start gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <span class="text-2xl shrink-0">🪜</span>
+            <div>
+              <p class="font-heading font-bold text-emerald-800">ตกโคนบันได (ช่อง 3, 6, 8, 13)</p>
+              <p class="text-xs text-[#2B2440]/85">ตอบคำถามเรื่องภาษีให้ถูกต้อง → <strong>ได้ปีนขึ้นยอดบันไดทันที!</strong> (ตอบผิดอยู่ที่เดิม)</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 bg-rose-50 border border-rose-200 rounded-2xl p-3">
+            <span class="text-2xl shrink-0">🐍</span>
+            <div>
+              <p class="font-heading font-bold text-rose-700">ตกหัวงู (ช่อง 10, 14, 18, 24)</p>
+              <p class="text-xs text-[#2B2440]/85">ตอบคำถามถูกต้อง → <strong>ป้องกันได้ ไม่ต้องไถลลงงู!</strong> (ตอบผิดไถลลงไปยังหางงู)</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <span class="text-2xl shrink-0">⭐</span>
+            <div>
+              <p class="font-heading font-bold text-amber-800">ตกช่องดาวความรู้ (ช่อง 4, 11, 16, 20)</p>
+              <p class="text-xs text-[#2B2440]/85">ตอบคำถามถูกต้อง → <strong>ได้โบนัสเดินเพิ่มอีก +1 ช่อง!</strong> (ตอบผิดอยู่ที่เดิม)</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 bg-purple-50 border border-purple-200 rounded-2xl p-3">
+            <span class="text-2xl shrink-0">🏆</span>
+            <div>
+              <p class="font-heading font-bold text-[#7C3AED]">เส้นชัยช่อง 25 (คลังพัฒนาประเทศ)</p>
+              <p class="text-xs text-[#2B2440]/85">ผู้เล่นหรือทีมใดเดินทางถึง <strong>ช่อง 25</strong> ก่อนจะเป็นผู้ชนะพร้อมฉลอง Confetti และบันทึกความคืบหน้าอัตโนมัติ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#FFF9F0] border border-[#FFE0AD] rounded-2xl p-3 text-xs text-[#2B2440]/85">
+          <strong>คลังคำถามจัดเต็ม 24 ข้อ:</strong> ครอบคลุมความหมาย ความสำคัญ ภาษีทางตรง-ทางอ้อม องค์กรปกครองส่วนท้องถิ่น กรมสรรพากร กรมสรรพสามิต กรมศุลกากร และประโยชน์ของภาษี ป.6
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GAMEPLAY SCREEN (5x5 BOARD + CONTROLS PANEL)
+         ===================================================================== -->
+    <section id="gameScreen" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left/Center: 5x5 Board -->
+      <div class="lg:col-span-7 xl:col-span-7">
+        <div class="snakes-board-frame">
+          <div id="snakesBoardInner" class="snakes-board-inner">
+            <!-- 25 Tiles Grid -->
+            <div id="snakesGrid" class="snakes-grid"></div>
+            <!-- Crisp Inline SVG Ladders & Snakes Overlay -->
+            <svg id="boardSvgOverlay" viewBox="0 0 500 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
+            <!-- Animated Player Tokens Layer -->
+            <div id="tokensLayer"></div>
+          </div>
+        </div>
+
+        <!-- Compact Legend Under Board -->
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs font-heading font-bold text-[#2B2440]/80">
+          <span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full">🪜 บันได (ตอบถูกปีนขึ้น)</span>
+          <span class="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 text-rose-700 px-2.5 py-1 rounded-full">🐍 งู (ตอบถูกกันตกงู)</span>
+          <span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1 rounded-full">⭐ ดาว (ตอบถูกเดิน +1)</span>
+        </div>
+      </div>
+
+      <!-- Right: Controls, Dice, Players & Log -->
+      <div class="lg:col-span-5 xl:col-span-5 space-y-4">
+        <!-- Active Turn & Dice Control Card -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-[#FFE4B8] space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-[#FFE4B8]">
+            <div class="flex items-center gap-2.5">
+              <span id="turnBadgeDot" class="w-10 h-10 rounded-full border-2 border-white shadow flex items-center justify-center text-white font-heading font-bold text-lg">1</span>
+              <div>
+                <p class="text-xs font-heading font-bold text-[#7C3AED]">ตาเดินปัจจุบัน</p>
+                <p id="turnPlayerName" class="font-heading font-bold text-lg text-[#2B2440]">ทีม 1</p>
+              </div>
+            </div>
+            <span id="turnRoundBadge" class="px-3 py-1 rounded-full bg-purple-100 text-[#7C3AED] font-heading font-bold text-xs">ตาที่ 1</span>
+          </div>
+
+          <div class="flex items-center justify-center gap-5 py-1">
+            <div id="diceDisplay" class="dice-box" aria-live="polite">⚀</div>
+            <div class="space-y-2">
+              <button id="btnRollDice" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#FF9F1C] to-[#7C3AED] hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed text-white font-heading font-bold text-lg shadow-lg transition transform active:scale-95 flex items-center gap-2">
+                <i class="fa-solid fa-dice"></i>
+                <span>ทอยลูกเต๋า</span>
+              </button>
+              <p class="text-[11px] text-[#2B2440]/65 font-heading font-semibold text-center">กดปุ่มหรือ Spacebar</p>
+            </div>
+          </div>
+
+          <!-- Status Banner -->
+          <div class="bg-[#FFF9F0] border border-[#FFE0AD] rounded-2xl px-4 py-3 text-center">
+            <p id="statusFeedText" class="text-sm font-heading font-bold text-[#2B2440]">พร้อมแล้ว! กดทอยลูกเต๋าเพื่อเริ่มออกเดินทาง</p>
+          </div>
+        </div>
+
+        <!-- Players Scoreboard Card -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-purple-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading font-bold text-base text-[#2B2440] flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star text-[#FF9F1C]"></i> สถานะผู้เล่น
+            </h3>
+            <span id="remainingQuestionsBadge" class="text-xs font-heading font-bold text-[#7C3AED] bg-purple-50 px-2.5 py-0.5 rounded-full">คลังคำถาม 24 ข้อ</span>
+          </div>
+          <div id="playersStatusList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Game Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btnOpenResetConfirm" type="button" class="flex-1 px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-heading font-bold text-sm transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>เริ่มใหม่ / เปลี่ยนโหมด
+          </button>
+          <button id="btnQuickSaveProgress" type="button" class="flex-1 px-4 py-2.5 rounded-2xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold text-sm shadow transition">
+            บันทึกความคืบหน้า ✅
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-4 px-4 text-center text-xs sm:text-sm text-[#2B2440]/70 border-t border-[#FFE4B8] bg-white/80">
+    <p class="font-heading font-semibold text-[#2B2440]">เกมบันไดงูตอบคำถาม 25 ช่อง • วิชาสังคมศึกษา ศาสนา และวัฒนธรรม (ป.6) เรื่อง ภาษีและหน่วยจัดเก็บภาษี</p>
+    <p class="mt-0.5">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาเเล๊าะ</p>
+  </footer>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- =========================================================================
+       MODAL 1: QUIZ MODAL (LADDER / SNAKE / STAR)
+       ========================================================================= -->
+  <div id="quizModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-pop bg-white rounded-3xl max-w-xl w-full shadow-2xl border-4 border-[#FFE4B8] overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Header -->
+      <div id="quizHeader" class="px-5 py-4 text-white flex items-center justify-between gap-2 shrink-0" style="background:#7C3AED;">
+        <div class="flex items-center gap-2.5">
+          <span id="quizEventIcon" class="text-3xl">🪜</span>
+          <div>
+            <p id="quizEventTitle" class="font-heading font-bold text-base sm:text-lg leading-tight">ภารกิจปีนบันได!</p>
+            <p id="quizEventSub" class="text-xs opacity-90">ตอบถูกได้ปีนขึ้นช่อง 12</p>
+          </div>
+        </div>
+        <span id="quizPlayerPill" class="px-3 py-1 rounded-full bg-white/20 text-xs font-heading font-bold">ทีม 1</span>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div class="bg-[#FFF9F0] border-2 border-[#FFE4B8] rounded-2xl p-4">
+          <p id="quizQuestionText" class="font-heading font-bold text-base sm:text-lg text-[#2B2440] leading-relaxed">-</p>
+        </div>
+
+        <div id="quizChoicesWrap" class="space-y-2.5"></div>
+
+        <!-- Feedback -->
+        <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 border-2">
+          <p id="quizFeedbackTitle" class="font-heading font-bold text-base mb-1"></p>
+          <p id="quizFeedbackExp" class="text-sm text-[#2B2440]/90 leading-relaxed"></p>
+          <div class="mt-4 flex justify-end">
+            <button id="btnQuizApply" type="button" class="px-6 py-2.5 rounded-2xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold shadow transition">
+              ดำเนินการต่อ ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: WINNER CELEBRATION
+       ========================================================================= -->
+  <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-[#FF9F1C] text-center space-y-4">
+      <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-5xl flex items-center justify-center shadow-inner">🏆</div>
+      <div>
+        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-heading font-bold text-xs mb-1">พิชิตเส้นชัยช่อง 25 สำเร็จ!</span>
+        <h3 id="winnerTitle" class="font-heading font-bold text-2xl text-[#2B2440]">ยินดีด้วย!</h3>
+        <p id="winnerSummary" class="text-sm text-[#2B2440]/80 mt-1"></p>
+      </div>
+      <div id="winnerStatsBox" class="bg-[#FFF9F0] border border-[#FFE0AD] rounded-2xl p-3.5 text-sm space-y-1.5 text-left"></div>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+        <button id="btnWinnerPlayAgain" type="button" class="px-5 py-2.5 rounded-2xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold shadow transition">
+          เล่นอีกครั้ง 🎲
+        </button>
+        <a id="winnerNextPosttestLink" href="04-posttest-cert.html" class="px-5 py-2.5 rounded-2xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold shadow transition">
+          ไปแบบทดสอบ &amp; เกียรติบัตร ➡️
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: CONFIRM RESET (REPLACES confirm())
+       ========================================================================= -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-200 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-3xl">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+      <h3 class="font-heading font-bold text-xl text-[#2B2440]">เริ่มเกมใหม่หรือกลับหน้าตั้งค่า?</h3>
+      <p class="text-sm text-[#2B2440]/80">ตำแหน่งตัวหมากและคะแนนในรอบนี้จะถูกรีเซ็ต</p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnCancelReset" type="button" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#2B2440] font-heading font-bold">ยกเลิก</button>
+        <button id="btnConfirmRestartSame" type="button" class="px-4 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold shadow">เริ่มรอบใหม่เลย</button>
+        <button id="btnConfirmBackSetup" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-heading font-bold shadow">กลับหน้าตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Profile Modal -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#FFE4B8]">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading font-bold text-xl text-[#7C3AED]"><i class="fa-solid fa-user-graduate mr-2"></i>ข้อมูลผู้เรียน</h3>
+        <button id="btnCloseStudentModal" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600">✕</button>
+      </div>
+      <form id="studentForm" class="space-y-3">
+        <div>
+          <label class="block text-sm font-heading font-bold mb-1">ชื่อ - นามสกุล</label>
+          <input id="inputStudentName" type="text" placeholder="เช่น ด.ญ. ฟาติมะห์ สะมะแอ" class="w-full px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-heading font-bold mb-1">ชั้นเรียน</label>
+            <input id="inputStudentClass" type="text" placeholder="ป.6/1" class="w-full px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-heading font-bold mb-1">เลขที่</label>
+            <input id="inputStudentNo" type="text" placeholder="15" class="w-full px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelStudent" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 font-heading font-semibold">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold shadow">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // SERIES IDENTITY & SHARED CONFIGURATION (ตรงกันทุกเว็บในชุด edu_soc_vfayv)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+    const SERIES_STORAGE_KEY = "edu_series_edu_soc_vfayv";
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // BOARD LAYOUT: 5x5 SERPENTINE (1 -> 25), 4 LADDERS, 4 SNAKES, 4 STARS
+    // =========================================================================
+    const LADDERS = [
+      { from: 3,  to: 12, name: "บันไดรายได้ภาษี" },
+      { from: 6,  to: 15, name: "บันไดงบพัฒนาชาติ" },
+      { from: 8,  to: 17, name: "บันไดสาธารณูปโภค" },
+      { from: 13, to: 22, name: "บันไดคลังโปร่งใส" }
+    ];
+
+    const SNAKES = [
+      { from: 10, to: 2,  name: "งูเลี่ยงภาษี",       color: "#F43F5E", stripe: "#FFE4E6" },
+      { from: 14, to: 5,  name: "งูสินค้าฟุ่มเฟือย",    color: "#EC4899", stripe: "#FCE7F3" },
+      { from: 18, to: 7,  name: "งูขาดงบซ่อมถนน",      color: "#8B5CF6", stripe: "#EDE9FE" },
+      { from: 24, to: 19, name: "งูด่านศุลกากรติดขัด", color: "#EF4444", stripe: "#FEE2E2" }
+    ];
+
+    const STAR_TILES = [4, 11, 16, 20];
+
+    // =========================================================================
+    // 24-QUESTION BANK (100% ภาษีและหน่วยจัดเก็บภาษี ป.6)
+    // =========================================================================
+    const QUESTION_BANK = [
+      {
+        q: "“ภาษี” หมายถึงข้อใด?",
+        c: [
+          "เงินที่รัฐบาลบังคับเรียกเก็บจากประชาชน เพื่อนำมาพัฒนาประเทศและคุณภาพชีวิต",
+          "เงินที่นักเรียนฝากไว้ในธนาคารเพื่อรับดอกเบี้ยเงินฝาก",
+          "เงินกำไรที่ร้านค้าเอกชนเก็บไว้เป็นทุนขยายกิจการ",
+          "เงินบริจาคตามความสมัครใจเพื่อซื้อของขวัญให้เพื่อน"
+        ],
+        a: 0,
+        e: "ภาษีคือเงินที่รัฐบาลบังคับเรียกเก็บจากประชาชน เพื่อนำมาใช้จ่ายพัฒนาประเทศและยกระดับคุณภาพชีวิตของประชาชนให้ดีขึ้น"
+      },
+      {
+        q: "หน่วยรัฐบาลมีบทบาทสำคัญในการผลิตสินค้าและบริการใดที่หน่วยธุรกิจผลิตเองไม่ได้?",
+        c: [
+          "การผลิตไฟฟ้าและน้ำประปา",
+          "การผลิตขนมปังและน้ำผลไม้",
+          "การขายของเล่นและเครื่องเขียน",
+          "การตัดเย็บเสื้อผ้าแฟชั่น"
+        ],
+        a: 0,
+        e: "หน่วยรัฐบาลเป็นทั้งผู้บริโภคและผู้ผลิตสินค้าบริการพื้นฐาน เช่น การผลิตไฟฟ้าและน้ำประปา โดยใช้รายได้จากภาษี"
+      },
+      {
+        q: "ข้อใดคือความสำคัญของการจัดเก็บภาษีที่ช่วยดูแลความปลอดภัยและสุขภาพของประชาชน?",
+        c: [
+          "การสร้างโรงพยาบาล การให้บริการสาธารณสุข และการบรรเทาอัคคีภัยและสาธารณภัย",
+          "การลดราคาสินค้าฟุ่มเฟือยจำพวกน้ำหอมและเครื่องสำอาง",
+          "การยกเลิกการสร้างถนนและไฟฟ้าสาธารณะในชุมชน",
+          "การจ่ายดอกเบี้ยเงินกู้ให้แก่ร้านค้าเอกชน"
+        ],
+        a: 0,
+        e: "รัฐบาลนำเงินภาษีไปพัฒนาประเทศ เช่น สร้างถนน โรงพยาบาล โรงเรียน ไฟฟ้าสาธารณะ และบรรเทาสาธารณภัย"
+      },
+      {
+        q: "เงินเดือนของข้าราชการและนักการเมืองที่ปฏิบัติหน้าที่บริการประชาชนนำมาจากแหล่งใด?",
+        c: [
+          "เงินภาษีที่รัฐบาลเรียกเก็บจากประชาชน",
+          "เงินค่าจอดรถในห้างสรรพสินค้าเอกชน",
+          "เงินออมของนักเรียนในโรงเรียน",
+          "เงินค่าปรับจากการยืมหนังสือห้องสมุดล่าช้า"
+        ],
+        a: 0,
+        e: "ความสำคัญข้อที่สองของภาษีคือการนำไปใช้จ่ายเป็นเงินเดือนข้าราชการและนักการเมืองที่ทำหน้าที่บริการประชาชน"
+      },
+      {
+        q: "รัฐบาลจัดเก็บภาษีจากสินค้าฟุ่มเฟือย เช่น น้ำหอม เครื่องสำอาง เพื่อจุดประสงค์ใด?",
+        c: [
+          "ควบคุมการบริโภคให้ประชาชนเลือกใช้สินค้าที่จำเป็นต่อการครองชีพ",
+          "กระตุ้นให้ประชาชนซื้อน้ำหอมและเครื่องสำอางมากขึ้น",
+          "ห้ามไม่ให้ร้านค้าขายสินค้าอุปโภคบริโภคที่จำเป็น",
+          "นำเงินไปแจกเฉพาะผู้ผลิตเครื่องสำอาง"
+        ],
+        a: 0,
+        e: "การเก็บภาษีสินค้าฟุ่มเฟือยเป็นเครื่องมือควบคุมการบริโภคภายในประเทศ เพื่อให้ประชาชนเลือกใช้สินค้าที่จำเป็น"
+      },
+      {
+        q: "ภาษีแบ่งออกเป็น 2 ประเภทหลัก ได้แก่ข้อใด?",
+        c: [
+          "ภาษีทางตรง และภาษีทางอ้อม",
+          "ภาษีท้องถิ่น และภาษีโรงเรียน",
+          "ภาษีรายวัน และภาษีรายเดือน",
+          "ภาษีเงินฝาก และภาษีเงินกู้"
+        ],
+        a: 0,
+        e: "ตามหลักวิชาการ ป.6 ภาษีแบ่งเป็น 2 ประเภทหลักคือ ภาษีทางตรง (ผลักภาระไม่ได้) และภาษีทางอ้อม (ผลักภาระได้)"
+      },
+      {
+        q: "ลักษณะเด่นของ “ภาษีทางตรง” คือข้อใด?",
+        c: [
+          "ผู้เสียภาษีต้องรับภาระภาษีไว้เองทั้งหมด ไม่สามารถผลักภาระให้ผู้อื่นได้",
+          "ผู้ขายสามารถบวกภาษีรวมไว้ในราคาสินค้าให้ผู้ซื้อจ่ายแทนได้",
+          "เก็บเฉพาะจากการซื้อสินค้าในร้านสะดวกซื้อ",
+          "เก็บเฉพาะสินค้าที่ส่งออกไปต่างประเทศ"
+        ],
+        a: 0,
+        e: "ภาษีทางตรงคือภาษีที่เมื่อรัฐเรียกเก็บแล้ว ผู้มีหน้าที่เสียต้องรับภาระไว้เองทั้งหมด"
+      },
+      {
+        q: "ข้อใดจัดเป็น “ภาษีทางตรง”?",
+        c: [
+          "ภาษีเงินได้บุคคลธรรมดา และภาษีเงินได้นิติบุคคล",
+          "ภาษีมูลค่าเพิ่ม และอากรแสตมป์",
+          "ภาษีธุรกิจเฉพาะ และภาษีมูลค่าเพิ่ม",
+          "อากรแสตมป์ และภาษีธุรกิจเฉพาะ"
+        ],
+        a: 0,
+        e: "ภาษีทางตรง ได้แก่ ภาษีเงินได้บุคคลธรรมดา และภาษีเงินได้นิติบุคคล"
+      },
+      {
+        q: "ลักษณะเด่นของ “ภาษีทางอ้อม” คือข้อใด?",
+        c: [
+          "ผู้มีหน้าที่เสียภาษีสามารถผลักภาระไปให้ผู้เกี่ยวข้องได้โดยรวมในราคาสินค้า",
+          "ผู้มีรายได้ต้องรับภาระไว้เองทั้งหมด ห้ามรวมในราคาสินค้า",
+          "เก็บเฉพาะจากบริษัทจำกัดและบริษัทมหาชนจำกัด",
+          "เก็บเฉพาะจากเจ้าของที่ดินเพื่อการเกษตร"
+        ],
+        a: 0,
+        e: "ภาษีทางอ้อมสามารถผลักภาระภาษีไปให้ผู้บริโภคได้โดยรวมเข้าไปในราคาสินค้าหรือบริการ"
+      },
+      {
+        q: "ข้อใดจัดเป็น “ภาษีทางอ้อม” ทั้งหมด?",
+        c: [
+          "ภาษีมูลค่าเพิ่ม ภาษีธุรกิจเฉพาะ และอากรแสตมป์",
+          "ภาษีเงินได้บุคคลธรรมดา และภาษีมูลค่าเพิ่ม",
+          "ภาษีเงินได้นิติบุคคล และภาษีป้าย",
+          "ภาษีที่ดินและสิ่งปลูกสร้าง และภาษีเงินได้นิติบุคคล"
+        ],
+        a: 0,
+        e: "ตัวอย่างภาษีทางอ้อม ได้แก่ ภาษีมูลค่าเพิ่ม (VAT), ภาษีธุรกิจเฉพาะ และอากรแสตมป์"
+      },
+      {
+        q: "ปัจจุบันอัตราภาษีมูลค่าเพิ่ม (VAT) ที่จัดเก็บจากผู้บริโภคในประเทศไทยอยู่ที่เท่าใด?",
+        c: [
+          "7%",
+          "3%",
+          "12%",
+          "20%"
+        ],
+        a: 0,
+        e: "ภาษีมูลค่าเพิ่ม (VAT) จัดเก็บจากผู้ซื้อสินค้าและบริการในอัตรา 7%"
+      },
+      {
+        q: "นักเรียนที่ยังไม่มีรายได้เสียภาษีในชีวิตประจำวันได้อย่างไร?",
+        c: [
+          "เสียภาษีมูลค่าเพิ่ม (VAT 7%) ที่รวมอยู่ในราคาสินค้าเมื่อซื้อของในร้านสะดวกซื้อหรือห้างสรรพสินค้า",
+          "เสียภาษีเงินได้นิติบุคคลทุกสิ้นเดือน",
+          "เสียภาษีส่งออกเมื่อนำสมุดมาโรงเรียน",
+          "นักเรียนที่ไม่มีรายได้ไม่ต้องเสียภาษีใด ๆ เลย"
+        ],
+        a: 0,
+        e: "แม้แต่นักเรียนที่ไม่มีรายได้ก็มีหน้าที่เสียภาษีทางอ้อม เช่น VAT 7% ที่คิดรวมอยู่ในราคาสินค้าแล้ว"
+      },
+      {
+        q: "ข้อใดคือหนึ่งในผู้มีหน้าที่เสีย “ภาษีเงินได้นิติบุคคล”?",
+        c: [
+          "บริษัทจำกัด บริษัทมหาชนจำกัด ห้างหุ้นส่วนจำกัด และห้างหุ้นส่วนสามัญจดทะเบียน",
+          "นักเรียนชั้นประถมศึกษาปีที่ 6",
+          "กองมรดกที่ยังไม่ได้แบ่ง",
+          "ผู้ถึงแก่ความตายระหว่างปีภาษี"
+        ],
+        a: 0,
+        e: "ผู้มีหน้าที่เสียภาษีเงินได้นิติบุคคล ได้แก่ บริษัทจำกัด บริษัทมหาชนจำกัด ห้างหุ้นส่วนจำกัด และห้างหุ้นส่วนสามัญจดทะเบียน"
+      },
+      {
+        q: "หน่วยงานที่จัดเก็บภาษีให้กับรัฐบาลมาจากกี่ระดับ และได้แก่อะไรบ้าง?",
+        c: [
+          "2 ระดับ คือ องค์กรปกครองส่วนท้องถิ่น และรัฐบาล",
+          "1 ระดับ คือ กรมศุลกากรเพียงหน่วยงานเดียว",
+          "3 ระดับ คือ ครัวเรือน ธนาคาร และร้านค้า",
+          "2 ระดับ คือ โรงเรียน และโรงพยาบาล"
+        ],
+        a: 0,
+        e: "หน่วยงานที่จัดเก็บภาษีแบ่งเป็น 2 ระดับ คือ องค์กรปกครองส่วนท้องถิ่น และรัฐบาล (รัฐบาลกลาง)"
+      },
+      {
+        q: "ภาษีที่องค์กรปกครองส่วนท้องถิ่นจัดเก็บเป็นรายปีตามมูลค่าบ้านและที่ดินจากเจ้าของกรรมสิทธิ์คืออะไร?",
+        c: [
+          "ภาษีที่ดินและสิ่งปลูกสร้าง",
+          "ภาษีมูลค่าเพิ่ม",
+          "ภาษีน้ำมัน",
+          "ภาษีนำเข้า"
+        ],
+        a: 0,
+        e: "ภาษีที่ดินและสิ่งปลูกสร้างจัดเก็บเป็นรายปีตามมูลค่าที่ดินและสิ่งปลูกสร้างโดยองค์กรปกครองส่วนท้องถิ่น"
+      },
+      {
+        q: "ภาษีท้องถิ่นที่เก็บจากเจ้าของที่ดินที่ใช้เป็นที่อยู่อาศัย ที่ว่างเปล่า หรือใช้เพื่อการเกษตรคือข้อใด?",
+        c: [
+          "ภาษีบำรุงท้องที่",
+          "ภาษีป้าย",
+          "ภาษีสุรา",
+          "ภาษีเงินได้บุคคลธรรมดา"
+        ],
+        a: 0,
+        e: "ภาษีบำรุงท้องที่จัดเก็บจากเจ้าของที่ดินไม่ว่าจะเป็นที่อยู่อาศัย ที่ว่างเปล่า หรือใช้เพื่อการเกษตร"
+      },
+      {
+        q: "เจ้าของร้านค้าที่ติดป้ายชื่อยี่ห้อสินค้าหรือป้ายโฆษณาเพื่อหารายได้ต้องเสียภาษีใดให้แก่ท้องถิ่น?",
+        c: [
+          "ภาษีป้าย",
+          "ภาษีรถยนต์",
+          "ภาษีธุรกิจเฉพาะ",
+          "ภาษีส่งออก"
+        ],
+        a: 0,
+        e: "ภาษีป้ายจัดเก็บโดยองค์กรปกครองส่วนท้องถิ่นจากเจ้าของป้ายที่ใช้แสดงชื่อยี่ห้อสินค้าหรือโฆษณาเพื่อการค้า"
+      },
+      {
+        q: "ข้อใดเป็นตัวอย่าง “รายได้จากภาษีอากร” ขององค์กรปกครองส่วนท้องถิ่น?",
+        c: [
+          "อากรฆ่าสัตว์ และอากรรังนกอีแอ่น",
+          "ค่าขนขยะมูลฝอย และค่าจอดรถในที่สาธารณะ",
+          "ภาษีนำเข้า และภาษีส่งออก",
+          "ภาษียาสูบ และภาษีสุรา"
+        ],
+        a: 0,
+        e: "อากรฆ่าสัตว์และอากรรังนกอีแอ่นเป็นรายได้จากภาษีอากร ส่วนค่าขนขยะและค่าจอดรถเป็นรายได้ที่ไม่ใช่ภาษีอากร"
+      },
+      {
+        q: "ค่าขนขยะมูลฝอยและสิ่งปฏิกูล และค่าจอดรถในที่สาธารณะ จัดเป็นรายได้ประเภทใดของท้องถิ่น?",
+        c: [
+          "รายได้ที่ไม่ใช่ภาษีอากร (ค่าธรรมเนียม ค่าปรับ และค่าใบอนุญาต)",
+          "ภาษีทางตรงประเภทเงินได้บุคคลธรรมดา",
+          "ภาษีศุลกากรนำเข้า-ส่งออก",
+          "ภาษีสรรพสามิต"
+        ],
+        a: 0,
+        e: "ค่าขนขยะมูลฝอยและค่าจอดรถในที่สาธารณะเป็นค่าธรรมเนียม ซึ่งจัดอยู่ในกลุ่มรายได้ที่ไม่ใช่ภาษีอากรของท้องถิ่น"
+      },
+      {
+        q: "หน่วยงานใดของรัฐบาลกลางมีหน้าที่จัดเก็บ “ภาษีเงินได้บุคคลธรรมดา ภาษีเงินได้นิติบุคคล และภาษีมูลค่าเพิ่ม”?",
+        c: [
+          "กรมสรรพากร",
+          "กรมสรรพสามิต",
+          "กรมศุลกากร",
+          "องค์การบริหารส่วนตำบล"
+        ],
+        a: 0,
+        e: "กรมสรรพากรมีหน้าที่จัดเก็บภาษีตามประมวลรัษฎากร ได้แก่ ภาษีเงินได้บุคคลธรรมดา ภาษีเงินได้นิติบุคคล และ VAT"
+      },
+      {
+        q: "หน่วยงานใดของรัฐบาลกลางมีหน้าที่จัดเก็บ “ภาษียาสูบ ภาษีน้ำมัน ภาษีสุรา และภาษีรถยนต์”?",
+        c: [
+          "กรมสรรพสามิต",
+          "กรมสรรพากร",
+          "กรมศุลกากร",
+          "เทศบาลเมือง"
+        ],
+        a: 0,
+        e: "กรมสรรพสามิตรับผิดชอบจัดเก็บภาษียาสูบ ภาษีน้ำมัน ภาษีสุรา และภาษีรถยนต์"
+      },
+      {
+        q: "หน่วยงานใดของรัฐบาลกลางมีหน้าที่จัดเก็บ “ภาษีนำเข้า” และ “ภาษีส่งออก”?",
+        c: [
+          "กรมศุลกากร",
+          "กรมสรรพากร",
+          "กรมสรรพสามิต",
+          "องค์กรปกครองส่วนท้องถิ่น"
+        ],
+        a: 0,
+        e: "กรมศุลกากรรับผิดชอบจัดเก็บภาษีนำเข้าและภาษีส่งออกสินค้าระหว่างประเทศ"
+      },
+      {
+        q: "ประโยชน์ของภาษีที่ประชาชนและครอบครัวได้รับโดยตรงคือข้อใด?",
+        c: [
+          "ได้รับการรักษาพยาบาล การพัฒนาการศึกษา การคมนาคมขนส่ง และสาธารณูปโภคต่าง ๆ",
+          "ไม่ต้องปฏิบัติตามกฎหมายจราจรบนท้องถนน",
+          "ได้รับยกเว้นค่าอาหารทุกมื้อในร้านค้าเอกชน",
+          "ได้รับโฉนดที่ดินเพิ่มฟรีทุกปี"
+        ],
+        a: 0,
+        e: "เงินภาษีนำมาพัฒนาการศึกษา การรักษาพยาบาล การคมนาคมขนส่ง และสาธารณูปโภค เพื่อคุณภาพชีวิตที่ดีขึ้นของทุกคน"
+      },
+      {
+        q: "ถ้าประชาชนพร้อมใจกันเสียภาษีอย่างถูกต้อง จะส่งผลดีต่อตนเองและประเทศชาติอย่างไร?",
+        c: [
+          "ตนเองได้รับความสะดวกจากบริการสาธารณะ และประเทศชาติพัฒนาเจริญก้าวหน้า",
+          "ประเทศชาติขาดการพัฒนาและไม่มีสิ่งอำนวยความสะดวก",
+          "รัฐบาลไม่สามารถสร้างโรงเรียนและโรงพยาบาลได้",
+          "ประชาชนจะไม่มีไฟฟ้าและน้ำประปาใช้"
+        ],
+        a: 0,
+        e: "เมื่อประชาชนเสียภาษี ตนเองจะได้รับความสะดวกสบายจากบริการสาธารณะ และประเทศชาติจะมีความเจริญก้าวหน้า"
+      }
+    ];
+
+    const DICE_FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    // =========================================================================
+    // GAME STATE
+    // =========================================================================
+    let gameMode = "versus"; // "solo" | "versus"
+    let players = [];
+    let currentTurn = 0;
+    let turnCount = 1;
+    let isBusy = false;
+    let questionPool = [];
+    let activeQuiz = null; // { playerIdx, eventType, targetTile, qObj, correctIdx, answered, wasCorrect }
+    let soundEnabled = true;
+    let confettiAnimId = null;
+
+    // =========================================================================
+    // GOOGLE DRIVE BANNER CONVERTER + FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function initBannerImage() {
+      const imgEl = document.getElementById("heroBannerImg");
+      const fallbackEl = document.getElementById("heroBannerFallback");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        imgEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        return;
+      }
+      const driveId = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primarySrc = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : BANNER_IMAGE_URL.trim();
+      const backupSrc = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600` : null;
+      let triedBackup = false;
+      imgEl.onload = () => { imgEl.classList.remove("hidden"); fallbackEl.classList.add("hidden"); };
+      imgEl.onerror = () => {
+        if (backupSrc && !triedBackup) { triedBackup = true; imgEl.src = backupSrc; }
+        else { imgEl.classList.add("hidden"); fallbackEl.classList.remove("hidden"); }
+      };
+      imgEl.src = primarySrc;
+    }
+
+    // =========================================================================
+    // WEB AUDIO API SOUND EFFECTS
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.11, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === "dice") {
+        playTone(320 + Math.random() * 240, 0.05, "triangle", 0.08, 0);
+      } else if (kind === "step") {
+        playTone(480, 0.06, "sine", 0.08, 0);
+        playTone(600, 0.05, "sine", 0.06, 0.03);
+      } else if (kind === "ladder") {
+        playTone(440, 0.08, "triangle", 0.12, 0);
+        playTone(554.37, 0.08, "triangle", 0.12, 0.07);
+        playTone(659.25, 0.08, "triangle", 0.12, 0.14);
+        playTone(880, 0.2, "triangle", 0.14, 0.21);
+      } else if (kind === "snake") {
+        playTone(520, 0.1, "sawtooth", 0.06, 0);
+        playTone(390, 0.11, "sawtooth", 0.06, 0.09);
+        playTone(260, 0.18, "sawtooth", 0.07, 0.18);
+      } else if (kind === "correct") {
+        playTone(523.25, 0.09, "triangle", 0.12, 0);
+        playTone(659.25, 0.09, "triangle", 0.12, 0.07);
+        playTone(783.99, 0.18, "sine", 0.13, 0.14);
+      } else if (kind === "wrong") {
+        playTone(260, 0.12, "sawtooth", 0.07, 0);
+        playTone(195, 0.18, "sawtooth", 0.07, 0.1);
+      } else if (kind === "win") {
+        playTone(523.25, 0.11, "triangle", 0.13, 0);
+        playTone(659.25, 0.11, "triangle", 0.13, 0.1);
+        playTone(783.99, 0.11, "triangle", 0.13, 0.2);
+        playTone(1046.5, 0.35, "triangle", 0.15, 0.3);
+      } else {
+        playTone(560, 0.05, "sine", 0.07, 0);
+      }
+    }
+
+    // =========================================================================
+    // HELPERS & TOAST (NO alert / confirm / prompt)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-[#10B981] text-white",
+        warning: "bg-[#FF9F1C] text-white",
+        error: "bg-rose-500 text-white",
+        info: "bg-[#7C3AED] text-white"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        warning: "fa-triangle-exclamation",
+        error: "fa-circle-xmark",
+        info: "fa-circle-info"
+      };
+      toast.className = `toast-item ${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-lg font-heading font-semibold text-sm flex items-center gap-2.5`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function fisherYatesShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    // =========================================================================
+    // SHARED LOCALSTORAGE STATE
+    // =========================================================================
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_bingo: false,
+          game_boardgame: false,
+          game_snakes: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          ...def,
+          ...parsed,
+          completed: { ...def.completed, ...(parsed.completed || {}) },
+          scores: { ...(parsed.scores || {}) }
+        };
+      } catch (e) {
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        showToast("ไม่สามารถบันทึกข้อมูลลงเครื่องได้", "warning");
+        return false;
+      }
+    }
+
+    function refreshStudentUI() {
+      const data = loadSeriesData();
+      document.getElementById("studentBadgeName").textContent =
+        data.studentName && data.studentName.trim() ? data.studentName.trim() : "ลงชื่อผู้เรียน";
+      if (data.completed && data.completed.game_snakes) {
+        document.getElementById("snakesCompletedBadge").classList.remove("hidden");
+      }
+      if (data.studentName && data.studentName.trim()) {
+        const t1 = document.getElementById("inputTeam1Name");
+        if (t1 && t1.value === "ทีมส้มมะม่วง") {
+          t1.value = data.studentName.trim();
+        }
+      }
+    }
+
+    function saveSnakesCompleted(winnerName, silent = false) {
+      const data = loadSeriesData();
+      data.completed.game_snakes = true;
+      data.scores.game_snakes = winnerName ? `ชนะ: ${winnerName}` : "เล่นจบแล้ว";
+      if (saveSeriesData(data)) {
+        refreshStudentUI();
+        if (!silent) {
+          playSound("correct");
+          showToast("บันทึกความคืบหน้าเกมบันไดงูเรียบร้อยแล้ว ✅", "success");
+        }
+      }
+    }
+
+    // =========================================================================
+    // SERPENTINE COORDINATE MAPPING (TILE 1..25 -> ROW 0..4, COL 0..4)
+    // =========================================================================
+    function getTileRowCol(tileNum) {
+      const idx = tileNum - 1; // 0..24
+      const rowFromBottom = Math.floor(idx / 5); // 0..4
+      const row = 4 - rowFromBottom; // 4 (bottom) .. 0 (top)
+      const colInRow = idx % 5;
+      const col = rowFromBottom % 2 === 0 ? colInRow : 4 - colInRow;
+      return { row, col };
+    }
+
+    // Center coordinates in 0..500 SVG space & 0..100% CSS space
+    function getTileCenterSvg(tileNum) {
+      const { row, col } = getTileRowCol(tileNum);
+      return { x: col * 100 + 50, y: row * 100 + 50 };
+    }
+
+    function getTileCenterPercent(tileNum) {
+      const { row, col } = getTileRowCol(tileNum);
+      return { leftPct: col * 20 + 10, topPct: row * 20 + 10 };
+    }
+
+    // =========================================================================
+    // RENDER 5x5 BOARD + CRISP INLINE SVG LADDERS & SNAKES
+    // =========================================================================
+    function buildSnakesBoard() {
+      const grid = document.getElementById("snakesGrid");
+      grid.innerHTML = "";
+
+      const ladderMap = Object.fromEntries(LADDERS.map((l) => [l.from, l]));
+      const snakeMap = Object.fromEntries(SNAKES.map((s) => [s.from, s]));
+      const starSet = new Set(STAR_TILES);
+
+      // Render cells top-to-bottom (row 0..4), left-to-right (col 0..4)
+      for (let r = 0; r < 5; r++) {
+        const rowFromBottom = 4 - r;
+        for (let c = 0; c < 5; c++) {
+          const tileNum = rowFromBottom % 2 === 0
+            ? rowFromBottom * 5 + c + 1
+            : rowFromBottom * 5 + (4 - c) + 1;
+
+          const tile = document.createElement("div");
+          tile.id = `stile_${tileNum}`;
+          tile.className = "s-tile";
+
+          // Pastel alternating palette
+          let bg = (r + c) % 2 === 0 ? "#FFFFFF" : "#FFFBF4";
+          let numColor = "#2B2440";
+          let badge = "";
+          let label = "";
+
+          if (tileNum === 1) {
+            bg = "#FEF3C7";
+            numColor = "#B45309";
+            badge = "🏁";
+            label = "เริ่มต้น";
+          } else if (tileNum === 25) {
+            bg = "linear-gradient(135deg, #FDE68A, #DDD6FE)";
+            numColor = "#4C1D95";
+            badge = "🏆";
+            label = "เส้นชัย";
+          } else if (ladderMap[tileNum]) {
+            bg = "#ECFDF5";
+            numColor = "#047857";
+            badge = "🪜";
+            label = `ขึ้น ${ladderMap[tileNum].to}`;
+          } else if (snakeMap[tileNum]) {
+            bg = "#FFF1F2";
+            numColor = "#BE123C";
+            badge = "🐍";
+            label = `ลง ${snakeMap[tileNum].to}`;
+          } else if (starSet.has(tileNum)) {
+            bg = "#FFF3DF";
+            numColor = "#D97706";
+            badge = "⭐";
+            label = "ดาว +1";
+          }
+
+          tile.style.background = bg;
+          tile.innerHTML = `
+            <span class="s-tile-num" style="color:${numColor};">${tileNum}</span>
+            ${badge ? `<span class="s-tile-badge">${badge}</span>` : ""}
+            ${label ? `<span class="s-tile-label" style="color:${numColor};">${label}</span>` : ""}
+          `;
+          grid.appendChild(tile);
+        }
+      }
+
+      drawLaddersAndSnakesSvg();
+    }
+
+    function drawLaddersAndSnakesSvg() {
+      const svg = document.getElementById("boardSvgOverlay");
+      let parts = [];
+
+      // 1. Draw 4 Crisp Wooden/Emerald Ladders
+      LADDERS.forEach((lad) => {
+        const p1 = getTileCenterSvg(lad.from);
+        const p2 = getTileCenterSvg(lad.to);
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Unit perpendicular vector for ladder rails
+        const ux = -dy / len;
+        const uy = dx / len;
+        const halfW = 10;
+
+        const r1x1 = p1.x + ux * halfW, r1y1 = p1.y + uy * halfW;
+        const r1x2 = p2.x + ux * halfW, r1y2 = p2.y + uy * halfW;
+        const r2x1 = p1.x - ux * halfW, r2y1 = p1.y - uy * halfW;
+        const r2x2 = p2.x - ux * halfW, r2y2 = p2.y - uy * halfW;
+
+        const rungsCount = Math.max(4, Math.floor(len / 24));
+        let rungsSvg = "";
+        for (let i = 1; i < rungsCount; i++) {
+          const t = i / rungsCount;
+          const cx = p1.x + dx * t;
+          const cy = p1.y + dy * t;
+          rungsSvg += `<line x1="${(cx + ux * halfW).toFixed(1)}" y1="${(cy + uy * halfW).toFixed(1)}" x2="${(cx - ux * halfW).toFixed(1)}" y2="${(cy - uy * halfW).toFixed(1)}" stroke="#059669" stroke-width="4" stroke-linecap="round"/>`;
+        }
+
+        parts.push(`
+          <g opacity="0.88">
+            ${rungsSvg}
+            <line x1="${r1x1.toFixed(1)}" y1="${r1y1.toFixed(1)}" x2="${r1x2.toFixed(1)}" y2="${r1y2.toFixed(1)}" stroke="#10B981" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="${r2x1.toFixed(1)}" y1="${r2y1.toFixed(1)}" x2="${r2x2.toFixed(1)}" y2="${r2y2.toFixed(1)}" stroke="#10B981" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="${r1x1.toFixed(1)}" y1="${r1y1.toFixed(1)}" x2="${r1x2.toFixed(1)}" y2="${r1y2.toFixed(1)}" stroke="#A7F3D0" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="${r2x1.toFixed(1)}" y1="${r2y1.toFixed(1)}" x2="${r2x2.toFixed(1)}" y2="${r2y2.toFixed(1)}" stroke="#A7F3D0" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        `);
+      });
+
+      // 2. Draw 4 Friendly Curvy Snakes
+      SNAKES.forEach((snk, idx) => {
+        const p1 = getTileCenterSvg(snk.from); // head
+        const p2 = getTileCenterSvg(snk.to);   // tail
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = -dy / len;
+        const uy = dx / len;
+        const amp = idx % 2 === 0 ? 30 : -30;
+
+        const c1x = p1.x + dx * 0.33 + ux * amp;
+        const c1y = p1.y + dy * 0.33 + uy * amp;
+        const c2x = p1.x + dx * 0.66 - ux * amp;
+        const c2y = p1.y + dy * 0.66 - uy * amp;
+
+        const pathD = `M ${p1.x} ${p1.y} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x} ${p2.y}`;
+
+        // Head orientation
+        const headAngle = Math.atan2(c1y - p1.y, c1x - p1.x) * (180 / Math.PI) + 180;
+
+        parts.push(`
+          <g opacity="0.88">
+            <path d="${pathD}" fill="none" stroke="${snk.color}" stroke-width="12" stroke-linecap="round"/>
+            <path d="${pathD}" fill="none" stroke="${snk.stripe}" stroke-width="5" stroke-dasharray="7 9" stroke-linecap="round"/>
+            <!-- Snake Head -->
+            <g transform="translate(${p1.x}, ${p1.y}) rotate(${headAngle.toFixed(1)})">
+              <ellipse cx="0" cy="0" rx="11" ry="9" fill="${snk.color}" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="3" cy="-3.5" r="2.3" fill="#FFFFFF"/>
+              <circle cx="3" cy="3.5" r="2.3" fill="#FFFFFF"/>
+              <circle cx="3.8" cy="-3.5" r="1.2" fill="#2B2440"/>
+              <circle cx="3.8" cy="3.5" r="1.2" fill="#2B2440"/>
+              <path d="M 10 0 L 16 -2.5 M 10 0 L 16 2.5" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+            <!-- Tail Tip -->
+            <circle cx="${p2.x}" cy="${p2.y}" r="4.5" fill="${snk.color}"/>
+          </g>
+        `);
+      });
+
+      svg.innerHTML = parts.join("");
+    }
+
+    // =========================================================================
+    // TOKENS & SIDEBAR RENDERING
+    // =========================================================================
+    function createTokenElements() {
+      const layer = document.getElementById("tokensLayer");
+      layer.innerHTML = players.map((p, idx) => `
+        <div id="token_${idx}" class="player-token" style="background:${p.color};" title="${escapeHtml(p.name)}">
+          ${idx + 1}
+        </div>
+      `).join("");
+      updateTokenPositions(false);
+    }
+
+    function updateTokenPositions(hopActive = false) {
+      // Clear highlights
+      for (let t = 1; t <= 25; t++) {
+        const tileEl = document.getElementById(`stile_${t}`);
+        if (tileEl) tileEl.classList.remove("tile-highlight");
+      }
+
+      const sameTile = players.length === 2 && players[0].pos === players[1].pos;
+
+      players.forEach((p, idx) => {
+        const el = document.getElementById(`token_${idx}`);
+        if (!el) return;
+        const { leftPct, topPct } = getTileCenterPercent(p.pos);
+        const offsetX = sameTile ? (idx === 0 ? -3.4 : 3.4) : 0;
+        const offsetY = sameTile ? (idx === 0 ? -1.5 : 1.5) : 0;
+
+        el.style.left = `${leftPct + offsetX}%`;
+        el.style.top = `${topPct + offsetY}%`;
+        el.classList.toggle("token-active", idx === currentTurn);
+
+        if (hopActive && idx === currentTurn) {
+          el.classList.add("token-hop");
+          setTimeout(() => el.classList.remove("token-hop"), 180);
+        }
+      });
+
+      const cur = players[currentTurn];
+      if (cur) {
+        const tileEl = document.getElementById(`stile_${cur.pos}`);
+        if (tileEl) tileEl.classList.add("tile-highlight");
+      }
+    }
+
+    function renderPlayersStatus() {
+      const list = document.getElementById("playersStatusList");
+      list.innerHTML = players.map((p, idx) => {
+        const active = idx === currentTurn;
+        const pct = Math.round(((p.pos - 1) / 24) * 100);
+        return `
+          <div class="rounded-2xl p-3.5 border-2 transition ${active ? "bg-[#FFF9F0] border-[#FF9F1C] shadow-sm" : "bg-white border-gray-200"}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full border-2 border-white shadow flex items-center justify-center text-white font-heading font-bold text-sm shrink-0" style="background:${p.color};">${idx + 1}</span>
+                <div class="min-w-0">
+                  <p class="font-heading font-bold text-sm text-[#2B2440] truncate">${escapeHtml(p.name)} ${active ? "◀" : ""}</p>
+                  <p class="text-[11px] text-[#2B2440]/70 font-semibold">ตอบถูก ${p.correct} / ตอบผิด ${p.wrong} • โบนัส ${p.points} แต้ม</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-purple-100 text-[#7C3AED] font-heading font-bold text-xs shrink-0">ช่อง ${p.pos}/25</span>
+            </div>
+            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${p.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const cur = players[currentTurn];
+      if (cur) {
+        const dot = document.getElementById("turnBadgeDot");
+        dot.style.background = cur.color;
+        dot.textContent = String(currentTurn + 1);
+        document.getElementById("turnPlayerName").textContent = cur.name;
+        document.getElementById("turnRoundBadge").textContent = `ตาที่ ${turnCount}`;
+      }
+      document.getElementById("btnRollDice").disabled = isBusy;
+      document.getElementById("remainingQuestionsBadge").textContent = `เหลือคำถาม ${questionPool.length}/${QUESTION_BANK.length} ข้อ`;
+    }
+
+    function setFeed(msg) {
+      document.getElementById("statusFeedText").textContent = msg;
+    }
+
+    // =========================================================================
+    // SETUP & START GAME
+    // =========================================================================
+    function selectGameMode(mode) {
+      gameMode = mode;
+      const btnSolo = document.getElementById("btnModeSolo");
+      const btnVersus = document.getElementById("btnModeVersus");
+      const t2Wrap = document.getElementById("team2InputWrap");
+
+      if (mode === "solo") {
+        btnSolo.className = "p-4 rounded-2xl border-2 border-[#7C3AED] bg-purple-50 text-left transition flex items-center gap-3 shadow-sm";
+        btnVersus.className = "p-4 rounded-2xl border-2 border-[#FFE4B8] bg-white hover:border-[#7C3AED] text-left transition flex items-center gap-3";
+        t2Wrap.classList.add("hidden");
+      } else {
+        btnVersus.className = "p-4 rounded-2xl border-2 border-[#7C3AED] bg-purple-50 text-left transition flex items-center gap-3 shadow-sm";
+        btnSolo.className = "p-4 rounded-2xl border-2 border-[#FFE4B8] bg-white hover:border-[#7C3AED] text-left transition flex items-center gap-3";
+        t2Wrap.classList.remove("hidden");
+      }
+      playSound("click");
+    }
+
+    function refillQuestionPool() {
+      questionPool = fisherYatesShuffle(QUESTION_BANK.map((_, i) => i));
+    }
+
+    function drawQuestion() {
+      if (questionPool.length === 0) refillQuestionPool();
+      const idx = questionPool.pop();
+      return QUESTION_BANK[idx];
+    }
+
+    function startSnakesGame() {
+      const name1 = (document.getElementById("inputTeam1Name").value || "").trim() || "ผู้เล่น 1";
+      const name2 = (document.getElementById("inputTeam2Name").value || "").trim() || "ทีม 2";
+
+      players = [
+        { name: name1, color: "#FF9F1C", pos: 1, correct: 0, wrong: 0, points: 0 }
+      ];
+      if (gameMode === "versus") {
+        players.push({ name: name2, color: "#7C3AED", pos: 1, correct: 0, wrong: 0, points: 0 });
+      }
+
+      refillQuestionPool();
+      currentTurn = 0;
+      turnCount = 1;
+      isBusy = false;
+
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      document.getElementById("diceDisplay").textContent = "⚀";
+      setFeed(`เริ่มเกมแล้ว! เชิญ “${players[0].name}” กดทอยลูกเต๋าได้เลย`);
+
+      buildSnakesBoard();
+      createTokenElements();
+      renderPlayersStatus();
+      stopConfetti();
+      playSound("ladder");
+      showToast("เริ่มเกมบันไดงูตอบคำถามแล้ว!", "success");
+    }
+
+    // =========================================================================
+    // DICE ROLL & STEP-BY-STEP MOVEMENT
+    // =========================================================================
+    async function handleRollDice() {
+      if (isBusy || players.length === 0) return;
+      isBusy = true;
+      renderPlayersStatus();
+
+      const player = players[currentTurn];
+      const diceEl = document.getElementById("diceDisplay");
+      diceEl.classList.add("rolling");
+
+      const rolled = Math.floor(Math.random() * 6) + 1;
+      for (let i = 0; i < 8; i++) {
+        diceEl.textContent = DICE_FACES[Math.floor(Math.random() * 6) + 1];
+        playSound("dice");
+        await sleep(75);
+      }
+      diceEl.classList.remove("rolling");
+      diceEl.textContent = DICE_FACES[rolled];
+      setFeed(`“${player.name}” ทอยได้ ${rolled} แต้ม กำลังเดินทีละช่อง...`);
+
+      // Smooth step-by-step walk (cap cleanly at 25)
+      for (let s = 0; s < rolled; s++) {
+        if (player.pos >= 25) break;
+        player.pos += 1;
+        playSound("step");
+        updateTokenPositions(true);
+        renderPlayersStatus();
+        await sleep(290);
+      }
+
+      // Check Finish immediately
+      if (player.pos >= 25) {
+        handleWin(currentTurn);
+        return;
+      }
+
+      // Check Special Tiles: Ladder / Snake / Star
+      const ladder = LADDERS.find((l) => l.from === player.pos);
+      const snake = SNAKES.find((s) => s.from === player.pos);
+      const isStar = STAR_TILES.includes(player.pos);
+
+      if (ladder) {
+        openQuizForTile(currentTurn, "ladder", ladder);
+      } else if (snake) {
+        openQuizForTile(currentTurn, "snake", snake);
+      } else if (isStar) {
+        openQuizForTile(currentTurn, "star", { from: player.pos, to: Math.min(25, player.pos + 1), name: "ช่องดาวความรู้" });
+      } else {
+        setFeed(`“${player.name}” มาถึงช่อง ${player.pos} อย่างปลอดภัย`);
+        await sleep(380);
+        nextTurn();
+      }
+    }
+
+    function nextTurn() {
+      if (players.length > 1) {
+        currentTurn = (currentTurn + 1) % players.length;
+        if (currentTurn === 0) turnCount++;
+      } else {
+        turnCount++;
+      }
+      isBusy = false;
+      updateTokenPositions(false);
+      renderPlayersStatus();
+      setFeed(`ถึงตา “${players[currentTurn].name}” กดทอยลูกเต๋าได้เลย!`);
+    }
+
+    // =========================================================================
+    // QUIZ MODAL LOGIC (LADDER / SNAKE / STAR)
+    // =========================================================================
+    function openQuizForTile(playerIdx, eventType, meta) {
+      const player = players[playerIdx];
+      const qObj = drawQuestion();
+
+      // Shuffle choices
+      const mapped = qObj.c.map((text, i) => ({ text, isCorrect: i === qObj.a }));
+      const shuffled = fisherYatesShuffle(mapped);
+      const correctIdx = shuffled.findIndex((x) => x.isCorrect);
+
+      activeQuiz = {
+        playerIdx,
+        eventType,
+        meta,
+        qObj,
+        shuffled,
+        correctIdx,
+        answered: false,
+        wasCorrect: false
+      };
+
+      const headerEl = document.getElementById("quizHeader");
+      const iconEl = document.getElementById("quizEventIcon");
+      const titleEl = document.getElementById("quizEventTitle");
+      const subEl = document.getElementById("quizEventSub");
+
+      if (eventType === "ladder") {
+        headerEl.style.background = "linear-gradient(135deg, #10B981, #059669)";
+        iconEl.textContent = "🪜";
+        titleEl.textContent = `ตกโคน${meta.name} (ช่อง ${meta.from})`;
+        subEl.textContent = `ตอบถูกได้ปีนขึ้นไปยังช่อง ${meta.to} ทันที!`;
+      } else if (eventType === "snake") {
+        headerEl.style.background = "linear-gradient(135deg, #F43F5E, #BE123C)";
+        iconEl.textContent = "🐍";
+        titleEl.textContent = `ตกหัว${meta.name} (ช่อง ${meta.from})`;
+        subEl.textContent = `ตอบถูกป้องกันไม่ตกงู! (ตอบผิดไถลลงช่อง ${meta.to})`;
+      } else {
+        headerEl.style.background = "linear-gradient(135deg, #FF9F1C, #D97706)";
+        iconEl.textContent = "⭐";
+        titleEl.textContent = `ตกช่องดาวความรู้ (ช่อง ${meta.from})`;
+        subEl.textContent = `ตอบถูกได้โบนัสเดินเพิ่ม +1 ช่อง (ไปยังช่อง ${meta.to})!`;
+      }
+
+      document.getElementById("quizPlayerPill").textContent = player.name;
+      document.getElementById("quizQuestionText").textContent = qObj.q;
+
+      const thaiLabels = ["ก.", "ข.", "ค.", "ง."];
+      document.getElementById("quizChoicesWrap").innerHTML = shuffled.map((ch, idx) => `
+        <button type="button" id="qChoice_${idx}" onclick="submitQuizChoice(${idx})"
+                class="w-full text-left px-4 py-3 rounded-2xl bg-white hover:bg-[#F5F0FF] border-2 border-purple-200 hover:border-[#7C3AED] font-body font-semibold text-sm sm:text-base text-[#2B2440] transition flex items-start gap-2.5">
+          <span class="font-heading font-bold text-[#7C3AED] shrink-0">${thaiLabels[idx]}</span>
+          <span>${escapeHtml(ch.text)}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("quizFeedbackBox").classList.add("hidden");
+
+      const modal = document.getElementById("quizModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      renderPlayersStatus();
+    }
+
+    function submitQuizChoice(choiceIdx) {
+      if (!activeQuiz || activeQuiz.answered) return;
+      activeQuiz.answered = true;
+
+      const { playerIdx, eventType, meta, qObj, shuffled, correctIdx } = activeQuiz;
+      const player = players[playerIdx];
+      const isCorrect = choiceIdx === correctIdx;
+      activeQuiz.wasCorrect = isCorrect;
+
+      // Style choices
+      for (let i = 0; i < shuffled.length; i++) {
+        const btn = document.getElementById(`qChoice_${i}`);
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-[#F5F0FF]", "hover:border-[#7C3AED]");
+        if (i === correctIdx) {
+          btn.className = "w-full text-left px-4 py-3 rounded-2xl bg-emerald-50 border-2 border-[#10B981] font-body font-bold text-sm sm:text-base text-emerald-900 flex items-start gap-2.5";
+        } else if (i === choiceIdx && !isCorrect) {
+          btn.className = "w-full text-left px-4 py-3 rounded-2xl bg-rose-50 border-2 border-rose-400 font-body font-bold text-sm sm:text-base text-rose-900 flex items-start gap-2.5";
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      }
+
+      const fbBox = document.getElementById("quizFeedbackBox");
+      const fbTitle = document.getElementById("quizFeedbackTitle");
+      const fbExp = document.getElementById("quizFeedbackExp");
+      const applyBtn = document.getElementById("btnQuizApply");
+      fbBox.classList.remove("hidden");
+
+      if (isCorrect) {
+        player.correct += 1;
+        player.points += 10;
+        playSound("correct");
+        fbBox.className = "rounded-2xl p-4 border-2 bg-emerald-50 border-[#10B981]";
+        fbTitle.className = "font-heading font-bold text-base mb-1 text-emerald-800";
+        if (eventType === "ladder") {
+          fbTitle.textContent = `🎉 ถูกต้อง! (+10 แต้ม) ได้ปีนบันไดขึ้นช่อง ${meta.to}!`;
+          applyBtn.textContent = `ปีนขึ้นช่อง ${meta.to} 🪜`;
+        } else if (eventType === "snake") {
+          fbTitle.textContent = `🛡️ ถูกต้อง! (+10 แต้ม) ป้องกันงูได้สำเร็จ ไม่ต้องไถลลง!`;
+          applyBtn.textContent = "รอดปลอดภัย! ไปต่อ ➡️";
+        } else {
+          fbTitle.textContent = `⭐ ถูกต้อง! (+10 แต้ม) ได้เดินโบนัสเพิ่ม +1 ช่อง!`;
+          applyBtn.textContent = `เดินเพิ่มไปยังช่อง ${meta.to} ⭐`;
+        }
+      } else {
+        player.wrong += 1;
+        playSound("wrong");
+        fbBox.className = "rounded-2xl p-4 border-2 bg-rose-50 border-rose-400";
+        fbTitle.className = "font-heading font-bold text-base mb-1 text-rose-800";
+        if (eventType === "ladder") {
+          fbTitle.textContent = "❌ ยังไม่ถูกนะ! พลาดโอกาสปีนบันได (อยู่ช่องเดิม)";
+          applyBtn.textContent = "ตกลง & ไปตาถัดไป";
+        } else if (eventType === "snake") {
+          fbTitle.textContent = `🐍 ยังไม่ถูกนะ! ไถลลงหางงูไปยังช่อง ${meta.to}`;
+          applyBtn.textContent = `ไถลลงช่อง ${meta.to} 🐍`;
+        } else {
+          fbTitle.textContent = "❌ ยังไม่ถูกนะ! ไม่ได้โบนัสเดินเพิ่ม (อยู่ช่องเดิม)";
+          applyBtn.textContent = "ตกลง & ไปตาถัดไป";
+        }
+      }
+      fbExp.textContent = qObj.e;
+      renderPlayersStatus();
+    }
+
+    async function applyQuizOutcome() {
+      const q = activeQuiz;
+      activeQuiz = null;
+      const modal = document.getElementById("quizModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+
+      if (!q) {
+        nextTurn();
+        return;
+      }
+
+      const player = players[q.playerIdx];
+
+      if (q.eventType === "ladder" && q.wasCorrect) {
+        setFeed(`🪜 “${player.name}” ตอบถูก! ปีนบันไดพุ่งจากช่อง ${q.meta.from} ขึ้นช่อง ${q.meta.to}!`);
+        playSound("ladder");
+        await sleep(180);
+        player.pos = q.meta.to;
+        updateTokenPositions(true);
+        renderPlayersStatus();
+        await sleep(500);
+      } else if (q.eventType === "snake" && !q.wasCorrect) {
+        setFeed(`🐍 “${player.name}” ไถลลงหางงูจากช่อง ${q.meta.from} ไปยังช่อง ${q.meta.to}!`);
+        playSound("snake");
+        await sleep(180);
+        player.pos = q.meta.to;
+        updateTokenPositions(false);
+        renderPlayersStatus();
+        await sleep(500);
+      } else if (q.eventType === "snake" && q.wasCorrect) {
+        setFeed(`🛡️ “${player.name}” ตอบถูก ป้องกันงูที่ช่อง ${q.meta.from} ได้สำเร็จ!`);
+        await sleep(350);
+      } else if (q.eventType === "star" && q.wasCorrect) {
+        setFeed(`⭐ “${player.name}” ตอบถูก! เดินโบนัสเพิ่ม +1 ช่องไปยังช่อง ${q.meta.to}!`);
+        playSound("step");
+        await sleep(180);
+        player.pos = q.meta.to;
+        updateTokenPositions(true);
+        renderPlayersStatus();
+        await sleep(450);
+      } else {
+        setFeed(`“${player.name}” อยู่ที่ช่อง ${player.pos}`);
+        await sleep(300);
+      }
+
+      if (player.pos >= 25) {
+        handleWin(q.playerIdx);
+        return;
+      }
+
+      nextTurn();
+    }
+
+    // =========================================================================
+    // WINNER & CONFETTI
+    // =========================================================================
+    function handleWin(winnerIdx) {
+      const winner = players[winnerIdx];
+      setFeed(`🏆 “${winner.name}” ถึงเส้นชัยช่อง 25 เป็นผู้ชนะ!`);
+      saveSnakesCompleted(winner.name, true);
+
+      document.getElementById("winnerTitle").textContent = `🎉 ${winner.name} เป็นผู้ชนะ!`;
+      document.getElementById("winnerSummary").textContent =
+        `เดินทางถึงเส้นชัยช่อง 25 สำเร็จภายใน ${turnCount} ตาเดิน!`;
+
+      document.getElementById("winnerStatsBox").innerHTML = players.map((p, i) => `
+        <div class="flex items-center justify-between">
+          <span class="font-heading font-bold flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full inline-block" style="background:${p.color};"></span>
+            ${escapeHtml(p.name)} ${i === winnerIdx ? "👑" : ""}
+          </span>
+          <span class="text-xs font-bold text-[#7C3AED]">ช่อง ${p.pos}/25 • ถูก ${p.correct} ข้อ (${p.points} แต้ม)</span>
+        </div>
+      `).join("");
+
+      const modal = document.getElementById("winnerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      playSound("win");
+      startConfetti();
+    }
+
+    function startConfetti() {
+      stopConfetti();
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#FF9F1C", "#7C3AED", "#10B981", "#F59E0B", "#EC4899", "#0EA5E9"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 6 + Math.random() * 8,
+        h: 8 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.3 + Math.random() * 3.2,
+        vx: (Math.random() - 0.5) * 1.7,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.14
+      }));
+
+      let frames = 0;
+      function tick() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y > canvas.height + 20 && frames < 260) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 380) {
+          confettiAnimId = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiAnimId = null;
+        }
+      }
+      confettiAnimId = requestAnimationFrame(tick);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById("confettiCanvas");
+      if (canvas && canvas.getContext) {
+        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================================================
+    // INIT & EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Bind NAV_LINKS
+      document.getElementById("navPortalBtn").href = NAV_LINKS.portal;
+      document.getElementById("navBoardgameBtn").href = NAV_LINKS.game_boardgame;
+      document.getElementById("navPosttestBtn").href = NAV_LINKS.posttest;
+      document.getElementById("winnerNextPosttestLink").href = NAV_LINKS.posttest;
+
+      initBannerImage();
+      refreshStudentUI();
+      selectGameMode("versus");
+
+      // Start & Dice
+      document.getElementById("btnStartSnakesGame").addEventListener("click", startSnakesGame);
+      document.getElementById("btnRollDice").addEventListener("click", handleRollDice);
+      document.getElementById("btnQuizApply").addEventListener("click", applyQuizOutcome);
+
+      // Quick Save Progress
+      document.getElementById("btnQuickSaveProgress").addEventListener("click", () => {
+        const leader = [...players].sort((a, b) => b.pos - a.pos)[0];
+        saveSnakesCompleted(leader ? `${leader.name} (ช่อง ${leader.pos}/25)` : "กำลังเล่น", false);
+      });
+
+      // Spacebar shortcut for dice
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        const gameVisible = !document.getElementById("gameScreen").classList.contains("hidden");
+        const anyModalOpen = ["quizModal", "winnerModal", "resetModal", "studentModal"]
+          .some((id) => !document.getElementById(id).classList.contains("hidden"));
+        if (e.code === "Space" && gameVisible && !anyModalOpen && !isBusy) {
+          e.preventDefault();
+          handleRollDice();
+        }
+      });
+
+      // Winner Modal Play Again
+      document.getElementById("btnWinnerPlayAgain").addEventListener("click", () => {
+        document.getElementById("winnerModal").classList.add("hidden");
+        document.getElementById("winnerModal").classList.remove("flex");
+        startSnakesGame();
+      });
+
+      // Reset Modal Controls
+      const resetModal = document.getElementById("resetModal");
+      document.getElementById("btnOpenResetConfirm").addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+        resetModal.classList.add("flex");
+        playSound("click");
+      });
+      document.getElementById("btnCancelReset").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+      });
+      resetModal.addEventListener("click", (e) => {
+        if (e.target === resetModal) {
+          resetModal.classList.add("hidden");
+          resetModal.classList.remove("flex");
+        }
+      });
+      document.getElementById("btnConfirmRestartSame").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+        startSnakesGame();
+      });
+      document.getElementById("btnConfirmBackSetup").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+        stopConfetti();
+        isBusy = false;
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("setupScreen").classList.remove("hidden");
+      });
+
+      // Sound Toggle
+      document.getElementById("btnSoundToggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundIcon").className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว", "info");
+        if (soundEnabled) playSound("click");
+      });
+
+      // Student Profile Modal
+      const studentModal = document.getElementById("studentModal");
+      const openStu = () => {
+        const data = loadSeriesData();
+        document.getElementById("inputStudentName").value = data.studentName || "";
+        document.getElementById("inputStudentClass").value = data.studentClass || "";
+        document.getElementById("inputStudentNo").value = data.studentNo || "";
+        studentModal.classList.remove("hidden");
+        studentModal.classList.add("flex");
+      };
+      const closeStu = () => {
+        studentModal.classList.add("hidden");
+        studentModal.classList.remove("flex");
+      };
+      document.getElementById("btnOpenStudentModal").addEventListener("click", openStu);
+      document.getElementById("btnCloseStudentModal").addEventListener("click", closeStu);
+      document.getElementById("btnCancelStudent").addEventListener("click", closeStu);
+      studentModal.addEventListener("click", (e) => { if (e.target === studentModal) closeStu(); });
+      document.getElementById("studentForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = loadSeriesData();
+        data.studentName = document.getElementById("inputStudentName").value.trim();
+        data.studentClass = document.getElementById("inputStudentClass").value.trim();
+        data.studentNo = document.getElementById("inputStudentNo").value.trim();
+        saveSeriesData(data);
+        refreshStudentUI();
+        closeStu();
+        playSound("correct");
+        showToast("บันทึกข้อมูลผู้เรียนเรียบร้อยแล้ว!", "success");
+      });
+    });
+  </script>
+</body>
+</html>

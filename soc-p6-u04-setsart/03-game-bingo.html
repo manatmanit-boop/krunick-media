@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกม Bingo เปิดป้ายคำถาม 30 คำ: ภาษีและหน่วยจัดเก็บภาษี (ป.6) | โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</title>
+
+  <!-- Google Fonts: Mali & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF9F1C',
+            secondary: '#7C3AED',
+            accent: '#10B981',
+            bgbase: '#FFF9F0',
+            surface: '#FFFFFF',
+            ink: '#2B2440'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #FF9F1C;
+      --secondary: #7C3AED;
+      --accent: #10B981;
+      --bg: #FFF9F0;
+      --surface: #FFFFFF;
+      --text: #2B2440;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 6% 10%, rgba(255, 159, 28, 0.1) 0%, transparent 32%),
+        radial-gradient(circle at 92% 16%, rgba(124, 58, 237, 0.09) 0%, transparent 35%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.08) 0%, transparent 38%);
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* Bingo Tile 3D Feel */
+    .bingo-tile {
+      position: relative;
+      border-radius: 1.25rem;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bingo-tile.tile-closed {
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFF7EA 100%);
+      border: 2px solid #FFD699;
+      box-shadow: 0 5px 0 0 #FFD699, 0 10px 18px -8px rgba(43, 36, 64, 0.14);
+    }
+    .bingo-tile.tile-closed:hover {
+      transform: translateY(-4px);
+      border-color: #7C3AED;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F5F0FF 100%);
+      box-shadow: 0 8px 0 0 #C4B5FD, 0 16px 24px -8px rgba(124, 58, 237, 0.25);
+    }
+    .bingo-tile.tile-closed:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 0 #C4B5FD;
+    }
+    .bingo-tile.tile-opened {
+      background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+      border: 2px solid #10B981;
+      box-shadow: 0 3px 0 0 #6EE7B7;
+      cursor: not-allowed;
+      opacity: 0.94;
+    }
+
+    /* Vocab Prep Card */
+    .vocab-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .vocab-card:hover {
+      transform: translateY(-3px);
+      border-color: #7C3AED;
+      box-shadow: 0 8px 18px -8px rgba(124, 58, 237, 0.2);
+    }
+
+    /* Modal Pop Animation */
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Answer Reveal Animation */
+    .answer-pop {
+      animation: answerPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes answerPop {
+      0% { opacity: 0; transform: scale(0.88); }
+      65% { transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Toast Notification */
+    #toastContainer {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 92vw;
+    }
+    .toast-item {
+      animation: toastPop 0.28s ease-out;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Print Studio A4 Preview */
+    .a4-sheet-preview {
+      width: 210mm;
+      max-width: 100%;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #1F2937;
+      margin: 0 auto;
+      padding: 12mm 14mm;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.25);
+      border-radius: 6px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+    @media (max-width: 820px) {
+      .a4-sheet-preview {
+        width: 100%;
+        min-height: auto;
+        padding: 14px;
+      }
+    }
+
+    /* Print Target Isolation */
+    #print-render-target {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      body > *:not(#print-render-target) {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #print-render-target {
+        display: block !important;
+        width: 100% !important;
+        color: #000000 !important;
+        font-family: 'Sarabun', sans-serif !important;
+      }
+      .print-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FFF3E0; }
+    ::-webkit-scrollbar-thumb { background: #C4B5FD; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7C3AED; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-[#FFE4B8] shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left Nav -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <a id="navPortalBtn" href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF3DF] hover:bg-[#FFE4B8] text-[#2B2440] font-heading font-semibold text-xs sm:text-sm transition">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+          <span class="sm:hidden">หน้าหลัก</span>
+        </a>
+        <a id="navWorksheetBtn" href="02-worksheet.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-[#7C3AED] font-heading font-semibold text-xs sm:text-sm transition">
+          <span>⬅️</span>
+          <span class="hidden md:inline">แบบฝึกหัด &amp; พิมพ์ A4</span>
+          <span class="md:hidden">แบบฝึกหัด</span>
+        </a>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Print Studio Button -->
+        <button id="btnOpenPrintStudioTop" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">Print Studio</span>
+          <span class="sm:hidden">พิมพ์</span>
+        </button>
+
+        <!-- Student Profile Button -->
+        <button id="btnOpenStudentModal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[#2B2440] font-heading font-semibold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-user-graduate text-[#FF9F1C]"></i>
+          <span id="studentBadgeName" class="max-w-[85px] sm:max-w-[130px] truncate">ลงชื่อผู้เรียน</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btnSoundToggle" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-100 hover:bg-purple-200 text-[#7C3AED] transition" title="เปิด/ปิดเสียงเอฟเฟกต์" aria-label="เปิดหรือปิดเสียง">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- Next Web Button -->
+        <a id="navBoardgameBtn" href="03-game-board.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+          <span class="hidden lg:inline">บอร์ดเกมเดินกระดาน 28 ช่อง</span>
+          <span class="lg:hidden">บอร์ดเกม</span>
+          <span>➡️</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner (Supports BANNER_IMAGE_URL + Google Drive Auto-Converter + Gradient Fallback) -->
+  <section class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-4">
+    <div class="relative rounded-3xl overflow-hidden shadow-md border-2 border-white">
+      <img id="heroBannerImg" alt="แบนเนอร์เกม Bingo ภาษีและหน่วยจัดเก็บภาษี" class="hidden w-full h-40 sm:h-48 object-cover" />
+      <div id="heroBannerFallback" class="relative bg-gradient-to-r from-[#FF9F1C] via-[#9333EA] to-[#7C3AED] text-white px-5 py-5 sm:px-8 sm:py-6 overflow-hidden">
+        <!-- Decorative SVG motif (Tax Coin & Bingo Grid) -->
+        <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none hidden md:block">
+          <svg width="165" height="120" viewBox="0 0 165 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="10" width="90" height="90" rx="14" stroke="#FFFFFF" stroke-width="5"/>
+            <line x1="36" y1="10" x2="36" y2="100" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="66" y1="10" x2="66" y2="100" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="6" y1="40" x2="96" y2="40" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="6" y1="70" x2="96" y2="70" stroke="#FFFFFF" stroke-width="3"/>
+            <circle cx="51" cy="55" r="10" fill="#10B981"/>
+            <circle cx="128" cy="64" r="30" fill="#FFFFFF"/>
+            <text x="128" y="76" text-anchor="middle" fill="#7C3AED" font-size="34" font-weight="bold" font-family="Mali, sans-serif">฿</text>
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm font-heading font-bold mb-1.5">
+              <span>🎯 เว็บ 3.1: เกม Bingo เปิดป้ายคำถาม 30 คำ • ป.6</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-heading font-bold tracking-tight drop-shadow-sm">
+              บิงโกพิชิตความรู้: ภาษีและหน่วยจัดเก็บภาษี
+            </h1>
+            <p class="text-white/95 text-xs sm:text-sm mt-1">
+              วิชาสังคมศึกษา ศาสนา และวัฒนธรรม • โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาเเล๊าะ
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start md:self-center">
+            <span id="bingoCompletedBadge" class="hidden inline-flex items-center gap-1.5 bg-[#10B981] text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold shadow">
+              <i class="fa-solid fa-circle-check"></i> บันทึกเล่นจบแล้ว
+            </span>
+            <span id="stepStatusPill" class="inline-flex items-center gap-1.5 bg-white/25 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold">
+              ขั้นตอนที่ 1: เตรียมคำศัพท์
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- =====================================================================
+         STEP 1: VOCABULARY PREPARATION SCREEN (30 TERMS SORTED BY THAI ORDER)
+         ===================================================================== -->
+    <section id="step1PrepScreen" class="space-y-5">
+      <!-- Intro & Action Buttons -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-[#FFE4B8]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-xs font-heading font-bold text-[#7C3AED] bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">
+              <i class="fa-solid fa-list-ol"></i> ขั้นตอนที่ 1: หน้าเตรียมกระดานคำศัพท์ (ครบ 30 คำ)
+            </div>
+            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#2B2440]">
+              เลือกคำศัพท์ 24 คำจาก 30 คำนี้ ลงในตาราง Bingo 5×5
+            </h2>
+            <p class="text-sm text-[#2B2440]/80">
+              เรียงลำดับตามตัวอักษรภาษาไทย (ก–ฮ) ให้นักเรียนเลือกคำศัพท์ไปเขียนเติมในตาราง Bingo เปล่า (ช่องกลางเป็น ★ FREE ★) จากนั้นกดปุ่มเริ่มเล่นเกมเปิดป้าย!
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="openPrintStudio('vocab')" class="px-4 py-2.5 rounded-2xl bg-[#FFF3DF] hover:bg-[#FFE4B8] border-2 border-[#FFD699] text-[#2B2440] font-heading font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <span>🖨️ พิมพ์หน้าคำศัพท์</span>
+            </button>
+            <button type="button" onclick="openPrintStudio('blank5x5')" class="px-4 py-2.5 rounded-2xl bg-purple-50 hover:bg-purple-100 border-2 border-purple-200 text-[#7C3AED] font-heading font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <span>📋 พิมพ์ตาราง Bingo เปล่า 5×5 (ช่องกลาง ★ FREE ★)</span>
+            </button>
+            <button id="btnStartBingoGame" type="button" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#FF9F1C] to-[#7C3AED] hover:opacity-95 text-white font-heading font-bold text-sm sm:text-base shadow-lg transition transform active:scale-95 flex items-center gap-2">
+              <span>▶ เริ่มเล่นเกมเปิดป้าย</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Quick Filter & Search -->
+        <div class="mt-4 pt-4 border-t border-dashed border-[#FFE4B8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="prepCategoryFilters"></div>
+          <div class="relative w-full sm:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[#7C3AED]/60 text-sm"></i>
+            <input id="prepSearchInput" type="text" placeholder="ค้นหาคำศัพท์..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FFF9F0] border-2 border-[#FFE0AD] focus:border-[#7C3AED] focus:bg-white focus:outline-none text-sm font-body" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 30 Sorted Vocabulary Cards -->
+      <div id="vocabPrepGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Bottom Quick How-to-Play Strip -->
+      <div class="bg-gradient-to-r from-[#F5F0FF] via-white to-emerald-50 border-2 border-purple-200 rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-[#10B981] text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-[#2B2440]">กติกาการเล่นในห้องเรียนแบบง่าย</h3>
+            <p class="text-xs sm:text-sm text-[#2B2440]/80">
+              1) แจกตาราง Bingo 5×5 &nbsp;→&nbsp; 2) ให้นักเรียนเลือก 24 คำจาก 30 คำใส่ลงช่อง (ช่องกลาง FREE) &nbsp;→&nbsp; 3) ครูหรือนักเรียนสลับกันเปิดป้ายคำถาม &nbsp;→&nbsp; 4) ใครกากบาทตรงกับคำตอบเรียง 5 ช่อง (แนวตั้ง/แนวนอน/ทแยง) ตะโกน <strong>“BINGO!”</strong> แล้วตรวจในประวัติคำตอบ!
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="startNewGame(true)" class="px-5 py-2.5 rounded-2xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold text-sm shadow shrink-0 transition">
+          พร้อมแล้ว เริ่มเกมเลย ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         STEP 2: SHUFFLED 1–30 QUESTION BOARD SCREEN
+         ===================================================================== -->
+    <section id="step2GameScreen" class="hidden space-y-5">
+      <!-- Game Control & Counter Toolbar -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-[#FFE4B8]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Counter & Progress -->
+          <div class="flex items-center gap-3 flex-wrap">
+            <button id="btnBackToPrep" type="button" class="px-3.5 py-2 rounded-xl bg-[#FFF3DF] hover:bg-[#FFE4B8] text-[#2B2440] font-heading font-bold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-arrow-left mr-1"></i> หน้าคำศัพท์
+            </button>
+            <div class="flex items-center gap-3 bg-[#F5F0FF] border-2 border-purple-200 rounded-2xl px-4 py-2">
+              <span class="font-heading font-bold text-sm sm:text-base text-[#7C3AED]" id="openedCounterText">เปิดแล้ว 0 / 30 ป้าย</span>
+              <div class="w-24 sm:w-36 h-3 bg-white rounded-full overflow-hidden border border-purple-200">
+                <div id="openedProgressBar" class="h-full bg-gradient-to-r from-[#FF9F1C] via-[#7C3AED] to-[#10B981] transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Actions -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnOpenHistoryModal" type="button" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-[#7C3AED] font-heading font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>ประวัติคำตอบ (<span id="historyCountBadge">0</span>)</span>
+            </button>
+            <button type="button" onclick="openPrintStudio('board30')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-heading font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span>พิมพ์ป้าย/คู่มือครู</span>
+            </button>
+            <button id="btnSaveBingoProgress" type="button" class="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+              บันทึกเสร็จสิ้นเกม ✅
+            </button>
+            <button id="btnOpenNewGameModal" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-heading font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-shuffle"></i>
+              <span>เริ่มเกมใหม่</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30 Shuffled Tiles Grid -->
+      <div id="bingoBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4"></div>
+
+      <!-- Quick Legend -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-heading font-semibold text-[#2B2440]/80 py-1">
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-[#FFF7EA] border-2 border-[#FFD699] inline-block"></span> ป้ายยังไม่เปิด (คลิกเพื่อดูคำถาม)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-[#D1FAE5] border-2 border-[#10B981] inline-block"></span> ป้ายเปิดและล็อกแล้ว (ตรวจได้ในประวัติ)</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-4 px-4 text-center text-xs sm:text-sm text-[#2B2440]/70 border-t border-[#FFE4B8] bg-white/80">
+    <p class="font-heading font-semibold text-[#2B2440]">เกม Bingo เปิดป้ายคำถาม 30 คำ • วิชาสังคมศึกษา ศาสนา และวัฒนธรรม (ป.6) เรื่อง ภาษีและหน่วยจัดเก็บภาษี</p>
+    <p class="mt-0.5">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาเเล๊าะ</p>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL 1: QUESTION / ANSWER (2-VIEW MODAL WITH PERMANENT TILE LOCK)
+       ========================================================================= -->
+  <div id="questionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-pop bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-4 border-[#FFE4B8] overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#FF9F1C] to-[#7C3AED] text-white px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span id="qModalTileNumber" class="px-3.5 py-1 rounded-full bg-white text-[#7C3AED] font-heading font-bold text-base sm:text-lg shadow">ป้ายที่ 1</span>
+          <span id="qModalCategory" class="text-xs sm:text-sm font-heading font-bold bg-white/20 px-3 py-1 rounded-full">หมวด</span>
+        </div>
+        <button id="btnDismissQuestionTemp" type="button" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white font-heading font-bold text-xs transition" title="ปิดหน้าต่างชั่วคราวโดยยังไม่ล็อกป้าย">
+          ปิดชั่วคราว ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-7 overflow-y-auto flex-1">
+        <!-- VIEW 1: QUESTION -->
+        <div id="qModalViewQuestion" class="space-y-5 text-center">
+          <div class="inline-flex items-center gap-2 bg-[#FFF3DF] border border-[#FFD699] text-[#D97706] px-4 py-1.5 rounded-full font-heading font-bold text-sm sm:text-base">
+            <span>💡 คำใบ้:</span>
+            <span id="qModalHint">-</span>
+          </div>
+
+          <div class="bg-[#FFF9F0] border-2 border-dashed border-[#FFD699] rounded-3xl p-5 sm:p-6">
+            <p class="text-xs font-heading font-bold text-[#7C3AED] uppercase tracking-wide mb-2">คำถามประจำป้าย</p>
+            <p id="qModalQuestionText" class="text-xl sm:text-2xl font-heading font-bold text-[#2B2440] leading-relaxed">-</p>
+          </div>
+
+          <p id="qModalRefQ" class="text-xs text-[#2B2440]/60 font-semibold"></p>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="btnRevealAnswer" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold text-base sm:text-lg shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-key"></i>
+              <span>กดดูเฉลย</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW 2: ANSWER REVEAL -->
+        <div id="qModalViewAnswer" class="hidden space-y-5 text-center">
+          <div class="answer-pop bg-gradient-to-br from-emerald-50 to-white border-4 border-[#10B981] rounded-3xl p-5 sm:p-6 shadow-inner">
+            <p class="text-xs sm:text-sm font-heading font-bold text-emerald-700 mb-1">🎉 เฉลยคำตอบที่ถูกต้อง</p>
+            <p id="qModalAnswerWord" class="text-3xl sm:text-4xl font-heading font-bold text-[#059669] leading-tight break-words">-</p>
+          </div>
+
+          <div class="bg-[#F5F0FF] border-2 border-purple-200 rounded-2xl p-4 text-left">
+            <p class="font-heading font-bold text-sm text-[#7C3AED] mb-1">
+              <i class="fa-solid fa-book-open mr-1.5"></i>คำอธิบายความรู้:
+            </p>
+            <p id="qModalExplanation" class="text-sm sm:text-base text-[#2B2440] leading-relaxed">-</p>
+            <p id="qModalRefA" class="text-xs text-[#7C3AED] font-semibold mt-2"></p>
+          </div>
+
+          <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="btnLockAndCloseTile" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold text-base sm:text-lg shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-lock"></i>
+              <span>ปิดป้าย (ล็อกถาวรไม่ให้เปิดซ้ำ)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: HISTORY MODAL (NEWEST ON TOP FOR BINGO VERIFICATION)
+       ========================================================================= -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-pop bg-white rounded-3xl max-w-3xl w-full shadow-2xl border-2 border-purple-200 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#7C3AED] text-white px-5 py-4 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="font-heading font-bold text-lg sm:text-xl flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left"></i> ประวัติคำตอบที่เปิดแล้ว (ล่าสุดอยู่บนสุด)
+          </h3>
+          <p class="text-xs text-purple-100">ใช้ตรวจยืนยันเมื่อนักเรียนตะโกน “BINGO!”</p>
+        </div>
+        <button id="btnCloseHistoryModal" type="button" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold">✕</button>
+      </div>
+
+      <div class="px-5 py-3 bg-[#FFF9F0] border-b border-[#FFE4B8] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span id="historySummaryCount" class="font-heading font-bold text-sm text-[#7C3AED]">เปิดไปแล้ว 0 / 30 คำ</span>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[#7C3AED]/60 text-xs"></i>
+          <input id="historySearchInput" type="text" placeholder="พิมพ์คำเพื่อตรวจบิงโกเร็ว ๆ..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none text-sm" />
+        </div>
+      </div>
+
+      <div id="historyListContainer" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: CONFIRM NEW GAME (REPLACES confirm())
+       ========================================================================= -->
+  <div id="newGameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-200 text-center">
+      <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-[#FF9F1C] flex items-center justify-center text-3xl mb-3">
+        <i class="fa-solid fa-shuffle"></i>
+      </div>
+      <h3 class="font-heading font-bold text-xl text-[#2B2440] mb-2">เริ่มเกมใหม่และสุ่มป้ายใหม่?</h3>
+      <p class="text-sm text-[#2B2440]/80 mb-5">
+        ประวัติคำตอบและป้ายที่ล็อกไว้ในรอบนี้จะถูกล้างทั้งหมด และระบบจะสุ่มลำดับคำถามทั้ง 30 ป้ายใหม่ด้วย Fisher-Yates Shuffle
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btnCancelNewGame" type="button" class="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#2B2440] font-heading font-bold">ยกเลิก</button>
+        <button id="btnConfirmNewGame" type="button" class="px-5 py-2.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold shadow">ยืนยันสุ่มเริ่มใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: ALL 30 TILES COMPLETED CELEBRATION
+       ========================================================================= -->
+  <div id="completeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#10B981] text-center">
+      <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-[#10B981] flex items-center justify-center text-4xl mb-3">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <h3 class="font-heading font-bold text-2xl text-[#2B2440] mb-2">เปิดครบทั้ง 30 ป้ายแล้ว! 🎉</h3>
+      <p class="text-sm text-[#2B2440]/85 mb-5">
+        ยอดเยี่ยมมาก! บันทึกสถานะจบกิจกรรมเกม Bingo เรื่อง <strong>ภาษีและหน่วยจัดเก็บภาษี</strong> ลงในความคืบหน้าเรียบร้อยแล้ว
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button id="btnCloseCompleteModal" type="button" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#2B2440] font-heading font-bold">อยู่หน้านี้ต่อ</button>
+        <a id="modalNextBoardgameLink" href="03-game-board.html" class="px-5 py-2.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold shadow">ไปบอร์ดเกม 28 ช่อง ➡️</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 5: PRINT STUDIO (4 DOCUMENTS x 3 PRINT OPTIONS)
+       ========================================================================= -->
+  <div id="printStudioModal" class="fixed inset-0 z-50 hidden flex-col bg-black/70 backdrop-blur-sm">
+    <!-- Top Fixed Header -->
+    <div class="bg-white border-b-2 border-[#FFE4B8] shadow-md shrink-0">
+      <!-- Tier 1: Title + 3 Print Methods + Close -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200">
+        <span class="font-heading font-bold text-base sm:text-lg text-[#7C3AED] flex items-center gap-2">
+          <i class="fa-solid fa-print"></i> Print Studio เกม Bingo (A4)
+        </span>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button id="btnPrintNow" type="button" class="px-3 py-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+            🖨️ สั่งพิมพ์ทันที
+          </button>
+          <button id="btnPrintNewTab" type="button" class="px-3 py-1.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+            ↗️ เปิดแท็บใหม่พิมพ์
+          </button>
+          <button id="btnDownloadHtml" type="button" class="px-3 py-1.5 rounded-xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition">
+            ⬇️ ดาวน์โหลด (.html)
+          </button>
+          <button id="btnClosePrintStudio" type="button" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold flex items-center justify-center transition" aria-label="ปิด Print Studio">✕</button>
+        </div>
+      </div>
+
+      <!-- Tier 2: 4 Document Selector Tabs -->
+      <div class="bg-[#FFF9F0] px-3 sm:px-5 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-2" id="printDocTabs">
+          <button type="button" data-doc="vocab" class="print-doc-tab px-3.5 py-2 rounded-xl border-2 font-heading font-bold text-xs sm:text-sm transition">
+            1. ใบคำศัพท์ 30 คำ (3 คอลัมน์)
+          </button>
+          <button type="button" data-doc="blank5x5" class="print-doc-tab px-3.5 py-2 rounded-xl border-2 font-heading font-bold text-xs sm:text-sm transition">
+            2. ตาราง Bingo เปล่า 5×5 (★ FREE ★)
+          </button>
+          <button type="button" data-doc="board30" class="print-doc-tab px-3.5 py-2 rounded-xl border-2 font-heading font-bold text-xs sm:text-sm transition">
+            3. กระดานป้าย 1–30 (ลำดับสุ่มปัจจุบัน)
+          </button>
+          <button type="button" data-doc="teacher" class="print-doc-tab px-3.5 py-2 rounded-xl border-2 font-heading font-bold text-xs sm:text-sm transition">
+            4. คู่มือครูแบบตาราง (ป้าย–คำใบ้–คำถาม–เฉลย)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live A4 Preview -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#2B2440]/85">
+      <div id="printPreviewSheet" class="a4-sheet-preview"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Render Target -->
+  <div id="print-render-target"></div>
+
+  <!-- Student Profile Modal -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#FFE4B8]">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading font-bold text-xl text-[#7C3AED]"><i class="fa-solid fa-user-graduate mr-2"></i>ข้อมูลผู้เรียน</h3>
+        <button id="btnCloseStudentModal" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600">✕</button>
+      </div>
+      <form id="studentForm" class="space-y-3">
+        <div>
+          <label class="block text-sm font-heading font-bold mb-1">ชื่อ - นามสกุล</label>
+          <input id="inputStudentName" type="text" placeholder="เช่น ด.ญ. ฟาติมะห์ สะมะแอ" class="w-full px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-heading font-bold mb-1">ชั้นเรียน</label>
+            <input id="inputStudentClass" type="text" placeholder="ป.6/1" class="w-full px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-heading font-bold mb-1">เลขที่</label>
+            <input id="inputStudentNo" type="text" placeholder="15" class="w-full px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelStudent" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 font-heading font-semibold">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold shadow">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // SERIES IDENTITY & SHARED CONFIGURATION (ตรงกันทุกเว็บในชุด edu_soc_vfayv)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+    const SERIES_STORAGE_KEY = "edu_series_edu_soc_vfayv";
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // 30-WORD BINGO DATA BANK (100% ภาษีและหน่วยจัดเก็บภาษี ป.6)
+    // =========================================================================
+    const bingoData = [
+      {
+        word: "ภาษี",
+        category: "ความหมายและความสำคัญ",
+        hint: "เงินที่รัฐบังคับเก็บจากประชาชน",
+        question: "เงินที่รัฐบาลบังคับเรียกเก็บจากประชาชน เพื่อนำมาใช้จ่ายพัฒนาประเทศและพัฒนาคุณภาพชีวิตของประชาชนให้ดีขึ้น เรียกว่าอะไร?",
+        explanation: "เป็นรายได้ที่สำคัญของรัฐบาลที่นำไปสร้างสาธารณประโยชน์ เช่น ถนน โรงพยาบาล โรงเรียน และพัฒนาเศรษฐกิจของประเทศ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 83"
+      },
+      {
+        word: "หน่วยรัฐบาล",
+        category: "บทบาททางเศรษฐกิจ",
+        hint: "ผู้ผลิตไฟฟ้า-น้ำประปาและเก็บเงินเข้าคลัง",
+        question: "หน่วยเศรษฐกิจใดทำหน้าที่เป็นทั้งผู้บริโภคและผู้ผลิตสินค้าบริการที่เอกชนไม่สามารถผลิตเองได้ เช่น ไฟฟ้าและน้ำประปา?",
+        explanation: "หน่วยรัฐบาลมีรายได้มาจากการจัดเก็บเงินจากหน่วยครัวเรือนและหน่วยธุรกิจ แล้วนำไปจัดทำบริการสาธารณะให้ประชาชน",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 83"
+      },
+      {
+        word: "หน่วยครัวเรือน",
+        category: "บทบาททางเศรษฐกิจ",
+        hint: "เจ้าของปัจจัยการผลิตและรับค่าจ้าง",
+        question: "หน่วยเศรษฐกิจใดได้รับค่าตอบแทนปัจจัยการผลิต เช่น ค่าจ้าง ค่าเช่าที่ดิน และมีหน้าที่นำเงินไปออมหรือจ่ายเงินให้รัฐ?",
+        explanation: "หน่วยครัวเรือนเป็นทั้งผู้บริโภคและเจ้าของปัจจัยการผลิต เมื่อมีรายได้ก็เก็บออมในธนาคารและเสียเงินให้รัฐเพื่อพัฒนาประเทศ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 83"
+      },
+      {
+        word: "หน่วยธุรกิจ",
+        category: "บทบาททางเศรษฐกิจ",
+        hint: "ผู้ลงทุนผลิตสินค้าและหวังผลกำไร",
+        question: "หน่วยเศรษฐกิจใดลงทุนซื้อปัจจัยการผลิตเพื่อผลิตสินค้าและบริการ โดยมีผลตอบแทนจากการลงทุนคือกำไร?",
+        explanation: "หน่วยธุรกิจต้องจ่ายค่าตอบแทนให้หน่วยครัวเรือน และเสียภาษีเงินได้นิติบุคคลหรือจัดเก็บภาษีทางอ้อมส่งให้รัฐบาล",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 83"
+      },
+      {
+        word: "ภาษีทางตรง",
+        category: "ประเภทของภาษี",
+        hint: "รับภาระเอง ผลักให้คนอื่นจ่ายแทนไม่ได้",
+        question: "ภาษีที่เมื่อรัฐเรียกเก็บแล้ว ผู้มีหน้าที่เสียต้องรับภาระไว้เองทั้งหมด ไม่สามารถผลักภาระไปให้ผู้อื่นจ่ายแทนได้ เรียกว่าอะไร?",
+        explanation: "ได้แก่ ภาษีเงินได้บุคคลธรรมดา และภาษีเงินได้นิติบุคคล ซึ่งเก็บจากผู้มีรายได้หรือบริษัทโดยตรง",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84"
+      },
+      {
+        word: "ภาษีทางอ้อม",
+        category: "ประเภทของภาษี",
+        hint: "ผลักภาระรวมไว้ในราคาสินค้าได้",
+        question: "ภาษีที่ผู้มีหน้าที่เสียสามารถผลักภาระไปให้ผู้ที่เกี่ยวข้องได้โดยบวกรวมเข้าไปในราคาสินค้าหรือบริการ เรียกว่าอะไร?",
+        explanation: "ตัวอย่างสำคัญ ได้แก่ VAT 7%, ภาษีธุรกิจเฉพาะ และอากรแสตมป์ ซึ่งผู้บริโภคเป็นผู้รับภาระจริง",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84"
+      },
+      {
+        word: "ภาษีเงินได้บุคคลธรรมดา",
+        category: "ภาษีทางตรง",
+        hint: "เก็บจากรายได้ของคนทำงานตลอดปี",
+        question: "ภาษีทางตรงประเภทใดที่จัดเก็บจากบุคคลทั่วไปที่มีเงินได้เกิดขึ้นระหว่างปีที่ผ่านมา เช่น พ่อแม่ที่มีเงินเดือนประจำ?",
+        explanation: "ครอบคลุมบุคคลธรรมดา ห้างหุ้นส่วนสามัญ ผู้ถึงแก่ความตายระหว่างปี กองมรดกที่ยังไม่ได้แบ่ง และวิสาหกิจชุมชนบางประเภท",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 85"
+      },
+      {
+        word: "ภาษีเงินได้นิติบุคคล",
+        category: "ภาษีทางตรง",
+        hint: "เก็บจากบริษัทหรือห้างหุ้นส่วนจดทะเบียน",
+        question: "ภาษีทางตรงประเภทใดที่จัดเก็บจากบริษัทจำกัด บริษัทมหาชนจำกัด ห้างหุ้นส่วนจำกัด และห้างหุ้นส่วนสามัญจดทะเบียน?",
+        explanation: "เป็นภาษีที่เก็บจากรายได้หรือกำไรขององค์กรธุรกิจที่จดทะเบียนเป็นนิติบุคคล โดยกรมสรรพากรเป็นผู้จัดเก็บ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 85"
+      },
+      {
+        word: "ภาษีมูลค่าเพิ่ม",
+        category: "ภาษีทางอ้อม",
+        hint: "เรียกย่อว่า VAT อัตรา 7%",
+        question: "ภาษีทางอ้อมที่เรียกเก็บจากผู้ซื้อสินค้าหรือบริการ โดยคิดเฉพาะมูลค่าส่วนที่เพิ่มขึ้นในแต่ละขั้นตอน อัตรา 7% คืออะไร?",
+        explanation: "แม้แต่นักเรียนที่ยังไม่มีรายได้ก็เสียภาษีนี้เมื่อซื้อสินค้าในร้านสะดวกซื้อหรือห้างสรรพสินค้า เพราะมักรวมอยู่ในราคาแล้ว",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84–85"
+      },
+      {
+        word: "ภาษีธุรกิจเฉพาะ",
+        category: "ภาษีทางอ้อม",
+        hint: "ภาษีทางอ้อมคู่กับ VAT และแสตมป์",
+        question: "นอกจาก VAT และอากรแสตมป์แล้ว ภาษีทางอ้อมอีกประเภทหนึ่งที่จัดเก็บจากกิจการเฉพาะทางตามที่กฎหมายกำหนดคืออะไร?",
+        explanation: "จัดเป็นภาษีทางอ้อมที่ผู้มีหน้าที่เสียสามารถผลักภาระไปให้ผู้เกี่ยวข้องได้ เช่นเดียวกับภาษีมูลค่าเพิ่ม",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84"
+      },
+      {
+        word: "อากรแสตมป์",
+        category: "ภาษีทางอ้อม",
+        hint: "ดวงเล็ก ๆ ติดบนเอกสารสัญญา",
+        question: "ภาษีทางอ้อมที่เรียกเก็บจากการทำเอกสารหรือตราสารบางประเภทตามกฎหมาย โดยนำดวงตราเฉพาะมาติดบนเอกสารคืออะไร?",
+        explanation: "ถูกจัดอยู่ในหมวดภาษีทางอ้อมร่วมกับภาษีมูลค่าเพิ่มและภาษีธุรกิจเฉพาะ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84"
+      },
+      {
+        word: "สินค้าฟุ่มเฟือย",
+        category: "ความสำคัญของภาษี",
+        hint: "เช่น น้ำหอม เครื่องสำอาง",
+        question: "รัฐใช้ภาษีเป็นเครื่องมือควบคุมการบริโภคสินค้ากลุ่มใด เพื่อกระตุ้นให้ประชาชนเลือกใช้ของที่จำเป็นต่อการครองชีพมากขึ้น?",
+        explanation: "การเก็บภาษีในอัตราสูงกับสินค้าจำพวกน้ำหอมหรือเครื่องสำอางช่วยชะลอการบริโภคสิ่งที่ไม่จำเป็น",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84"
+      },
+      {
+        word: "เงินเดือนข้าราชการ",
+        category: "ความสำคัญของภาษี",
+        hint: "ค่าตอบแทนคุณครู หมอ ตำรวจ",
+        question: "นอกจากใช้พัฒนาประเทศและควบคุมการบริโภคแล้ว รัฐบาลนำรายได้จากประชาชนไปใช้จ่ายเป็นค่าตอบแทนให้แก่ผู้ปฏิบัติหน้าที่บริการสาธารณะเรียกว่าอะไร?",
+        explanation: "เงินเดือนของข้าราชการและนักการเมืองล้วนมาจากงบประมาณแผ่นดินซึ่งมีแหล่งรายได้หลักคือการจัดเก็บภาษี",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 84"
+      },
+      {
+        word: "กองมรดกที่ยังไม่ได้แบ่ง",
+        category: "ภาษีเงินได้บุคคลธรรมดา",
+        hint: "ทรัพย์สินของผู้เสียชีวิตที่ยังไม่แบ่ง",
+        question: "หนึ่งใน 5 สถานะผู้มีหน้าที่เสียภาษีเงินได้บุคคลธรรมดา ที่หมายถึงทรัพย์สินของผู้ถึงแก่ความตายซึ่งทายาทยังไม่ได้แบ่งปันคืออะไร?",
+        explanation: "หากทรัพย์สินนั้นยังมีเงินได้เกิดขึ้นก่อนการแบ่งปัน ต้องยื่นเสียภาษีในนามกองมรดกตามกฎหมาย",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 85"
+      },
+      {
+        word: "บริษัทจำกัด",
+        category: "ภาษีเงินได้นิติบุคคล",
+        hint: "องค์กรธุรกิจที่มีคำว่า 'จำกัด' ต่อท้าย",
+        question: "ตัวอย่างองค์กรธุรกิจประเภทหนึ่งซึ่งมีหน้าที่เสียภาษีเงินได้นิติบุคคล คู่กับบริษัทมหาชนและห้างหุ้นส่วนจำกัดคืออะไร?",
+        explanation: "เป็นรูปแบบนิติบุคคลที่กฎหมายกำหนดให้ต้องชำระภาษีเงินได้จากผลประกอบการประจำปี",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 85"
+      },
+      {
+        word: "องค์กรปกครองส่วนท้องถิ่น",
+        category: "หน่วยจัดเก็บภาษีท้องถิ่น",
+        hint: "ระดับชุมชน เช่น อบต. เทศบาล",
+        question: "หน่วยงานจัดเก็บภาษีระดับใดที่ดูแลรายได้ใกล้ตัวในชุมชน เช่น ภาษีป้าย และภาษีที่ดินและสิ่งปลูกสร้าง?",
+        explanation: "เป็น 1 ใน 2 ระดับหลักของหน่วยงานจัดเก็บภาษีในประเทศไทย (คู่กับหน่วยงานของรัฐบาลกลาง)",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "ภาษีที่ดินและสิ่งปลูกสร้าง",
+        category: "ภาษีท้องถิ่น",
+        hint: "เก็บรายปีตามมูลค่าบ้านและพื้นดิน",
+        question: "ภาษีท้องถิ่นที่จัดเก็บเป็นรายปีตามมูลค่าบ้าน อาคาร และพื้นดิน จากเจ้าของกรรมสิทธิ์ เรียกว่าอะไร?",
+        explanation: "จัดเก็บโดยองค์กรปกครองส่วนท้องถิ่นเพื่อนำรายได้ไปพัฒนาชุมชนในพื้นที่รับผิดชอบ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "ภาษีบำรุงท้องที่",
+        category: "ภาษีท้องถิ่น",
+        hint: "เก็บจากเจ้าของที่ดินว่างเปล่าหรือเกษตร",
+        question: "ภาษีท้องถิ่นที่จัดเก็บจากเจ้าของที่ดินหรือผู้มีกรรมสิทธิ์ในที่ดินที่ใช้เป็นที่อยู่อาศัย ที่ว่างเปล่า หรือใช้เพื่อการเกษตร คืออะไร?",
+        explanation: "เป็นตัวอย่างรายได้ท้องถิ่นตามหนังสือเรียน เพื่อนำเงินมาดูแลพัฒนาท้องถิ่นนั้น ๆ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "ภาษีป้าย",
+        category: "ภาษีท้องถิ่น",
+        hint: "เก็บจากชื่อยี่ห้อหรือโฆษณาหน้าร้าน",
+        question: "ภาษีที่องค์กรปกครองส่วนท้องถิ่นเก็บจากเจ้าของสื่อที่ใช้แสดงชื่อยี่ห้อสินค้า โฆษณา หรือเครื่องหมายเพื่อการค้า เรียกว่าอะไร?",
+        explanation: "ไม่ว่าจะเขียน แกะสลัก จารึก หรือแสดงด้วยภาพบนวัตถุใดเพื่อหารายได้ ล้วนเข้าข่ายต้องชำระ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "อากรฆ่าสัตว์",
+        category: "ภาษีอากรท้องถิ่น",
+        hint: "รายได้ภาษีอากรเกี่ยวกับโรงชำแหละ",
+        question: "ตัวอย่างรายได้ประเภทภาษีอากรที่องค์กรปกครองส่วนท้องถิ่นจัดเก็บจากการชำแหละสัตว์เพื่อจำหน่ายคืออะไร?",
+        explanation: "จัดอยู่ในกลุ่ม 'อากรและค่าธรรมเนียม' ฝั่งที่เป็นรายได้จากภาษีอากรของท้องถิ่น",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "อากรรังนกอีแอ่น",
+        category: "ภาษีอากรท้องถิ่น",
+        hint: "รายได้จากรังนกตามถ้ำหรือเกาะ",
+        question: "ตัวอย่างรายได้ประเภทภาษีอากรขององค์กรปกครองส่วนท้องถิ่นที่จัดเก็บจากการสัมปทานเก็บรังนกธรรมชาติคืออะไร?",
+        explanation: "เป็นหนึ่งในตัวอย่างอากรท้องถิ่นที่หนังสือเรียนระบุไว้คู่กับอากรฆ่าสัตว์",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "ค่าขนขยะมูลฝอย",
+        category: "รายได้ที่ไม่ใช่ภาษีอากร",
+        hint: "ค่าบริการเก็บสิ่งปฏิกูลในชุมชน",
+        question: "ค่าธรรมเนียมและค่าบริการใดที่องค์กรปกครองส่วนท้องถิ่นเก็บเพื่อจัดการความสะอาดและสิ่งปฏิกูล (ไม่ใช่ภาษีอากร)?",
+        explanation: "เป็นตัวอย่างรายได้ที่ไม่ใช่ภาษีอากร เช่น ค่าธรรมเนียม ค่าปรับ และค่าใบอนุญาตต่าง ๆ ของท้องถิ่น",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "ค่าจอดรถในที่สาธารณะ",
+        category: "รายได้ที่ไม่ใช่ภาษีอากร",
+        hint: "จ่ายเป็นชั่วโมงริมถนนหรือจุดจอดรัฐ",
+        question: "รายได้ที่ไม่ใช่ภาษีอากรซึ่งองค์กรปกครองส่วนท้องถิ่นเรียกเก็บจากผู้นำยานพาหนะมาพักจอดในพื้นที่ส่วนรวมคืออะไร?",
+        explanation: "จัดอยู่ในกลุ่มค่าธรรมเนียมท้องถิ่นคู่กับค่าขนขยะมูลฝอยและสิ่งปฏิกูล",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 86"
+      },
+      {
+        word: "กรมสรรพากร",
+        category: "หน่วยจัดเก็บภาษีรัฐบาลกลาง",
+        hint: "เก็บเงินได้บุคคลธรรมดา นิติบุคคล VAT",
+        question: "หน่วยงานใดของรัฐบาลกลางที่มีหน้าที่จัดเก็บภาษีเงินได้บุคคลธรรมดา ภาษีเงินได้นิติบุคคล และ VAT ตามประมวลรัษฎากร?",
+        explanation: "เป็น 1 ใน 3 กรมหลักของรัฐบาลกลางที่ทำหน้าที่จัดเก็บภาษีรายได้หลักของประเทศ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      },
+      {
+        word: "กรมสรรพสามิต",
+        category: "หน่วยจัดเก็บภาษีรัฐบาลกลาง",
+        hint: "เก็บน้ำมัน สุรา ยาสูบ และรถยนต์",
+        question: "หน่วยงานใดของรัฐบาลกลางที่รับผิดชอบจัดเก็บภาษียาสูบ ภาษีน้ำมัน ภาษีสุรา และภาษีรถยนต์?",
+        explanation: "เป็นกรมที่จัดเก็บภาษีเฉพาะสินค้าที่รัฐต้องการกำกับดูแลการบริโภคหรือสร้างรายได้เฉพาะด้าน",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      },
+      {
+        word: "กรมศุลกากร",
+        category: "หน่วยจัดเก็บภาษีรัฐบาลกลาง",
+        hint: "ดูแลด่านชายแดนและท่าเรือนำเข้า-ส่งออก",
+        question: "หน่วยงานใดของรัฐบาลกลางที่มีหน้าที่จัดเก็บภาษีจากการขนส่งสินค้าข้ามพรมแดนระหว่างประเทศ (ขาเข้าและขาออก)?",
+        explanation: "มีภารกิจหลักในการจัดเก็บภาษีนำเข้าและภาษีส่งออก รวมถึงควบคุมสินค้าระหว่างประเทศ",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      },
+      {
+        word: "ภาษีนำเข้า",
+        category: "ภาษีศุลกากร",
+        hint: "เก็บกับของที่สั่งซื้อเข้ามาจากต่างประเทศ",
+        question: "ภาษีที่กรมศุลกากรจัดเก็บจากสินค้าที่ถูกส่งเข้ามาจำหน่ายหรือใช้งานภายในประเทศไทยจากต่างประเทศเรียกว่าอะไร?",
+        explanation: "จัดเก็บควบคู่กับภาษีขาออก โดยเป็นหน้าที่ของกรมศุลกากร",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      },
+      {
+        word: "ภาษีส่งออก",
+        category: "ภาษีศุลกากร",
+        hint: "เก็บกับสินค้าที่ขายออกไปต่างประเทศ",
+        question: "ภาษีที่กรมศุลกากรจัดเก็บจากสินค้าที่ผลิตในประเทศไทยแล้วขนส่งออกไปขายยังต่างประเทศเรียกว่าอะไร?",
+        explanation: "เป็นรายได้จัดเก็บจากสินค้าระหว่างประเทศที่อยู่ในความรับผิดชอบของกรมศุลกากร",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      },
+      {
+        word: "ภาษีน้ำมัน",
+        category: "ภาษีสรรพสามิต",
+        hint: "รวมอยู่ในราคาน้ำมันเชื้อเพลิงที่เติมรถ",
+        question: "ตัวอย่างภาษีที่กรมสรรพสามิตจัดเก็บจากพลังงานเชื้อเพลิงสำหรับยานพาหนะ (คู่กับภาษีสุรา ยาสูบ รถยนต์) คืออะไร?",
+        explanation: "เป็นหนึ่งในรายการภาษีหลักที่กรมสรรพสามิตเป็นผู้จัดเก็บให้แก่รัฐบาลกลาง",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      },
+      {
+        word: "การคมนาคมขนส่ง",
+        category: "ประโยชน์ของภาษี",
+        hint: "ถนนหนทางและการเดินทางที่สะดวกขึ้น",
+        question: "ประโยชน์ด้านใดที่ประชาชนได้รับจากการที่รัฐบาลนำเงินไปสร้างถนน สะพาน และระบบเดินทางเชื่อมโยงเมืองต่าง ๆ?",
+        explanation: "เป็นประโยชน์โดยตรงคู่กับการรักษาพยาบาล การพัฒนาการศึกษา และสาธารณูปโภคต่าง ๆ เพื่อคุณภาพชีวิตที่ดีขึ้น",
+        ref: "หนังสือเรียนสังคมศึกษาฯ ป.6 หน้า 87"
+      }
+    ];
+
+    // Sorted alphabetically by Thai locale for Step 1 & Doc 1
+    const sortedVocabList = [...bingoData].sort((a, b) => a.word.localeCompare(b.word, "th"));
+
+    // =========================================================================
+    // GAME STATE
+    // =========================================================================
+    let shuffledBoard = []; // length 30 after Fisher-Yates shuffle
+    let openedTileIndices = new Set(); // board index 0..29 that are permanently locked
+    let openedHistory = []; // newest at index 0: { tileNo, word, category, hint, question, explanation, ref }
+    let activeTileIndex = null; // currently opened in modal
+    let currentPrintDoc = "vocab"; // vocab | blank5x5 | board30 | teacher
+    let activePrepCategory = "ทั้งหมด";
+
+    // =========================================================================
+    // GOOGLE DRIVE BANNER CONVERTER + FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function initBannerImage() {
+      const imgEl = document.getElementById("heroBannerImg");
+      const fallbackEl = document.getElementById("heroBannerFallback");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        imgEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        return;
+      }
+      const driveId = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primarySrc = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w2000` : BANNER_IMAGE_URL.trim();
+      const backupSrc = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600` : null;
+      let triedBackup = false;
+      imgEl.onload = () => { imgEl.classList.remove("hidden"); fallbackEl.classList.add("hidden"); };
+      imgEl.onerror = () => {
+        if (backupSrc && !triedBackup) { triedBackup = true; imgEl.src = backupSrc; }
+        else { imgEl.classList.add("hidden"); fallbackEl.classList.remove("hidden"); }
+      };
+      imgEl.src = primarySrc;
+    }
+
+    // =========================================================================
+    // WEB AUDIO API SOUND SYNTHESIZER (NO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === "start") {
+        playTone(392.00, 0.09, "triangle", 0.12, 0);
+        playTone(523.25, 0.09, "triangle", 0.12, 0.08);
+        playTone(659.25, 0.11, "triangle", 0.12, 0.16);
+        playTone(783.99, 0.22, "triangle", 0.14, 0.24);
+      } else if (kind === "open") {
+        playTone(493.88, 0.08, "sine", 0.1, 0);
+        playTone(659.25, 0.12, "sine", 0.11, 0.06);
+      } else if (kind === "reveal") {
+        playTone(523.25, 0.09, "triangle", 0.12, 0);
+        playTone(659.25, 0.09, "triangle", 0.12, 0.07);
+        playTone(1046.50, 0.24, "sine", 0.13, 0.14);
+      } else if (kind === "lock") {
+        playTone(440.00, 0.07, "square", 0.06, 0);
+        playTone(349.23, 0.12, "triangle", 0.09, 0.06);
+      } else if (kind === "complete") {
+        playTone(523.25, 0.12, "triangle", 0.13, 0);
+        playTone(659.25, 0.12, "triangle", 0.13, 0.1);
+        playTone(783.99, 0.12, "triangle", 0.13, 0.2);
+        playTone(1046.50, 0.35, "triangle", 0.15, 0.3);
+      } else if (kind === "warn") {
+        playTone(280, 0.11, "sawtooth", 0.06, 0);
+      } else {
+        playTone(560, 0.05, "sine", 0.07, 0);
+      }
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION (NO alert / confirm / prompt)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-[#10B981] text-white",
+        warning: "bg-[#FF9F1C] text-white",
+        error: "bg-rose-500 text-white",
+        info: "bg-[#7C3AED] text-white"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        warning: "fa-triangle-exclamation",
+        error: "fa-circle-xmark",
+        info: "fa-circle-info"
+      };
+      toast.className = `toast-item ${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-lg font-heading font-semibold text-sm flex items-center gap-2.5`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // SHARED LOCALSTORAGE STATE MANAGEMENT
+    // =========================================================================
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_bingo: false,
+          game_boardgame: false,
+          game_snakes: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          ...def,
+          ...parsed,
+          completed: { ...def.completed, ...(parsed.completed || {}) },
+          scores: { ...(parsed.scores || {}) }
+        };
+      } catch (e) {
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        showToast("ไม่สามารถบันทึกข้อมูลลงเครื่องได้", "warning");
+        return false;
+      }
+    }
+
+    function refreshStudentUI() {
+      const data = loadSeriesData();
+      const badge = document.getElementById("studentBadgeName");
+      badge.textContent = data.studentName && data.studentName.trim() ? data.studentName.trim() : "ลงชื่อผู้เรียน";
+      if (data.completed && data.completed.game_bingo) {
+        document.getElementById("bingoCompletedBadge").classList.remove("hidden");
+      }
+    }
+
+    function markBingoCompleted(silent = false) {
+      const data = loadSeriesData();
+      data.completed.game_bingo = true;
+      data.scores.game_bingo = `${openedTileIndices.size}/30 ป้าย`;
+      if (saveSeriesData(data)) {
+        refreshStudentUI();
+        if (!silent) {
+          playSound("complete");
+          showToast(`บันทึกเสร็จสิ้นเกม Bingo แล้ว (${openedTileIndices.size}/30 ป้าย) ✅`, "success");
+        }
+      }
+    }
+
+    // =========================================================================
+    // FISHER-YATES SHUFFLE
+    // =========================================================================
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // STEP 1: RENDER 30 SORTED VOCABULARY CARDS
+    // =========================================================================
+    function getCategoryPillClass(cat) {
+      if (cat.includes("ทางตรง") || cat.includes("บุคคลธรรมดา") || cat.includes("นิติบุคคล")) {
+        return "bg-purple-100 text-[#7C3AED] border-purple-200";
+      }
+      if (cat.includes("ทางอ้อม") || cat.includes("สรรพสามิต") || cat.includes("ความสำคัญ")) {
+        return "bg-amber-100 text-amber-800 border-amber-200";
+      }
+      if (cat.includes("ท้องถิ่น") || cat.includes("ศุลกากร") || cat.includes("ประโยชน์") || cat.includes("ไม่ใช่ภาษี")) {
+        return "bg-emerald-100 text-emerald-800 border-emerald-200";
+      }
+      return "bg-orange-100 text-orange-800 border-orange-200";
+    }
+
+    function renderPrepCategoryFilters() {
+      const groups = ["ทั้งหมด", "ความหมายและความสำคัญ", "บทบาททางเศรษฐกิจ", "ประเภทของภาษี", "ภาษีท้องถิ่น", "รัฐบาลกลาง", "ประโยชน์ของภาษี"];
+      const wrap = document.getElementById("prepCategoryFilters");
+      wrap.innerHTML = groups.map((g) => {
+        const active = activePrepCategory === g;
+        return `
+          <button type="button" onclick="setPrepFilter('${g}')"
+                  class="px-3 py-1 rounded-full text-xs font-heading font-bold border transition ${active ? "bg-[#7C3AED] text-white border-[#7C3AED]" : "bg-[#FFF9F0] text-[#2B2440] border-[#FFE0AD] hover:border-[#7C3AED]"}">
+            ${g}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setPrepFilter(cat) {
+      activePrepCategory = cat;
+      playSound("click");
+      renderPrepCategoryFilters();
+      renderVocabPrepGrid();
+    }
+
+    function matchPrepGroup(item, group) {
+      if (group === "ทั้งหมด") return true;
+      if (group === "ประเภทของภาษี") {
+        return ["ประเภทของภาษี", "ภาษีทางตรง", "ภาษีทางอ้อม", "ภาษีเงินได้บุคคลธรรมดา", "ภาษีเงินได้นิติบุคคล"].includes(item.category);
+      }
+      if (group === "ภาษีท้องถิ่น") {
+        return ["หน่วยจัดเก็บภาษีท้องถิ่น", "ภาษีท้องถิ่น", "ภาษีอากรท้องถิ่น", "รายได้ที่ไม่ใช่ภาษีอากร"].includes(item.category);
+      }
+      if (group === "รัฐบาลกลาง") {
+        return ["หน่วยจัดเก็บภาษีรัฐบาลกลาง", "ภาษีศุลกากร", "ภาษีสรรพสามิต"].includes(item.category);
+      }
+      return item.category === group;
+    }
+
+    function renderVocabPrepGrid() {
+      const searchVal = (document.getElementById("prepSearchInput").value || "").trim().toLowerCase();
+      const grid = document.getElementById("vocabPrepGrid");
+
+      const indexed = sortedVocabList.map((item, idx) => ({ ...item, orderNo: idx + 1 }));
+      const filtered = indexed.filter((item) => {
+        const okCat = matchPrepGroup(item, activePrepCategory);
+        const okSearch = !searchVal || item.word.toLowerCase().includes(searchVal) || item.category.toLowerCase().includes(searchVal);
+        return okCat && okSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 bg-white rounded-2xl border-2 border-dashed border-[#FFD699] text-[#2B2440]/70 font-heading font-bold">ไม่พบคำศัพท์ที่ตรงกับคำค้นหา</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => `
+        <div class="vocab-card bg-white rounded-2xl p-3.5 border-2 border-[#FFE4B8] shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#FF9F1C] to-[#F59E0B] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">${item.orderNo}</span>
+            <span class="text-[11px] font-heading font-bold px-2 py-0.5 rounded-full border ${getCategoryPillClass(item.category)} text-right leading-tight">${escapeHtml(item.category)}</span>
+          </div>
+          <p class="font-heading font-bold text-base sm:text-lg text-[#2B2440] leading-snug pt-0.5">${escapeHtml(item.word)}</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // STEP 2: GAME BOARD & INTERACTION
+    // =========================================================================
+    function startNewGame(switchScreen = true) {
+      shuffledBoard = fisherYatesShuffle(bingoData);
+      openedTileIndices = new Set();
+      openedHistory = [];
+      activeTileIndex = null;
+
+      if (switchScreen) {
+        document.getElementById("step1PrepScreen").classList.add("hidden");
+        document.getElementById("step2GameScreen").classList.remove("hidden");
+        document.getElementById("stepStatusPill").textContent = "ขั้นตอนที่ 2: กระดานสุ่มเปิดป้าย 1–30";
+      }
+
+      renderBingoBoard();
+      updateGameCounters();
+      playSound("start");
+      showToast("สุ่มกระดาน 30 ป้ายใหม่ด้วย Fisher-Yates เรียบร้อยแล้ว! 🎮", "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToPrepScreen() {
+      document.getElementById("step2GameScreen").classList.add("hidden");
+      document.getElementById("step1PrepScreen").classList.remove("hidden");
+      document.getElementById("stepStatusPill").textContent = "ขั้นตอนที่ 1: เตรียมคำศัพท์";
+      playSound("click");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderBingoBoard() {
+      const grid = document.getElementById("bingoBoardGrid");
+      grid.innerHTML = shuffledBoard.map((item, idx) => {
+        const tileNo = idx + 1;
+        const isOpened = openedTileIndices.has(idx);
+        if (isOpened) {
+          return `
+            <button type="button" onclick="handleTileClick(${idx})"
+                    class="bingo-tile tile-opened p-3 text-left flex flex-col justify-between min-h-[118px]"
+                    aria-label="ป้ายที่ ${tileNo} เปิดแล้ว คำตอบคือ ${escapeHtml(item.word)}">
+              <div class="flex items-center justify-between gap-1 w-full">
+                <span class="w-8 h-8 rounded-xl bg-[#10B981] text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">${tileNo}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white text-[#059669] border border-emerald-300 font-heading font-bold text-[11px]">✓ เปิดแล้ว</span>
+              </div>
+              <div class="mt-2 w-full">
+                <p class="font-heading font-bold text-sm sm:text-base text-[#065F46] leading-snug break-words">${escapeHtml(item.word)}</p>
+                <p class="text-[11px] text-emerald-700/80 mt-0.5 truncate"><i class="fa-solid fa-lock mr-1"></i>ล็อกป้ายแล้ว</p>
+              </div>
+            </button>
+          `;
+        }
+        return `
+          <button type="button" onclick="handleTileClick(${idx})"
+                  class="bingo-tile tile-closed p-3 text-left flex flex-col justify-between min-h-[118px]"
+                  aria-label="ป้ายที่ ${tileNo} คลิกเพื่อเปิดคำถาม">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9F1C] to-[#7C3AED] text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">${tileNo}</span>
+              <span class="text-[11px] font-heading font-bold text-[#7C3AED] bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">เปิดป้าย</span>
+            </div>
+            <div class="mt-2 w-full bg-white/80 border border-dashed border-[#FFD699] rounded-xl p-2">
+              <p class="text-[11px] font-heading font-bold text-[#D97706]">💡 คำใบ้:</p>
+              <p class="text-xs text-[#2B2440] font-semibold leading-snug mt-0.5">${escapeHtml(item.hint)}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function updateGameCounters() {
+      const opened = openedTileIndices.size;
+      const pct = Math.round((opened / bingoData.length) * 100);
+      document.getElementById("openedCounterText").textContent = `เปิดแล้ว ${opened} / ${bingoData.length} ป้าย`;
+      document.getElementById("openedProgressBar").style.width = `${pct}%`;
+      document.getElementById("historyCountBadge").textContent = String(openedHistory.length);
+    }
+
+    function handleTileClick(idx) {
+      if (openedTileIndices.has(idx)) {
+        playSound("warn");
+        showToast(`ป้ายที่ ${idx + 1} ถูกเปิดและล็อกถาวรแล้ว (ดูเฉลยได้ที่ปุ่มประวัติคำตอบ)`, "warning");
+        return;
+      }
+      activeTileIndex = idx;
+      const item = shuffledBoard[idx];
+
+      document.getElementById("qModalTileNumber").textContent = `ป้ายที่ ${idx + 1}`;
+      document.getElementById("qModalCategory").textContent = item.category;
+      document.getElementById("qModalHint").textContent = item.hint;
+      document.getElementById("qModalQuestionText").textContent = item.question;
+      document.getElementById("qModalRefQ").textContent = `แหล่งอ้างอิง: ${item.ref}`;
+
+      document.getElementById("qModalAnswerWord").textContent = item.word;
+      document.getElementById("qModalExplanation").textContent = item.explanation;
+      document.getElementById("qModalRefA").textContent = `แหล่งอ้างอิง: ${item.ref}`;
+
+      // Reset to View 1 (Question)
+      document.getElementById("qModalViewQuestion").classList.remove("hidden");
+      document.getElementById("qModalViewAnswer").classList.add("hidden");
+
+      const modal = document.getElementById("questionModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      playSound("open");
+    }
+
+    function revealCurrentAnswer() {
+      document.getElementById("qModalViewQuestion").classList.add("hidden");
+      document.getElementById("qModalViewAnswer").classList.remove("hidden");
+      playSound("reveal");
+    }
+
+    function lockAndCloseActiveTile() {
+      if (activeTileIndex === null) return;
+      const idx = activeTileIndex;
+      const item = shuffledBoard[idx];
+
+      if (!openedTileIndices.has(idx)) {
+        openedTileIndices.add(idx);
+        // Add newest at top of history
+        openedHistory.unshift({
+          tileNo: idx + 1,
+          word: item.word,
+          category: item.category,
+          hint: item.hint,
+          question: item.question,
+          explanation: item.explanation,
+          ref: item.ref,
+          timeStr: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        });
+      }
+
+      activeTileIndex = null;
+      const modal = document.getElementById("questionModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+
+      renderBingoBoard();
+      updateGameCounters();
+      playSound("lock");
+
+      // Auto-save progress after 1+ tiles so portal updates score
+      const data = loadSeriesData();
+      data.scores.game_bingo = `${openedTileIndices.size}/30 ป้าย`;
+      if (openedTileIndices.size >= 30) {
+        data.completed.game_bingo = true;
+      }
+      saveSeriesData(data);
+      refreshStudentUI();
+
+      if (openedTileIndices.size === bingoData.length) {
+        playSound("complete");
+        const completeModal = document.getElementById("completeModal");
+        completeModal.classList.remove("hidden");
+        completeModal.classList.add("flex");
+      } else {
+        showToast(`ล็อกป้ายที่ ${idx + 1} (${item.word}) เรียบร้อยแล้ว`, "success");
+      }
+    }
+
+    function dismissQuestionTemporarily() {
+      activeTileIndex = null;
+      const modal = document.getElementById("questionModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      playSound("click");
+    }
+
+    // =========================================================================
+    // HISTORY MODAL
+    // =========================================================================
+    function renderHistoryList() {
+      const q = (document.getElementById("historySearchInput").value || "").trim().toLowerCase();
+      document.getElementById("historySummaryCount").textContent = `เปิดไปแล้ว ${openedHistory.length} / ${bingoData.length} คำ`;
+      const container = document.getElementById("historyListContainer");
+
+      const filtered = openedHistory.filter((h) =>
+        !q ||
+        h.word.toLowerCase().includes(q) ||
+        h.hint.toLowerCase().includes(q) ||
+        String(h.tileNo).includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 bg-[#FFF9F0] rounded-2xl border-2 border-dashed border-[#FFD699] text-[#2B2440]/70">
+            <p class="text-3xl mb-2">📜</p>
+            <p class="font-heading font-bold">${openedHistory.length === 0 ? "ยังไม่มีป้ายที่เปิดในรอบนี้" : "ไม่พบคำตอบที่ตรงกับคำค้นหา"}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((h, i) => `
+        <div class="bg-[#FFF9F0] border-2 ${i === 0 && !q ? "border-[#10B981] bg-emerald-50/60" : "border-[#FFE4B8]"} rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#7C3AED] text-white font-heading font-bold text-xs">ป้ายที่ ${h.tileNo}</span>
+              ${i === 0 && !q ? `<span class="px-2 py-0.5 rounded-full bg-[#10B981] text-white font-heading font-bold text-[11px]">ล่าสุด</span>` : ""}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${getCategoryPillClass(h.category)}">${escapeHtml(h.category)}</span>
+            </div>
+            <span class="text-[11px] text-[#2B2440]/60 font-semibold">เวลา ${escapeHtml(h.timeStr)} น.</span>
+          </div>
+          <p class="font-heading font-bold text-lg text-[#059669]">เฉลย: ${escapeHtml(h.word)}</p>
+          <p class="text-xs text-[#D97706] font-semibold mt-0.5">💡 คำใบ้: ${escapeHtml(h.hint)}</p>
+          <p class="text-sm text-[#2B2440]/90 mt-1"><strong>คำถาม:</strong> ${escapeHtml(h.question)}</p>
+          <p class="text-xs text-[#2B2440]/75 mt-1"><strong>คำอธิบาย:</strong> ${escapeHtml(h.explanation)}</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // PRINT STUDIO (4 DOCUMENTS x 3 PRINT OPTIONS)
+    // =========================================================================
+    function getActiveBoardOrder() {
+      return shuffledBoard.length === 30 ? shuffledBoard : sortedVocabList;
+    }
+
+    function buildDocHeader(docTitle) {
+      return `
+        <div style="border-bottom:2px solid #7C3AED;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#D97706;">โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 &nbsp;|&nbsp; ครูผู้สอน: ครูมูนีร เสาเเล๊าะ</div>
+            <div style="font-size:17px;font-weight:700;color:#2B2440;margin-top:2px;">${escapeHtml(docTitle)}</div>
+            <div style="font-size:12.5px;color:#4B5563;">วิชาสังคมศึกษา ศาสนา และวัฒนธรรม (ป.6) • เรื่อง ภาษีและหน่วยจัดเก็บภาษี</div>
+          </div>
+          <div style="font-size:11px;font-weight:700;background:#F5F0FF;color:#7C3AED;border:1px solid #C4B5FD;padding:3px 9px;border-radius:999px;white-space:nowrap;">
+            ชุดบทเรียน ป.6
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPrintDocHtml(docKey) {
+      const userData = loadSeriesData();
+      const stuName = userData.studentName && userData.studentName.trim()
+        ? escapeHtml(userData.studentName.trim())
+        : "............................................................";
+      const stuClass = userData.studentClass && userData.studentClass.trim()
+        ? escapeHtml(userData.studentClass.trim())
+        : "..............";
+      const stuNo = userData.studentNo && userData.studentNo.trim()
+        ? escapeHtml(userData.studentNo.trim())
+        : "..........";
+
+      if (docKey === "vocab") {
+        // Doc 1: 30 words in 3 columns sorted alphabetically
+        return `
+          ${buildDocHeader("ใบคำศัพท์ 30 คำ เกม Bingo เรื่อง ภาษีและหน่วยจัดเก็บภาษี")}
+          <p style="margin:0 0 10px 0;font-size:12.5px;color:#374151;">คำชี้แจง: ให้นักเรียนเลือกคำศัพท์จำนวน <strong>24 คำ</strong> จากรายการด้านล่าง (เรียงตามตัวอักษรภาษาไทย ก–ฮ) นำไปเขียนเติมลงในตาราง Bingo 5×5 ช่องละ 1 คำ โดยไม่ซ้ำกัน</p>
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:7px;">
+            ${sortedVocabList.map((item, i) => `
+              <div class="print-avoid-break" style="border:1.2px solid #D1D5DB;border-radius:7px;padding:7px 8px;background:#FFFDF9;">
+                <div style="display:flex;align-items:baseline;gap:6px;">
+                  <span style="display:inline-block;min-width:20px;text-align:center;font-weight:700;font-size:11.5px;background:#FF9F1C;color:#FFFFFF;border-radius:5px;padding:1px 4px;">${i + 1}</span>
+                  <span style="font-weight:700;font-size:13px;color:#1F2937;">${escapeHtml(item.word)}</span>
+                </div>
+                <div style="font-size:10.5px;color:#6B7280;margin-top:2px;padding-left:26px;">${escapeHtml(item.category)}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div style="margin-top:14px;padding:8px 10px;border:1px dashed #7C3AED;background:#FAF5FF;border-radius:8px;font-size:11.5px;color:#4C1D95;">
+            <strong>หมายเหตุสำหรับครู:</strong> ใช้แจกหรือฉายขึ้นหน้าจอคู่กับ “ตาราง Bingo เปล่า 5×5 (ช่องกลาง ★ FREE ★)” ก่อนเริ่มเปิดป้ายคำถาม
+          </div>
+        `;
+      }
+
+      if (docKey === "blank5x5") {
+        // Doc 2: Blank 5x5 Bingo Grid with B-I-N-G-O header & center ★ FREE ★
+        const letters = ["B", "I", "N", "G", "O"];
+        const headerColors = ["#FF9F1C", "#7C3AED", "#10B981", "#7C3AED", "#FF9F1C"];
+        let rowsHtml = "";
+        for (let r = 0; r < 5; r++) {
+          let cells = "";
+          for (let c = 0; c < 5; c++) {
+            const isFree = r === 2 && c === 2;
+            if (isFree) {
+              cells += `
+                <td style="width:20%;height:32mm;border:2px solid #2B2440;background:#FFF3DF;text-align:center;vertical-align:middle;">
+                  <div style="font-size:20px;font-weight:700;color:#D97706;">★ FREE ★</div>
+                  <div style="font-size:11px;font-weight:700;color:#7C3AED;margin-top:2px;">ช่องฟรีกลางกระดาน</div>
+                </td>`;
+            } else {
+              cells += `<td style="width:20%;height:32mm;border:2px solid #2B2440;background:#FFFFFF;vertical-align:bottom;text-align:center;padding:4px;"><span style="font-size:9px;color:#E5E7EB;"></span></td>`;
+            }
+          }
+          rowsHtml += `<tr>${cells}</tr>`;
+        }
+
+        return `
+          ${buildDocHeader("ตาราง Bingo เปล่า 5×5 เกมทบทวนเรื่อง ภาษีและหน่วยจัดเก็บภาษี")}
+          <div style="border:1.5px solid #2B2440;border-radius:8px;padding:9px 12px;margin-bottom:14px;background:#FFF9F0;font-size:13.5px;display:flex;flex-wrap:wrap;gap:14px;">
+            <span><strong>ชื่อ-นามสกุล:</strong> ${stuName}</span>
+            <span><strong>ชั้น:</strong> ${stuClass}</span>
+            <span><strong>เลขที่:</strong> ${stuNo}</span>
+          </div>
+          <p style="margin:0 0 12px 0;font-size:12.5px;color:#374151;">คำชี้แจง: เลือกคำศัพท์จากใบคำศัพท์ 30 คำ มาเขียนใส่ช่องว่างให้ครบ 24 ช่อง (ห้ามเขียนคำซ้ำ) ช่องกลาง ★ FREE ★ สามารถกากบาทได้เลย</p>
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+            <thead>
+              <tr>
+                ${letters.map((ch, idx) => `
+                  <th style="width:20%;border:2px solid #2B2440;background:${headerColors[idx]};color:#FFFFFF;font-size:24px;font-weight:700;padding:8px 0;letter-spacing:2px;">${ch}</th>
+                `).join("")}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:#374151;border:1px dashed #9CA3AF;border-radius:8px;padding:8px 12px;">
+            <span><strong>กติกาชนะ:</strong> กากบาทเรียงครบ 5 ช่อง (แนวนอน / แนวตั้ง / แนวทแยง)</span>
+            <span><strong>จำนวนบิงโกที่ได้:</strong> [ &nbsp; ] 1 เส้น &nbsp; [ &nbsp; ] 2 เส้น</span>
+          </div>
+        `;
+      }
+
+      if (docKey === "board30") {
+        // Doc 3: Board of 30 tiles with hints following current shuffled order
+        const list = getActiveBoardOrder();
+        const isShuffled = shuffledBoard.length === 30;
+        return `
+          ${buildDocHeader(`กระดานป้ายคำถาม 1–30 พร้อมคำใบ้ (${isShuffled ? "ตามลำดับสุ่มรอบปัจจุบัน" : "เรียงตามลำดับเตรียมเกม"})`)}
+          <p style="margin:0 0 10px 0;font-size:12px;color:#4B5563;">คำใบ้ประจำป้ายแต่ละหมายเลข ตรงกับหน้าจอกระดานเกมในรอบปัจจุบัน (${isShuffled ? "สุ่มด้วย Fisher-Yates แล้ว" : "ยังไม่ได้เริ่มสุ่ม"})</p>
+          <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;">
+            ${list.map((item, i) => `
+              <div class="print-avoid-break" style="border:1.5px solid #7C3AED;border-radius:8px;padding:7px;background:#FFFFFF;min-height:33mm;display:flex;flex-direction:column;justify-content:space-between;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="display:inline-block;background:#FF9F1C;color:#FFFFFF;font-weight:700;font-size:12px;border-radius:6px;padding:1px 7px;">ป้าย ${i + 1}</span>
+                  <span style="font-size:9px;color:#6B7280;">☐ เปิด</span>
+                </div>
+                <div style="margin-top:6px;background:#FFF9F0;border:1px dashed #FFD699;border-radius:6px;padding:5px;font-size:11px;color:#1F2937;line-height:1.35;">
+                  <strong style="color:#D97706;">💡 คำใบ้:</strong><br/>${escapeHtml(item.hint)}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      // Doc 4: Teacher Key Table (Tile + Hint + Question + Answer)
+      const list = getActiveBoardOrder();
+      const isShuffled = shuffledBoard.length === 30;
+      return `
+        ${buildDocHeader(`คู่มือครูแบบตาราง เกม Bingo 30 คำ (${isShuffled ? "ลำดับสุ่มปัจจุบัน" : "ลำดับเตรียมเกม"})`)}
+        <table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.38;">
+          <thead>
+            <tr style="background:#7C3AED;color:#FFFFFF;">
+              <th style="border:1px solid #4C1D95;padding:5px;width:8%;">ป้ายที่</th>
+              <th style="border:1px solid #4C1D95;padding:5px;width:20%;text-align:left;">คำใบ้</th>
+              <th style="border:1px solid #4C1D95;padding:5px;width:44%;text-align:left;">คำถาม</th>
+              <th style="border:1px solid #4C1D95;padding:5px;width:28%;text-align:left;">เฉลย / หมวด</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((item, i) => `
+              <tr style="background:${i % 2 === 0 ? "#FFFFFF" : "#FFFBF5"};">
+                <td style="border:1px solid #D1D5DB;padding:5px;text-align:center;font-weight:700;color:#7C3AED;">${i + 1}</td>
+                <td style="border:1px solid #D1D5DB;padding:5px;">${escapeHtml(item.hint)}</td>
+                <td style="border:1px solid #D1D5DB;padding:5px;">${escapeHtml(item.question)}</td>
+                <td style="border:1px solid #D1D5DB;padding:5px;">
+                  <strong style="color:#059669;font-size:11.5px;">${escapeHtml(item.word)}</strong><br/>
+                  <span style="font-size:9.5px;color:#6B7280;">${escapeHtml(item.category)} (${escapeHtml(item.ref)})</span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openPrintStudio(docKey = "vocab") {
+      currentPrintDoc = docKey;
+      const modal = document.getElementById("printStudioModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      updatePrintStudioView();
+      playSound("click");
+    }
+
+    function closePrintStudio() {
+      const modal = document.getElementById("printStudioModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function updatePrintStudioView() {
+      document.querySelectorAll(".print-doc-tab").forEach((btn) => {
+        const active = btn.dataset.doc === currentPrintDoc;
+        btn.className = active
+          ? "print-doc-tab px-3.5 py-2 rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED] text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition"
+          : "print-doc-tab px-3.5 py-2 rounded-xl border-2 border-[#FFE0AD] bg-white text-[#2B2440] hover:border-[#7C3AED] font-heading font-bold text-xs sm:text-sm transition";
+      });
+
+      const html = buildPrintDocHtml(currentPrintDoc);
+      document.getElementById("printPreviewSheet").innerHTML = html;
+      document.getElementById("print-render-target").innerHTML = html;
+    }
+
+    function buildStandaloneDoc(docKey) {
+      const docLabels = {
+        vocab: "ใบคำศัพท์-30-คำ",
+        blank5x5: "ตาราง-Bingo-เปล่า-5x5",
+        board30: "กระดานป้าย-1-30-พร้อมคำใบ้",
+        teacher: "คู่มือครู-Bingo-30-คำ"
+      };
+      const inner = buildPrintDocHtml(docKey);
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo ภาษีและหน่วยจัดเก็บภาษี - ${docLabels[docKey] || docKey}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', sans-serif; color: #1F2937; background: #F3F4F6; margin: 0; padding: 14px; font-size: 13.5px; line-height: 1.48; }
+    .sheet { width: 210mm; max-width: 100%; margin: 0 auto; background: #FFFFFF; padding: 12mm 14mm; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .print-avoid-break, tr { break-inside: avoid; page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    .no-print { text-align: center; margin-bottom: 12px; }
+    .btn-p { background: #7C3AED; color: #FFFFFF; border: none; padding: 9px 18px; border-radius: 10px; font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+    @media print { body { background: #FFFFFF; padding: 0; } .sheet { width: 100%; padding: 0; box-shadow: none; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print"><button class="btn-p" onclick="window.print()">🖨️ สั่งพิมพ์เอกสาร A4</button></div>
+  <div class="sheet">${inner}</div>
+</body>
+</html>`;
+    }
+
+    function handlePrintNow() {
+      try {
+        updatePrintStudioView();
+        window.print();
+      } catch (e) {
+        showToast("เบราว์เซอร์บล็อกการพิมพ์ ลองกด 'เปิดแท็บใหม่พิมพ์' หรือดาวน์โหลดแทน", "warning");
+      }
+    }
+
+    function handlePrintNewTab() {
+      try {
+        const html = buildStandaloneDoc(currentPrintDoc);
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, "_blank");
+        if (!win) {
+          showToast("กรุณาอนุญาตป๊อปอัป หรือใช้ปุ่มดาวน์โหลด (.html) แทน", "warning");
+        } else {
+          showToast("เปิดเอกสารในแท็บใหม่แล้ว พร้อมสั่งพิมพ์ A4", "success");
+        }
+      } catch (e) {
+        showToast("ไม่สามารถเปิดแท็บใหม่ได้ กรุณาใช้ปุ่มดาวน์โหลด (.html)", "error");
+      }
+    }
+
+    function handleDownloadHtml() {
+      const names = {
+        vocab: "ใบคำศัพท์-30-คำ",
+        blank5x5: "ตาราง-Bingo-เปล่า-5x5",
+        board30: "กระดานป้าย-1-30",
+        teacher: "คู่มือครู-Bingo"
+      };
+      try {
+        const html = buildStandaloneDoc(currentPrintDoc);
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Bingo-ภาษีและหน่วยจัดเก็บภาษี-ป6-${names[currentPrintDoc] || "doc"}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        playSound("reveal");
+        showToast("ดาวน์โหลดไฟล์เอกสาร (.html) เรียบร้อยแล้ว!", "success");
+      } catch (e) {
+        showToast("เกิดข้อผิดพลาดในการดาวน์โหลดไฟล์", "error");
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION & EVENT BINDING
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Bind NAV_LINKS
+      document.getElementById("navPortalBtn").href = NAV_LINKS.portal;
+      document.getElementById("navWorksheetBtn").href = NAV_LINKS.worksheet;
+      document.getElementById("navBoardgameBtn").href = NAV_LINKS.game_boardgame;
+      document.getElementById("modalNextBoardgameLink").href = NAV_LINKS.game_boardgame;
+
+      initBannerImage();
+      refreshStudentUI();
+      renderPrepCategoryFilters();
+      renderVocabPrepGrid();
+
+      // Search in Step 1
+      document.getElementById("prepSearchInput").addEventListener("input", renderVocabPrepGrid);
+
+      // Start & Back buttons
+      document.getElementById("btnStartBingoGame").addEventListener("click", () => startNewGame(true));
+      document.getElementById("btnBackToPrep").addEventListener("click", backToPrepScreen);
+      document.getElementById("btnSaveBingoProgress").addEventListener("click", () => markBingoCompleted(false));
+
+      // Sound Toggle
+      document.getElementById("btnSoundToggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundIcon").className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว", "info");
+        if (soundEnabled) playSound("click");
+      });
+
+      // Question Modal Controls
+      document.getElementById("btnRevealAnswer").addEventListener("click", revealCurrentAnswer);
+      document.getElementById("btnLockAndCloseTile").addEventListener("click", lockAndCloseActiveTile);
+      document.getElementById("btnDismissQuestionTemp").addEventListener("click", dismissQuestionTemporarily);
+
+      // History Modal Controls
+      const historyModal = document.getElementById("historyModal");
+      document.getElementById("btnOpenHistoryModal").addEventListener("click", () => {
+        renderHistoryList();
+        historyModal.classList.remove("hidden");
+        historyModal.classList.add("flex");
+        playSound("click");
+      });
+      document.getElementById("btnCloseHistoryModal").addEventListener("click", () => {
+        historyModal.classList.add("hidden");
+        historyModal.classList.remove("flex");
+      });
+      historyModal.addEventListener("click", (e) => {
+        if (e.target === historyModal) {
+          historyModal.classList.add("hidden");
+          historyModal.classList.remove("flex");
+        }
+      });
+      document.getElementById("historySearchInput").addEventListener("input", renderHistoryList);
+
+      // New Game Confirm Modal Controls
+      const newGameModal = document.getElementById("newGameModal");
+      document.getElementById("btnOpenNewGameModal").addEventListener("click", () => {
+        newGameModal.classList.remove("hidden");
+        newGameModal.classList.add("flex");
+        playSound("click");
+      });
+      document.getElementById("btnCancelNewGame").addEventListener("click", () => {
+        newGameModal.classList.add("hidden");
+        newGameModal.classList.remove("flex");
+      });
+      newGameModal.addEventListener("click", (e) => {
+        if (e.target === newGameModal) {
+          newGameModal.classList.add("hidden");
+          newGameModal.classList.remove("flex");
+        }
+      });
+      document.getElementById("btnConfirmNewGame").addEventListener("click", () => {
+        newGameModal.classList.add("hidden");
+        newGameModal.classList.remove("flex");
+        startNewGame(true);
+      });
+
+      // Complete Modal Controls
+      const completeModal = document.getElementById("completeModal");
+      document.getElementById("btnCloseCompleteModal").addEventListener("click", () => {
+        completeModal.classList.add("hidden");
+        completeModal.classList.remove("flex");
+      });
+      completeModal.addEventListener("click", (e) => {
+        if (e.target === completeModal) {
+          completeModal.classList.add("hidden");
+          completeModal.classList.remove("flex");
+        }
+      });
+
+      // Print Studio Controls
+      document.getElementById("btnOpenPrintStudioTop").addEventListener("click", () => openPrintStudio(shuffledBoard.length === 30 ? "board30" : "vocab"));
+      document.getElementById("btnClosePrintStudio").addEventListener("click", closePrintStudio);
+      document.querySelectorAll(".print-doc-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentPrintDoc = btn.dataset.doc;
+          playSound("click");
+          updatePrintStudioView();
+        });
+      });
+      document.getElementById("btnPrintNow").addEventListener("click", handlePrintNow);
+      document.getElementById("btnPrintNewTab").addEventListener("click", handlePrintNewTab);
+      document.getElementById("btnDownloadHtml").addEventListener("click", handleDownloadHtml);
+
+      // Student Profile Modal
+      const studentModal = document.getElementById("studentModal");
+      const openStu = () => {
+        const data = loadSeriesData();
+        document.getElementById("inputStudentName").value = data.studentName || "";
+        document.getElementById("inputStudentClass").value = data.studentClass || "";
+        document.getElementById("inputStudentNo").value = data.studentNo || "";
+        studentModal.classList.remove("hidden");
+        studentModal.classList.add("flex");
+      };
+      const closeStu = () => {
+        studentModal.classList.add("hidden");
+        studentModal.classList.remove("flex");
+      };
+      document.getElementById("btnOpenStudentModal").addEventListener("click", openStu);
+      document.getElementById("btnCloseStudentModal").addEventListener("click", closeStu);
+      document.getElementById("btnCancelStudent").addEventListener("click", closeStu);
+      studentModal.addEventListener("click", (e) => { if (e.target === studentModal) closeStu(); });
+      document.getElementById("studentForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = loadSeriesData();
+        data.studentName = document.getElementById("inputStudentName").value.trim();
+        data.studentClass = document.getElementById("inputStudentClass").value.trim();
+        data.studentNo = document.getElementById("inputStudentNo").value.trim();
+        saveSeriesData(data);
+        refreshStudentUI();
+        closeStu();
+        playSound("reveal");
+        showToast("บันทึกข้อมูลผู้เรียนเรียบร้อยแล้ว!", "success");
+      });
+
+      // ESC closes open modals safely (except forced lock? allow dismissing question temp/history/print/newgame)
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!document.getElementById("printStudioModal").classList.contains("hidden")) closePrintStudio();
+          else if (!historyModal.classList.contains("hidden")) { historyModal.classList.add("hidden"); historyModal.classList.remove("flex"); }
+          else if (!newGameModal.classList.contains("hidden")) { newGameModal.classList.add("hidden"); newGameModal.classList.remove("flex"); }
+          else if (!studentModal.classList.contains("hidden")) closeStu();
+          else if (!document.getElementById("questionModal").classList.contains("hidden")) dismissQuestionTemporarily();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

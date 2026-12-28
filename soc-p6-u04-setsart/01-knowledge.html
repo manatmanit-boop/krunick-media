@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ใบความรู้โต้ตอบ: ภาษีและหน่วยจัดเก็บภาษี (ป.6) | โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223</title>
+
+  <!-- Google Fonts: Mali & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF9F1C',
+            secondary: '#7C3AED',
+            accent: '#10B981',
+            bgbase: '#FFF9F0',
+            surface: '#FFFFFF',
+            ink: '#2B2440'
+          },
+          fontFamily: {
+            heading: ['Mali', 'cursive', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #FF9F1C;
+      --secondary: #7C3AED;
+      --accent: #10B981;
+      --bg: #FFF9F0;
+      --surface: #FFFFFF;
+      --text: #2B2440;
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(255, 159, 28, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(124, 58, 237, 0.07) 0%, transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.07) 0%, transparent 40%);
+    }
+
+    h1, h2, h3, h4, .font-heading, button {
+      font-family: 'Mali', cursive, sans-serif;
+    }
+
+    /* Dynamic font scaling for classroom projection */
+    .scalable-content {
+      font-size: calc(1rem * var(--font-scale));
+      line-height: 1.7;
+    }
+    .scalable-content h2 {
+      font-size: calc(1.55rem * var(--font-scale));
+      line-height: 1.35;
+    }
+    .scalable-content h3 {
+      font-size: calc(1.2rem * var(--font-scale));
+      line-height: 1.4;
+    }
+    .scalable-content p,
+    .scalable-content li,
+    .scalable-content .text-body-scale {
+      font-size: calc(1.02rem * var(--font-scale));
+    }
+    .scalable-content .text-sm-scale {
+      font-size: calc(0.92rem * var(--font-scale));
+    }
+
+    /* Slide transitions */
+    .slide-panel {
+      display: none;
+      animation: slideFadeIn 0.35s ease-out;
+    }
+    .slide-panel.active {
+      display: block;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Click-to-Reveal Card */
+    .reveal-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+    .reveal-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px -6px rgba(124, 58, 237, 0.16);
+    }
+    .reveal-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
+    }
+    .reveal-card.open .reveal-body {
+      max-height: 500px;
+      opacity: 1;
+      margin-top: 0.75rem;
+    }
+    .reveal-card.open .reveal-chevron {
+      transform: rotate(180deg);
+    }
+    .reveal-chevron {
+      transition: transform 0.25s ease;
+    }
+
+    /* Navigation Dots */
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: #E2D9F3;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+    .nav-dot.visited {
+      background-color: #FFD18C;
+    }
+    .nav-dot.active {
+      width: 32px;
+      background-color: #7C3AED;
+    }
+
+    /* Quiz option styles */
+    .quiz-option {
+      transition: all 0.2s ease;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: #7C3AED;
+      background-color: #F5F0FF;
+    }
+    .quiz-option.selected-correct {
+      border-color: #10B981 !important;
+      background-color: #ECFDF5 !important;
+      color: #065F46 !important;
+    }
+    .quiz-option.selected-wrong {
+      border-color: #EF4444 !important;
+      background-color: #FEF2F2 !important;
+      color: #991B1B !important;
+    }
+
+    /* Toast Notification */
+    #toastContainer {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 92vw;
+    }
+    .toast-item {
+      animation: toastPop 0.3s ease-out;
+    }
+    @keyframes toastPop {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF3E0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4B5FD;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7C3AED;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Sticky Navigation & Controls -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-[#FFE4B8] shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left Nav -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <a id="navPortalBtn" href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF3DF] hover:bg-[#FFE4B8] text-[#2B2440] font-heading font-semibold text-sm transition">
+          <span>🏠</span>
+          <span class="hidden sm:inline">หน้าหลักบทเรียน</span>
+          <span class="sm:hidden">หน้าหลัก</span>
+        </a>
+        <div class="hidden md:flex items-center gap-2 text-xs text-purple-700 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200 font-semibold">
+          <i class="fa-solid fa-book-open"></i>
+          <span>เว็บ 1: ใบความรู้โต้ตอบ (ป.6)</span>
+        </div>
+      </div>
+
+      <!-- Center/Right Controls: Font Size + Sound + Next Web -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Font size controls -->
+        <div class="flex items-center bg-[#FFF9F0] border border-[#FFE0AD] rounded-xl p-0.5" title="ปรับขนาดตัวอักษรเพื่อสอนหน้าห้อง">
+          <button id="btnFontDec" type="button" class="px-2 py-1 text-xs font-bold text-[#2B2440] hover:bg-[#FFE4B8] rounded-lg transition" aria-label="ลดขนาดตัวอักษร">ก-</button>
+          <button id="btnFontReset" type="button" class="px-2 py-1 text-xs font-bold text-[#7C3AED] hover:bg-purple-100 rounded-lg transition" aria-label="ขนาดตัวอักษรปกติ">ก</button>
+          <button id="btnFontInc" type="button" class="px-2 py-1 text-xs font-bold text-[#2B2440] hover:bg-[#FFE4B8] rounded-lg transition" aria-label="ขยายขนาดตัวอักษร">ก+</button>
+        </div>
+
+        <!-- Sound toggle -->
+        <button id="btnSoundToggle" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-100 hover:bg-purple-200 text-[#7C3AED] transition" title="เปิด/ปิดเสียงเอฟเฟกต์" aria-label="เปิดหรือปิดเสียง">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- Student info button -->
+        <button id="btnStudentModal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-heading font-semibold transition" title="ข้อมูลผู้เรียน">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span id="studentBadgeText" class="max-w-[95px] sm:max-w-[140px] truncate">ลงชื่อผู้เรียน</span>
+        </button>
+
+        <!-- Next Web Button -->
+        <a id="navWorksheetTopBtn" href="02-worksheet.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-semibold text-xs sm:text-sm shadow-sm transition">
+          <span class="hidden sm:inline">แบบฝึกหัด &amp; พิมพ์ A4</span>
+          <span class="sm:hidden">แบบฝึกหัด</span>
+          <span>➡️</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Reading Progress Bar -->
+    <div class="bg-[#FFF4E0] border-t border-[#FFE8C2]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex items-center gap-3">
+        <span class="text-xs font-heading font-bold text-[#7C3AED] whitespace-nowrap">
+          <i class="fa-solid fa-chart-line mr-1"></i>ความคืบหน้าการอ่าน
+        </span>
+        <div class="flex-1 h-2.5 bg-white rounded-full overflow-hidden border border-[#FFD699]">
+          <div id="readingProgressBar" class="h-full bg-gradient-to-r from-[#FF9F1C] via-[#7C3AED] to-[#10B981] rounded-full transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+        <span id="readingProgressText" class="text-xs font-heading font-bold text-[#2B2440] min-w-[44px] text-right">13%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner (Supports BANNER_IMAGE_URL with Auto Google Drive Converter + Gradient Fallback) -->
+  <section class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-4">
+    <div id="heroBannerContainer" class="relative rounded-3xl overflow-hidden shadow-md border-2 border-white">
+      <!-- Image Banner (hidden unless BANNER_IMAGE_URL loads) -->
+      <img id="heroBannerImg" alt="แบนเนอร์บทเรียน ภาษีและหน่วยจัดเก็บภาษี" class="hidden w-full h-40 sm:h-52 object-cover" />
+      <!-- Gradient Fallback Banner -->
+      <div id="heroBannerFallback" class="relative bg-gradient-to-r from-[#FF9F1C] via-[#F97316] to-[#7C3AED] text-white px-5 py-5 sm:px-8 sm:py-6">
+        <div class="absolute right-0 top-0 bottom-0 opacity-15 pointer-events-none hidden sm:flex items-center pr-6">
+          <svg width="170" height="120" viewBox="0 0 170 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="120" cy="60" r="48" fill="#FFFFFF"/>
+            <rect x="20" y="30" width="60" height="65" rx="10" fill="#FFFFFF"/>
+            <path d="M35 50H65M35 65H65M35 80H52" stroke="#7C3AED" stroke-width="5" stroke-linecap="round"/>
+            <text x="120" y="72" text-anchor="middle" fill="#FF9F1C" font-size="38" font-weight="bold" font-family="Mali, sans-serif">฿</text>
+          </svg>
+        </div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm font-heading font-semibold mb-2">
+              <i class="fa-solid fa-landmark"></i>
+              <span>สังคมศึกษา ศาสนา และวัฒนธรรม • ชั้นประถมศึกษาปีที่ 6</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-heading font-bold tracking-tight drop-shadow-sm">
+              ภาษีและหน่วยจัดเก็บภาษี
+            </h1>
+            <p class="text-white/95 text-sm sm:text-base mt-1 font-medium">
+              <i class="fa-solid fa-school mr-1"></i>โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 &nbsp;|&nbsp;
+              <i class="fa-solid fa-chalkboard-user mr-1"></i>ครูมูนีร เสาเเล๊าะ
+            </p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <span id="completedPill" class="hidden inline-flex items-center gap-1.5 bg-[#10B981] text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold shadow">
+              <i class="fa-solid fa-circle-check"></i> เรียนจบแล้ว
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-white/25 backdrop-blur-sm text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-bold">
+              สไลด์ <span id="slideCounterBadge">1 / 8</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Slide Deck Area -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <div id="slideDeckWrapper" class="bg-white rounded-3xl shadow-lg border-2 border-[#FFE4B8] p-4 sm:p-7 md:p-8 scalable-content relative">
+
+      <!-- ==================== SLIDE 1 ==================== -->
+      <article class="slide-panel active" data-slide="0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF3DF] text-[#D97706] font-heading font-bold text-sm">
+            <i class="fa-solid fa-flag"></i> สไลด์ที่ 1 • บทนำและจุดประสงค์การเรียนรู้
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-[#7C3AED]">ตัวชี้วัด ส 3.2 ป.6/1</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="font-heading font-bold text-[#2B2440]">
+              รู้จัก <span class="text-[#7C3AED]">“หน่วยรัฐบาล”</span> และที่มาของ <span class="text-[#FF9F1C]">“ภาษี”</span>
+            </h2>
+            <p class="text-[#2B2440]/90">
+              ในระบบเศรษฐกิจ <strong>หน่วยรัฐบาล</strong> ทำหน้าที่เป็นทั้ง <strong>ผู้บริโภค</strong> และ <strong>ผู้ผลิตสินค้าและบริการ</strong> โดยเฉพาะสินค้าและบริการพื้นฐานที่หน่วยธุรกิจเอกชนไม่สามารถผลิตเองได้ เช่น <strong>การผลิตไฟฟ้า</strong> และ <strong>น้ำประปา</strong>
+            </p>
+            <p class="text-[#2B2440]/90">
+              รัฐบาลจะมีรายได้หลักมาจาก <strong>การจัดเก็บภาษี</strong> จาก <strong>หน่วยครัวเรือน</strong> และ <strong>หน่วยธุรกิจ</strong> เพื่อนำมาพัฒนาประเทศให้ประชาชนอยู่ดีมีสุข
+            </p>
+
+            <!-- Objectives Box -->
+            <div class="bg-[#F5F0FF] border-2 border-purple-200 rounded-2xl p-4">
+              <h3 class="font-heading font-bold text-[#7C3AED] mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-bullseye"></i> สิ่งที่จะได้เรียนรู้ในบทเรียนนี้
+              </h3>
+              <ul class="space-y-1.5 text-[#2B2440]">
+                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-[#10B981] mt-1"></i><span>อธิบายความหมายและความสำคัญของภาษีได้</span></li>
+                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-[#10B981] mt-1"></i><span>จำแนกประเภทของภาษี (ภาษีทางตรง และภาษีทางอ้อม) ได้</span></li>
+                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-[#10B981] mt-1"></i><span>ระบุหน่วยงานที่จัดเก็บภาษีทั้งระดับท้องถิ่นและรัฐบาลกลางได้</span></li>
+                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-[#10B981] mt-1"></i><span>บอกประโยชน์ของการเสียภาษีที่มีต่อตนเองและประเทศชาติได้</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Inline SVG Illustration: Economic Flow & Government -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="w-full bg-[#FFF9F0] border-2 border-[#FFE4B8] rounded-3xl p-4 flex flex-col items-center">
+              <svg viewBox="0 0 360 260" class="w-full max-w-[340px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพความสัมพันธ์หน่วยครัวเรือน หน่วยธุรกิจ และหน่วยรัฐบาล">
+                <!-- Background circles -->
+                <circle cx="180" cy="130" r="105" fill="#FFF3DF" stroke="#FFD699" stroke-width="2" stroke-dasharray="6 6"/>
+                <!-- Government Building (Top) -->
+                <g transform="translate(125, 16)">
+                  <rect x="0" y="28" width="110" height="50" rx="8" fill="#7C3AED"/>
+                  <polygon points="55,0 0,28 110,28" fill="#FF9F1C"/>
+                  <rect x="16" y="38" width="12" height="28" rx="2" fill="#FFFFFF"/>
+                  <rect x="38" y="38" width="12" height="28" rx="2" fill="#FFFFFF"/>
+                  <rect x="60" y="38" width="12" height="28" rx="2" fill="#FFFFFF"/>
+                  <rect x="82" y="38" width="12" height="28" rx="2" fill="#FFFFFF"/>
+                  <text x="55" y="96" text-anchor="middle" fill="#2B2440" font-size="13" font-weight="bold" font-family="Mali, sans-serif">หน่วยรัฐบาล</text>
+                </g>
+                <!-- Household (Bottom Left) -->
+                <g transform="translate(22, 158)">
+                  <rect x="10" y="22" width="76" height="44" rx="8" fill="#10B981"/>
+                  <polygon points="48,0 4,24 92,24" fill="#059669"/>
+                  <rect x="38" y="40" width="20" height="26" rx="3" fill="#FFF9F0"/>
+                  <text x="48" y="84" text-anchor="middle" fill="#2B2440" font-size="12" font-weight="bold" font-family="Mali, sans-serif">หน่วยครัวเรือน</text>
+                </g>
+                <!-- Business (Bottom Right) -->
+                <g transform="translate(242, 158)">
+                  <rect x="10" y="12" width="76" height="54" rx="8" fill="#FF9F1C"/>
+                  <rect x="22" y="24" width="14" height="12" rx="2" fill="#FFFFFF"/>
+                  <rect x="44" y="24" width="14" height="12" rx="2" fill="#FFFFFF"/>
+                  <rect x="66" y="24" width="10" height="12" rx="2" fill="#FFFFFF"/>
+                  <rect x="22" y="44" width="54" height="14" rx="2" fill="#FFF3DF"/>
+                  <text x="48" y="84" text-anchor="middle" fill="#2B2440" font-size="12" font-weight="bold" font-family="Mali, sans-serif">หน่วยธุรกิจ</text>
+                </g>
+                <!-- Arrows -->
+                <path d="M88 158 L135 112" stroke="#7C3AED" stroke-width="3" marker-end="url(#arrowPurple)"/>
+                <path d="M272 158 L225 112" stroke="#7C3AED" stroke-width="3" marker-end="url(#arrowPurple)"/>
+                <rect x="148" y="132" width="64" height="24" rx="12" fill="#7C3AED"/>
+                <text x="180" y="148" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold" font-family="Mali, sans-serif">เสียภาษี ฿</text>
+                <defs>
+                  <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L6,3 z" fill="#7C3AED" />
+                  </marker>
+                </defs>
+              </svg>
+              <p class="text-xs text-center text-[#2B2440]/75 mt-2 font-semibold">
+                หน่วยครัวเรือนและหน่วยธุรกิจจ่ายภาษี → รัฐบาลนำไปผลิตบริการสาธารณะ
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-emerald-50 border-l-4 border-[#10B981] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-emerald-900 text-sm-scale">ใจความสำคัญ (Key Takeaway)</h4>
+            <p class="text-emerald-950 text-sm-scale">
+              รัฐบาลมีรายได้หลักจากการจัดเก็บภาษี เพื่อนำไปสร้างสาธารณูปโภคและบริการที่เอกชนผลิตเองไม่ได้ เช่น ไฟฟ้า น้ำประปา ถนน และโรงเรียน
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 2 ==================== -->
+      <article class="slide-panel" data-slide="1">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF3DF] text-[#D97706] font-heading font-bold text-sm">
+            <i class="fa-solid fa-coins"></i> สไลด์ที่ 2 • ความหมายและความสำคัญของภาษี
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">คลิกการ์ดเพื่อเปิดคำอธิบาย</span>
+        </div>
+
+        <h2 class="font-heading font-bold text-[#2B2440] mb-3">
+          <span class="text-[#FF9F1C]">ภาษี</span> คืออะไร และสำคัญอย่างไร?
+        </h2>
+
+        <!-- Definition Banner -->
+        <div class="bg-gradient-to-r from-[#FFF3DF] to-[#F5F0FF] border-2 border-[#FFD699] rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row items-center gap-4">
+          <div class="shrink-0">
+            <svg width="74" height="74" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="36" fill="#FF9F1C"/>
+              <circle cx="40" cy="40" r="28" fill="#FFF9F0" stroke="#7C3AED" stroke-width="3" stroke-dasharray="4 3"/>
+              <text x="40" y="51" text-anchor="middle" fill="#7C3AED" font-size="32" font-weight="bold" font-family="Mali, sans-serif">฿</text>
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wide text-[#7C3AED]">ความหมายของภาษี</span>
+            <p class="font-bold text-[#2B2440] mt-0.5">
+              “เงินที่รัฐบาลบังคับเรียกเก็บจากประชาชน เพื่อนำมาใช้จ่ายพัฒนาประเทศ และพัฒนาคุณภาพชีวิตของประชาชนให้ดีขึ้น”
+            </p>
+          </div>
+        </div>
+
+        <p class="text-sm-scale font-heading font-bold text-[#7C3AED] mb-3">
+          <i class="fa-solid fa-hand-pointer mr-1"></i> กดที่การ์ดทั้ง 3 ใบเพื่อดูความสำคัญของการจัดเก็บภาษี:
+        </p>
+
+        <!-- 3 Click-to-Reveal Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Card 1 -->
+          <div class="reveal-card bg-white border-2 border-[#FFE0AD] rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#FFF3DF] text-[#FF9F1C] flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-road"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">1. พัฒนาประเทศ</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[#FF9F1C] reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-amber-200 pt-3">
+              นำเงินภาษีไปสร้างสาธารณประโยชน์ เช่น <strong>สร้างถนน โรงพยาบาล โรงเรียน</strong> สิ่งก่อสร้างของรัฐบาล จัดให้มีไฟฟ้าสาธารณะ บรรเทาอัคคีภัยและสาธารณภัย รวมถึงบริการสาธารณสุข
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="reveal-card bg-white border-2 border-purple-200 rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-purple-100 text-[#7C3AED] flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">2. เงินเดือนผู้บริการ</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[#7C3AED] reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-purple-200 pt-3">
+              ใช้จ่ายเป็น<strong>เงินเดือนข้าราชการและนักการเมือง</strong> (เช่น คุณครู คุณหมอ ตำรวจ ทหาร) ซึ่งบุคคลเหล่านี้มีหน้าที่ดูแลและบริการประชาชนตามหน้าที่และความรับผิดชอบ
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="reveal-card bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-[#10B981] flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">3. ควบคุมการบริโภค</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[#10B981] reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-emerald-200 pt-3">
+              เก็บภาษีจาก<strong>สินค้าประเภทฟุ่มเฟือย</strong> เช่น น้ำหอม เครื่องสำอาง เพื่อให้ประชาชนหันมาเลือกใช้สินค้าที่จำเป็นต่อการครองชีพมากขึ้น
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-emerald-50 border-l-4 border-[#10B981] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-emerald-900 text-sm-scale">ใจความสำคัญ (Key Takeaway)</h4>
+            <p class="text-emerald-950 text-sm-scale">
+              ภาษีคือรายได้หลักของรัฐที่ช่วย <strong>พัฒนาประเทศ</strong> + <strong>จ่ายเงินเดือนข้าราชการ</strong> + <strong>ควบคุมการบริโภคสินค้าฟุ่มเฟือย</strong>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 3 ==================== -->
+      <article class="slide-panel" data-slide="2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-[#7C3AED] font-heading font-bold text-sm">
+            <i class="fa-solid fa-user-check"></i> สไลด์ที่ 3 • ประเภทของภาษี (1) ภาษีทางตรง
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-purple-50 text-[#7C3AED]">ผลักภาระให้ผู้อื่นไม่ได้</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5">
+            <h2 class="font-heading font-bold text-[#2B2440] mb-3">
+              <span class="text-[#7C3AED]">ภาษีทางตรง</span> (Direct Tax)
+            </h2>
+            <p class="text-[#2B2440]/90 mb-4">
+              หมายถึง ภาษีที่เมื่อรัฐเรียกเก็บจากผู้ที่มีหน้าที่ต้องเสียภาษีแล้ว <strong>ผู้เสียภาษีต้องรับภาระไว้เองทั้งหมด</strong> ไม่สามารถผลักภาระไปให้ผู้อื่นจ่ายแทนได้
+            </p>
+
+            <!-- Inline SVG: Direct Tax illustration -->
+            <div class="bg-[#F5F0FF] border-2 border-purple-200 rounded-2xl p-4 text-center">
+              <svg viewBox="0 0 280 130" class="w-full max-w-[270px] mx-auto h-auto" xmlns="http://www.w3.org/2000/svg">
+                <!-- Person -->
+                <circle cx="52" cy="40" r="18" fill="#FF9F1C"/>
+                <path d="M26 92 C26 68, 78 68, 78 92 Z" fill="#7C3AED"/>
+                <text x="52" y="112" text-anchor="middle" fill="#2B2440" font-size="11" font-weight="bold" font-family="Mali, sans-serif">ผู้มีรายได้</text>
+                <!-- Direct Arrow -->
+                <path d="M90 62 L175 62" stroke="#10B981" stroke-width="5" stroke-linecap="round"/>
+                <polygon points="175,54 190,62 175,70" fill="#10B981"/>
+                <rect x="102" y="34" width="68" height="22" rx="11" fill="#10B981"/>
+                <text x="136" y="49" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="Mali, sans-serif">จ่ายตรง</text>
+                <!-- Gov -->
+                <rect x="200" y="42" width="62" height="44" rx="6" fill="#7C3AED"/>
+                <polygon points="231,20 194,42 268,42" fill="#FF9F1C"/>
+                <text x="231" y="70" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="bold" font-family="Mali, sans-serif">รัฐ</text>
+                <text x="231" y="112" text-anchor="middle" fill="#2B2440" font-size="11" font-weight="bold" font-family="Mali, sans-serif">รับภาระเอง 100%</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <p class="text-sm-scale font-heading font-bold text-[#7C3AED]">
+              <i class="fa-solid fa-hand-pointer mr-1"></i> คลิกเพื่อดูรายละเอียดผู้มีหน้าที่เสียภาษีทางตรงทั้ง 2 แบบ:
+            </p>
+
+            <!-- Direct Tax Card 1 -->
+            <div class="reveal-card open bg-white border-2 border-purple-200 rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-purple-100 text-[#7C3AED] flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-id-card"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading font-bold text-[#2B2440]">1. ภาษีเงินได้บุคคลธรรมดา</h3>
+                    <span class="text-xs text-purple-600 font-semibold">เก็บจากผู้มีเงินได้เกิดขึ้นระหว่างปีที่ผ่านมา</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-down text-[#7C3AED] reveal-chevron"></i>
+              </div>
+              <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-purple-200 pt-3">
+                <p class="font-semibold mb-1.5">ผู้มีหน้าที่เสียภาษี ได้แก่ ผู้ที่มีสถานะอย่างใดอย่างหนึ่ง ดังนี้:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                  <li><strong>บุคคลธรรมดา</strong> (เช่น พ่อแม่ พนักงานบริษัท ข้าราชการที่มีรายได้)</li>
+                  <li><strong>ห้างหุ้นส่วนสามัญ</strong> หรือคณะบุคคลที่มิใช่นิติบุคคล</li>
+                  <li><strong>ผู้ถึงแก่ความตาย</strong>ระหว่างปีภาษี</li>
+                  <li><strong>กองมรดก</strong>ที่ยังไม่ได้แบ่ง</li>
+                  <li><strong>วิสาหกิจชุมชน</strong>ตามกฎหมายฯ เฉพาะห้างหุ้นส่วนสามัญ</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Direct Tax Card 2 -->
+            <div class="reveal-card bg-white border-2 border-[#FFE0AD] rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-[#FFF3DF] text-[#FF9F1C] flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-building"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading font-bold text-[#2B2440]">2. ภาษีเงินได้นิติบุคคล</h3>
+                    <span class="text-xs text-amber-700 font-semibold">เก็บจากบริษัทหรือห้างหุ้นส่วนนิติบุคคล</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-down text-[#FF9F1C] reveal-chevron"></i>
+              </div>
+              <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-amber-200 pt-3">
+                <p class="font-semibold mb-1.5">ผู้มีหน้าที่เสียภาษี ได้แก่:</p>
+                <div class="flex flex-wrap gap-2 mt-2">
+                  <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-semibold">บริษัทจำกัด</span>
+                  <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-semibold">บริษัทมหาชนจำกัด</span>
+                  <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-semibold">ห้างหุ้นส่วนจำกัด</span>
+                  <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-semibold">ห้างหุ้นส่วนสามัญจดทะเบียน</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-emerald-50 border-l-4 border-[#10B981] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-emerald-900 text-sm-scale">ใจความสำคัญ (Key Takeaway)</h4>
+            <p class="text-emerald-950 text-sm-scale">
+              <strong>ภาษีทางตรง = รับภาระเองทั้งหมด ผลักภาระไม่ได้</strong> จำง่าย ๆ มี 2 ตัวหลัก คือ <strong>ภาษีเงินได้บุคคลธรรมดา</strong> และ <strong>ภาษีเงินได้นิติบุคคล</strong>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 4 ==================== -->
+      <article class="slide-panel" data-slide="3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF3DF] text-[#D97706] font-heading font-bold text-sm">
+            <i class="fa-solid fa-basket-shopping"></i> สไลด์ที่ 4 • ประเภทของภาษี (2) ภาษีทางอ้อม
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">ผลักภาระไปรวมในราคาสินค้าได้</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="font-heading font-bold text-[#2B2440]">
+              <span class="text-[#FF9F1C]">ภาษีทางอ้อม</span> (Indirect Tax)
+            </h2>
+            <p class="text-[#2B2440]/90">
+              หมายถึง ภาษีที่เมื่อรัฐเรียกเก็บจากผู้ที่มีหน้าที่ต้องเสียภาษีแล้ว <strong>ผู้เสียภาษีสามารถผลักภาระภาษีนี้ไปให้ผู้ที่เกี่ยวข้องได้</strong> โดยรวมเข้าไปในราคาสินค้าหรือบริการ
+            </p>
+
+            <!-- 3 Indirect Tax Items -->
+            <div class="space-y-3">
+              <div class="reveal-card open bg-white border-2 border-[#FF9F1C] rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-xl bg-[#FF9F1C] text-white font-heading font-bold text-sm">VAT 7%</span>
+                    <h3 class="font-heading font-bold text-[#2B2440]">ภาษีมูลค่าเพิ่ม (Value Added Tax)</h3>
+                  </div>
+                  <i class="fa-solid fa-chevron-down text-[#FF9F1C] reveal-chevron"></i>
+                </div>
+                <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-amber-200 pt-3">
+                  เรียกเก็บจากผู้ที่ซื้อสินค้าหรือบริการ โดยจัดเก็บเฉพาะจาก<strong>มูลค่าส่วนที่เพิ่มขึ้น</strong>ในแต่ละขั้นตอนของการผลิต การจำหน่าย หรือการให้บริการ ปัจจุบันอัตราภาษีมูลค่าเพิ่มอยู่ที่ <strong>7%</strong>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="reveal-card bg-white border-2 border-purple-200 rounded-2xl p-3.5" onclick="toggleReveal(this)">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-heading font-bold text-[#7C3AED]"><i class="fa-solid fa-briefcase mr-1.5"></i>ภาษีธุรกิจเฉพาะ</h3>
+                    <i class="fa-solid fa-chevron-down text-[#7C3AED] reveal-chevron"></i>
+                  </div>
+                  <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-purple-200 pt-2">
+                    จัดเก็บจากกิจการบางประเภทโดยเฉพาะ เช่น ธนาคาร โรงรับจำนำ หรือการขายอสังหาริมทรัพย์เพื่อการค้า
+                  </div>
+                </div>
+
+                <div class="reveal-card bg-white border-2 border-emerald-200 rounded-2xl p-3.5" onclick="toggleReveal(this)">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-heading font-bold text-[#10B981]"><i class="fa-solid fa-stamp mr-1.5"></i>อากรแสตมป์</h3>
+                    <i class="fa-solid fa-chevron-down text-[#10B981] reveal-chevron"></i>
+                  </div>
+                  <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-emerald-200 pt-2">
+                    ภาษีที่จัดเก็บจากการทำตราสารหรือเอกสารสัญญาทางกฎหมายต่าง ๆ โดยการติดดวงอากรแสตมป์
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-life Example Card: Receipt SVG -->
+          <div class="lg:col-span-5">
+            <div class="bg-[#FFF9F0] border-2 border-[#FFE0AD] rounded-3xl p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-xl bg-[#FF9F1C] text-white flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                <h3 class="font-heading font-bold text-[#2B2440]">ตัวอย่างใกล้ตัวนักเรียน ป.6!</h3>
+              </div>
+              <!-- Mock Receipt -->
+              <div class="bg-white rounded-2xl border-2 border-dashed border-purple-300 p-4 font-body shadow-sm">
+                <div class="text-center border-b border-dashed border-gray-300 pb-2 mb-2">
+                  <p class="font-heading font-bold text-[#7C3AED]">ร้านสะดวกซื้อใกล้บ้าน</p>
+                  <p class="text-xs text-gray-500">ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ</p>
+                </div>
+                <div class="space-y-1 text-sm-scale">
+                  <div class="flex justify-between"><span>นมกล่อง 1 แพ็ก</span><span>45.00 ฿</span></div>
+                  <div class="flex justify-between"><span>ขนมปัง 1 ห่อ</span><span>25.00 ฿</span></div>
+                  <div class="flex justify-between"><span>สมุดโน้ต 1 เล่ม</span><span>30.00 ฿</span></div>
+                </div>
+                <div class="border-t border-dashed border-gray-300 mt-2.5 pt-2 flex justify-between font-bold text-[#2B2440]">
+                  <span>ยอดรวมสุทธิ</span>
+                  <span>100.00 ฿</span>
+                </div>
+                <div class="mt-2 bg-[#FFF3DF] text-[#D97706] rounded-xl px-3 py-1.5 text-xs font-bold text-center">
+                  ราคานี้รวมภาษีมูลค่าเพิ่ม (VAT 7%) แล้ว!
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-[#2B2440]/85 mt-3">
+                💡 <strong>รู้หรือไม่?</strong> แม้แต่นักเรียนที่ยังไม่มีรายได้ ก็มีส่วนร่วมในการเสียภาษีแล้วทุกครั้งที่ซื้อสินค้าในร้านสะดวกซื้อหรือห้างสรรพสินค้า!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-emerald-50 border-l-4 border-[#10B981] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-emerald-900 text-sm-scale">ใจความสำคัญ (Key Takeaway)</h4>
+            <p class="text-emerald-950 text-sm-scale">
+              <strong>ภาษีทางอ้อม = ผลักภาระไปรวมในราคาสินค้าได้</strong> เช่น <strong>ภาษีมูลค่าเพิ่ม (VAT 7%)</strong> ภาษีธุรกิจเฉพาะ และอากรแสตมป์ ซึ่งนักเรียนทุกคนก็เสียภาษีนี้เมื่อซื้อสินค้า
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 5 ==================== -->
+      <article class="slide-panel" data-slide="4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-heading font-bold text-sm">
+            <i class="fa-solid fa-city"></i> สไลด์ที่ 5 • หน่วยงานจัดเก็บภาษี (ระดับที่ 1: ท้องถิ่น)
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">องค์กรปกครองส่วนท้องถิ่น</span>
+        </div>
+
+        <h2 class="font-heading font-bold text-[#2B2440] mb-2">
+          หน่วยงานจัดเก็บภาษีระดับ <span class="text-[#10B981]">องค์กรปกครองส่วนท้องถิ่น</span>
+        </h2>
+        <p class="text-[#2B2440]/90 mb-4">
+          หน่วยงานที่จัดเก็บภาษีให้กับรัฐบาลมี <strong>2 ระดับ</strong> คือ <strong>องค์กรปกครองส่วนท้องถิ่น</strong> (เช่น อบต. เทศบาล อบจ. กทม. เมืองพัทยา) และ <strong>รัฐบาลกลาง</strong> โดยองค์กรปกครองส่วนท้องถิ่นจัดเก็บภาษีและรายได้ดังนี้ (คลิกการ์ดเพื่ออ่านรายละเอียด):
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Local Tax 1 -->
+          <div class="reveal-card open bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-[#10B981] flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-house-chimney"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">1. ภาษีที่ดินและสิ่งปลูกสร้าง</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[#10B981] reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-emerald-200 pt-3">
+              จัดเก็บเป็น<strong>รายปี</strong>ตามมูลค่าที่ดินและสิ่งปลูกสร้าง โดยจัดเก็บจาก<strong>เจ้าของที่ดินและสิ่งปลูกสร้าง</strong>
+            </div>
+          </div>
+
+          <!-- Local Tax 2 -->
+          <div class="reveal-card open bg-white border-2 border-[#FFE0AD] rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#FFF3DF] text-[#FF9F1C] flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-seedling"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">2. ภาษีบำรุงท้องที่</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[#FF9F1C] reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-amber-200 pt-3">
+              จัดเก็บจากเจ้าของที่ดินหรือผู้มีกรรมสิทธิ์ในที่ดินที่ใช้เป็นที่อยู่อาศัย ไม่ว่าที่ดินนั้นจะเป็น<strong>ที่ว่างเปล่าหรือใช้เพื่อการเกษตร</strong>
+            </div>
+          </div>
+
+          <!-- Local Tax 3 -->
+          <div class="reveal-card bg-white border-2 border-purple-200 rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-purple-100 text-[#7C3AED] flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-sign-hanging"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">3. ภาษีป้าย</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[#7C3AED] reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-purple-200 pt-3">
+              จัดเก็บจาก<strong>เจ้าของป้าย</strong>ที่ใช้แสดงชื่อยี่ห้อสินค้า ป้ายโฆษณา หรือเครื่องหมายที่ใช้ในการประกอบการค้าเพื่อหารายได้ ไม่ว่าจะแสดงไว้ด้วยอักษร ภาพ หรือเครื่องหมายใด ๆ
+            </div>
+          </div>
+
+          <!-- Local Tax 4 -->
+          <div class="reveal-card bg-white border-2 border-sky-200 rounded-2xl p-4 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <h3 class="font-heading font-bold text-[#2B2440]">4. อากรและค่าธรรมเนียม</h3>
+              </div>
+              <i class="fa-solid fa-chevron-down text-sky-600 reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-sky-200 pt-3">
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>ภาษีอากร:</strong> เช่น อากรฆ่าสัตว์ อากรรังนกอีแอ่น</li>
+                <li><strong>รายได้ที่ไม่ใช่ภาษีอากร:</strong> ค่าธรรมเนียม ค่าปรับ ค่าใบอนุญาต เช่น <strong>ค่าขนขยะมูลฝอยและสิ่งปฏิกูล ค่าจอดรถในที่สาธารณะ</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-emerald-50 border-l-4 border-[#10B981] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-emerald-900 text-sm-scale">ใจความสำคัญ (Key Takeaway)</h4>
+            <p class="text-emerald-950 text-sm-scale">
+              องค์กรปกครองส่วนท้องถิ่นดูแลภาษีใกล้ตัวในชุมชน ได้แก่ <strong>ภาษีที่ดินและสิ่งปลูกสร้าง, ภาษีบำรุงท้องที่, ภาษีป้าย</strong> และ <strong>อากร/ค่าธรรมเนียมท้องถิ่น</strong>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 6 ==================== -->
+      <article class="slide-panel" data-slide="5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-[#7C3AED] font-heading font-bold text-sm">
+            <i class="fa-solid fa-landmark-flag"></i> สไลด์ที่ 6 • หน่วยงานจัดเก็บภาษี (ระดับที่ 2: รัฐบาลกลาง)
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-purple-50 text-[#7C3AED]">3 กรมหลักของรัฐบาล</span>
+        </div>
+
+        <h2 class="font-heading font-bold text-[#2B2440] mb-2">
+          3 หน่วยงานหลักของ <span class="text-[#7C3AED]">รัฐบาลกลาง</span> ที่จัดเก็บภาษี
+        </h2>
+        <p class="text-[#2B2440]/90 mb-5">
+          รัฐบาลกลางมีหน่วยงานสำคัญ 3 กรมที่แบ่งหน้าที่จัดเก็บภาษีแต่ละประเภทอย่างชัดเจน คลิกที่แต่ละกรมเพื่อดูรายการภาษีที่รับผิดชอบ:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Agency 1: กรมสรรพากร -->
+          <div class="reveal-card open bg-gradient-to-b from-purple-50 to-white border-2 border-purple-300 rounded-3xl p-5 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex flex-col items-center text-center">
+              <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
+                <circle cx="36" cy="36" r="34" fill="#7C3AED"/>
+                <circle cx="36" cy="36" r="27" fill="#FFFFFF"/>
+                <rect x="23" y="21" width="26" height="30" rx="4" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.5"/>
+                <path d="M29 30H43M29 37H43M29 44H38" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <span class="text-xs font-bold text-purple-600 uppercase">หน่วยงานที่ 1</span>
+              <h3 class="font-heading font-bold text-[#2B2440] text-lg">กรมสรรพากร</h3>
+              <i class="fa-solid fa-chevron-down text-[#7C3AED] mt-1 reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-purple-200 pt-3">
+              <p class="font-bold text-[#7C3AED] mb-1.5">ภาษีที่จัดเก็บ:</p>
+              <ul class="space-y-1.5">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีเงินได้บุคคลธรรมดา</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีเงินได้นิติบุคคล</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีมูลค่าเพิ่ม (VAT)</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Agency 2: กรมสรรพสามิต -->
+          <div class="reveal-card open bg-gradient-to-b from-[#FFF3DF] to-white border-2 border-[#FF9F1C] rounded-3xl p-5 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex flex-col items-center text-center">
+              <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
+                <circle cx="36" cy="36" r="34" fill="#FF9F1C"/>
+                <circle cx="36" cy="36" r="27" fill="#FFFFFF"/>
+                <rect x="20" y="34" width="32" height="14" rx="4" fill="#FF9F1C"/>
+                <path d="M25 34L29 25H43L47 34" stroke="#FF9F1C" stroke-width="3" fill="#FFF3DF"/>
+                <circle cx="27" cy="49" r="4" fill="#2B2440"/>
+                <circle cx="45" cy="49" r="4" fill="#2B2440"/>
+              </svg>
+              <span class="text-xs font-bold text-amber-700 uppercase">หน่วยงานที่ 2</span>
+              <h3 class="font-heading font-bold text-[#2B2440] text-lg">กรมสรรพสามิต</h3>
+              <i class="fa-solid fa-chevron-down text-[#FF9F1C] mt-1 reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-amber-200 pt-3">
+              <p class="font-bold text-[#D97706] mb-1.5">ภาษีที่จัดเก็บ:</p>
+              <ul class="space-y-1.5">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษียาสูบ</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีน้ำมัน</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีสุรา</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีรถยนต์</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Agency 3: กรมศุลกากร -->
+          <div class="reveal-card open bg-gradient-to-b from-emerald-50 to-white border-2 border-[#10B981] rounded-3xl p-5 shadow-sm" onclick="toggleReveal(this)">
+            <div class="flex flex-col items-center text-center">
+              <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
+                <circle cx="36" cy="36" r="34" fill="#10B981"/>
+                <circle cx="36" cy="36" r="27" fill="#FFFFFF"/>
+                <path d="M18 44L24 52H48L54 44H18Z" fill="#10B981"/>
+                <rect x="26" y="28" width="20" height="14" rx="2" fill="#FF9F1C"/>
+                <rect x="33" y="20" width="6" height="8" fill="#7C3AED"/>
+              </svg>
+              <span class="text-xs font-bold text-emerald-700 uppercase">หน่วยงานที่ 3</span>
+              <h3 class="font-heading font-bold text-[#2B2440] text-lg">กรมศุลกากร</h3>
+              <i class="fa-solid fa-chevron-down text-[#10B981] mt-1 reveal-chevron"></i>
+            </div>
+            <div class="reveal-body text-sm-scale text-[#2B2440]/90 border-t border-dashed border-emerald-200 pt-3">
+              <p class="font-bold text-emerald-700 mb-1.5">ภาษีที่จัดเก็บ:</p>
+              <ul class="space-y-1.5">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีนำเข้า (สินค้านำเข้าจากต่างประเทศ)</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981]"></i>ภาษีส่งออก (สินค้าส่งออกไปต่างประเทศ)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Takeaway -->
+        <div class="mt-6 bg-emerald-50 border-l-4 border-[#10B981] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h4 class="font-heading font-bold text-emerald-900 text-sm-scale">เทคนิคช่วยจำ (Key Takeaway)</h4>
+            <p class="text-emerald-950 text-sm-scale">
+              <strong>สรรพากร</strong> = รายได้ + VAT &nbsp;|&nbsp; <strong>สรรพสามิต</strong> = น้ำมัน สุรา ยาสูบ รถยนต์ &nbsp;|&nbsp; <strong>ศุลกากร</strong> = นำเข้า-ส่งออกข้ามประเทศ
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 7 ==================== -->
+      <article class="slide-panel" data-slide="6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF3DF] text-[#D97706] font-heading font-bold text-sm">
+            <i class="fa-solid fa-star"></i> สไลด์ที่ 7 • ประโยชน์ของภาษี &amp; สรุปจำง่ายใน 1 นาที
+          </span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">สรุปครบจบในหน้าเดียว</span>
+        </div>
+
+        <h2 class="font-heading font-bold text-[#2B2440] mb-3">
+          ประโยชน์ของภาษี: <span class="text-[#10B981]">เมื่อเราเสียภาษี</span> VS <span class="text-rose-500">หากไม่เสียภาษี</span>
+        </h2>
+
+        <p class="text-[#2B2440]/90 mb-4">
+          เงินภาษีที่รัฐบาลเก็บจากประชาชน จะถูกนำกลับไปพัฒนาประเทศและสร้างสาธารณประโยชน์ เช่น <strong>การรักษาพยาบาล การพัฒนาการศึกษา ความสะดวกในการคมนาคมขนส่ง และสาธารณูปโภคต่าง ๆ</strong> เพื่อให้ทุกคนมีคุณภาพชีวิตที่ดีขึ้น
+        </p>
+
+        <!-- Comparison Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="bg-emerald-50 border-2 border-[#10B981] rounded-2xl p-4">
+            <h3 class="font-heading font-bold text-emerald-800 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-face-smile-beam text-xl"></i> ถ้าประชาชนเสียภาษี
+            </h3>
+            <ul class="space-y-1.5 text-sm-scale text-emerald-950">
+              <li><strong>ผลต่อตนเอง:</strong> ได้รับความสะดวกสบายจากบริการสาธารณะ (ถนน โรงพยาบาล โรงเรียน ไฟฟ้า)</li>
+              <li><strong>ผลต่อประเทศชาติ:</strong> ประเทศชาติได้รับการพัฒนา มีความเจริญก้าวหน้า</li>
+            </ul>
+          </div>
+
+          <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4">
+            <h3 class="font-heading font-bold text-rose-800 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-face-frown text-xl"></i> ถ้าประชาชนไม่เสียภาษี
+            </h3>
+            <ul class="space-y-1.5 text-sm-scale text-rose-950">
+              <li><strong>ผลต่อตนเอง:</strong> ไม่มีสิ่งอำนวยความสะดวกและบริการสาธารณะที่ดี</li>
+              <li><strong>ผลต่อประเทศชาติ:</strong> ประเทศชาติขาดการพัฒนา และขาดความเจริญก้าวหน้า</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Summary Box: จำง่ายใน 1 นาที -->
+        <div class="bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] text-white rounded-3xl p-5 sm:p-6 shadow-md">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-10 h-10 rounded-2xl bg-[#FF9F1C] text-white flex items-center justify-center text-xl shadow">
+              <i class="fa-solid fa-bolt"></i>
+            </span>
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-[#FFE4B8]">กล่องสรุป “จำง่ายใน 1 นาที”</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm-scale">
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3">
+              <p class="font-heading font-bold text-[#FFD18C]">1. ความหมาย &amp; ความสำคัญ</p>
+              <p class="text-white/95">เงินที่รัฐบังคับเก็บ เพื่อพัฒนาประเทศ จ่ายเงินเดือนข้าราชการ และควบคุมการบริโภคสินค้าฟุ่มเฟือย</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3">
+              <p class="font-heading font-bold text-[#FFD18C]">2. แบ่งเป็น 2 ประเภท</p>
+              <p class="text-white/95"><strong>ทางตรง</strong> (ผลักภาระไม่ได้: บุคคลธรรมดา/นิติบุคคล) และ <strong>ทางอ้อม</strong> (ผลักภาระได้: VAT 7%, ธุรกิจเฉพาะ, อากรแสตมป์)</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3">
+              <p class="font-heading font-bold text-[#FFD18C]">3. หน่วยงานจัดเก็บ 2 ระดับ</p>
+              <p class="text-white/95"><strong>ท้องถิ่น:</strong> ที่ดินฯ, บำรุงท้องที่, ป้าย, อากร/ค่าธรรมเนียม &nbsp;|&nbsp; <strong>รัฐบาลกลาง:</strong> สรรพากร, สรรพสามิต, ศุลกากร</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3">
+              <p class="font-heading font-bold text-[#FFD18C]">4. ประโยชน์ต่อทุกคน</p>
+              <p class="text-white/95">สร้างโรงพยาบาล โรงเรียน ถนน และสาธารณูปโภค ยกระดับคุณภาพชีวิตของประชาชนทุกคน</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== SLIDE 8 (QUICK CHECK QUIZ + COMPLETE) ==================== -->
+      <article class="slide-panel" data-slide="7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFE4B8]">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-heading font-bold text-sm">
+            <i class="fa-solid fa-clipboard-check"></i> สไลด์ที่ 8 • กิจกรรมเช็กความเข้าใจ 3 ข้อท้ายบทเรียน
+          </span>
+          <span id="quizScoreBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-[#7C3AED]">คะแนน: 0 / 3</span>
+        </div>
+
+        <h2 class="font-heading font-bold text-[#2B2440] mb-1">
+          ทดสอบความเข้าใจก่อนจบบทเรียน!
+        </h2>
+        <p class="text-sm-scale text-[#2B2440]/80 mb-5">
+          เลือกคำตอบที่ถูกต้องที่สุดทั้ง 3 ข้อ แล้วกดปุ่ม <strong>“เรียนจบบทเรียนนี้แล้ว ✅”</strong> เพื่อบันทึกความสำเร็จ
+        </p>
+
+        <!-- 3 Quick Check Questions -->
+        <div id="quickQuizContainer" class="space-y-4">
+          <!-- Question 1 -->
+          <div class="bg-[#FFF9F0] border-2 border-[#FFE0AD] rounded-2xl p-4" data-qindex="0">
+            <p class="font-heading font-bold text-[#2B2440] mb-3">
+              1. รัฐบาลนำรายได้ในข้อใดเป็นหลักมาใช้จ่ายในการพัฒนาประเทศ?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(0, 0, this)">ก. รายได้จากค่าปรับการทำผิดกฎหมาย</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(0, 1, this)">ข. รายได้จากสินค้าส่งออก</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(0, 2, this)">ค. รายได้จากสินค้านำเข้า</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(0, 3, this)">ง. รายได้จากภาษี</button>
+            </div>
+            <div id="quizFeedback0" class="hidden mt-3 text-sm-scale rounded-xl p-3 font-semibold"></div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="bg-[#FFF9F0] border-2 border-[#FFE0AD] rounded-2xl p-4" data-qindex="1">
+            <p class="font-heading font-bold text-[#2B2440] mb-3">
+              2. หน่วยงานใดมีหน้าที่จัดเก็บ “ภาษีเงินได้บุคคลธรรมดา” และ “ภาษีมูลค่าเพิ่ม”?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(1, 0, this)">ก. กรมศุลกากร</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(1, 1, this)">ข. กรมสรรพากร</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(1, 2, this)">ค. กรมสรรพสามิต</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(1, 3, this)">ง. องค์กรปกครองส่วนท้องถิ่น</button>
+            </div>
+            <div id="quizFeedback1" class="hidden mt-3 text-sm-scale rounded-xl p-3 font-semibold"></div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="bg-[#FFF9F0] border-2 border-[#FFE0AD] rounded-2xl p-4" data-qindex="2">
+            <p class="font-heading font-bold text-[#2B2440] mb-3">
+              3. นักเรียนซื้อขนมที่ร้านสะดวกซื้อซึ่งคิดรวมภาษี 7% ไว้ในราคาสินค้าแล้ว ภาษีดังกล่าวคือภาษีประเภทใด?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(2, 0, this)">ก. ภาษีทางตรง (ภาษีเงินได้บุคคลธรรมดา)</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(2, 1, this)">ข. ภาษีทางตรง (ภาษีป้าย)</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(2, 2, this)">ค. ภาษีทางอ้อม (ภาษีมูลค่าเพิ่ม)</button>
+              <button type="button" class="quiz-option text-left px-4 py-2.5 rounded-xl bg-white border-2 border-gray-200 font-body font-semibold text-sm-scale" onclick="answerQuiz(2, 3, this)">ง. ภาษีบำรุงท้องที่</button>
+            </div>
+            <div id="quizFeedback2" class="hidden mt-3 text-sm-scale rounded-xl p-3 font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Complete Lesson & Next Web Action Box -->
+        <div class="mt-6 bg-gradient-to-r from-[#F5F0FF] via-white to-emerald-50 border-2 border-purple-200 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h3 class="font-heading font-bold text-[#2B2440]">พร้อมไปลุยแบบฝึกหัดกันต่อหรือยัง?</h3>
+            <p class="text-sm-scale text-[#2B2440]/80">กดปุ่มยืนยันเพื่อบันทึกสถานะการเรียนจบบทเรียนนี้ลงระบบ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btnCompleteLesson" type="button" class="px-5 py-3 rounded-2xl bg-[#10B981] hover:bg-emerald-600 text-white font-heading font-bold shadow-md transition transform active:scale-95 flex items-center gap-2">
+              <span>เรียนจบบทเรียนนี้แล้ว ✅</span>
+            </button>
+            <a id="btnNextWebBottom" href="02-worksheet.html" class="hidden px-5 py-3 rounded-2xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold shadow-md transition flex items-center gap-2">
+              <span>ไปทำแบบฝึกหัด &amp; พิมพ์ A4 ➡️</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide Navigation Footer (Prev / Dots / Next) -->
+      <div class="mt-7 pt-5 border-t-2 border-[#FFF3DF] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button id="btnPrevSlide" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-[#FFF3DF] hover:bg-[#FFE4B8] disabled:opacity-40 disabled:cursor-not-allowed text-[#2B2440] font-heading font-bold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>สไลด์ก่อนหน้า</span>
+        </button>
+
+        <!-- Dots Navigation -->
+        <div class="flex flex-col items-center gap-1.5">
+          <div id="slideDots" class="flex items-center gap-2" role="tablist" aria-label="ตัวเลือกสไลด์"></div>
+          <span class="text-xs text-[#2B2440]/60 hidden sm:inline">กดลูกศร ⬅️ ➡️ บนคีย์บอร์ด หรือปัดหน้าจอซ้าย-ขวาได้</span>
+        </div>
+
+        <button id="btnNextSlide" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-[#7C3AED] hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-heading font-bold shadow-sm transition flex items-center justify-center gap-2">
+          <span>สไลด์ถัดไป</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-4 px-4 text-center text-xs sm:text-sm text-[#2B2440]/70 border-t border-[#FFE4B8] bg-white/70">
+    <p class="font-heading font-semibold text-[#2B2440]">
+      ชุดบทเรียนโต้ตอบ วิชาสังคมศึกษา ศาสนา และวัฒนธรรม (ป.6) เรื่อง ภาษีและหน่วยจัดเก็บภาษี
+    </p>
+    <p class="mt-0.5">
+      โรงเรียนบ้านโคกมือบา มิตรภาพที่ 223 • ครูมูนีร เสาเเล๊าะ
+    </p>
+  </footer>
+
+  <!-- Custom Modal: Student Info -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#FFE4B8]">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading font-bold text-xl text-[#7C3AED] flex items-center gap-2">
+          <i class="fa-solid fa-user-graduate"></i> ข้อมูลผู้เรียน
+        </h3>
+        <button id="btnCloseStudentModal" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-sm text-[#2B2440]/75 mb-4">ข้อมูลนี้จะถูกบันทึกและใช้ร่วมกันทุกเว็บในชุดบทเรียนนี้โดยอัตโนมัติ</p>
+      <form id="studentForm" class="space-y-3">
+        <div>
+          <label class="block text-sm font-heading font-bold text-[#2B2440] mb-1">ชื่อ - นามสกุล</label>
+          <input id="inputStudentName" type="text" placeholder="เช่น ด.ช. อานัส มะแซ" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-heading font-bold text-[#2B2440] mb-1">ชั้นเรียน</label>
+            <input id="inputStudentClass" type="text" placeholder="ป.6/1" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-heading font-bold text-[#2B2440] mb-1">เลขที่</label>
+            <input id="inputStudentNo" type="text" placeholder="เช่น 12" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-200 focus:border-[#7C3AED] focus:outline-none" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelStudent" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#2B2440] font-heading font-semibold">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#7C3AED] hover:bg-purple-700 text-white font-heading font-bold shadow">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Completion Celebration -->
+  <div id="completeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#10B981] text-center">
+      <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-[#10B981] flex items-center justify-center text-4xl mb-3 shadow-inner">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <h3 class="font-heading font-bold text-2xl text-[#2B2440] mb-2">ยอดเยี่ยมมาก! 🎉</h3>
+      <p class="text-[#2B2440]/85 text-sm sm:text-base mb-4">
+        บันทึกสถานะ <strong>เรียนจบใบความรู้ “ภาษีและหน่วยจัดเก็บภาษี”</strong> เรียบร้อยแล้ว!
+      </p>
+      <div class="bg-[#FFF9F0] border border-[#FFE0AD] rounded-2xl p-3 mb-5 text-sm">
+        <p class="font-heading font-bold text-[#7C3AED]" id="completeModalScoreText">ผลเช็กความเข้าใจ: 0 / 3 ข้อ</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button id="btnCloseCompleteModal" type="button" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#2B2440] font-heading font-semibold">ทบทวนต่อ</button>
+        <a id="modalNextWebLink" href="02-worksheet.html" class="px-5 py-2.5 rounded-xl bg-[#FF9F1C] hover:bg-[#F08C00] text-white font-heading font-bold shadow">
+          ไปแบบฝึกหัด &amp; พิมพ์ A4 ➡️
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // SERIES IDENTITY & SHARED CONFIGURATION (ตรงกันทุกเว็บในชุด edu_soc_vfayv)
+    // =========================================================================
+    const BANNER_IMAGE_URL = "";
+    const SERIES_STORAGE_KEY = "edu_series_edu_soc_vfayv";
+    const NAV_LINKS = {
+      portal: "index.html",
+      knowledge: "01-knowledge.html",
+      worksheet: "02-worksheet.html",
+      game_bingo: "03-game-bingo.html",
+      game_boardgame: "03-game-board.html",
+      game_snakes: "03-game-snakes.html",
+      posttest: "04-posttest-cert.html"
+    };
+
+    // =========================================================================
+    // GOOGLE DRIVE BANNER CONVERTER + FALLBACK
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      if (!url || typeof url !== "string") return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function initBannerImage() {
+      const imgEl = document.getElementById("heroBannerImg");
+      const fallbackEl = document.getElementById("heroBannerFallback");
+      if (!BANNER_IMAGE_URL || !BANNER_IMAGE_URL.trim()) {
+        imgEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        return;
+      }
+
+      const driveId = extractGoogleDriveId(BANNER_IMAGE_URL.trim());
+      const primarySrc = driveId
+        ? `https://lh3.googleusercontent.com/d/${driveId}=w2000`
+        : BANNER_IMAGE_URL.trim();
+      const backupSrc = driveId
+        ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`
+        : null;
+
+      let triedBackup = false;
+      imgEl.onload = () => {
+        imgEl.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+      };
+      imgEl.onerror = () => {
+        if (backupSrc && !triedBackup) {
+          triedBackup = true;
+          imgEl.src = backupSrc;
+        } else {
+          imgEl.classList.add("hidden");
+          fallbackEl.classList.remove("hidden");
+        }
+      };
+      imgEl.src = primarySrc;
+    }
+
+    // =========================================================================
+    // WEB AUDIO API SOUND EFFECTS (NO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (err) {
+        // Silently ignore audio errors
+      }
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === "slide") {
+        playTone(440, 0.09, "triangle", 0.08, 0);
+        playTone(587.33, 0.11, "triangle", 0.08, 0.06);
+      } else if (kind === "reveal") {
+        playTone(523.25, 0.08, "sine", 0.09, 0);
+        playTone(659.25, 0.1, "sine", 0.09, 0.05);
+      } else if (kind === "correct") {
+        playTone(523.25, 0.1, "sine", 0.12, 0);
+        playTone(659.25, 0.1, "sine", 0.12, 0.08);
+        playTone(783.99, 0.18, "sine", 0.12, 0.16);
+      } else if (kind === "wrong") {
+        playTone(260, 0.14, "sawtooth", 0.08, 0);
+        playTone(210, 0.18, "sawtooth", 0.08, 0.12);
+      } else if (kind === "complete") {
+        playTone(523.25, 0.12, "triangle", 0.13, 0);
+        playTone(659.25, 0.12, "triangle", 0.13, 0.1);
+        playTone(783.99, 0.12, "triangle", 0.13, 0.2);
+        playTone(1046.5, 0.3, "triangle", 0.14, 0.3);
+      } else {
+        playTone(600, 0.06, "sine", 0.07, 0);
+      }
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION (REPLACES alert/confirm/prompt)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-[#10B981] text-white",
+        warning: "bg-[#FF9F1C] text-white",
+        error: "bg-rose-500 text-white",
+        info: "bg-[#7C3AED] text-white"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        warning: "fa-triangle-exclamation",
+        error: "fa-circle-xmark",
+        info: "fa-circle-info"
+      };
+      toast.className = `toast-item ${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-lg font-heading font-semibold text-sm flex items-center gap-2.5`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // LOCAL STORAGE SHARED STATE MANAGEMENT
+    // =========================================================================
+    function getDefaultSeriesData() {
+      return {
+        studentName: "",
+        studentClass: "",
+        studentNo: "",
+        completed: {
+          knowledge: false,
+          worksheet: false,
+          game_bingo: false,
+          game_boardgame: false,
+          game_snakes: false,
+          posttest: false
+        },
+        scores: {}
+      };
+    }
+
+    function loadSeriesData() {
+      try {
+        const raw = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (!raw) return getDefaultSeriesData();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultSeriesData();
+        return {
+          ...def,
+          ...parsed,
+          completed: { ...def.completed, ...(parsed.completed || {}) },
+          scores: { ...(parsed.scores || {}) }
+        };
+      } catch (err) {
+        return getDefaultSeriesData();
+      }
+    }
+
+    function saveSeriesData(data) {
+      try {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (err) {
+        showToast("ไม่สามารถบันทึกข้อมูลลงเครื่องได้ (โหมดไม่ระบุตัวตน)", "warning");
+        return false;
+      }
+    }
+
+    function refreshStudentUI() {
+      const data = loadSeriesData();
+      const badge = document.getElementById("studentBadgeText");
+      if (data.studentName && data.studentName.trim()) {
+        badge.textContent = data.studentName.trim();
+      } else {
+        badge.textContent = "ลงชื่อผู้เรียน";
+      }
+
+      if (data.completed && data.completed.knowledge) {
+        document.getElementById("completedPill").classList.remove("hidden");
+        document.getElementById("btnNextWebBottom").classList.remove("hidden");
+        const completeBtn = document.getElementById("btnCompleteLesson");
+        completeBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>บันทึกการเรียนจบแล้ว</span>`;
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE SLIDE DECK ENGINE
+    // =========================================================================
+    const slides = Array.from(document.querySelectorAll(".slide-panel"));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    const visitedSlides = new Set([0]);
+
+    function renderDots() {
+      const dotsWrap = document.getElementById("slideDots");
+      dotsWrap.innerHTML = "";
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "nav-dot";
+        dot.setAttribute("aria-label", `ไปยังสไลด์ที่ ${i + 1}`);
+        if (visitedSlides.has(i)) dot.classList.add("visited");
+        if (i === currentSlide) dot.classList.add("active");
+        dot.addEventListener("click", () => goToSlide(i));
+        dotsWrap.appendChild(dot);
+      }
+    }
+
+    function updateProgress() {
+      const percent = Math.round((visitedSlides.size / totalSlides) * 100);
+      document.getElementById("readingProgressBar").style.width = `${percent}%`;
+      document.getElementById("readingProgressText").textContent = `${percent}%`;
+      document.getElementById("slideCounterBadge").textContent = `${currentSlide + 1} / ${totalSlides}`;
+    }
+
+    function goToSlide(index, silent = false) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentSlide].classList.remove("active");
+      currentSlide = index;
+      slides[currentSlide].classList.add("active");
+      visitedSlides.add(currentSlide);
+
+      document.getElementById("btnPrevSlide").disabled = currentSlide === 0;
+      document.getElementById("btnNextSlide").disabled = currentSlide === totalSlides - 1;
+
+      renderDots();
+      updateProgress();
+
+      if (!silent) {
+        playSound("slide");
+      }
+
+      // Smooth scroll back to top of deck on mobile
+      const deckTop = document.getElementById("slideDeckWrapper").getBoundingClientRect().top + window.scrollY - 125;
+      if (window.scrollY > deckTop) {
+        window.scrollTo({ top: Math.max(0, deckTop), behavior: "smooth" });
+      }
+    }
+
+    // Click-to-Reveal Card Toggle
+    function toggleReveal(cardEl) {
+      cardEl.classList.toggle("open");
+      playSound("reveal");
+    }
+
+    // =========================================================================
+    // QUICK CHECK QUIZ (3 QUESTIONS ON SLIDE 8)
+    // =========================================================================
+    const quizData = [
+      {
+        correct: 3,
+        explanation: "ถูกต้อง! รายได้จากภาษีเป็นรายได้หลักที่รัฐบาลนำไปพัฒนาประเทศและสร้างสาธารณประโยชน์"
+      },
+      {
+        correct: 1,
+        explanation: "ถูกต้อง! กรมสรรพากรมีหน้าที่จัดเก็บภาษีเงินได้บุคคลธรรมดา ภาษีเงินได้นิติบุคคล และภาษีมูลค่าเพิ่ม"
+      },
+      {
+        correct: 2,
+        explanation: "ถูกต้อง! ภาษีมูลค่าเพิ่ม (VAT 7%) เป็นภาษีทางอ้อมที่ผู้ขายสามารถผลักภาระมารวมในราคาสินค้าได้"
+      }
+    ];
+
+    const quizAnswered = [false, false, false];
+    let quizScore = 0;
+
+    function answerQuiz(qIndex, optIndex, btnEl) {
+      if (quizAnswered[qIndex]) return;
+      quizAnswered[qIndex] = true;
+
+      const qBox = btnEl.closest("[data-qindex]");
+      const allBtns = qBox.querySelectorAll(".quiz-option");
+      const feedbackEl = document.getElementById(`quizFeedback${qIndex}`);
+      const isCorrect = optIndex === quizData[qIndex].correct;
+
+      allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === quizData[qIndex].correct) {
+          b.classList.add("selected-correct");
+        }
+      });
+
+      if (isCorrect) {
+        quizScore++;
+        playSound("correct");
+        feedbackEl.className = "mt-3 text-sm-scale rounded-xl p-3 font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+        feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>${quizData[qIndex].explanation}`;
+      } else {
+        btnEl.classList.add("selected-wrong");
+        playSound("wrong");
+        feedbackEl.className = "mt-3 text-sm-scale rounded-xl p-3 font-semibold bg-rose-100 text-rose-900 border border-rose-300";
+        feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i>ยังไม่ถูกนะ! ${quizData[qIndex].explanation}`;
+      }
+
+      document.getElementById("quizScoreBadge").textContent = `คะแนน: ${quizScore} / 3`;
+    }
+
+    // =========================================================================
+    // FONT SIZE CONTROLLER (FOR CLASSROOM PROJECTION)
+    // =========================================================================
+    let fontScale = 1;
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--font-scale", fontScale.toFixed(2));
+    }
+
+    // =========================================================================
+    // TOUCH SWIPE SUPPORT
+    // =========================================================================
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    function initSwipeEvents() {
+      const deck = document.getElementById("slideDeckWrapper");
+      deck.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      deck.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0 && currentSlide < totalSlides - 1) {
+            goToSlide(currentSlide + 1);
+          } else if (dx > 0 && currentSlide > 0) {
+            goToSlide(currentSlide - 1);
+          }
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Bind NAV_LINKS
+      document.getElementById("navPortalBtn").href = NAV_LINKS.portal;
+      document.getElementById("navWorksheetTopBtn").href = NAV_LINKS.worksheet;
+      document.getElementById("btnNextWebBottom").href = NAV_LINKS.worksheet;
+      document.getElementById("modalNextWebLink").href = NAV_LINKS.worksheet;
+
+      // Init Banner & Student State
+      initBannerImage();
+      refreshStudentUI();
+
+      // Init Slide Deck
+      goToSlide(0, true);
+      initSwipeEvents();
+
+      // Prev / Next Buttons
+      document.getElementById("btnPrevSlide").addEventListener("click", () => goToSlide(currentSlide - 1));
+      document.getElementById("btnNextSlide").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+      // Keyboard Arrows
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.key === "ArrowRight") goToSlide(currentSlide + 1);
+        if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
+      });
+
+      // Font Size Buttons
+      document.getElementById("btnFontDec").addEventListener("click", () => {
+        fontScale = Math.max(0.85, fontScale - 0.1);
+        applyFontScale();
+        playSound("click");
+      });
+      document.getElementById("btnFontReset").addEventListener("click", () => {
+        fontScale = 1;
+        applyFontScale();
+        playSound("click");
+      });
+      document.getElementById("btnFontInc").addEventListener("click", () => {
+        fontScale = Math.min(1.4, fontScale + 0.1);
+        applyFontScale();
+        playSound("click");
+      });
+
+      // Sound Toggle
+      document.getElementById("btnSoundToggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        const icon = document.getElementById("soundIcon");
+        icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+        showToast(soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว", "info");
+        if (soundEnabled) playSound("click");
+      });
+
+      // Student Modal
+      const studentModal = document.getElementById("studentModal");
+      const openStudentModal = () => {
+        const data = loadSeriesData();
+        document.getElementById("inputStudentName").value = data.studentName || "";
+        document.getElementById("inputStudentClass").value = data.studentClass || "";
+        document.getElementById("inputStudentNo").value = data.studentNo || "";
+        studentModal.classList.remove("hidden");
+        studentModal.classList.add("flex");
+        playSound("click");
+      };
+      const closeStudentModal = () => {
+        studentModal.classList.add("hidden");
+        studentModal.classList.remove("flex");
+      };
+
+      document.getElementById("btnStudentModal").addEventListener("click", openStudentModal);
+      document.getElementById("btnCloseStudentModal").addEventListener("click", closeStudentModal);
+      document.getElementById("btnCancelStudent").addEventListener("click", closeStudentModal);
+      studentModal.addEventListener("click", (e) => {
+        if (e.target === studentModal) closeStudentModal();
+      });
+
+      document.getElementById("studentForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = loadSeriesData();
+        data.studentName = document.getElementById("inputStudentName").value.trim();
+        data.studentClass = document.getElementById("inputStudentClass").value.trim();
+        data.studentNo = document.getElementById("inputStudentNo").value.trim();
+        saveSeriesData(data);
+        refreshStudentUI();
+        closeStudentModal();
+        playSound("correct");
+        showToast("บันทึกข้อมูลผู้เรียนเรียบร้อยแล้ว!", "success");
+      });
+
+      // Complete Lesson Button
+      const completeModal = document.getElementById("completeModal");
+      document.getElementById("btnCompleteLesson").addEventListener("click", () => {
+        const data = loadSeriesData();
+        data.completed.knowledge = true;
+        data.scores.knowledge_check = quizScore;
+        saveSeriesData(data);
+        refreshStudentUI();
+        playSound("complete");
+
+        document.getElementById("completeModalScoreText").textContent =
+          `ผลกิจกรรมเช็กความเข้าใจ: ${quizScore} / 3 ข้อ`;
+        completeModal.classList.remove("hidden");
+        completeModal.classList.add("flex");
+        showToast("บันทึกสถานะเรียนจบบทเรียนเรียบร้อยแล้ว ✅", "success");
+      });
+
+      document.getElementById("btnCloseCompleteModal").addEventListener("click", () => {
+        completeModal.classList.add("hidden");
+        completeModal.classList.remove("flex");
+      });
+      completeModal.addEventListener("click", (e) => {
+        if (e.target === completeModal) {
+          completeModal.classList.add("hidden");
+          completeModal.classList.remove("flex");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
